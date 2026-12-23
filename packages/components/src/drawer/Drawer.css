@@ -239,6 +239,8 @@
 .ds-drawer__body {
   flex: 1;
   overflow-y: auto;
+  /* Reaching the end of the list doesn't bounce the page behind (iOS) */
+  overscroll-behavior: contain;
   padding: var(--drawer-padding);
   padding-top: calc(var(--drawer-close-size) + var(--drawer-close-top) + var(--spacing-2));
 }

@@ -84,9 +84,22 @@
 }
 
 .ds-footer__logo {
+  position: relative;
   display: flex;
   align-items: center;
   text-decoration: none;
+}
+
+/* The home link is only as tall as the 20px logo. Same isolated-control
+   zone as the Header's logo: nothing beside it to overlap. */
+.ds-footer__logo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, var(--size-hit-area));
+  height: max(100%, var(--size-hit-area));
 }
 
 .ds-footer__logo-img {

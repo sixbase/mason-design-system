@@ -221,7 +221,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
         <div className="ds-collection-layout__main" ref={gridRef}>
           {filtered.length > 0 ? (
             <Grid cols={2} colsSm={2} colsMd={3} colsLg={3}>
-              {filtered.map((product) => (
+              {filtered.map((product, index) => (
                 <a
                   key={product.id}
                   data-flip-id={product.id}
@@ -230,6 +230,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
                 >
                   <ProductCard
                     fluid
+                    priority={index < 4}
                     name={product.name}
                     price={product.price}
                     image={product.image}

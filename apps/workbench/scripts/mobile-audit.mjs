@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+/**
+ * mobile-audit — opens every component state and store page on an emulated
+ * phone (touch pointer, no hover) and measures what a thumb and an eye meet.
+ *
+ *   pnpm --filter @ds/workbench dev          # in one terminal
+ *   pnpm --filter @ds/workbench audit:mobile # in another
+ *
+ * Fails (exit 1) on:
+ *   overflow   the page scrolls sideways
+ *   tap        a control's real tap area is under 44px on either side
+ *              (found by hit-testing, so invisible ::after areas count and
+ *              areas covered by a neighbour don't)
+ *   zoom       a text field under 16px — iOS Safari zooms the page on focus
+ *   tiny       readable text under 12px
+ *   error      a console error or a crashed story
+ *   axe        an accessibility violation (light and dark, with --axe)
+ *
+ * Reported but not failed: `clip`, text cut off with an ellipsis.
+ *
+ * Options: --url=<origin> --only=button,modal --json=<file> --axe
+ *          --viewports=320x568,390x844,844x390 --rtl
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const COMPONENTS = path.resolve(HERE, '../../../packages/components/src');
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const [k, ...v] = a.replace(/^--/, '').split('=');
+    return [k, v.join('=') || true];
+  }),
+);
+const URL_BASE = args.url ?? 'http://localhost:4321';
+const VIEWPORTS = String(args.viewports ?? '320x568,390x844,844x390')
+  .split(',')
+  .map((v) => v.split('x').map(Number));
+const PARALLEL = Number(args.parallel ?? 6);
+/** Overlays open on load and would cover each other, so one state at a time */
+const SOLO = new Set(['modal', 'drawer', 'cart-drawer', 'cookie-consent', 'toast', 'popover', 'dropdown-menu', 'tooltip', 'select', 'predictive-search']);
+const PAGES = ['homepage', 'product-detail', 'collection', 'cart', 'search', 'sale', 'account', 'terms'];
+
+const only = args.only ? new Set(String(args.only).split(',')) : null;
+const views = [];
+for (const dir of fs.readdirSync(COMPONENTS)) {
+  const file = fs.existsSync(path.join(COMPONENTS, dir)) && fs.statSync(path.join(COMPONENTS, dir)).isDirectory()
+    ? fs.readdirSync(path.join(COMPONENTS, dir)).find((f) => f.endsWith('.stories.tsx'))
+    : null;
+  if (!file || (only && !only.has(dir))) continue;
+  const names = [...fs.readFileSync(path.join(COMPONENTS, dir, file), 'utf8').matchAll(/^export const (\w+)/gm)].map((m) => m[1]);
+  for (const story of SOLO.has(dir) ? names : ['all']) views.push({ kind: 'component', id: dir, story });
+}
+for (const id of PAGES) if (!only || only.has(id)) views.push({ kind: 'page', id, story: 'all' });
+
+/** Runs in the page. */
+function measure() {
+  const out = [];
+  const story = (el) => el.closest('[data-wb-story]')?.dataset.wbStory ?? '';
+  const describe = (el) => {
+    const cls = [...el.classList].filter((c) => !/^wb-/.test(c)).slice(0, 2).join('.');
+    const name = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+    return `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''} “${name}”`;
+  };
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  };
+  const de = document.documentElement;
+  if (de.scrollWidth > de.clientWidth + 1) {
+    const worst = [...document.body.querySelectorAll('*')]
+      .filter((e) => visible(e) && e.getBoundingClientRect().right > de.clientWidth + 1)
+      .slice(-1)[0];
+    out.push({ rule: 'overflow', story: worst ? story(worst) : '', what: worst ? describe(worst) : 'page', value: `${de.scrollWidth - de.clientWidth}px` });
+  }
+
+  const CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=slider], [role=menuitem], [role=option], [role=combobox]';
+  for (const el of document.querySelectorAll(CONTROL)) {
+    if (!visible(el) || el.closest('[aria-hidden=true], [inert]')) continue;
+    if (el.matches(':disabled, [aria-disabled=true], [data-disabled]')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.clipPath !== 'none' || cs.pointerEvents === 'none') continue;
+    if (el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select') && parseFloat(cs.fontSize) < 16)
+      out.push({ rule: 'zoom', story: story(el), what: describe(el), value: cs.fontSize });
+    // WCAG's inline exception: a link inside a sentence keeps the line height
+    if (el.tagName === 'A' && cs.display.startsWith('inline') && !cs.display.includes('flex')) {
+      const own = el.textContent.trim().length;
+      if ((el.parentElement?.textContent.trim().length ?? 0) > own + 3) continue;
+    }
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const label = el.closest('label') ?? (el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null);
+    const hits = (x, y) => {
+      const t = document.elementFromPoint(x, y);
+      return Boolean(t && (t === el || el.contains(t) || (label && label.contains(t))));
+    };
+    if (!hits(cx, cy)) continue; // covered (an open overlay, a clipped slide)
+    const reach = (dx, dy) => {
+      let n = 0;
+      while (n < 60 && hits(cx + dx * (n + 1), cy + dy * (n + 1))) n += 1;
+      return n;
+    };
+    const w = reach(-1, 0) + reach(1, 0) + 1;
+    const h = reach(0, -1) + reach(0, 1) + 1;
+    // The screen edge cuts the measurement, not the tap: allow it
+    const edgeX = cx - w / 2 <= 1 || cx + w / 2 >= innerWidth - 1;
+    if ((w < 43 && !edgeX) || h < 43)
+      out.push({ rule: 'tap', story: story(el), what: describe(el), value: `${w}×${h}`, min: Math.min(w, h) });
+  }
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!n.nodeValue.trim() || !el || seen.has(el) || el.closest('.wb-story__label, script, style') || !visible(el)) continue;
+    seen.add(el);
+    const cs = getComputedStyle(el);
+    if (cs.clipPath !== 'none' || el.closest('[aria-hidden=true]')) continue;
+    if (parseFloat(cs.fontSize) < 11.9) out.push({ rule: 'tiny', story: story(el), what: describe(el), value: cs.fontSize });
+    if (cs.textOverflow === 'ellipsis' && cs.overflow !== 'visible' && el.scrollWidth > el.clientWidth + 1)
+      out.push({ rule: 'clip', story: story(el), what: describe(el), value: `${el.scrollWidth - el.clientWidth}px hidden` });
+  }
+  return out;
+}
+
+const axeSource = args.axe ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : '';
+const browser = await chromium.launch();
+const findings = [];
+
+async function visit(context, view, theme, [width, height]) {
+  const page = await context.newPage();
+  const where = { view: `${view.kind}/${view.id}${view.story === 'all' ? '' : `:${view.story}`}`, theme, viewport: `${width}x${height}` };
+  const add = (list) => findings.push(...list.map((f) => ({ ...where, ...f })));
+  page.on('pageerror', (e) => add([{ rule: 'error', what: e.message.slice(0, 200), value: '' }]));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) add([{ rule: 'error', what: m.text().slice(0, 200), value: '' }]);
+  });
+  try {
+    await page.goto(`${URL_BASE}/frame.html#/${view.kind}/${view.id}?story=${view.story}&theme=${theme}&motion=0&rtl=${args.rtl ? 1 : 0}`);
+    await page.waitForFunction(() => document.querySelector('.wb-frame') && !document.querySelector('[data-wb-loading]'), null, { timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.waitForTimeout(150);
+    if (theme === 'light') add(await page.evaluate(measure));
+    if (axeSource) {
+      await page.evaluate(axeSource);
+      const v = await page.evaluate(async () => {
+        const off = ['region', 'landmark-one-main', 'page-has-heading-one', 'landmark-unique', 'landmark-no-duplicate-banner', 'landmark-no-duplicate-contentinfo'];
+        const res = await window.axe.run(document.body, { resultTypes: ['violations'], rules: Object.fromEntries(off.map((k) => [k, { enabled: false }])) });
+        const disabled = '[class*="--disabled"], [data-disabled], [aria-disabled="true"], :disabled';
+        return res.violations.flatMap((x) =>
+          x.nodes
+            .filter((n) => x.id !== 'color-contrast' || !document.querySelector(String(n.target.at(-1)))?.closest(disabled))
+            .map((n) => ({ rule: 'axe', what: `${x.id}: ${n.target.join(' ').slice(0, 120)}`, value: x.impact })),
+        );
+      });
+      add(v);
+    }
+  } catch (e) {
+    add([{ rule: 'error', what: String(e).slice(0, 200), value: '' }]);
+  } finally {
+    await page.close();
+  }
+}
+
+for (const vp of VIEWPORTS) {
+  const context = await browser.newContext({ viewport: { width: vp[0], height: vp[1] }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  await context.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname), (r) => r.abort());
+  const jobs = views.flatMap((v) => (args.axe ? ['light', 'dark'] : ['light']).map((t) => [v, t]));
+  await Promise.all(
+    Array.from({ length: PARALLEL }, async () => {
+      for (let j = jobs.shift(); j; j = jobs.shift()) await visit(context, j[0], j[1], vp);
+    }),
+  );
+  await context.close();
+}
+await browser.close();
+
+const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'error', 'axe'];
+const count = (r) => findings.filter((f) => f.rule === r).length;
+console.log(`${views.length} views × ${VIEWPORTS.length} phones: ${[...FAIL, 'clip'].map((r) => `${r} ${count(r)}`).join(' · ')}`);
+if (args.json) fs.writeFileSync(String(args.json), JSON.stringify(findings, null, 1));
+const grouped = new Map();
+for (const f of findings) {
+  const key = `${f.rule} | ${f.view} | ${f.story ?? ''} | ${f.what} | ${f.value}`;
+  grouped.set(key, [...(grouped.get(key) ?? []), f.viewport]);
+}
+for (const [k, vps] of grouped) console.log(`${k} | ${[...new Set(vps)].join(' ')}`);
+process.exit(findings.some((f) => FAIL.includes(f.rule)) ? 1 : 0);

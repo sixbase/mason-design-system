@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import type { HTMLAttributes } from 'react';
+import { useChangeAnnouncement } from '../internal/use-change-announcement';
 import './Countdown.css';
 
 // ─── Types ──────────────────────────────────────────────────
@@ -82,14 +83,8 @@ function getTimeParts(targetMs: number): TimeParts {
 const pluralize = (count: number, unit: string) =>
   `${count} ${unit}${count === 1 ? '' : 's'}`;
 
-/**
- * Human phrase for the screen-reader live region. Deliberately excludes
- * seconds so the string only changes once per minute — assistive tech
- * announces a live region only when its text content changes, so this
- * caps announcements at one per minute even though the visible digits
- * re-render every second.
- */
-function formatAnnouncement(parts: TimeParts): string {
+/** The remaining time in words, for anyone reading the timer. */
+function formatRemaining(parts: TimeParts): string {
   if (parts.total <= 0) return 'Countdown complete';
   if (parts.days > 0) {
     return `${pluralize(parts.days, 'day')}, ${pluralize(parts.hours, 'hour')} remaining`;
@@ -101,6 +96,37 @@ function formatAnnouncement(parts: TimeParts): string {
     return `${pluralize(parts.minutes, 'minute')} remaining`;
   }
   return 'Less than a minute remaining';
+}
+
+/** Minutes left at which the timer speaks up by itself. */
+const MILESTONES = [1, 5, 15, 60];
+
+/**
+ * What the live region interrupts with: only the moments that could change
+ * what a shopper does. It used to speak on every change of the phrase above —
+ * once a minute through the whole last day, over whatever was being read.
+ */
+function formatMilestone(parts: TimeParts): string {
+  if (parts.total <= 0) return 'Countdown complete';
+  const minutes = parts.total / (MS_PER_SECOND * SECONDS_PER_MINUTE);
+  const next = MILESTONES.find((m) => minutes <= m);
+  if (next === undefined) return '';
+  if (next === 60) return 'Less than an hour remaining';
+  return next === 1 ? 'Less than a minute remaining' : `Less than ${next} minutes remaining`;
+}
+
+/**
+ * Speaks a milestone as it is crossed, never the one already passed when the
+ * page loads. Mounted with the first real values, so the hook's "previous"
+ * is a real reading and not the placeholder.
+ */
+function MilestoneAnnouncer({ message }: { message: string }) {
+  const text = useChangeAnnouncement(message);
+  return (
+    <span className="ds-countdown__announcement" aria-live="polite" aria-atomic="true">
+      {text}
+    </span>
+  );
 }
 
 /**
@@ -130,9 +156,9 @@ const defaultLabels: CountdownLabels = {
  * figures so the layout never jitters as values change.
  *
  * Accessibility: the per-second visual display is `aria-hidden`.
- * A single visually-hidden `aria-live="polite"` region carries a
- * human phrase ("2 days, 3 hours remaining") that changes at most
- * once per minute, so screen readers are not spammed every second.
+ * The remaining time is also written out in visually-hidden words, to be read
+ * on demand; a separate live region speaks only as a milestone passes (an
+ * hour, 15, 5 and 1 minutes left, and the end).
  */
 export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
   function Countdown(
@@ -308,14 +334,10 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
           ))}
         </span>
 
-        {/* Single polite live region — changes at most once per minute */}
-        <span
-          className="ds-countdown__announcement"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {parts ? formatAnnouncement(parts) : ''}
-        </span>
+        {/* Read on demand, never announced by itself */}
+        <span className="ds-countdown__announcement">{parts ? formatRemaining(parts) : ''}</span>
+
+        {parts && <MilestoneAnnouncer key={targetMs} message={formatMilestone(parts)} />}
       </div>
     );
   },

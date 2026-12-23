@@ -100,6 +100,25 @@
   }
 }
 
+/* Touch: the product link was one 22px line of text — the smallest target
+   in the bag. Nothing else in the info column is tappable, so the zone can
+   grow over the space around the name. */
+@media (pointer: coarse) {
+  .ds-cart-line-item__link {
+    position: relative;
+  }
+
+  .ds-cart-line-item__link::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, var(--size-hit-area));
+    height: max(100%, var(--size-hit-area));
+  }
+}
+
 .ds-cart-line-item__link:focus-visible {
   outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
   box-shadow: var(--focus-ring);
@@ -179,6 +198,7 @@
     grid-column: 3;
     grid-row: 2;
     justify-self: end;
+    align-self: center;
   }
 
   /* Price column hidden on mobile — unit price in info is visible */

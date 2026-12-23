@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.stories.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.stories.json",
+    "audit:mobile": "node scripts/mobile-audit.mjs"
   },
   "dependencies": {
     "@ds/components": "workspace:*",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.2.1",
     "axe-core": "^4.11.1",
+    "playwright": "1.63.0",
     "storybook": "^8.6.18",
     "typescript": "^5.4.5",
     "vite": "^5.2.11"

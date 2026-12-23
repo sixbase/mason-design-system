@@ -40,6 +40,16 @@
   padding-bottom: max(var(--spacing-2), var(--safe-area-bottom));
 }
 
+/* Short screens (a phone on its side): the pinned footer took 180px of a
+   390px-tall screen and left one half-visible line item. There it stops
+   sticking and follows the list; Checkout is one swipe away. */
+/* 480px: taller than any phone in landscape, shorter than any tablet */
+@media (max-height: 480px) {
+  .ds-cart-drawer__footer {
+    position: static;
+  }
+}
+
 /* ─── Subtotal row ────────────────────────────────────── */
 .ds-cart-drawer__subtotal {
   display: flex;

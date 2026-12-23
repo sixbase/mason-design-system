@@ -111,6 +111,11 @@
   .ds-select-trigger--lg {
     font-size: var(--font-size-tight-base);
   }
+
+  /* Level with an Input beside it (44px on touch) */
+  .ds-select-trigger--md {
+    min-height: var(--size-hit-area);
+  }
 }
 
 /* Hover — skipped while in error, like Input/Textarea: the grey hover

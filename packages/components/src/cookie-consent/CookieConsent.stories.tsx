@@ -18,14 +18,12 @@ const categories: CookieCategory[] = [
     id: 'functional',
     label: 'Functional Cookies',
     description: 'These remember your preferences — like your language, region, or how you\'ve customized the site. Some are set by us, others by third-party services we use to enhance your experience. If you turn these off, some of those features may not work as expected.',
-    defaultChecked: true,
     learnMoreHref: '#',
   },
   {
     id: 'performance',
     label: 'Performance Cookies',
     description: 'These help us understand how the site is performing and how people are using it — things like which pages get the most visits, where traffic is coming from, and where things could be smoother. This data helps us improve the experience. None of it is tied to you personally.',
-    defaultChecked: true,
     learnMoreHref: '#',
   },
   {

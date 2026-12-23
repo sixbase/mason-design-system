@@ -126,6 +126,18 @@ describe('QuantitySelector', () => {
       expect(onChange).toHaveBeenCalledWith(2);
     });
 
+    it('hands a typed 0 to onZero instead of clamping it', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const onZero = vi.fn();
+      render(<QuantitySelector value={5} onChange={onChange} onZero={onZero} />);
+      const input = screen.getByRole('spinbutton');
+      await user.clear(input);
+      await user.type(input, '0{Enter}');
+      expect(onZero).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
     it('reverts to the current value when the field is left empty', async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();

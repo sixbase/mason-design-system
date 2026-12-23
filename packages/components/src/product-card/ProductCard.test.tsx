@@ -28,6 +28,13 @@ describe('ProductCard', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
+  it('loads the photo lazily, or at once with priority', () => {
+    const { container, rerender } = render(<ProductCard name="Tote" price={4800} image="/a.jpg" />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'lazy');
+    rerender(<ProductCard name="Tote" price={4800} image="/a.jpg" priority />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'eager');
+  });
+
   it('uses imageAlt when the photo is described', () => {
     render(
       <ProductCard

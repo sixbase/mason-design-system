@@ -466,3 +466,13 @@ describe('CookieConsent keeps the page reachable', () => {
     expect(css).toMatch(/html:has\(\.ds-cookie-consent\) body\s*\{\s*padding-bottom: var\(--cookie-consent-height\);/);
   });
 });
+
+// EU/UK consent rules: refusing must be as prominent as agreeing.
+describe('CookieConsent gives refusing equal weight', () => {
+  it('draws Decline and Accept as the same button', () => {
+    render(<CookieConsent />);
+    expect(screen.getByRole('button', { name: 'Decline All' }).className).toBe(
+      screen.getByRole('button', { name: 'Accept All' }).className,
+    );
+  });
+});

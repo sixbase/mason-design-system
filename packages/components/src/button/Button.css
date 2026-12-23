@@ -240,6 +240,16 @@
     height: max(100%, var(--size-hit-area));
     transform: translate(-50%, -50%);
   }
+
+  /* md is 2px short of a finger: make it 44px for real, level with the
+     Input or Select it submits. */
+  .ds-button--md {
+    min-height: var(--size-hit-area);
+  }
+
+  .ds-button--icon-only.ds-button--md {
+    min-width: var(--size-hit-area);
+  }
 }
 
 /* ─── Optical centering fallback ─────────────────────────── */

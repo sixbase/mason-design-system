@@ -196,6 +196,7 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
             min={1}
             max={maxQuantity}
             onChange={onQuantityChange}
+            onZero={onRemove}
             aria-label={`Quantity for ${name}`}
           />
         </div>

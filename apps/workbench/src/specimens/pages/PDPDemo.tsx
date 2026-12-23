@@ -142,7 +142,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
           {/* ── Actions ── */}
           <div className="ds-pdp__actions">
             <AddToCartButton fullWidth size="lg" status={cartStatus} onClick={addToBag} />
-            <StockIndicator />
+            <StockIndicator status="in-stock" />
             <div className="ds-pdp__trust-signals">
               <Caption>Free shipping over $50</Caption>
               <Caption aria-hidden="true">·</Caption>

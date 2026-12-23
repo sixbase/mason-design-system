@@ -64,10 +64,11 @@
     height: max(100%, var(--size-hit-area));
   }
 
-  /* Wrapped rows: open the row gap enough that the 44px zones of one row
-     don't cover the swatches of the next. */
+  /* Open both gaps so neighbouring 44px zones meet instead of overlapping:
+     with 8px between 32px swatches each zone lost 4px to the next one, and
+     a tap near the edge picked the wrong colour. */
   .ds-color-picker {
-    row-gap: max(var(--spacing-2), calc(var(--size-hit-area) - var(--color-picker-size)));
+    gap: max(var(--spacing-2), calc(var(--size-hit-area) - var(--color-picker-size)));
   }
 }
 

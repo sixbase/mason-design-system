@@ -162,6 +162,13 @@
   gap: var(--spacing-1);
 }
 
+/* On touch each row is already 44px (Checkbox) — no extra gap */
+@media (pointer: coarse) {
+  .ds-collection-filters__value-list {
+    gap: 0;
+  }
+}
+
 .ds-collection-filters__value-row {
   display: flex;
   align-items: center;
@@ -204,6 +211,13 @@
   color: var(--color-foreground-subtle);
   font-size: var(--font-size-sm);
   flex-shrink: 0;
+}
+
+/* Level with the 44px touch height of the two inputs it sits between */
+@media (pointer: coarse) {
+  .ds-collection-filters__price-separator {
+    height: var(--size-hit-area);
+  }
 }
 
 .ds-collection-filters__price-error {

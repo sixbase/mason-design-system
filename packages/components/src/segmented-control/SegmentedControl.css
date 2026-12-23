@@ -161,11 +161,14 @@
 
 /* ─── Touch hit area ───────────────────────────────────── */
 /* Segments are adjacent, so invisible hit-area extenders would
-   overlap neighbors. On coarse pointers the whole track grows to
-   the 44px minimum instead; segments stretch with it. */
+   overlap neighbors. On coarse pointers the track grows until each
+   SEGMENT is 44px both ways: sizing the track itself to 44px left the
+   segments 36px tall inside its padding, and a one-letter segment ("S")
+   40px wide. */
 @media (pointer: coarse) {
   .ds-segmented-control {
-    min-height: var(--size-hit-area);
+    min-height: calc(var(--size-hit-area) + 2 * var(--segmented-control-padding));
+    grid-auto-columns: minmax(var(--size-hit-area), 1fr);
   }
 }
 

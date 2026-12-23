@@ -241,7 +241,7 @@
 
   .ds-product-card .ds-product-card__price,
   .ds-product-card .ds-product-card__price .ds-text {
-    font-size: var(--font-size-tight-2xs);
+    font-size: var(--font-size-xs);
   }
 
   .ds-product-card__badge {
@@ -268,8 +268,9 @@
 }
 
 /* ─── Mobile: smaller corner + price than desktop ──────────── */
-/* Storefront-aligned mobile steps — kept last so the viewport rule wins
-   over the wide-container relax on phones. */
+/* Kept last so the viewport rule wins over the wide-container relax on
+   phones. 12px, not the former 10px: the price is the fact a shopper
+   compares cards by, and 12px is the floor for text meant to be read. */
 /* @breakpoint-md = 768px */
 @media (max-width: 767px) {
   .ds-product-card {
@@ -278,6 +279,6 @@
 
   .ds-product-card .ds-product-card__price,
   .ds-product-card .ds-product-card__price .ds-text {
-    font-size: var(--font-size-tight-2xs);
+    font-size: var(--font-size-xs);
   }
 }

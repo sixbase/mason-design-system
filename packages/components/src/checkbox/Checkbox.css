@@ -87,6 +87,20 @@
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
   }
+
+  /* The row itself grows to 44px: stacked rows sat 25px apart, so each
+     zone was half covered by the next and a tap between two filters ticked
+     the wrong one. The label fills the row — tapping it ticks the box. */
+  .ds-checkbox-field {
+    min-height: var(--size-hit-area);
+  }
+
+  .ds-checkbox-field .ds-checkbox-label {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    min-width: var(--size-hit-area);
+  }
 }
 
 /* Hover — only where a real pointer hovers: touch screens (iOS Safari)

@@ -5,7 +5,7 @@
   --tabs-border-color: var(--color-border-subtle);
   --tabs-indicator-color: var(--color-primary);
   --tabs-content-padding: var(--spacing-6);
-  /* Truncation limit for long labels — a typographic measure
+  /* Width a long label wraps at — a typographic measure
      (~22 characters at the trigger font size), not a layout size,
      so it has no home on the size scale. */
   --tabs-trigger-max-width: calc(22 * var(--measure-character));
@@ -74,7 +74,6 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground-secondary);
   cursor: pointer;
-  white-space: nowrap;
   transition: color var(--transition-fast), border-color var(--transition-normal);
   outline: none;
 
@@ -113,17 +112,20 @@
   cursor: not-allowed;
 }
 
-/* Long labels: truncate with ellipsis (on the label span so a badge
-   is never clipped) */
+/* Long labels wrap to a second line. They used to end in "…", with no way
+   to read the rest on a touch screen. flex-shrink 0: with wrapping allowed,
+   a crowded phone row would squeeze every tab to one word per line instead
+   of scrolling. */
 .ds-tabs__trigger {
+  flex-shrink: 0;
   max-width: var(--tabs-trigger-max-width);
 }
 
 .ds-tabs__trigger-label {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: var(--line-height-tight);
 
   /* Optical centering on the span that owns the line box */
   text-box-trim: both;

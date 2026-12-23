@@ -192,6 +192,8 @@
   .ds-input-field--md,
   .ds-input-field--lg {
     font-size: var(--font-size-tight-base);
+    /* A field can't carry an invisible ::after zone, so it is 44px itself */
+    min-height: var(--size-hit-area);
   }
 }
 

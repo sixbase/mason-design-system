@@ -209,6 +209,36 @@ describe('Countdown', () => {
     expect(display).toHaveAttribute('aria-hidden', 'true');
   });
 
+  const getSpoken = (container: HTMLElement) =>
+    container.querySelector('[aria-live="polite"]')?.textContent ?? '';
+
+  it('speaks only as a milestone passes, not on load and not every minute', () => {
+    const { container } = render(<Countdown target={targetIn(HOUR + 30_000)} />);
+    expect(getSpoken(container)).toBe('');
+
+    act(() => {
+      vi.advanceTimersByTime(MINUTE);
+    });
+    expect(getSpoken(container)).toBe('Less than an hour remaining');
+
+    // Forty more minutes pass in silence (the text doesn't change)…
+    act(() => {
+      vi.advanceTimersByTime(40 * MINUTE);
+    });
+    expect(getSpoken(container)).toBe('Less than an hour remaining');
+
+    // …until fifteen are left.
+    act(() => {
+      vi.advanceTimersByTime(5 * MINUTE);
+    });
+    expect(getSpoken(container)).toBe('Less than 15 minutes remaining');
+  });
+
+  it('says nothing about a milestone already passed when the page loads', () => {
+    const { container } = render(<Countdown target={targetIn(3 * MINUTE)} />);
+    expect(getSpoken(container)).toBe('');
+  });
+
   it('exposes a single polite live region with a human phrase', () => {
     const { container } = render(
       <Countdown target={targetIn(2 * DAY + 3 * HOUR)} />,

@@ -111,6 +111,8 @@
   .ds-predictive-search__input--md,
   .ds-predictive-search__input--lg {
     font-size: var(--font-size-tight-base);
+    /* A field can't carry an invisible ::after zone, so it is 44px itself */
+    min-height: var(--size-hit-area);
   }
 }
 

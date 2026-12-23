@@ -204,10 +204,22 @@
 }
 
 /* ─── Trigger row (checkbox variant) ──────────────────── */
+.ds-accordion__item {
+  --accordion-checkbox-gap: var(--spacing-2);
+}
+
+/* Touch: room for the checkbox's 44px zone before the trigger starts. At
+   8px the trigger covered part of it, and ticking could open the panel. */
+@media (pointer: coarse) {
+  .ds-accordion__item {
+    --accordion-checkbox-gap: var(--spacing-4);
+  }
+}
+
 .ds-accordion__trigger-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2);
+  gap: var(--accordion-checkbox-gap);
 }
 
 /* The heading (holding the trigger) takes the rest of the row; the
@@ -224,7 +236,7 @@
 .ds-accordion__item:has(> .ds-accordion__trigger-row)
   > .ds-accordion__content
   > .ds-accordion__content-inner {
-  padding-inline-start: calc(var(--size-checkbox-sm) + var(--spacing-2));
+  padding-inline-start: calc(var(--size-checkbox-sm) + var(--accordion-checkbox-gap));
 }
 
 /* ─── Flush variant (legacy — now default behavior) ────── */

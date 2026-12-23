@@ -171,10 +171,16 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   text-underline-offset: var(--spacing-2);
 }
 
-/* Tablets are touch devices at the width where the inline nav appears:
-   extend each link's tap zone to 44px tall without changing the row.
-   Vertical only — links sit 24px apart, so widening would overlap. */
+/* Touch at the width where the inline nav appears (tablets, landscape
+   phones): each link gets a 44px-tall zone, and a short word ("Bags", 30px)
+   a 44px-wide one — links sit 24px apart, so the extra 7px a side is free.
+   A long menu wraps; the row gap opens so one row's zones don't cover the
+   next (they used to overlap by 15px). */
 @media (pointer: coarse) {
+  .ds-header__nav {
+    row-gap: var(--spacing-6);
+  }
+
   .ds-header__nav a {
     position: relative;
   }
@@ -183,9 +189,9 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
     content: '';
     position: absolute;
     top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-    width: 100%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
   }
 }
@@ -238,6 +244,12 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
     transform: translate(-50%, -50%);
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
+  }
+
+  /* 36px buttons 4px apart put neighbouring 44px zones on top of each
+     other (40px each in practice). 8px apart they meet exactly. */
+  .ds-header__actions {
+    gap: calc(var(--size-hit-area) - var(--size-touch-target));
   }
 }
 

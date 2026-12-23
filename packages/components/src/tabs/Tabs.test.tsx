@@ -216,7 +216,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab')).toHaveTextContent('Reviews0');
   });
 
-  it('wraps the trigger label for safe truncation', () => {
+  it('gives every label its own element, so a badge never wraps with it', () => {
     const { container } = renderTabs();
     expect(container.querySelectorAll('.ds-tabs__trigger-label')).toHaveLength(3);
   });
