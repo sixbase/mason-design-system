@@ -1,3 +1,4 @@
+import '@ds/tokens/fonts.css';
 import '@ds/tokens/css';
 import '@ds/motion/css';
 import * as library from '@ds/components';

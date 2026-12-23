@@ -62,3 +62,4 @@ jobs:
           pnpm --filter @ds/workbench preview --port 4321 &
           timeout 60 bash -c 'until curl -sf http://localhost:4321/mason-design-system/frame.html > /dev/null; do sleep 1; done'
           pnpm --filter @ds/workbench audit:mobile --url=http://localhost:4321/mason-design-system
+          pnpm --filter @ds/workbench audit:mobile --url=http://localhost:4321/mason-design-system --text=200 --viewports=390x844

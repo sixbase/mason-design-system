@@ -125,10 +125,11 @@ a.ds-breadcrumb__link:focus-visible {
   }
 }
 
-/* Mobile: hide collapsible middle items, show ellipsis, single-line truncation */
+/* Mobile: hide collapsible middle items, show ellipsis */
 @media (max-width: 767px) {
+  /* Row gap keeps two rows' 44px tap areas apart; one row never shows it */
   .ds-breadcrumb__list {
-    flex-wrap: nowrap;
+    row-gap: var(--spacing-3);
     max-width: 100%;
   }
 
@@ -141,11 +142,10 @@ a.ds-breadcrumb__link:focus-visible {
     display: inline;
   }
 
-  /* The current page takes whatever the ancestors leave (basis 0), so
-     short ancestors keep their full labels — with proportional shrinking
-     every crumb truncated at once ("Ho… › … › Cookw…"). The floor (1/φ² of
-     the row) is what stops a long trail squeezing the current page to 0px:
-     past that point the ancestors give way and truncate instead. */
+  /* The current page takes whatever the ancestors leave (basis 0) and
+     truncates there. When less than 1/φ² of the row is left — a long trail,
+     or a shopper's enlarged text — it moves to a second line instead of
+     squeezing every crumb at once ("H… › … › Phone …"). */
   .ds-breadcrumb__item:last-child {
     flex: 1 1 0;
     min-width: 38.2%;

@@ -14,6 +14,8 @@
       }
     },
     "./css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./fonts/*": "./dist/fonts/*",
     "./json": "./src/tokens.json",
     "./package.json": "./package.json"
   },

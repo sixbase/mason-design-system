@@ -1,3 +1,4 @@
+import '@ds/tokens/fonts.css';
 import '@ds/tokens/css';
 import './shell.css';
 import { StrictMode } from 'react';

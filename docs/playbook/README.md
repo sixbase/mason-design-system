@@ -93,7 +93,7 @@ Repo: `/Users/alvinthong/Code/mason-design-system`. Storefront: `/Users/alvintho
 | Format | Prettier | `^3.2.5` | |
 | Versioning | Changesets | `^2.27.1` | Configured; no release workflow yet |
 | Motion | GSAP via `@ds/motion` | `^3.15.0` | Lazy-loaded, never on the critical path |
-| Font | IBM Plex Sans (+ JetBrains Mono for numerals) | Google Fonts | Neutral, technical warmth, SIL OFL |
+| Font | IBM Plex Sans (+ JetBrains Mono for numerals) | Self-hosted (`@ds/tokens/fonts.css`) | Neutral, technical warmth, SIL OFL |
 
 Visual regression (Chromatic) is **not** wired: there is no workflow, and it screenshots Storybook, which was removed (2026-09-27). See `02`.
 

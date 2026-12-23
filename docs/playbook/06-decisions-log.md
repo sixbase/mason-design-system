@@ -158,6 +158,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Touch targets are measured on emulated phones (`audit:mobile`, in CI); fields and stacked rows are 44px on touch | Active |
 | 12px floor for readable text on phones (ProductCard price was 10px) | Active |
 | Cookie banner: Decline and Accept are the same button; optional categories start off | Active |
+| Fonts are self-hosted from `@ds/tokens/fonts.css`; no request to Google | Active |
 
 ---
 
@@ -2489,3 +2490,11 @@ These stay on `--color-border`:
 **Decision:** both are primary; Manage Preferences stays secondary; optional categories start off in every story. `defaultChecked` remains for regions that allow it.
 **Rationale:** EU/UK regulators expect refusing to be as easy as accepting, and a pre-ticked box is not consent (CJEU, Planet49). This is design guidance, not legal advice.
 **Status:** Active
+
+### Fonts Ship With the Design System
+**Date/Phase:** 2026-12-23
+**Context:** The workbench loaded IBM Plex Sans and JetBrains Mono from Google: a render-blocking stylesheet from a second host, font files from a third, and each visitor's IP address sent to Google. The storefront already served its own.
+**Options considered:** Static files per weight (12 files); variable files; a separate fonts package.
+**Decision:** Variable woff2 files in `packages/tokens/fonts` (SIL OFL, licences beside them), exported as `@ds/tokens/fonts.css`. Latin and latin-ext subsets; the browser fetches latin-ext and italics only when a page uses them. The Latin roman file is preloaded.
+**Rationale:** One 46KB file covers every upright weight. Kept out of `tokens.css` so a consumer that serves its own fonts does not load them twice.
+**Status:** active

@@ -13,6 +13,7 @@
  *              areas covered by a neighbour don't)
  *   zoom       a text field under 16px — iOS Safari zooms the page on focus
  *   tiny       readable text under 12px
+ *   cut        words sliced off by their box, or spilling out of a control
  *   error      a console error or a crashed story
  *   axe        an accessibility violation (light and dark, with --axe)
  *
@@ -20,6 +21,7 @@
  *
  * Options: --url=<origin> --only=button,modal --json=<file> --axe
  *          --viewports=320x568,390x844,844x390 --rtl
+ *          --text=200 enlarges text to 200%, as low-vision shoppers do
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,6 +117,34 @@ function measure() {
       out.push({ rule: 'tap', story: story(el), what: describe(el), value: `${w}×${h}`, min: Math.min(w, h) });
   }
 
+  const BOX = 'button, [role=button], [role=tab], [role=radio], a[class], input, .ds-badge, .ds-tag';
+  const cut = (node, el) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const lines = [...range.getClientRects()].filter((r) => r.width > 1);
+    if (!lines.length) return null;
+    const t = { l: Math.min(...lines.map((r) => r.left)), r: Math.max(...lines.map((r) => r.right)) };
+    // Letters fill about the middle 70% of a line box; the rest is leading
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    const mid = (r) => (r.top + r.bottom) / 2;
+    t.t = Math.min(...lines.map((r) => mid(r) - size * 0.36));
+    t.b = Math.max(...lines.map((r) => mid(r) + size * 0.36));
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.display === 'inline' || cs.display === 'contents') continue;
+      if (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none') return null;
+      const b = a.getBoundingClientRect();
+      if (b.width <= 1 || b.height <= 1) return null; // screen-reader-only
+      const box = a.matches(BOX);
+      const over = { x: Math.max(b.left - t.l, t.r - b.right), y: Math.max(b.top - t.t, t.b - b.bottom) };
+      const clipX = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+      const clipY = cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+      if ((box || clipX) && over.x > 1.5) return `${Math.round(over.x)}px past the side of ${a.className || a.tagName}`;
+      if ((box || clipY) && over.y > 1.5) return `${Math.round(over.y)}px past the top/bottom of ${a.className || a.tagName}`;
+      if (cs.position === 'fixed' || /auto|scroll/.test(cs.overflowX + cs.overflowY)) return null;
+    }
+    return null;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const seen = new Set();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -124,6 +154,9 @@ function measure() {
     const cs = getComputedStyle(el);
     if (cs.clipPath !== 'none' || el.closest('[aria-hidden=true]')) continue;
     if (parseFloat(cs.fontSize) < 11.9) out.push({ rule: 'tiny', story: story(el), what: describe(el), value: cs.fontSize });
+    // Off-screen carousel slides are cut on purpose
+    const c = el.closest('[class*="carousel"], .ds-announcement-bar') ? null : cut(n, el);
+    if (c) out.push({ rule: 'cut', story: story(el), what: describe(el), value: c });
     if (cs.textOverflow === 'ellipsis' && cs.overflow !== 'visible' && el.scrollWidth > el.clientWidth + 1)
       out.push({ rule: 'clip', story: story(el), what: describe(el), value: `${el.scrollWidth - el.clientWidth}px hidden` });
   }
@@ -151,6 +184,7 @@ async function visit(context, view, theme, [width, height]) {
     await page.goto(`${URL_BASE}/frame.html#/${view.kind}/${view.id}?story=${view.story}&theme=${theme}&motion=0&rtl=${args.rtl ? 1 : 0}`);
     await page.waitForFunction(() => document.querySelector('.wb-frame') && !document.querySelector('[data-wb-loading]'), null, { timeout: 30000 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    if (args.text) await page.addStyleTag({ content: `:root { font-size: ${args.text}% }` });
     await page.waitForTimeout(150);
     if (theme === 'light') add(await page.evaluate(measure));
     if (axeSource) {
@@ -187,7 +221,7 @@ for (const vp of VIEWPORTS) {
 }
 await browser.close();
 
-const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'error', 'axe'];
+const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'cut', 'error', 'axe'];
 const count = (r) => findings.filter((f) => f.rule === r).length;
 console.log(`${views.length} views × ${VIEWPORTS.length} phones: ${[...FAIL, 'clip'].map((r) => `${r} ${count(r)}`).join(' · ')}`);
 if (args.json) fs.writeFileSync(String(args.json), JSON.stringify(findings, null, 1));

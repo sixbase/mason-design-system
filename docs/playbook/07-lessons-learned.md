@@ -736,3 +736,9 @@ The published workbench lost Container, Icon and LayoutGrid styles (store pages 
 
 ### Base styles that others override belong in `:where()` {#where-base}
 `.ds-icon { display; color }` had the same weight as `.ds-header__theme-icon--moon { display: none }`, so load order picked the winner: load Icon last and the header shows sun and moon together. A class meant to be restyled by its users gets zero weight.
+
+### Don't animate behind a dialog {#animate-behind-dialog}
+On a 6× slowed phone a filter tap took a median 204ms (n = 24). Memoizing the filter rows, the obvious fix, gained about 7%. The cost was the product grid being measured and FLIP-animated behind the full-width filter drawer. `createFlip` now does nothing while its container is `aria-hidden` or `inert`: median 124ms, slowest 176ms. Compare builds in alternation; a single run varies by 50% or more.
+
+### Check at double text size {#text-200}
+`pnpm audit:mobile --text=200` sets the root font size to 200% and fails on words cut by their box (`cut`). Type is in rem and boxes are in px, so this is where fixed heights break. Look at screenshots too: the squeezed breadcrumb ("H… › … › Phone …") was an ellipsis, not a cut, so the rule passed it.
