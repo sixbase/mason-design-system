@@ -16,8 +16,8 @@
   --segmented-control-direction: -1;
 }
 
-/* Dark mode: background-surface = background-subtle (#1F1C18), so the pill
-   and the track were the same colour and black shadows don't show on a dark
+/* Dark mode: background-surface is barely lighter than background-subtle, so
+   the pill and the track look the same colour and shadows don't show on a dark
    page — the selection was invisible. Raise the pill to the secondary fill
    instead (stone.800; foreground on it ≥ 12:1). Same pattern as Skeleton. */
 :is(.dark, [data-theme="dark"]) .ds-segmented-control {
@@ -125,7 +125,7 @@
   transition: color var(--transition-fast);
 
   /* Optical centering */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -173,7 +173,7 @@
 }
 
 /* ─── Optical centering fallback ───────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-segmented-control__item {
     transform: translateY(0.05em);
   }

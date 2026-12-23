@@ -202,7 +202,7 @@
     background-color var(--transition-fast),
     transform var(--transition-fast);
 
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -301,7 +301,7 @@
 }
 
 /* ─── Optical centering fallback ───────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-drawer__close {
     transform: translateY(0.05em);
   }

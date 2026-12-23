@@ -93,8 +93,6 @@
   text-align: start;
   white-space: nowrap;
   border-bottom: var(--border-width-sm) solid var(--table-border-color);
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
 }
 
 .ds-table__head--sorted {
@@ -125,8 +123,6 @@
   white-space: nowrap;
   cursor: pointer;
   border-radius: var(--radius-sm);
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
 }
 
 .ds-table__sort-button:focus-visible {
@@ -177,8 +173,6 @@
 /* ─── Cell ────────────────────────────────────────────────── */
 
 .ds-table__cell {
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
   vertical-align: top;
 }
 
@@ -323,12 +317,9 @@
 
 /* ─── text-box-trim Fallback ──────────────────────────────── */
 
-@supports not (text-box-trim: both) {
-  .ds-table__head,
-  .ds-table__cell {
-    transform: translateY(0.05em);
-  }
-}
+/* ─── Optical centering ──────────────────────────────────── */
+/* None here on purpose: trimming cells takes ~10px off every row, and rows
+   need that air to scan. */
 
 /* ─── Reduced Motion ──────────────────────────────────────── */
 

@@ -742,3 +742,6 @@ On a 6× slowed phone a filter tap took a median 204ms (n = 24). Memoizing the f
 
 ### Check at double text size {#text-200}
 `pnpm audit:mobile --text=200` sets the root font size to 200% and fails on words cut by their box (`cut`). Type is in rem and boxes are in px, so this is where fixed heights break. Look at screenshots too: the squeezed breadcrumb ("H… › … › Phone …") was an ellipsis, not a cut, so the rule passed it.
+
+### Fixing a dead rule switches it on {#dead-rule}
+Correcting `text-box-trim` made a rule run for the first time in 26 files. Lint, 1,435 tests and types all passed while every input cut the tails off its letters ("maya" read "mava"). Only before/after screenshots showed it. When a fix activates something that never ran, compare every view, not just the one being fixed.

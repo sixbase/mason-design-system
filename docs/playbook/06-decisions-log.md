@@ -2498,3 +2498,26 @@ These stay on `--color-border`:
 **Decision:** Variable woff2 files in `packages/tokens/fonts` (SIL OFL, licences beside them), exported as `@ds/tokens/fonts.css`. Latin and latin-ext subsets; the browser fetches latin-ext and italics only when a page uses them. The Latin roman file is preloaded.
 **Rationale:** One 46KB file covers every upright weight. Kept out of `tokens.css` so a consumer that serves its own fonts does not load them twice.
 **Status:** active
+
+### Look and Feel Pass
+**Date/Phase:** 2026-12-23
+**Context:** Every component reviewed at phone and desktop width in both themes. The base was consistent; the weak spots were specific.
+**Decision:**
+- **Dark surfaces step up.** page stone-950 → panels, cards and dialogs (`background-surface`) stone-875 → menus, popovers and toasts (`background-raised`, edge `border-raised`) stone-850. In dark, elevations also draw a hairline of light along the top edge, because a shadow cannot show on a near-black page.
+- **Shadows are warm and layered**: stone-950 instead of black, a tight contact shadow plus a wide soft one. `elevation-sticky` drops to `shadow-md`.
+- **Status colours whisper.** Badges get a pale `*-border` instead of the full-strength colour. Toast matches Alert: neutral card, coloured icon chip.
+- **Loading is not disabled.** A loading button keeps its full colour.
+- **Words with a number in them use the body face** (review counts, "Page 5 of 20"). The monospace numeric face stays for prices and quantities.
+- **Press goes down fast (100ms) and settles back slowly (262ms).**
+- **ProductCard:** name in medium weight; a photo that fails to load becomes the no-photo tile, keeping its description.
+- **Tabs** fade out at a scrollable edge. Text selection and native controls take brand colours.
+**Rationale:** calmer surfaces leave the product as the loudest thing on the page. Measured: control edges stay ≥3.08:1, brick text ≥4.64:1 on the lightest dark surface.
+**Status:** active. Alvin has not reviewed these visually yet; each is one token or one rule to reverse.
+
+### Optical Centering Uses `trim-both`, Except on Inputs and Tables
+**Date/Phase:** 2026-12-23
+**Context:** `text-box-trim: both` is invalid, so browsers ignored it and ran the fallback, which moved whole controls down 0.6–0.7px and blurred their edges.
+**Options considered:** delete it all; fix it everywhere; fix it where it helps.
+**Decision:** `trim-both` in the declaration and in the `@supports not` test, so modern browsers get no nudge. Not used on native inputs (it clips the tails off y, p and g) or table cells (rows lose about 10px). `check-css` rejects the invalid value, and any trim on an input.
+**Rationale:** edges now land on whole pixels (Button, Badge and Input checked pixel by pixel). It has no effect on flex containers, so badge height did not change.
+**Status:** active. CLAUDE.md still says `both` and lists inputs and table cells; its owner should update that line.

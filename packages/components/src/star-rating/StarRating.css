@@ -65,8 +65,9 @@
   }
 }
 
+/* Body face: these are words with a number in them, and in the numeric
+   (monospace) face "(128 reviews)" read as code. */
 .ds-star-rating__count {
-  font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
   color: var(--color-foreground-secondary);
 }

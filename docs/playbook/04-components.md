@@ -286,11 +286,10 @@ Any CSS in a composed component that targets a primitive's internal class:
 
 Fixed-height controls (buttons, badges, tags, inputs, select triggers, tabs) look slightly high because browsers centre the em box, not the visible letters.
 
-**What the code does today:** about 24 component CSS files declare `text-box-trim: both; text-box-edge: cap alphabetic;` plus an `@supports not (text-box-trim: both) { … translateY(0.05em) … }` block. `both` is **not a valid value** (the valid form is `text-box: trim-both cap alphabetic`), so no browser applies the trim, the `@supports not` test is always true, and the only thing that runs everywhere is the 0.05em downward nudge. Measured: text is already within 0.4px of centre (0.9px on the small Input). Valid trim would also need a label span on flex roots (Button, Badge) and would shrink table rows.
+**What the code does:** `text-box-trim: trim-both; text-box-edge: cap alphabetic;` plus an `@supports not (text-box-trim: trim-both)` fallback of `translateY(0.05em)`. Never on native inputs (clips descenders) or table cells (rows lose height). It has no effect on a flex container; put it on the element that owns the text line.
 
-**Status:** open — the owner decides badge height, then one pass switches every file to valid syntax and re-baselines visuals. Tracked in `12-audit-2026-09-25.md` → "Open after five rounds" item 1; full analysis in `07-lessons-learned.md#text-box-trim-invalid`.
+**Status:** active since 2026-12-23. See `06-decisions-log.md`; `check-css` guards it.
 
-**Until then:** don't treat the property as working. A new fixed-height component copies Button's existing block unchanged, so the fix pass can find every instance with `grep -rl text-box-trim packages/components/src`. Never apply any of it to flowing text (Accordion, Card body, Typography, Modal, Breadcrumb).
 
 ---
 

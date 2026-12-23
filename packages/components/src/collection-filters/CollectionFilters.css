@@ -61,7 +61,7 @@
   transition: background-color var(--transition-fast),
     border-color var(--transition-fast);
 
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -265,7 +265,7 @@
 }
 
 /* ─── Optical centering fallback ──────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-collection-filters__pill {
     transform: translateY(0.05em);
   }

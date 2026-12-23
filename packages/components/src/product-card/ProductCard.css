@@ -89,6 +89,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--color-foreground);
+  /* Name leads, price supports: at the same weight they read as one block */
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 

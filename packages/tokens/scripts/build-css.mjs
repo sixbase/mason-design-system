@@ -181,6 +181,13 @@ const css = lines(
   `  color-scheme: dark;`,
   semanticBlock('dark'),
   compositeBlock('dark'),
+  // A shadow can't show on a near-black page: floating layers are lifted by
+  // a lighter surface plus this hairline of light along the top edge.
+  // Re-emitted here because :root resolved its var()s with light values.
+  ...['card', 'dropdown', 'modal', 'toast'].map((k) => {
+    const ref = tokens.semantic.elevation[k].$value;
+    return `  --elevation-${k}: inset 0 var(--border-width-sm) 0 0 var(--color-border-subtle), ${ref};`;
+  }),
   `}`,
 );
 
@@ -210,6 +217,11 @@ const moreContrast = {
     `--color-border-subtle: var(--color-border-control);`,
     `--color-border: var(--color-border-control);`,
     `--color-border-strong: var(--color-stone-500);`,
+    `--color-border-raised: var(--color-border-control);`,
+    `--color-success-border: var(--color-success);`,
+    `--color-warning-border: var(--color-warning);`,
+    `--color-destructive-border: var(--color-destructive);`,
+    `--color-info-border: var(--color-info);`,
     `--color-foreground-subtle: var(--color-stone-600);`,
     `--color-foreground-muted: var(--color-stone-500);`,
   ],
@@ -217,6 +229,11 @@ const moreContrast = {
     `--color-border-subtle: var(--color-border-control);`,
     `--color-border: var(--color-border-control);`,
     `--color-border-strong: var(--color-stone-500);`,
+    `--color-border-raised: var(--color-border-control);`,
+    `--color-success-border: var(--color-success);`,
+    `--color-warning-border: var(--color-warning);`,
+    `--color-destructive-border: var(--color-destructive);`,
+    `--color-info-border: var(--color-info);`,
     `--color-foreground-subtle: var(--color-stone-300);`,
     `--color-foreground-muted: var(--color-stone-400);`,
   ],
@@ -289,6 +306,17 @@ const globals = lines(
   `   touch-action (Slider, Toast, gallery) always wins. */`,
   `:where(a, button, input, select, textarea, label, summary, [role='button']) {`,
   `  touch-action: manipulation;`,
+  `}`,
+  ``,
+  `/* ─── Brand the browser's own colours ───────────────── */`,
+  `/* Selected text and native controls were the browser's default blue —`,
+  `   the only blue on the page. */`,
+  `::selection {`,
+  `  background-color: var(--color-border-strong);`,
+  `  color: var(--color-foreground);`,
+  `}`,
+  `html {`,
+  `  accent-color: var(--color-primary);`,
   `}`,
   ``,
   `/* ─── Form element font inheritance ────────────────── */`,

@@ -74,6 +74,9 @@
   --toast-padding-x: var(--spacing-4);
   --toast-padding-y: var(--spacing-3);
   --toast-gap: var(--spacing-3);
+  --toast-chip-size: var(--spacing-8);
+  /* First text line, for centring the chip and buttons on it */
+  --toast-line-box: calc(var(--font-size-sm) * var(--line-height-normal));
   --toast-swipe-x: 0px;
   --toast-swipe-y: 0px;
 
@@ -87,7 +90,9 @@
   max-width: calc(100vw - var(--spacing-8));
   padding: var(--toast-padding-y) var(--toast-padding-x);
   border-radius: var(--toast-radius);
-  border: var(--border-width-sm) solid transparent;
+  border: var(--border-width-sm) solid var(--color-border-raised);
+  background-color: var(--color-background-raised);
+  color: var(--color-foreground);
   box-shadow: var(--toast-shadow);
   font-family: var(--font-family-body);
   pointer-events: auto;
@@ -203,67 +208,36 @@
   transform: translate(var(--toast-swipe-x, 0px), var(--toast-swipe-y, 0px));
 }
 
-/* ─── Variant: default (info) ─────────────────────────────── */
-/*
- * Light: slate.700 on slate.50 → 8.59:1 ✅ AAA
- * Dark: slate.300 on 12% slate.400/stone.900 → est. 7.0+:1 ✅ AAA
- */
+/* ─── Variants ─────────────────────────────────────────────── */
+/* Same rule as Alert: only the icon chip carries the semantic colour, the
+   card stays neutral. Tinted cards with full-strength outlines shouted
+   "error" and "saved" equally loud, and clashed with Alert beside them. */
+
 .ds-toast--default {
-  background-color: var(--color-info-subtle);
-  color: var(--color-info-foreground);
-  border-color: var(--color-info);
+  --toast-chip-bg: var(--color-info-subtle);
+  --toast-icon: var(--color-info);
 }
 
-.ds-toast--default .ds-toast__icon {
-  color: var(--color-info);
-}
-
-/* ─── Variant: success ────────────────────────────────────── */
-/*
- * Light: sage.700 on sage.50 → 7.72:1 ✅ AAA
- * Dark: sage.400 on 12% sage.500/stone.900 → 7.01:1 ✅ AAA
- */
 .ds-toast--success {
-  background-color: var(--color-success-subtle);
-  color: var(--color-success-foreground);
-  border-color: var(--color-success);
+  --toast-chip-bg: var(--color-success-subtle);
+  --toast-icon: var(--color-success);
 }
 
-.ds-toast--success .ds-toast__icon {
-  color: var(--color-success);
-}
-
-/* ─── Variant: error ──────────────────────────────────────── */
-/*
- * Light: brick.600 on brick.50 → 6.08:1 ✅ AA
- * Dark: brick.400 on its 12% tint over stone.900 → 4.57:1 ✅ AA — the
- *   dark destructive token passes on its own since 2026-09-25, so the old
- *   .dark override to destructive-hover is gone.
- */
 .ds-toast--error {
-  background-color: var(--color-destructive-subtle);
-  color: var(--color-destructive);
-  border-color: var(--color-destructive);
+  --toast-chip-bg: var(--color-destructive-subtle);
+  --toast-icon: var(--color-destructive);
 }
 
-.ds-toast--error .ds-toast__icon {
-  color: var(--color-destructive);
-}
-
-
-/* ─── Variant: warning ────────────────────────────────────── */
-/*
- * Light: amber.700 on amber.50 → 6.44:1 ✅ AA
- * Dark: amber.400 on 12% amber.500/stone.900 → 7.36:1 ✅ AAA
- */
 .ds-toast--warning {
-  background-color: var(--color-warning-subtle);
-  color: var(--color-warning-foreground);
-  border-color: var(--color-warning);
+  --toast-chip-bg: var(--color-warning-subtle);
+  --toast-icon: var(--color-warning);
 }
 
-.ds-toast--warning .ds-toast__icon {
-  color: var(--color-warning);
+/* Dark: the subtle tokens are mixed for the page, so on this lifted card the
+   chip was darker than its surroundings and all but vanished. Mix it from
+   the card's own colour instead. */
+:is(.dark, [data-theme="dark"]) .ds-toast {
+  --toast-chip-bg: color-mix(in srgb, var(--toast-icon) 20%, var(--color-background-raised));
 }
 
 /* ─── Toast parts ─────────────────────────────────────────── */
@@ -272,10 +246,14 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  /* Optical nudge: the glyph box centres ~0.05em above the letters' visual
-     middle, so the icon drops by the system's standard optical offset
-     (the same 0.05em the text-box-trim fallbacks use). Was a raw 1px. */
-  margin-top: 0.05em;
+  justify-content: center;
+  width: var(--toast-chip-size);
+  height: var(--toast-chip-size);
+  border-radius: var(--radius-full);
+  background-color: var(--toast-chip-bg);
+  color: var(--toast-icon);
+  /* Centred on the first text line without making a one-line toast taller */
+  margin-block: calc((var(--toast-line-box) - var(--toast-chip-size)) / 2);
 }
 
 .ds-toast__content {
@@ -297,6 +275,11 @@
   margin: 0;
 }
 
+/* Under a title the description steps back; alone, it is the message */
+.ds-toast__title + .ds-toast__description {
+  color: var(--color-foreground-secondary);
+}
+
 .ds-toast__actions {
   display: flex;
   align-items: center;
@@ -307,7 +290,6 @@
      one-line toast had its text riding high beside a centered X. The
      negative margin is (sm line box − button height) / 2, so the 34px
      buttons overhang the padding instead of growing the toast. */
-  --toast-line-box: calc(var(--font-size-sm) * var(--line-height-normal));
   margin-block: calc((var(--toast-line-box) - var(--size-control-sm)) / 2);
 }
 

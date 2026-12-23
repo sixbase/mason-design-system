@@ -21,7 +21,7 @@
    * flex centering aligns the visible ink, not the em box.
    * Supported: Chrome 133+, Safari 18.2+. Degrades gracefully.
    */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -54,24 +54,24 @@
 /*
  * Light: sage.700 on sage.50 → 7.72:1 ✅ AAA
  * Dark: sage.400 on 12% sage.500/stone.900 → 7.01:1 ✅ AAA
- * Border: sage.600 vs sage.50 → 5.25:1 ✅ (1.4.11)
+ * Border: decorative tint; the label and fill carry the meaning.
  */
 .ds-badge--success {
   background-color: var(--color-success-subtle);
   color: var(--color-success-foreground);
-  border-color: var(--color-success);
+  border-color: var(--color-success-border);
 }
 
 /* ─── Variant: warning ───────────────────────────────────── */
 /*
  * Light: amber.700 on amber.50 → 6.44:1 ✅ AA
  * Dark: amber.400 on 12% amber.500/stone.900 → 7.36:1 ✅ AAA
- * Border: amber.600 vs amber.50 → 4.28:1 ✅ (1.4.11)
+ * Border: decorative tint; the label and fill carry the meaning.
  */
 .ds-badge--warning {
   background-color: var(--color-warning-subtle);
   color: var(--color-warning-foreground);
-  border-color: var(--color-warning);
+  border-color: var(--color-warning-border);
 }
 
 /* ─── Variant: destructive ───────────────────────────────── */
@@ -80,12 +80,12 @@
  * Dark: brick.400 on its 12% tint over stone.900 → 4.57:1 ✅ AA —
  *   token-level since 2026-09-25; the old .dark lift to destructive-hover
  *   is no longer needed.
- * Border: brick.600 vs brick.50 → 6.08:1 ✅ (1.4.11)
+ * Border: decorative tint; the label and fill carry the meaning.
  */
 .ds-badge--destructive {
   background-color: var(--color-destructive-subtle);
   color: var(--color-destructive);
-  border-color: var(--color-destructive);
+  border-color: var(--color-destructive-border);
 }
 
 /* ─── Variant: outline ───────────────────────────────────── */
@@ -145,7 +145,7 @@
 }
 
 /* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-badge {
     transform: translateY(0.05em);
   }

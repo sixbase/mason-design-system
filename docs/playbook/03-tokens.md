@@ -155,9 +155,10 @@ Both sides of the contrast pair are defined together — illegible text is impos
 
 **Complete semantic color set** (defined per mode in `tokens.json` under `semantic.color.light` / `semantic.color.dark` — 34 tokens each. The build fails if the two modes list different names, or if a `color-mix()` names a `--color-*` token that doesn't exist — always add both):
 ```
---color-background           --color-background-subtle      --color-background-surface
+--color-background           --color-background-subtle      --color-background-surface     --color-background-raised
 --color-foreground           --color-foreground-secondary   --color-foreground-subtle    --color-foreground-muted
 --color-border-subtle        --color-border                 --color-border-strong        --color-border-control
+--color-border-raised        --color-{success,warning,destructive,info}-border
 --color-primary              --color-primary-hover          --color-primary-active       --color-primary-foreground
 --color-secondary            --color-secondary-hover        --color-secondary-active     --color-secondary-foreground
 --color-destructive          --color-destructive-hover      --color-destructive-active   --color-destructive-foreground   --color-destructive-subtle
@@ -186,6 +187,7 @@ Dark mode (on stone.950): foreground stone.50 (17.99:1) · secondary stone.300 (
 | `--color-border-subtle` (2026-09-27) | stone.950 at 5.57% (φ⁻⁶), translucent — 1.12:1 on bg, subtle and surface alike | stone.50 at 5.57% — 1.13:1 on bg, 1.16 on surface | Dividers — rules *between* content: the Divider component, list rows, header/footer and section rules, table rows, menu separators, the tabs baseline. Translucent so one line keeps the same weight on every background. Decorative only |
 | `--color-border` | stone.200 (1.3:1) | stone.800 | Decorative edges of boxes — cards, popovers, menu and select panels, modals, drawers, pills, swatches — tracks, and scroll edges (a pinned footer that content scrolls beneath). Rules between content use `--color-border-subtle`. **Never the only boundary of a form control** |
 | `--color-border-strong` | stone.300 (1.7:1) | stone.700 | Emphasis dividers, hover borders |
+| `--color-border-raised` | stone.200 | stone.700 | Edge of menus, popovers, toasts |
 | `--color-border-control` (2026-09-25) | 38.2% stone.400 + 61.8% stone.500 = `#918A80` (3.24:1 on bg, 3.00 on subtle, 3.41 on surface) | 61.8% stone.500 + 38.2% stone.600 (≥3.4:1) | The resting boundary of Input, Textarea, Select, Checkbox, Radio, Switch-off track — anything a user must find to operate |
 
 ### Tier 3: Component Tokens
@@ -226,7 +228,6 @@ Still open — the owner's decisions are tracked in `12-audit-2026-09-25.md` →
 | No ambient durations above 686ms | Skeleton `1.5s`, StockIndicator `2s`, Spinner `calc(slowest * 2)` | `--transition-duration-ambient: 1110ms` (686 × φ), `ambient-slow: 1796ms` |
 | No optical nudge token | `translateY(0.05em)` text-box-trim fallback repeated ~29× | `--optical-nudge-y: 0.05em` |
 | No compact measures | Popover 42, Tooltip 36, Tabs 22 characters (each `calc(n * var(--measure-character))`) | `--measure-compact`: 40 characters (65/φ), `--measure-label`: 25 (65/φ²) |
-| Dark mode has no elevation | Dark `background-surface` = `background-subtle` (#1F1C18), black shadows invisible on #131010 | Dark surface ramp (surface one step lighter than subtle) — design decision |
 | `-foreground` means two things | "text on the solid fill" for destructive, "text on the tint" for success/warning/info | Rename in a major version: `*-on-solid` / `*-text` |
 
 **Rule:** When you find a new gap, add it here AND add a decisions log entry. Don't silently use a primitive — document why the semantic layer doesn't cover it.
@@ -467,13 +468,15 @@ Fibonacci sequence: `none` (0) → `xs` (1px) → `sm` (2px) → `md` (5px) → 
 
 Fibonacci blur progression with warm alpha values:
 
-| Token | Y-offset | Blur | Fibonacci Steps |
-|-------|----------|------|----------------|
-| `--shadow-sm` | 1px | 2px | Fib(1), Fib(3) |
-| `--shadow-md` | 2px | 5px | Fib(3), Fib(5) |
-| `--shadow-lg` | 5px | 13px | Fib(5), Fib(7) |
-| `--shadow-xl` | 8px | 21px | Fib(6), Fib(8) |
-| `--shadow-2xl` | 13px | 34px | Fib(7), Fib(9) |
+| Token | Contact layer | Soft layers (offset / blur) |
+|---|---|---|
+| `--shadow-sm` | 1 / 2px | none |
+| `--shadow-md` | 1 / 2px | 3 / 8px |
+| `--shadow-lg` | 1 / 2px | 3 / 8px, 8 / 21px |
+| `--shadow-xl` | 2 / 5px | 8 / 21px, 21 / 55px |
+| `--shadow-2xl` | 2 / 5px | 8 / 21px, 13 / 34px |
+
+Tinted with stone-950, not black: black reads grey and dirty on the warm page.
 
 Warm shadows use lower alpha (`rgb(0 0 0 / 0.05–0.18)`) than typical cold-grey systems to match the palette.
 
@@ -590,7 +593,7 @@ the surface *is*; the shadow scale decides how it looks. Emitted as **references
 |-------|---------|----------|
 | `--elevation-card` | `var(--shadow-md)` | Resting cards, tiles |
 | `--elevation-dropdown` | `var(--shadow-lg)` | Select menus, popovers, tooltips |
-| `--elevation-sticky` | `var(--shadow-lg)` | Sticky headers/bars once scrolled |
+| `--elevation-sticky` | `var(--shadow-md)` | Sticky headers/bars once scrolled |
 | `--elevation-modal` | `var(--shadow-xl)` | Modal dialogs |
 | `--elevation-toast` | `var(--shadow-2xl)` | Toasts, drawers — topmost transient surfaces |
 

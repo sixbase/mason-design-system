@@ -5,12 +5,15 @@
   --button-font-weight: var(--font-weight-medium);
   --button-font-family: var(--font-family-body);
   --button-press-scale: var(--scale-press);
+  /* Down fast, back up slowly: the press answers the finger at once and the
+     release settles instead of snapping. */
+  --button-press-timing: var(--transition-duration-slow) var(--transition-easing-emphasized);
   --button-transition: color var(--transition-fast),
     background-color var(--transition-fast),
     border-color var(--transition-fast),
     box-shadow var(--transition-fast),
     opacity var(--transition-fast),
-    transform var(--transition-fast);
+    transform var(--button-press-timing);
 
   /* Base styles */
   display: inline-flex;
@@ -35,7 +38,7 @@
    * flex centering aligns the visible ink, not the em box.
    * Supported: Chrome 133+, Safari 18.2+. Degrades gracefully.
    */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -50,6 +53,10 @@
 }
 .ds-button--primary:focus-visible {
   box-shadow: var(--shadow-sm), var(--focus-ring);
+}
+
+.ds-button:active {
+  --button-press-timing: var(--transition-fast);
 }
 
 /* ─── Size variants ─────────────────────────────────────── */
@@ -183,8 +190,11 @@
 
 /* ─── Loading state ─────────────────────────────────────── */
 /* Doubled class: outranks the aria-disabled not-allowed cursor above. */
+/* Full strength, not the disabled fade: "Saving…" is the button working,
+   and faded it read as switched off. */
 .ds-button.ds-button--loading {
   cursor: wait;
+  opacity: var(--opacity-full);
 }
 
 .ds-button__spinner {
@@ -253,7 +263,7 @@
 }
 
 /* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-button {
     transform: translateY(0.05em);
   }
@@ -277,7 +287,7 @@
   /* Keep the fallback nudge while pressed — `transform: none`
      above would drop it and the whole button would jump 0.05em
      on every press. Condition mirrors the fallback block above. */
-  @supports not (text-box-trim: both) {
+  @supports not (text-box-trim: trim-both) {
     .ds-button:active:not(:disabled):not([aria-disabled='true']) {
       transform: translateY(0.05em);
     }

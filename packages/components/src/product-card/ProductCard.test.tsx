@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { describe, expect, it, vi } from 'vitest';
 import { ProductCard } from './ProductCard';
@@ -14,6 +14,19 @@ describe('ProductCard', () => {
   it('formats price in dollars', () => {
     render(<ProductCard name="Watch" price={28500} image="/watch.jpg" />);
     expect(screen.getByText('$285.00')).toBeInTheDocument();
+  });
+
+  it('swaps a photo that fails to load for the no-photo tile, and tries again on a new photo', async () => {
+    const { container, rerender } = render(
+      <ProductCard name="Tote" price={4800} image="/gone.jpg" imageAlt="Canvas tote on a hook" hoverImage="/b.jpg" />,
+    );
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    // The photo's own description still reaches a screen reader
+    expect(screen.getByRole('img', { name: 'Canvas tote on a hook' })).toHaveClass('ds-product-card__placeholder');
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(<ProductCard name="Tote" price={4800} image="/new.jpg" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/new.jpg');
   });
 
   // A card is usually wrapped in a link. With alt = name, the link was

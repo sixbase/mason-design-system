@@ -1,6 +1,6 @@
 /* ─── Menu content ───────────────────────────────────────── */
 .ds-dropdown-menu {
-  --dropdown-menu-bg: var(--color-background-surface);
+  --dropdown-menu-bg: var(--color-background-raised);
   --dropdown-menu-radius: var(--radius-lg);
   --dropdown-menu-item-radius: var(--radius-md);
 
@@ -8,7 +8,7 @@
   font-family: var(--font-family-body);
 
   background-color: var(--dropdown-menu-bg);
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid var(--color-border-raised);
   border-radius: var(--dropdown-menu-radius);
   box-shadow: var(--elevation-dropdown);
   padding: var(--spacing-1);

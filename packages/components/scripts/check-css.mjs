@@ -22,6 +22,9 @@
  *      shown when the pointer isn't there — gating it would hide it on
  *      touch) and rules inside reduced-motion / forced-colors blocks.
  *
+ *   7. text-box-trim: `both` (invalid, silently ignored; the value is
+ *      `trim-both`), and any trim on a native input (it clips descenders).
+ *
  * ALLOWED without a token (keep this list short — every entry is a rule):
  *   - 0 in any unit; percentages; fr; deg/turn (geometry, not design values)
  *   - viewport units (100vh, 50dvh…): proportions of the screen, like %
@@ -209,6 +212,13 @@ for (const { rel, decls, atRules } of parsed) {
     // 3. raw values
     const raw = rawValues(d, rel);
     if (raw.length) report(rel, d.line, `raw value in "${d.prop}: ${d.value}" → ${[...new Set(raw)].join(', ')} (use a token)`);
+    // 7. text-box-trim
+    if (d.prop === 'text-box-trim') {
+      if (d.value.trim() === 'both') report(rel, d.line, `"text-box-trim: both" is not valid CSS and is ignored — write trim-both`);
+      if (/(input|quantity-selector__value|search__input|textarea)[^\s]*$/.test(d.context[d.context.length - 1] ?? '')) {
+        report(rel, d.line, `text-box-trim on a native input cuts the tails off y, p and g — remove it`);
+      }
+    }
     // 4. !important
     if (/!important/.test(d.value) && !inReducedMotion(d.context)) {
       report(rel, d.line, `!important in "${d.prop}" — only the prefers-reduced-motion reset may use it`);

@@ -62,9 +62,6 @@
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 
-  /* Optical centering */
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
 }
 
 /* Hide Safari's native search clear button */
@@ -188,8 +185,8 @@
   left: 0;
   right: 0;
   margin-top: var(--spacing-1);
-  background-color: var(--color-background-surface);
-  border: var(--border-width-sm) solid var(--color-border);
+  background-color: var(--color-background-raised);
+  border: var(--border-width-sm) solid var(--color-border-raised);
   border-radius: var(--search-dropdown-radius);
   box-shadow: var(--search-dropdown-shadow);
   z-index: var(--z-index-overlay);
@@ -437,9 +434,6 @@
   border: 0;
 }
 
-/* ─── Optical centering fallback ──────────────────────────── */
-@supports not (text-box-trim: both) {
-  .ds-predictive-search__input {
-    transform: translateY(0.05em);
-  }
-}
+/* ─── Optical centering ──────────────────────────────────── */
+/* None here on purpose: text-box-trim shrinks a native input's inner box to
+   cap height and the browser clips to it, cutting the tails off "y" and "p". */
