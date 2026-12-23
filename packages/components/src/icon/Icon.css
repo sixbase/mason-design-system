@@ -1,10 +1,14 @@
+/* Base rules sit in :where() — zero weight. As a plain class they tied with
+   every one-class rule that styles an icon (Header's hidden moon, the
+   Accordion chevron's colour), and whichever stylesheet loaded last won. */
+
 /* ─── Component tokens ─────────────────────────────── */
-.ds-icon {
+:where(.ds-icon) {
   --icon-size: var(--size-icon-md);
 }
 
 /* ─── Base styles ──────────────────────────────────── */
-.ds-icon {
+:where(.ds-icon) {
   display: inline-block;
   width: var(--icon-size);
   height: var(--icon-size);

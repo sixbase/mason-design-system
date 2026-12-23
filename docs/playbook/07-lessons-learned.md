@@ -733,3 +733,6 @@ It raised every minimum version, moved Radix up several minors and pulled React 
 
 ### Check the build that ships, not the dev server {#check-the-build}
 The published workbench lost Container, Icon and LayoutGrid styles (store pages edge to edge, icons 34px) while `pnpm dev` was perfect: code splitting put those styles in a chunk nothing linked. Found only when the phone audit ran against `vite preview`; CI now runs it that way. The frame loads all component CSS up front.
+
+### Base styles that others override belong in `:where()` {#where-base}
+`.ds-icon { display; color }` had the same weight as `.ds-header__theme-icon--moon { display: none }`, so load order picked the winner: load Icon last and the header shows sun and moon together. A class meant to be restyled by its users gets zero weight.
