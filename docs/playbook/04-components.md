@@ -508,7 +508,7 @@ The eight store pages in `apps/workbench/src/specimens/pages/` follow these rule
 - **Icons:** the internal registry `packages/components/src/icon/icons.tsx` (Lucide-equivalent paths) — no icon library
 - **Link-buttons:** `<Button asChild><a href="...">Label</a></Button>`, not `onClick` navigation
 - **Prices in cents:** 4800 = $48.00. Pass cents to components (they format internally). The demo data's `formatPrice()` (en-US only) is for page copy, not components.
-- **Placeholders:** SVG data URIs via `makePlaceholder()` / `makeLifestylePlaceholder()` — earthy tones matching palette
+- **Sample photos:** drawn SVG data URLs via `makeDrawing(name, backdrop, ratio)` — brand tones, nothing loaded from the network
 - **Responsive breakpoints:** 640px (sm), 768px (md), 1024px (lg), 1280px (xl)
 
 ### Page-level CSS rules
@@ -519,7 +519,7 @@ The eight store pages in `apps/workbench/src/specimens/pages/` follow these rule
 
 ### Shared data layer
 
-`apps/workbench/src/specimens/data/products.ts` (and `placeholder.ts` for `makePlaceholder()`):
+`apps/workbench/src/specimens/data/products.ts` (and `drawings.ts` for `makeDrawing()`):
 - `Product` interface with `id`, `name`, `price` (cents), `compareAtPrice`, `image`, `category`, `badge`, `description`
 - `PRODUCTS` — mock products with earthy SVG placeholders
 - `formatPrice(cents, currency)` — demo-only `Intl.NumberFormat` formatter
@@ -534,6 +534,6 @@ Store pages in the workbench are wrapped by `PageChrome` (`apps/workbench/src/sp
 Logo + nav (desktop) / Drawer menu (mobile) + theme toggle (`showThemeToggle`) + cart link carrying `data-motion-cart-target`. `sticky` publishes `--sticky-header-height` and `scroll-padding-top` so focus never hides under it. Ships the skip link.
 
 ### Footer
-Brand block + link columns + bottom bar (copyright, legal links). One column on phones, `2fr` + three columns from 768px, the 12-column grid from 1024px (5–6 columns put the brand on its own row). Headings and text use `<Heading>`/`<Text>`.
+Brand block + link columns + bottom bar (copyright, legal links). On phones the brand takes a full row with the link columns two across below it; `2fr` + three columns from 768px, the 12-column grid from 1024px (5–6 columns put the brand on its own row). Headings and text use `<Heading>`/`<Text>`.
 
 Dark mode: logo `filter: invert(1)`, all colors via CSS custom properties.

@@ -33,12 +33,12 @@
 }
 
 .ds-toast-container--bottom-right {
-  bottom: max(var(--spacing-4), var(--safe-area-bottom));
+  bottom: calc(var(--sticky-add-to-cart-height, var(--spacing-0)) + max(var(--spacing-4), var(--safe-area-bottom)));
   right: max(var(--spacing-4), var(--safe-area-right));
 }
 
 .ds-toast-container--bottom-center {
-  bottom: max(var(--spacing-4), var(--safe-area-bottom));
+  bottom: calc(var(--sticky-add-to-cart-height, var(--spacing-0)) + max(var(--spacing-4), var(--safe-area-bottom)));
   left: 50%;
   transform: translateX(-50%);
 }

@@ -19,7 +19,7 @@ pnpm dev         # workbench → http://localhost:4321
 |---------|-------------|
 | `@ds/tokens` | `tokens.json` source of truth → CSS variables (`@ds/tokens/css`) and a JS `motion` export |
 | `@ds/primitives` | Radix UI wrappers, shared TypeScript types |
-| `@ds/components` | Styled, accessible components — 58 plus the LayoutGrid utility |
+| `@ds/components` | Styled, accessible components — 59 plus the LayoutGrid utility |
 | `@ds/motion` | Lazy-loaded GSAP choreography (scroll reveals, FLIP, fly-to-cart) + CSS hero/page transitions (`@ds/motion/css`) |
 
 App: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`). `packages/dskit` is a separate URL-audit command-line tool, not part of the design system.

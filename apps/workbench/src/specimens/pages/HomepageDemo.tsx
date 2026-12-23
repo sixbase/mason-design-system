@@ -5,7 +5,7 @@ import {
 } from '@ds/components';
 import { useReveal } from '@ds/motion/react';
 import { PRODUCTS } from '../data/products';
-import { makePlaceholder } from '../data/placeholder';
+import { makeDrawing } from '../data/drawings';
 import './HomepageDemo.css';
 
 // ─── Data ─────────────────────────────────────────────────
@@ -17,19 +17,19 @@ const FEATURES = [
     title: 'Thoughtfully Sourced Materials',
     description:
       'Every product starts with the best raw materials — organic cotton, vegetable-tanned leather, and sustainably harvested wood. We partner directly with mills and tanneries to ensure quality from the source.',
-    image: makePlaceholder('Materials', '#C8C1B6', '#4E473D'),
+    image: makeDrawing('spool', '#C8C1B6'),
   },
   {
     title: 'Designed to Last',
     description:
       'We believe the most sustainable product is one you never have to replace. Our pieces are stress-tested and refined until they meet a standard of durability that makes fast fashion obsolete.',
-    image: makePlaceholder('Durability', '#B3AC9F', '#413A31'),
+    image: makeDrawing('wallet', '#B9B1A2'),
   },
   {
     title: 'Small-Batch, Zero Waste',
     description:
       'We produce in small runs to minimize overstock and waste. Off-cuts are repurposed into accessories, and our packaging is 100% recyclable or compostable.',
-    image: makePlaceholder('Zero Waste', '#A9A295', '#342F27'),
+    image: makeDrawing('leaf', '#DAD5C6'),
   },
 ];
 

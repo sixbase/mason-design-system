@@ -47,6 +47,7 @@ export * from './highlights';
 export * from './cart-line-item';
 export * from './cart-drawer';
 export * from './add-to-cart-button';
+export * from './sticky-add-to-cart';
 export * from './variant-selector';
 export * from './collection-filters';
 export * from './predictive-search';

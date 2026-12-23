@@ -45,6 +45,53 @@
   gap: var(--carousel-gap);
 }
 
+/* Phones: the next slide fades out at the edge instead of being sliced off
+   short of the screen, which read as a clipping bug. Tablet and up show
+   whole slides, so nothing is dimmed there. */
+@property --ds-carousel-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --ds-carousel-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes ds-carousel-edge-fade {
+  0% {
+    --ds-carousel-fade-start: var(--spacing-0);
+    --ds-carousel-fade-end: var(--spacing-6);
+  }
+  20%, 80% {
+    --ds-carousel-fade-start: var(--spacing-6);
+    --ds-carousel-fade-end: var(--spacing-6);
+  }
+  100% {
+    --ds-carousel-fade-start: var(--spacing-6);
+    --ds-carousel-fade-end: var(--spacing-0);
+  }
+}
+
+/* @breakpoint-md = 768px */
+@media (max-width: 767px) {
+  @supports (animation-timeline: scroll()) {
+    .ds-carousel__track {
+      --carousel-fade-direction: to right;
+      -webkit-mask-image: linear-gradient(var(--carousel-fade-direction), transparent, var(--color-foreground) var(--ds-carousel-fade-start), var(--color-foreground) calc(100% - var(--ds-carousel-fade-end)), transparent);
+      mask-image: linear-gradient(var(--carousel-fade-direction), transparent, var(--color-foreground) var(--ds-carousel-fade-start), var(--color-foreground) calc(100% - var(--ds-carousel-fade-end)), transparent);
+      animation: ds-carousel-edge-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+
+    .ds-carousel__track:dir(rtl) {
+      --carousel-fade-direction: to left;
+    }
+  }
+}
+
 /* Set by Carousel.tsx while a Prev/Next/dot scroll that replaced one still
    in flight (rapid clicks) is running. Safari cancels a re-targeted smooth
    scroll on a mandatory snap container at the next style change and snaps

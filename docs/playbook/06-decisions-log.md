@@ -2521,3 +2521,17 @@ These stay on `--color-border`:
 **Decision:** `trim-both` in the declaration and in the `@supports not` test, so modern browsers get no nudge. Not used on native inputs (it clips the tails off y, p and g) or table cells (rows lose about 10px). `check-css` rejects the invalid value, and any trim on an input.
 **Rationale:** edges now land on whole pixels (Button, Badge and Input checked pixel by pixel). It has no effect on flex containers, so badge height did not change.
 **Status:** active. CLAUDE.md still says `both` and lists inputs and table cells; its owner should update that line.
+
+### Store Pages on a Phone
+**Date/Phase:** 2026-12-23
+**Context:** All eight store pages read top to bottom at 390px. Components were sound alone; the pages still felt unfinished.
+**Options considered:** For the buy button: leave it in the page; make the page's own button sticky; a separate bar. The page's button sits mid-column between options and accordions, so sticking it would cover them.
+**Decision:**
+- **New `StickyAddToCart`** (below 768px): name, price and Add to Bag, shown while the page's own button is off screen. It takes the button as a child, so the page owns one status. The second button gets `announce={false}`, or screen readers hear "Added!" twice. It publishes `--sticky-add-to-cart-height`; Toast and `scroll-padding-bottom` read it.
+- **Footer:** link columns two across on phones.
+- **CartLineItem:** quantity and remove sit beside the photo on phones, not under it.
+- **Carousel** (phones) and **Table** fade out at a scrollable edge, as Tabs do. Table drops the fade while focused, because a mask clips the focus ring.
+- **ProductCard:** the 78.6% name measure applies from 320px-wide cards only, so short names stay on one line and prices line up.
+- **Sample photos are drawings**, not labelled blocks.
+**Rationale:** a page is judged as a shop, so test it as one.
+**Status:** active. Alvin has not reviewed these yet.

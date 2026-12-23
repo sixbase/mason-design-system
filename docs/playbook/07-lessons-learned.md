@@ -745,3 +745,6 @@ On a 6× slowed phone a filter tap took a median 204ms (n = 24). Memoizing the f
 
 ### Fixing a dead rule switches it on {#dead-rule}
 Correcting `text-box-trim` made a rule run for the first time in 26 files. Lint, 1,435 tests and types all passed while every input cut the tails off its letters ("maya" read "mava"). Only before/after screenshots showed it. When a fix activates something that never ran, compare every view, not just the one being fixed.
+
+### Review whole pages, not only components {#whole-pages}
+Four rounds of component review missed that the phone footer was taller than the screen, that cart lines wasted a third of their height, and that Add to Bag vanished after one scroll. Screenshot each store page full length at 390px and read it as a shopper. Grey placeholder blocks hide this: nobody judges a page that looks unfinished.

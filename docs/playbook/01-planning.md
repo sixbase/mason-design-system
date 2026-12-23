@@ -83,7 +83,7 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 **Build order:** tokens → primitives → components (motion needs only tokens). Turborepo handles it. See `05-workflows.md`.
 
-### Components (59 folders: 58 components + LayoutGrid)
+### Components (60 folders: 59 components + LayoutGrid)
 
 Grouped as in the workbench sidebar (`apps/workbench/src/lib/catalog.ts`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
@@ -94,7 +94,7 @@ Grouped as in the workbench sidebar (`apps/workbench/src/lib/catalog.ts`). Each 
 | Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |
 | Feedback | Alert, EmptyState, ProgressBar, StockIndicator, Countdown |
-| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, PredictiveSearch |
+| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, StickyAddToCart, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, PredictiveSearch |
 | Navigation | Header, Footer, AnnouncementBar, Breadcrumb, Pagination, Stepper, SkipLink |
 
 Removed: SidebarNav and an empty `mega-menu/` (2026-07-01, never finished — see the decisions log).

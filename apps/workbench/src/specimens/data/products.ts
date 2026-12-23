@@ -1,3 +1,5 @@
+import { makeDrawing } from './drawings';
+
 // ─── Product data for prototype pages ──────────────────────
 
 export interface Product {
@@ -11,23 +13,6 @@ export interface Product {
   description?: string;
 }
 
-// ─── Placeholder image helper ──────────────────────────────
-
-function makePlaceholder(
-  label: string,
-  fill = '#d4c8b0',
-  textFill = '#8b7e6a',
-): string {
-  const encoded = encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">` +
-      `<rect width="800" height="1000" fill="${fill}"/>` +
-      `<text x="400" y="500" text-anchor="middle" dominant-baseline="central" ` +
-      `font-family="system-ui,sans-serif" font-size="32" fill="${textFill}">${label}</text>` +
-      `</svg>`,
-  );
-  return `data:image/svg+xml,${encoded}`;
-}
-
 // ─── Products ──────────────────────────────────────────────
 
 export const PRODUCTS: Product[] = [
@@ -35,7 +20,7 @@ export const PRODUCTS: Product[] = [
     id: 'minimal-tote',
     name: 'Minimal Canvas Tote',
     price: 4800,
-    image: makePlaceholder('Canvas Tote', '#c8bfae', '#7a7262'),
+    image: makeDrawing('tote', '#c8bfae'),
     category: 'bags',
     badge: 'Best Seller',
     description: 'Durable organic cotton canvas tote with reinforced handles.',
@@ -44,7 +29,7 @@ export const PRODUCTS: Product[] = [
     id: 'ceramic-mug',
     name: 'Handmade Ceramic Mug',
     price: 3200,
-    image: makePlaceholder('Ceramic Mug', '#d9cfc0', '#8b7e6a'),
+    image: makeDrawing('mug', '#d9cfc0'),
     category: 'home',
     description: 'Hand-thrown stoneware mug with a matte glaze finish.',
   },
@@ -53,7 +38,7 @@ export const PRODUCTS: Product[] = [
     name: 'Relaxed Linen Shirt',
     price: 8900,
     compareAtPrice: 11200,
-    image: makePlaceholder('Linen Shirt', '#c4bba8', '#756d5c'),
+    image: makeDrawing('shirt', '#a9a290'),
     category: 'clothing',
     badge: 'Sale',
     description: 'Lightweight linen shirt with a relaxed, boxy fit.',
@@ -62,7 +47,7 @@ export const PRODUCTS: Product[] = [
     id: 'soy-candle',
     name: 'Hand-Poured Soy Candle',
     price: 2800,
-    image: makePlaceholder('Soy Candle', '#ddd4c4', '#9a8e7c'),
+    image: makeDrawing('candle', '#ddd4c4'),
     category: 'home',
     description: 'Clean-burning soy wax candle with essential oil blend.',
   },
@@ -70,7 +55,7 @@ export const PRODUCTS: Product[] = [
     id: 'wool-beanie',
     name: 'Merino Wool Beanie',
     price: 3500,
-    image: makePlaceholder('Wool Beanie', '#b8b0a0', '#706858'),
+    image: makeDrawing('beanie', '#cfc8ba'),
     category: 'accessories',
     description: 'Soft merino wool beanie knit in a classic ribbed pattern.',
   },
@@ -78,7 +63,7 @@ export const PRODUCTS: Product[] = [
     id: 'leather-wallet',
     name: 'Vegetable-Tanned Wallet',
     price: 6500,
-    image: makePlaceholder('Leather Wallet', '#c2b49e', '#7a6e58'),
+    image: makeDrawing('wallet', '#d8ccb8'),
     category: 'accessories',
     badge: 'New',
     description: 'Full-grain leather wallet that develops a rich patina over time.',
@@ -87,7 +72,7 @@ export const PRODUCTS: Product[] = [
     id: 'cotton-throw',
     name: 'Woven Cotton Throw',
     price: 7200,
-    image: makePlaceholder('Cotton Throw', '#d0c7b5', '#877b69'),
+    image: makeDrawing('throw', '#a99f8c'),
     category: 'home',
     description: 'Textured cotton throw blanket woven on a traditional loom.',
   },
@@ -95,7 +80,7 @@ export const PRODUCTS: Product[] = [
     id: 'stoneware-bowl',
     name: 'Stoneware Serving Bowl',
     price: 4200,
-    image: makePlaceholder('Serving Bowl', '#cdc3b2', '#857965'),
+    image: makeDrawing('bowl', '#d6ccba'),
     category: 'home',
     description: 'Large stoneware bowl with a reactive glaze finish.',
   },
@@ -103,7 +88,7 @@ export const PRODUCTS: Product[] = [
     id: 'organic-tee',
     name: 'Organic Cotton Tee',
     price: 3800,
-    image: makePlaceholder('Cotton Tee', '#c9c0ae', '#7d7564'),
+    image: makeDrawing('tee', '#b3aa97'),
     category: 'clothing',
     description: 'Heavyweight organic cotton tee with a boxy, relaxed fit.',
   },
@@ -111,7 +96,7 @@ export const PRODUCTS: Product[] = [
     id: 'brass-keychain',
     name: 'Solid Brass Keychain',
     price: 2200,
-    image: makePlaceholder('Brass Keychain', '#d5cbb8', '#928571'),
+    image: makeDrawing('key', '#5e564c'),
     category: 'accessories',
     description: 'Machined solid brass keychain with a screw-lock clasp.',
   },
@@ -119,7 +104,7 @@ export const PRODUCTS: Product[] = [
     id: 'linen-apron',
     name: 'Washed Linen Apron',
     price: 5400,
-    image: makePlaceholder('Linen Apron', '#bfb7a5', '#74694f'),
+    image: makeDrawing('apron', '#8f8b78'),
     category: 'home',
     description: 'Pre-washed linen apron with adjustable leather straps.',
   },
@@ -127,7 +112,7 @@ export const PRODUCTS: Product[] = [
     id: 'cork-notebook',
     name: 'Cork Cover Notebook',
     price: 1800,
-    image: makePlaceholder('Cork Notebook', '#d2c9b7', '#8a7d6b'),
+    image: makeDrawing('notebook', '#d9d1c2'),
     category: 'accessories',
     description: 'A5 notebook with a natural cork cover and dotted pages.',
   },

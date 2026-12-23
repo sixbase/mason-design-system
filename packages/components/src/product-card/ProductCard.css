@@ -11,9 +11,10 @@
      below keeps a standalone card from ever overflowing a narrow viewport.
      220px = 2 × --spacing-phi-55 (110px, Fibonacci 55 × 2px). */
   --product-card-width: calc(var(--spacing-phi-55) * 2);
-  /* Name measure: 78.6% ≈ 1/√φ (1/1.272 ≈ 0.786) — soft golden-ratio
-     constraint leaves breathing room on the right without being too
-     narrow for long names. */
+  /* Name measure on wide cards (≥ 320px): 78.6% ≈ 1/√φ leaves breathing
+     room on the right. Smaller cards use the full line: capped there,
+     "Handmade Ceramic Mug" wrapped with a fifth of the line empty and the
+     prices along a row stopped lining up. */
   --product-card-name-max-width: 78.6%;
 
   width: var(--product-card-width);
@@ -82,7 +83,7 @@
 
 /* ─── Product name — uses <Text> primitive, card-specific layout only ── */
 .ds-product-card .ds-product-card__name {
-  max-width: var(--product-card-name-max-width);
+  max-width: none;
   line-height: var(--line-height-snug);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -260,6 +261,7 @@
 /* Wide cells (≥ 320px): type steps up to base, mirroring the lg variant. */
 @container product-card (min-width: 320px) {
   .ds-product-card .ds-product-card__name {
+    max-width: var(--product-card-name-max-width);
     font-size: var(--font-size-base);
   }
 

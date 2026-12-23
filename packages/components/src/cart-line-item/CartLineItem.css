@@ -185,12 +185,15 @@
     grid-column: 2 / -1;
   }
 
-  /* Quantity + remove on second row below info. Quantity spans
-     from column 1 (under the image) — the QuantitySelector has a
-     fixed intrinsic width, so pinning it to column 2 overflows
-     narrow containers (320px viewports, cart drawer). */
+  /* Photo runs down the side; quantity and remove tuck in under the price.
+     They used to take a row of their own below the photo, which left the
+     space beside it empty and made every item a third taller. */
+  .ds-cart-line-item__image-wrapper {
+    grid-row: 1 / 3;
+  }
+
   .ds-cart-line-item__quantity {
-    grid-column: 1 / 3;
+    grid-column: 2;
     grid-row: 2;
   }
 

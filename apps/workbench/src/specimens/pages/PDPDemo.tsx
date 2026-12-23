@@ -5,29 +5,27 @@ import {
   Carousel, CarouselSlide, ColorPicker,
   FeatureBlock, Heading, ImageGallery,
   PriceDisplay, QuantitySelector, Select, SelectItem,
-  StarRating, StockIndicator, Text,
+  StarRating, StickyAddToCart, StockIndicator, Text,
 } from '@ds/components';
 import type { AddToCartStatus, ColorOption } from '@ds/components';
 import { flyToCart, useReveal } from '@ds/motion/react';
-import { makePlaceholder } from '../data/placeholder';
+import { makeDrawing } from '../data/drawings';
 import { addToCartCount } from '../data/cart-count';
 import './PDPDemo.css';
 
-const portrait = { width: 800, height: 1000, fontSize: 32 };
-
 const galleryImages = [
-  { src: makePlaceholder('Front', '#E3DED6', '#675F56', portrait), alt: 'Aramid Fiber Case — Front' },
-  { src: makePlaceholder('Back', '#C8C2B8', '#4E473F', portrait), alt: 'Aramid Fiber Case — Back' },
-  { src: makePlaceholder('Side', '#A59E94', '#342F2A', portrait), alt: 'Aramid Fiber Case — Side' },
-  { src: makePlaceholder('Detail', '#847D73', '#FAF9F7', portrait), alt: 'Aramid Fiber Case — Detail' },
+  { src: makeDrawing('case', '#E3DED6'), alt: 'Aramid Fiber Case — Front' },
+  { src: makeDrawing('case-pair', '#C8C2B8'), alt: 'Aramid Fiber Case — Back' },
+  { src: makeDrawing('case-side', '#D6D0C7'), alt: 'Aramid Fiber Case — Side' },
+  { src: makeDrawing('case-detail', '#A59E94'), alt: 'Aramid Fiber Case — Detail' },
 ];
 
 const lifestyleImages = [
-  { src: makePlaceholder('Lifestyle 1', '#D6D0C7', '#6B6359'), alt: 'Lifestyle — desk setup' },
-  { src: makePlaceholder('Lifestyle 2', '#C8C1B6', '#5A5248'), alt: 'Lifestyle — in hand' },
-  { src: makePlaceholder('Lifestyle 3', '#BEB7AC', '#4E473D'), alt: 'Lifestyle — pocket' },
-  { src: makePlaceholder('Lifestyle 4', '#B3AC9F', '#413A31'), alt: 'Lifestyle — outdoor' },
-  { src: makePlaceholder('Lifestyle 5', '#A9A295', '#342F27'), alt: 'Lifestyle — travel' },
+  { src: makeDrawing('case', '#D6D0C7', 0.75), alt: 'Lifestyle — desk setup' },
+  { src: makeDrawing('case-pair', '#C2B9A8', 0.75), alt: 'Lifestyle — in hand' },
+  { src: makeDrawing('wallet', '#BEB7AC', 0.75), alt: 'Lifestyle — pocket' },
+  { src: makeDrawing('leaf', '#D9D4C4', 0.75), alt: 'Lifestyle — outdoor' },
+  { src: makeDrawing('tote', '#A9A295', 0.75), alt: 'Lifestyle — travel' },
 ];
 
 const colorOptions: ColorOption[] = [
@@ -51,6 +49,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
   const [color, setColor] = useState('carbon-black');
   const [size, setSize] = useState('iphone-17-pro-max');
   const [cartStatus, setCartStatus] = useState<AddToCartStatus>('idle');
+  const buyRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const revealRef = useReveal<HTMLDivElement>();
 
@@ -115,6 +114,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
               <Text as="label" size="sm" weight="medium">Size</Text>
               <Select
                 size="lg"
+                fullWidth
                 value={size}
                 onValueChange={setSize}
                 placeholder="Select device"
@@ -129,7 +129,9 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
             </div>
 
             <div className="ds-pdp__option">
-              <Text as="label" size="sm" weight="medium">Color</Text>
+              <Text as="span" size="sm" weight="medium">
+                Color: <Text as="span" size="sm" muted>{colorOptions.find((c) => c.value === color)?.label}</Text>
+              </Text>
               <ColorPicker options={colorOptions} value={color} onChange={setColor} aria-label="Case color" />
             </div>
 
@@ -141,7 +143,9 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
 
           {/* ── Actions ── */}
           <div className="ds-pdp__actions">
-            <AddToCartButton fullWidth size="lg" status={cartStatus} onClick={addToBag} />
+            <div ref={buyRef}>
+              <AddToCartButton fullWidth size="lg" status={cartStatus} onClick={addToBag} />
+            </div>
             <StockIndicator status="in-stock" />
             <div className="ds-pdp__trust-signals">
               <Caption>Free shipping over $50</Caption>
@@ -193,7 +197,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Lifestyle ── */}
       <section className="ds-section">
         <div className="ds-pdp__section-header">
-          <Heading as="h2" data-motion="split">In the Wild</Heading>
+          <Heading as="h2" size="2xl" data-motion="split">In the Wild</Heading>
           <Text muted data-motion="reveal">See it in action</Text>
         </div>
         <Carousel label="Lifestyle photos" data-motion="reveal">
@@ -210,7 +214,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
         <FeatureBlock
           title="Engineered for Everyday Protection"
           description="Woven from 600D aramid fiber — the same material used in aerospace and body armor — this case delivers military-grade impact resistance at just 0.65mm thin. The precision-cut design wraps your device without adding bulk, while the raised camera lip keeps your lenses safe on any surface."
-          image={<img src={makePlaceholder('Engineered Protection', '#C8C1B6', '#4E473D')} alt="Aramid fiber weave close-up" className="ds-demo-cover-image" data-motion="parallax" />}
+          image={<img src={makeDrawing('case-detail', '#C8C1B6', 0.75)} alt="Aramid fiber weave close-up" className="ds-demo-cover-image" data-motion="parallax" />}
         />
       </div>
 
@@ -219,7 +223,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
           reverse
           title="Seamless MagSafe Integration"
           description="Precision-aligned magnets ensure a perfect snap every time. Charge wirelessly, attach your favorite accessories, and never worry about compatibility. The ultra-thin profile means zero interference with MagSafe's full magnetic strength."
-          image={<img src={makePlaceholder('MagSafe Ready', '#B3AC9F', '#413A31')} alt="MagSafe alignment magnets" className="ds-demo-cover-image" data-motion="parallax" />}
+          image={<img src={makeDrawing('case-pair', '#B3AC9F', 0.75)} alt="MagSafe alignment magnets" className="ds-demo-cover-image" data-motion="parallax" />}
         />
       </div>
 
@@ -227,9 +231,13 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
         <FeatureBlock
           title="12 Grams of Confidence"
           description="At just 12 grams, you'll forget it's there — until you need it. The minimal footprint preserves the feel of your device while adding a layer of protection that stands up to everyday drops, scratches, and pocket wear."
-          image={<img src={makePlaceholder('Featherlight', '#A9A295', '#342F27')} alt="Case on precision scale" className="ds-demo-cover-image" data-motion="parallax" />}
+          image={<img src={makeDrawing('case-side', '#D9D3C8', 0.75)} alt="Case on precision scale" className="ds-demo-cover-image" data-motion="parallax" />}
         />
       </div>
+
+      <StickyAddToCart watch={buyRef} name="Carbon Fiber iPhone Case" price="$68.00" comparePrice="$85.00">
+        <AddToCartButton size="md" announce={false} status={cartStatus} onClick={addToBag} />
+      </StickyAddToCart>
     </div>
   );
 }
