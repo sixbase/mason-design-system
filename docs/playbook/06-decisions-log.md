@@ -155,6 +155,9 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Storybook removed; workbench is the only app (stories stay Component Story Format) | Active |
 | Divider hairline: `--color-border-subtle` (translucent, φ⁻⁶); Divider `subtle` variant deprecated | Active |
 | Measures in em (`--measure-character`), never `ch`; metric-matched stand-in fonts | Active |
+| Touch targets are measured on emulated phones (`audit:mobile`, in CI); fields and stacked rows are 44px on touch | Active |
+| 12px floor for readable text on phones (ProductCard price was 10px) | Active |
+| Cookie banner: Decline and Accept are the same button; optional categories start off | Active |
 
 ---
 
@@ -2456,3 +2459,33 @@ These stay on `--color-border`:
 **Rationale:** nothing visible changes once the web font is showing (0.6em × 65 is the same 65ch it was). What changes is the moment before: same box, near-identical line breaks. Measured on ten storefront pages with the font held back, then released: the worst in-view hop went from 22px to 0 in Chromium (layout-shift score 0.119 → 0.0001) and from 19px to 5px in WebKit, which ignores the metric overrides and rounds a trimmed text box to whole pixels (each Accordion row grows 1px). With the fonts loaded, 42 of 44 storefront page views were identical element for element to the previous build; the other two are one sentence the storefront widened on purpose. Also tried and dropped: a separate size-adjust for capitals, lowercase, digits and spaces — tighter per string in Chromium, but in WebKit the mixed sizes made lines taller and more paragraphs re-wrapped. The numbers live in 03-tokens.md → "Stand-in Fonts" and must be re-measured if the typeface changes; the scripts are in the storefront repo (`scripts/fonts/`).
 **Status:** Active
 
+---
+
+### Touch Targets Are Measured, Not Declared
+
+**Date/Phase:** 2026-12-23 — mobile audit
+**Context:** the 44px rule had been written down since September and most components had an invisible 44px zone, yet hit-testing every component state and store page on three emulated phones found 727 controls whose real tap area was smaller (the same control counts once per state and phone). Neighbouring zones covered each other (colour swatches, header icons, filter checkboxes 25px apart), and text fields can't carry a zone at all.
+**Options considered:** (a) raise the φ control heights for everyone; (b) invisible zones only; (c) invisible zones where there is room, real 44px size under `pointer: coarse` where there isn't, and a script that measures.
+**Decision:** (c). `apps/workbench/scripts/mobile-audit.mjs` opens 123 views at 320×568, 390×844 and 844×390 with a touch pointer, and fails on sideways scroll, tap areas under 44px, fields under 16px, text under 12px and console errors; `--axe` adds accessibility rules, `--rtl` right-to-left. It runs in CI. Desktop keeps the 34/42/55 heights exactly.
+**Rationale:** a rule nobody measures drifts. Mouse layouts are unchanged; phones trade a little density (filter rows 44px instead of 25px) for taps that land.
+**Status:** Active — result after the fixes: 0 failures.
+
+---
+
+### Phone Reading Floor Is 12px
+
+**Date/Phase:** 2026-12-23 — mobile audit
+**Context:** ProductCard prices rendered at 10px on every phone (`--font-size-tight-2xs`), smaller than the product name above them.
+**Decision:** 12px (`--font-size-xs`) on narrow cards and phones. The audit fails on any readable text below 12px.
+**Rationale:** the price is what shoppers compare cards by.
+**Status:** Active — the storefront still has the 10px step; port it.
+
+---
+
+### Cookie Banner: Decline and Accept Are the Same Button
+
+**Date/Phase:** 2026-12-23
+**Context:** Accept was the primary button, Decline secondary, and the stories pre-ticked optional categories.
+**Decision:** both are primary; Manage Preferences stays secondary; optional categories start off in every story. `defaultChecked` remains for regions that allow it.
+**Rationale:** EU/UK regulators expect refusing to be as easy as accepting, and a pre-ticked box is not consent (CJEU, Planet49). This is design guidance, not legal advice.
+**Status:** Active

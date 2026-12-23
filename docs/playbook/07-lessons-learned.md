@@ -721,3 +721,15 @@ GSAP SplitText kept a plain-object `document.fonts` stub between tests and faile
 
 ### Print forces light tokens — dark-only filters must be screen-only {#print-dark-filters}
 Dark-mode logo inverts printed white on white.
+
+### A 44px `::after` is not a 44px target {#hit-test}
+Two controls 40px apart with 44px zones overlap: the later one in the DOM wins and the earlier one shrinks. Space neighbours so the zones *meet* (`gap = hit-area − visible size`), and check with `elementFromPoint`, not by reading CSS.
+
+### Text fields can't grow invisibly {#field-hit-area}
+`<input>` has no `::after`. On touch it needs `min-height: var(--size-hit-area)`, and controls that sit beside it (Select md, Button md, the price separator) must follow or the row goes ragged.
+
+### `pnpm update -r` rewrites `package.json` {#pnpm-update}
+It raised every minimum version, moved Radix up several minors and pulled React 19 into the test tooling. To patch indirect packages only: add temporary `pnpm.overrides`, install, remove them, install again — the lockfile keeps the patched versions and nothing else moves.
+
+### Check the build that ships, not the dev server {#check-the-build}
+The published workbench lost Container, Icon and LayoutGrid styles (store pages edge to edge, icons 34px) while `pnpm dev` was perfect: code splitting put those styles in a chunk nothing linked. Found only when the phone audit ran against `vite preview`; CI now runs it that way. The frame loads all component CSS up front.

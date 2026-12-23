@@ -28,7 +28,7 @@ Accessibility is a ship gate: a component that fails any rule below is not done.
 ## Pointer and touch
 
 - **Hover only where a pointer hovers:** every `:hover` rule sits inside `@media (hover: hover)`. Touch screens keep `:hover` after a tap. Exempt: keyboard-highlight rules written as `:not(:hover)`. `check-css` enforces this.
-- **Hit areas:** at least 24×24px for every pointer (WCAG 2.5.8), 44px (`--size-hit-area`) on touch. Grow the hit zone invisibly with a pseudo-element, outward, never over a neighbouring control; the visible φ control heights (34/42/55) don't change. Pick the pattern by neighbourhood (`#hit-area-selection`).
+- **Hit areas:** at least 24×24px for every pointer (WCAG 2.5.8), 44px (`--size-hit-area`) on touch — enforced by `pnpm --filter @ds/workbench audit:mobile`, which hit-tests every control in CI. Text fields and stacked rows, which can't extend invisibly, grow to 44px for real under `@media (pointer: coarse)`. Grow the hit zone invisibly with a pseudo-element, outward, never over a neighbouring control; the visible φ control heights (34/42/55) don't change. Pick the pattern by neighbourhood (`#hit-area-selection`).
 - **iOS zoom:** form controls pin `font-size` to `--font-size-tight-base` (16px) under `@media (pointer: coarse)` (`#ios-zoom-fluid-base`).
 
 ## Disabled

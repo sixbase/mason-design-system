@@ -1,10 +1,10 @@
 name: CI
 
+# Runs on every pull request; on main the deploy workflow calls it, so a
+# failing check stops the publish.
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   ci:
-    name: Lint · Typecheck · Test
+    name: Lint · Typecheck · Test · Phone audit
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
@@ -53,10 +53,12 @@ jobs:
       - name: Test
         run: pnpm turbo test
 
-      - name: Upload coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: packages/components/coverage
-          if-no-files-found: ignore
+      - name: Install Chromium
+        run: pnpm --filter @ds/workbench exec playwright install --with-deps chromium
+
+      - name: Phone audit
+        run: |
+          pnpm --filter @ds/workbench build
+          pnpm --filter @ds/workbench preview --port 4321 &
+          timeout 60 bash -c 'until curl -sf http://localhost:4321/mason-design-system/frame.html > /dev/null; do sleep 1; done'
+          pnpm --filter @ds/workbench audit:mobile --url=http://localhost:4321/mason-design-system

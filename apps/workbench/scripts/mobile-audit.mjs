@@ -131,6 +131,11 @@ function measure() {
 }
 
 const axeSource = args.axe ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : '';
+const frame = await fetch(`${URL_BASE}/frame.html`).then((r) => (r.ok ? r.text() : ''), () => '');
+if (!frame.includes('Workbench frame')) {
+  console.error(`No workbench at ${URL_BASE}/frame.html — start it with \`pnpm dev\`, or pass --url=`);
+  process.exit(2);
+}
 const browser = await chromium.launch();
 const findings = [];
 

@@ -26,8 +26,8 @@
     "@vitejs/plugin-react": "^4.2.1",
     "axe-core": "^4.11.1",
     "playwright": "1.63.0",
-    "storybook": "^8.6.18",
+    "storybook": "^8.6.19",
     "typescript": "^5.4.5",
-    "vite": "^5.2.11"
+    "vite": "^6.4.6"
   }
 }
