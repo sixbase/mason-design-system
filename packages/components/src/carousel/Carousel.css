@@ -45,50 +45,39 @@
   gap: var(--carousel-gap);
 }
 
-/* Phones: the next slide fades out at the edge instead of being sliced off
-   short of the screen, which read as a clipping bug. Tablet and up show
-   whole slides, so nothing is dimmed there. */
-@property --ds-carousel-fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
+/* The next slide dissolves (.ds-scroll-fade, tokens.css) instead of being
+   sliced off short of the screen, which read as a clipping bug. The reach is
+   about the width of the peek, so the slide being looked at stays whole.
+   Slides snap to the start edge, so nothing is cut there until the very last
+   one: the start side waits for the end of the row instead of dimming the
+   current photo after every swipe. */
+.ds-carousel__track.ds-scroll-fade {
+  --scroll-fade-size: var(--spacing-12);
+  animation-range: calc(100% - var(--scroll-fade-size)) 100%;
 }
 
-@property --ds-carousel-fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
+.ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide--sm) {
+  --scroll-fade-size: var(--spacing-24);
 }
 
-@keyframes ds-carousel-edge-fade {
-  0% {
-    --ds-carousel-fade-start: var(--spacing-0);
-    --ds-carousel-fade-end: var(--spacing-6);
-  }
-  20%, 80% {
-    --ds-carousel-fade-start: var(--spacing-6);
-    --ds-carousel-fade-end: var(--spacing-6);
-  }
-  100% {
-    --ds-carousel-fade-start: var(--spacing-6);
-    --ds-carousel-fade-end: var(--spacing-0);
-  }
+.ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide--lg) {
+  --scroll-fade-size: var(--spacing-5);
 }
 
+/* Tablet peeks are wider at every slide size */
 /* @breakpoint-md = 768px */
-@media (max-width: 767px) {
-  @supports (animation-timeline: scroll()) {
-    .ds-carousel__track {
-      --carousel-fade-direction: to right;
-      -webkit-mask-image: linear-gradient(var(--carousel-fade-direction), transparent, var(--color-foreground) var(--ds-carousel-fade-start), var(--color-foreground) calc(100% - var(--ds-carousel-fade-end)), transparent);
-      mask-image: linear-gradient(var(--carousel-fade-direction), transparent, var(--color-foreground) var(--ds-carousel-fade-start), var(--color-foreground) calc(100% - var(--ds-carousel-fade-end)), transparent);
-      animation: ds-carousel-edge-fade linear both;
-      animation-timeline: scroll(self inline);
-    }
+@media (min-width: 768px) {
+  .ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide) {
+    --scroll-fade-size: var(--spacing-24);
+  }
+}
 
-    .ds-carousel__track:dir(rtl) {
-      --carousel-fade-direction: to left;
-    }
+/* Desktop shows whole slides (sm, md): there is no peek to dissolve */
+/* @breakpoint-lg = 1024px */
+@media (min-width: 1024px) {
+  .ds-carousel__track.ds-scroll-fade:not(:has(> .ds-carousel__slide--lg)) {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

@@ -78,7 +78,7 @@ Tabs.displayName = 'Tabs';
 
 export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
   function TabsList({ className, ...props }, ref) {
-    const classes = ['ds-tabs__list', className].filter(Boolean).join(' ');
+    const classes = ['ds-tabs__list', 'ds-scroll-fade', className].filter(Boolean).join(' ');
     const listRef = useRef<HTMLDivElement | null>(null);
 
     // Merge forwarded ref with internal ref

@@ -37,49 +37,17 @@
   background-attachment: local, local, scroll, scroll;
 }
 
-/* Same edge fade as Tabs, where scroll-driven animation exists: the grey
-   smear above can only paint behind the cells, so striped rows cut it into
-   dashes. Off while the wrapper has focus, because a mask also clips the
-   focus ring around it. */
-@property --ds-table-fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --ds-table-fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@keyframes ds-table-edge-fade {
-  0% {
-    --ds-table-fade-start: var(--spacing-0);
-    --ds-table-fade-end: var(--spacing-10);
-  }
-  20%, 80% {
-    --ds-table-fade-start: var(--spacing-10);
-    --ds-table-fade-end: var(--spacing-10);
-  }
-  100% {
-    --ds-table-fade-start: var(--spacing-10);
-    --ds-table-fade-end: var(--spacing-0);
-  }
-}
-
+/* .ds-scroll-fade (tokens.css) replaces the smear where it is supported:
+   the smear paints behind the cells, so striped rows cut it into dashes. Off
+   while the wrapper has focus, because a mask also clips the ring around it. */
 @supports (animation-timeline: scroll()) {
-  .ds-table-wrapper:not(:focus-visible) {
-    --table-fade-direction: to right;
+  .ds-table-wrapper {
     background: none;
-    -webkit-mask-image: linear-gradient(var(--table-fade-direction), transparent, var(--color-foreground) var(--ds-table-fade-start), var(--color-foreground) calc(100% - var(--ds-table-fade-end)), transparent);
-    mask-image: linear-gradient(var(--table-fade-direction), transparent, var(--color-foreground) var(--ds-table-fade-start), var(--color-foreground) calc(100% - var(--ds-table-fade-end)), transparent);
-    animation: ds-table-edge-fade linear both;
-    animation-timeline: scroll(self inline);
   }
 
-  .ds-table-wrapper:not(:focus-visible):dir(rtl) {
-    --table-fade-direction: to left;
+  .ds-table-wrapper:focus-visible {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

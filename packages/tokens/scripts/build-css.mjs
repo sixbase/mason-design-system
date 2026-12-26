@@ -267,6 +267,42 @@ const adaptive = lines(
   `}`,
 );
 
+/**
+ * .ds-scroll-fade: content dissolves at an edge that has more to scroll to.
+ * The ramp is an ease sampled at 11 points: it leaves full strength with no
+ * visible line (a plain two-stop gradient has one, and reads as a grey
+ * smudge) and reaches zero only at the very edge, so the next item stays
+ * recognisable. A symmetric S-curve left the last third blank. Each side grows
+ * over its own first/last stretch of scrolling, so it follows the finger at
+ * the same rate however long the row is. With nothing to scroll the timeline
+ * is inactive and both sides stay at zero. A mask reads only opacity.
+ */
+const FADE_STOPS = Array.from({ length: 11 }, (_, i) => i / 10);
+const ease = (t) => Math.sin((t * Math.PI) / 2) ** 1.5;
+const fadeStop = (t, at) => `rgb(0 0 0 / ${Math.round(ease(t) * 1000) / 1000}) ${at}`;
+const fadeMask = [
+  ...FADE_STOPS.map((t) => fadeStop(t, `calc(var(--ds-scroll-fade-start) * ${t})`)),
+  ...[...FADE_STOPS].reverse().map((t) => fadeStop(t, `calc(100% - var(--ds-scroll-fade-end) * ${t})`)),
+].join(', ');
+const scrollFade = lines(
+  `/* ─── Scroll fade utility ───────────────────────────── */`,
+  `/* For anything that scrolls sideways. Set --scroll-fade-size to change its reach. */`,
+  ...['start', 'end'].map((side) => `@property --ds-scroll-fade-${side} { syntax: '<length>'; inherits: false; initial-value: 0px; }`),
+  `@keyframes ds-scroll-fade-start { from { --ds-scroll-fade-start: 0px; } to { --ds-scroll-fade-start: var(--scroll-fade-size); } }`,
+  `@keyframes ds-scroll-fade-end { from { --ds-scroll-fade-end: var(--scroll-fade-size); } to { --ds-scroll-fade-end: 0px; } }`,
+  `:where(.ds-scroll-fade) { --scroll-fade-size: var(--spacing-16); --scroll-fade-direction: to right; }`,
+  `:where(.ds-scroll-fade:dir(rtl)) { --scroll-fade-direction: to left; }`,
+  `@supports (animation-timeline: scroll()) {`,
+  `  .ds-scroll-fade {`,
+  `    -webkit-mask-image: linear-gradient(var(--scroll-fade-direction), ${fadeMask});`,
+  `    mask-image: linear-gradient(var(--scroll-fade-direction), ${fadeMask});`,
+  `    animation: ds-scroll-fade-start linear both, ds-scroll-fade-end linear both;`,
+  `    animation-timeline: scroll(self inline);`,
+  `    animation-range: 0px var(--scroll-fade-size), calc(100% - var(--scroll-fade-size)) 100%;`,
+  `  }`,
+  `}`,
+);
+
 const globals = lines(
   ``,
   `/* ─── Scrollbars ────────────────────────────────────── */`,
@@ -288,6 +324,8 @@ const globals = lines(
   `/* ─── Scrollbar hiding utility ──────────────────────── */`,
   `.ds-scroll-hidden { scrollbar-width: none; }`,
   `.ds-scroll-hidden::-webkit-scrollbar { display: none; }`,
+  ``,
+  scrollFade,
   ``,
   `/* ─── Mobile Safari defaults ────────────────────────── */`,
   `/* iOS enlarges text when a phone rotates to landscape; the type scale is`,

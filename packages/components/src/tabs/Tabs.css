@@ -55,51 +55,13 @@
   background-attachment: local, local, scroll, scroll;
 }
 
-/* Where scroll-driven animation exists (Chrome 115+, Safari 26+), the labels
-   themselves fade out at an edge that has more to scroll to. The gradients
-   above stay as the fallback; they can only paint behind the text, which
-   left a grey smear beside a sharply cut word. With nothing to scroll the
-   timeline is inactive and both fades stay at zero. A mask reads only
-   opacity, so the solid stops can be any opaque token. */
-@property --ds-tabs-fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --ds-tabs-fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@keyframes ds-tabs-edge-fade {
-  0% {
-    --ds-tabs-fade-start: var(--spacing-0);
-    --ds-tabs-fade-end: var(--spacing-10);
-  }
-  20%, 80% {
-    --ds-tabs-fade-start: var(--spacing-10);
-    --ds-tabs-fade-end: var(--spacing-10);
-  }
-  100% {
-    --ds-tabs-fade-start: var(--spacing-10);
-    --ds-tabs-fade-end: var(--spacing-0);
-  }
-}
-
+/* Where scroll-driven animation exists (Chrome 115+, Safari 26+) the labels
+   themselves dissolve instead (.ds-scroll-fade, tokens.css). The gradients
+   above are the fallback; they can only paint behind the text, which left a
+   grey smear beside a sharply cut word. */
 @supports (animation-timeline: scroll()) {
   .ds-tabs__list {
-    --tabs-fade-direction: to right;
     background: none;
-    -webkit-mask-image: linear-gradient(var(--tabs-fade-direction), transparent, var(--color-foreground) var(--ds-tabs-fade-start), var(--color-foreground) calc(100% - var(--ds-tabs-fade-end)), transparent);
-    mask-image: linear-gradient(var(--tabs-fade-direction), transparent, var(--color-foreground) var(--ds-tabs-fade-start), var(--color-foreground) calc(100% - var(--ds-tabs-fade-end)), transparent);
-    animation: ds-tabs-edge-fade linear both;
-    animation-timeline: scroll(self inline);
-  }
-
-  .ds-tabs__list:dir(rtl) {
-    --tabs-fade-direction: to left;
   }
 }
 

@@ -2535,3 +2535,11 @@ These stay on `--color-border`:
 - **Sample photos are drawings**, not labelled blocks.
 **Rationale:** a page is judged as a shop, so test it as one.
 **Status:** active. Alvin has not reviewed these yet.
+
+### One Scroll Fade for Everything That Scrolls Sideways
+**Date/Phase:** 2026-12-26
+**Context:** Alvin found the edge fade weak. It was: 24px on Carousel, a straight two-stop ramp that read as a smudge, a start-side fade that dimmed the current photo after each swipe, strength tied to a percentage of the row (slow on long rows), three copies, and none on gallery thumbnails.
+**Options considered:** widen the existing gradients; a blur overlay (costly to repaint on phones, and hides the product); one shared eased mask.
+**Decision:** `.ds-scroll-fade` in `tokens.css`, used by Carousel, Tabs, Table and ImageGallery. Eased over 11 stops, full strength within one fade-width of scrolling. Reach is `--scroll-fade-size` (64px by default). Carousel sets it to roughly the peek (96px small slides, 48px medium, 96px tablet), fades only the side being cut, and switches off on desktop where slides are whole.
+**Rationale:** the fade should say "more this way" without covering what the shopper is looking at.
+**Status:** active. Replaces the per-component fades in "Look and Feel Pass" and "Store Pages on a Phone". Browsers without scroll-driven animation (Firefox) show a plain edge on Carousel and thumbnails, and the old gradient on Tabs and Table.

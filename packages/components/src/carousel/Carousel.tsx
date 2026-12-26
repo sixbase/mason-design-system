@@ -369,7 +369,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
           <div
             ref={trackRef}
-            className="ds-carousel__track ds-scroll-hidden"
+            className="ds-carousel__track ds-scroll-hidden ds-scroll-fade"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
             onScroll={handleScroll}

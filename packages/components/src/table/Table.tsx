@@ -148,6 +148,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
 
   const classes = [
     'ds-table-wrapper',
+    'ds-scroll-fade',
     isStack && 'ds-table-wrapper--stack',
     stickyHeader && 'ds-table-wrapper--sticky',
     className,

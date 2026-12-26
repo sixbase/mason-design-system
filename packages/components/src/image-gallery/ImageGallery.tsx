@@ -223,7 +223,7 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
       {images.length > 1 && (
         <div
           ref={thumbsRef}
-          className="ds-image-gallery__thumbs ds-scroll-hidden"
+          className="ds-image-gallery__thumbs ds-scroll-hidden ds-scroll-fade"
           role="tablist"
           tabIndex={-1}
           aria-label="Product images"

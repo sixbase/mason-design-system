@@ -792,3 +792,7 @@ When adding a new step to an existing scale (e.g., a new font size):
 4. Add to `tokens.json`, rebuild, grep for conflicts
 5. Update this document's reference table
 6. Add a decisions log entry in `06-decisions-log.md`
+
+### Scroll fade utility
+
+`.ds-scroll-fade` (in `tokens.css`) dissolves the edge of anything that scrolls sideways, on whichever side has more to show. Add the class to the element with `overflow-x: auto`; set `--scroll-fade-size` to a spacing token to change its reach (default `--spacing-16`). It follows RTL. A mask also clips an outer focus ring: turn it off on `:focus-visible` if the element takes one (see Table).
