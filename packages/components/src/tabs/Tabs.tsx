@@ -2,6 +2,8 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Badge } from '../badge';
+import { revealInRow } from '../internal/reveal-in-row';
+import { useScrollFade } from '../internal/use-scroll-fade';
 import './Tabs.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -81,6 +83,8 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
     const classes = ['ds-tabs__list', 'ds-scroll-fade', className].filter(Boolean).join(' ');
     const listRef = useRef<HTMLDivElement | null>(null);
 
+    useScrollFade(listRef);
+
     // Merge forwarded ref with internal ref
     const setListRef = useCallback(
       (node: HTMLDivElement | null) => {
@@ -98,8 +102,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
     // already scrolls itself into view, but a selection that doesn't move
     // focus — an off-screen `defaultValue`, or a controlled change from a
     // "Read reviews" link — left the active tab hidden past the edge on
-    // narrow screens. Adjusts scrollLeft only (never scrollIntoView, which
-    // would also scroll the page vertically).
+    // narrow screens.
     useEffect(() => {
       const list = listRef.current;
       if (!list) return;
@@ -107,13 +110,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       const revealActive = () => {
         const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
         if (!active) return;
-        const listBox = list.getBoundingClientRect();
-        const tabBox = active.getBoundingClientRect();
-        if (tabBox.left < listBox.left) {
-          list.scrollLeft -= listBox.left - tabBox.left;
-        } else if (tabBox.right > listBox.right) {
-          list.scrollLeft += tabBox.right - listBox.right;
-        }
+        revealInRow(list, active);
       };
 
       revealActive();

@@ -40,15 +40,19 @@
 /* .ds-scroll-fade (tokens.css) replaces the smear where it is supported:
    the smear paints behind the cells, so striped rows cut it into dashes. Off
    while the wrapper has focus, because a mask also clips the ring around it. */
+.ds-table-wrapper[data-scroll-fade] {
+  background: none;
+}
+
 @supports (animation-timeline: scroll()) {
   .ds-table-wrapper {
     background: none;
   }
+}
 
-  .ds-table-wrapper:focus-visible {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+.ds-table-wrapper.ds-scroll-fade:focus-visible {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .ds-table-wrapper:focus-visible {

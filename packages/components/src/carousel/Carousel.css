@@ -45,15 +45,30 @@
   gap: var(--carousel-gap);
 }
 
-/* The next slide dissolves (.ds-scroll-fade, tokens.css) instead of being
-   sliced off short of the screen, which read as a clipping bug. The reach is
-   about the width of the peek, so the slide being looked at stays whole.
-   Slides snap to the start edge, so nothing is cut there until the very last
-   one: the start side waits for the end of the row instead of dimming the
-   current photo after every swipe. */
+/* Slides dissolve where the edge crosses them (.ds-scroll-fade-item,
+   tokens.css) instead of being sliced off, which read as a clipping bug. The
+   reach is about the width of the peek, and only the slide on its way in or
+   out is touched, so the one being looked at stays whole. */
 .ds-carousel__track.ds-scroll-fade {
   --scroll-fade-size: var(--spacing-12);
-  animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+}
+
+@supports (animation-timeline: view()) {
+  .ds-carousel__track.ds-scroll-fade:dir(ltr) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
+
+  .ds-carousel__track.ds-scroll-fade:dir(rtl) {
+    animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+  }
+}
+
+/* Older browsers and RTL fade the track instead. Its start side waits for the last
+   slide, or it would dim the current photo after every swipe. */
+.ds-carousel__track.ds-scroll-fade[data-scroll-fade~='end'] {
+  --ds-scroll-fade-start: var(--spacing-0);
 }
 
 .ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide--sm) {
@@ -72,7 +87,8 @@
   }
 }
 
-/* Desktop shows whole slides (sm, md): there is no peek to dissolve */
+/* Track fade only: desktop shows whole slides (sm, md), so there is no
+   peek for the track to dissolve */
 /* @breakpoint-lg = 1024px */
 @media (min-width: 1024px) {
   .ds-carousel__track.ds-scroll-fade:not(:has(> .ds-carousel__slide--lg)) {

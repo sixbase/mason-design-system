@@ -748,3 +748,9 @@ Correcting `text-box-trim` made a rule run for the first time in 26 files. Lint,
 
 ### Review whole pages, not only components {#whole-pages}
 Four rounds of component review missed that the phone footer was taller than the screen, that cart lines wasted a third of their height, and that Add to Bag vanished after one scroll. Screenshot each store page full length at 390px and read it as a shopper. Grey placeholder blocks hide this: nobody judges a page that looks unfinished.
+
+### Judge scrolling mid-swipe {#mid-swipe}
+Resting screenshots of a carousel looked right while every swipe showed a hard cut. Capture several frames between two snap points, in both themes.
+
+### `view(inline)` breaks in RTL scrollers {#view-timeline-rtl}
+Chromium reported every slide of an RTL row as not yet entered, so a per-item fade hid the whole row. All tests and the RTL audit passed, because the items were present and only invisible. Scope per-item scroll animation to `:dir(ltr)`, and look at RTL screenshots.

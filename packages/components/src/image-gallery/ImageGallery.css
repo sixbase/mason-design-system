@@ -82,6 +82,9 @@
   display: flex;
   gap: var(--spacing-2);
   overflow-x: auto;
+  /* The chosen thumbnail glides clear of the faded edges */
+  scroll-padding: var(--scroll-fade-size);
+  scroll-behavior: smooth;
 }
 
 /* Vertical thumbnails on desktop for left position */
@@ -91,6 +94,8 @@
     flex-direction: column;
     overflow-x: visible;
     overflow-y: auto;
+    --scroll-fade-direction: to bottom;
+    animation-timeline: scroll(self block);
     /* Size containment: the column's content height no longer feeds the row
        height. Without it, a tall column (≈9+ thumbs) set the flex line's
        height and stretch overrode the main image's aspect ratio. Now the

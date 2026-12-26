@@ -28,6 +28,8 @@
   display: flex;
   box-shadow: inset 0 calc(-1 * var(--border-width-sm)) 0 var(--tabs-border-color);
   overflow-x: auto;
+  /* A tab reached by keyboard or selection stops clear of the faded edge */
+  scroll-padding-inline: var(--scroll-fade-size);
   scrollbar-width: none; /* Firefox */
 }
 
@@ -55,10 +57,13 @@
   background-attachment: local, local, scroll, scroll;
 }
 
-/* Where scroll-driven animation exists (Chrome 115+, Safari 26+) the labels
-   themselves dissolve instead (.ds-scroll-fade, tokens.css). The gradients
-   above are the fallback; they can only paint behind the text, which left a
+/* The labels themselves dissolve instead (.ds-scroll-fade, tokens.css). The
+   gradients above are the no-JavaScript fallback for older browsers; they can only paint behind the text, which left a
    grey smear beside a sharply cut word. */
+.ds-tabs__list[data-scroll-fade] {
+  background: none;
+}
+
 @supports (animation-timeline: scroll()) {
   .ds-tabs__list {
     background: none;

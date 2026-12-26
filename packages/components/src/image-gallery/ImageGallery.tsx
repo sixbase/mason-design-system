@@ -1,6 +1,8 @@
-import { forwardRef, useState, useCallback, useId, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useState, useCallback, useId, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { isRtl } from '../internal/direction';
+import { revealInRow } from '../internal/reveal-in-row';
+import { useScrollFade } from '../internal/use-scroll-fade';
 import './ImageGallery.css';
 
 export interface GalleryImage {
@@ -83,6 +85,7 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
   // must paint immediately — it is usually the page's LCP element.
   const [hasNavigated, setHasNavigated] = useState(false);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  useScrollFade(thumbsRef);
   const pointerStartX = useRef<number | null>(null);
 
   // When the image set changes under the shown image — a colour switch
@@ -102,6 +105,13 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
   // (variant switch 5 → 2 images) and defaultIndex can be out of range —
   // either used to leave `images[index]` undefined and blank the gallery.
   const activeIndex = Math.max(0, Math.min(images.length - 1, resolvedIndex));
+  // Swiping the large photo moved on past the thumbnails in view, leaving
+  // the chosen one off screen.
+  useEffect(() => {
+    const active = thumbsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (thumbsRef.current && active) revealInRow(thumbsRef.current, active);
+  }, [activeIndex]);
+
   const shownSrc = images[activeIndex]?.src;
   if (shownSrc !== undefined && (selection.index !== activeIndex || selection.src !== shownSrc)) {
     // Remember what is actually on screen, so switching back to the first

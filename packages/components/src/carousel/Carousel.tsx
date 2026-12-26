@@ -17,6 +17,7 @@ import type {
 } from 'react';
 import { ChevronLeft, ChevronRight } from '../icon';
 import { isRtl } from '../internal/direction';
+import { useScrollFade } from '../internal/use-scroll-fade';
 import './Carousel.css';
 
 export type CarouselSize = 'sm' | 'md' | 'lg';
@@ -117,6 +118,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
     ref,
   ) {
     const trackRef = useRef<HTMLDivElement>(null);
+    useScrollFade(trackRef);
     const [activeIndex, setActiveIndex] = useState(0);
     const [atStart, setAtStart] = useState(true);
     const [atEnd, setAtEnd] = useState(false);
@@ -460,6 +462,7 @@ export const CarouselSlide = forwardRef<HTMLDivElement, CarouselSlideProps>(
         aria-label={hasPosition ? `${index + 1} of ${count}` : undefined}
         className={[
           'ds-carousel__slide',
+          'ds-scroll-fade-item',
           `ds-carousel__slide--${size}`,
           className,
         ]

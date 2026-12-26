@@ -6,6 +6,7 @@ import {
   isValidElement,
   useContext,
   useId,
+  useRef,
 } from 'react';
 import type {
   CSSProperties,
@@ -16,6 +17,7 @@ import type {
   ThHTMLAttributes,
 } from 'react';
 import { devWarning } from '../internal/dev-warning';
+import { useScrollFade } from '../internal/use-scroll-fade';
 import { Text } from '../typography';
 import './Table.css';
 
@@ -115,6 +117,8 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
   },
   ref,
 ) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  useScrollFade(wrapperRef);
   const isStack = responsive === 'stack';
   const labels = isStack ? extractHeaderLabels(children) : null;
 
@@ -164,6 +168,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
 
   return (
     <div
+      ref={wrapperRef}
       className={classes}
       role={isNamedRegion ? 'region' : undefined}
       aria-label={ariaLabel}
