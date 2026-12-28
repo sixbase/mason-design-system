@@ -107,11 +107,11 @@ No components are currently deferred. Open design decisions live in `12-audit-20
 
 ---
 
-## Why One App (the Workbench)?
+## Why Two Apps (Workbench and Docs)?
 
-`apps/workbench` is the only app: `:4321` locally, deployed to GitHub Pages. It renders the stories directly — every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
+Both are hosted together on GitHub Pages and publish whenever `main` changes. `apps/docs` (`:4322` locally, `/docs/` hosted) explains each component on its own page. `apps/workbench` (`:4321` locally, the root hosted) shows whether it looks right. It renders the stories directly — every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
 
-Storybook was removed on 2026-09-27. The owner reviews everything in the workbench; Storybook's controls and a11y panel went unused, and it was one more app to install, build and type-check. Stories stay in Component Story Format, so nothing about writing them changed. The public Astro docs site (usage prose, props tables, code snippets) was retired on 2026-09-25 — its only real user wanted a visual test bench, not documentation. See `06-decisions-log.md`.
+Storybook was removed on 2026-09-27. The owner reviews everything in the workbench; Storybook's controls and a11y panel went unused, and it was one more app to install, build and type-check. Stories stay in Component Story Format, so nothing about writing them changed. The public Astro docs site (usage prose, props tables, code snippets) was retired on 2026-09-25 and restored on 2026-12-28, because the owner kept looking for it. See `06-decisions-log.md`.
 
 ---
 

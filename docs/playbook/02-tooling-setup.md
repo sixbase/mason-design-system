@@ -286,11 +286,18 @@ When `asChild` is true, `Slot` merges the component's props (className, ref, ari
 
 ## Storybook — removed (2026-09-27)
 
-`apps/storybook` was deleted with its config (`.storybook/main.ts`, `preview.ts`, `preview-head.html`) and dependencies (`@storybook/react-vite`, `addon-essentials`, `addon-interactions`, `addon-a11y`, `addon-docs`, `@storybook/test`, `@chromatic-com/storybook`). The workbench is the only app. Stories are still Component Story Format: `apps/workbench` keeps `@storybook/react` (for `composeStories` and the `Meta`/`StoryObj` types) and its peer `storybook` as library dependencies — no Storybook server or UI. To restore the app, start from git history (`git log -- apps/storybook`). See `06-decisions-log.md` → "Storybook Removed — Workbench Is the Only App".
+`apps/storybook` was deleted with its config (`.storybook/main.ts`, `preview.ts`, `preview-head.html`) and dependencies (`@storybook/react-vite`, `addon-essentials`, `addon-interactions`, `addon-a11y`, `addon-docs`, `@storybook/test`, `@chromatic-com/storybook`). Stories are still Component Story Format: `apps/workbench` keeps `@storybook/react` (for `composeStories` and the `Meta`/`StoryObj` types) and its peer `storybook` as library dependencies — no Storybook server or UI. To restore the app, start from git history (`git log -- apps/storybook`). See `06-decisions-log.md` → "Storybook Removed — Workbench Is the Only App".
 
 ---
 
-## Workbench (Vite + React) — replaced the Astro docs site 2026-09-25
+## Docs site (Astro) — restored 2026-12-28
+
+- `apps/docs` builds to static pages with the base `/mason-design-system/docs`; the deploy workflow copies them into the workbench's output, so one Pages site serves both.
+- It reads the built packages, so run `pnpm build` before `pnpm --filter @ds/docs dev`.
+- `build.cssMinify` is off on purpose. See `07-lessons-learned.md` → "Lightning CSS turns a scroll animation's automatic duration into `0s`".
+- `tooling/vitest` pins Vite 6: without it, Astro's Vite 8 is picked up by Vitest, which our React plugin does not support.
+
+## Workbench (Vite + React) — 2026-09-25
 
 **Role:** Private visual test bench. Every component story at real device widths, light/dark, with stress modes and review notes.
 

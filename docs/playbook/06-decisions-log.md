@@ -153,7 +153,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Round 4: `check-css`, hover gating, `.ds-motion-safe`, live regions on change, hit areas, per-component CSS, stories type-checked | Active |
 | Shopify theme extracted to its own repo | Active |
 | Playbook: how-to chapters state today's rules; logs are history; one open list | Active |
-| Storybook removed; workbench is the only app (stories stay Component Story Format) | Active |
+| Storybook removed (stories stay Component Story Format) | Active |
 | Divider hairline: `--color-border-subtle` (translucent, φ⁻⁶); Divider `subtle` variant deprecated | Active |
 | Measures in em (`--measure-character`), never `ch`; metric-matched stand-in fonts | Active |
 | Touch targets are measured on emulated phones (`audit:mobile`, in CI); fields and stacked rows are 44px on touch | Active |

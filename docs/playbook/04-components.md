@@ -442,7 +442,7 @@ it('has no accessibility violations', async () => {
 
 ## Workbench Standards (replaces the docs-site gallery rules — 2026-09-25)
 
-The Astro docs site is gone. `apps/workbench` renders every story directly, so **stories are the only specimens** — there are no gallery files or doc pages to keep in parity.
+`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`, restored 2026-12-28) has a page and a small gallery file per component: add both when you add a component, and link the page in `BaseLayout.astro`.
 
 - **One story per meaningful state, in reading order.** The workbench lists states in file order: default first, then variants, sizes, states (disabled, loading, error), then edge cases.
 - **Include the edge cases you'd want to eyeball** — long labels, empty, many items. The workbench's *Long text* and *RTL* modes stress every story automatically; don't write a story just to double a label.
