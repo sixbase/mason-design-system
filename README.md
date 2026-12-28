@@ -4,6 +4,8 @@ A token-driven, accessible React component library built for premium ecommerce. 
 
 🔗 **Workbench:** https://sixbase.github.io/mason-design-system/ — every component at phone, tablet and desktop, light and dark
 
+📖 **Docs:** https://sixbase.github.io/mason-design-system/docs/ — a page for each component and foundation
+
 ## Quick Start
 
 Needs Node 18+ (CI uses 20) and pnpm 9.
