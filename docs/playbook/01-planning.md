@@ -46,7 +46,7 @@ See `03-tokens.md` for the complete mathematical reference. See `06-decisions-lo
 | v4 | Source Serif 4 | Warm literary serif — replaced in the move to sans |
 | **Final** | **IBM Plex Sans** | Humanist sans — clearer at UI sizes, modern product character |
 
-IBM Plex Sans is loaded from Google Fonts. Designed by IBM (Bold Monday) — open-source humanist sans (SIL OFL). We load: Light (300), Regular (400), Medium (500), Semibold (600), Bold (700) + italic variants. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves the font files itself, with a preload, since 2026-10-07 (decisions log, "Measures in em; stand-in fonts"); the workbench still loads them from Google Fonts.
+IBM Plex Sans is self-hosted (`@ds/tokens/fonts.css`, variable font). Designed by IBM (Bold Monday) — open-source humanist sans (SIL OFL). We load: Light (300), Regular (400), Medium (500), Semibold (600), Bold (700) + italic variants. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves the font files itself, with a preload, since 2026-10-07 (decisions log, "Measures in em; stand-in fonts"); the workbench still loads them from Google Fonts.
 
 **Do not change the font without a decisions log entry and a full audit of every component for visual regressions.**
 
@@ -83,7 +83,7 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 **Build order:** tokens → primitives → components (motion needs only tokens). Turborepo handles it. See `05-workflows.md`.
 
-### Components (59 folders: 58 components + LayoutGrid)
+### Components (60 folders: 59 components + LayoutGrid)
 
 Grouped as in the workbench sidebar (`apps/workbench/src/lib/catalog.ts`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
@@ -94,7 +94,7 @@ Grouped as in the workbench sidebar (`apps/workbench/src/lib/catalog.ts`). Each 
 | Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |
 | Feedback | Alert, EmptyState, ProgressBar, StockIndicator, Countdown |
-| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, PredictiveSearch |
+| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, StickyAddToCart, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, PredictiveSearch |
 | Navigation | Header, Footer, AnnouncementBar, Breadcrumb, Pagination, Stepper, SkipLink |
 
 Removed: SidebarNav and an empty `mega-menu/` (2026-07-01, never finished — see the decisions log).
@@ -107,11 +107,11 @@ No components are currently deferred. Open design decisions live in `12-audit-20
 
 ---
 
-## Why One App (the Workbench)?
+## Why Two Apps (Workbench and Docs)?
 
-`apps/workbench` is the only app: `:4321` locally, deployed to GitHub Pages. It renders the stories directly — every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
+Both are hosted together on GitHub Pages and publish whenever `main` changes. `apps/docs` (`:4322` locally, `/docs/` hosted) explains each component on its own page. `apps/workbench` (`:4321` locally, the root hosted) shows whether it looks right. It renders the stories directly — every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
 
-Storybook was removed on 2026-09-27. The owner reviews everything in the workbench; Storybook's controls and a11y panel went unused, and it was one more app to install, build and type-check. Stories stay in Component Story Format, so nothing about writing them changed. The public Astro docs site (usage prose, props tables, code snippets) was retired on 2026-09-25 — its only real user wanted a visual test bench, not documentation. See `06-decisions-log.md`.
+Storybook was removed on 2026-09-27. The owner reviews everything in the workbench; Storybook's controls and a11y panel went unused, and it was one more app to install, build and type-check. Stories stay in Component Story Format, so nothing about writing them changed. The public Astro docs site (usage prose, props tables, code snippets) was retired on 2026-09-25 and restored on 2026-12-28, because the owner kept looking for it. See `06-decisions-log.md`.
 
 ---
 

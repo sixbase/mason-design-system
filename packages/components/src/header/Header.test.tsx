@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -285,6 +285,18 @@ describe('Header', () => {
       // Listener is only attached while open, and cleaned up.
       expect(media.listeners.size).toBe(0);
       unmount();
+    });
+
+    it('moves focus to the logo when rotating closes the menu and hides its button', async () => {
+      const media = mockMatchMedia();
+      const user = userEvent.setup();
+      render(<Header logoSrc="/logo.svg" logoAlt="Mason" navItems={navItems} />);
+      const menuButton = screen.getByRole('button', { name: 'Open menu' });
+      await user.click(menuButton);
+
+      menuButton.style.display = 'none'; // what the md media query does
+      act(() => media.cross(true));
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Mason' })).toHaveFocus());
     });
 
     it('still switches theme when localStorage throws (sandboxed iframe, blocked storage)', async () => {

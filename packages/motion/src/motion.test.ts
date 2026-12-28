@@ -1095,6 +1095,25 @@ describe('createFlip', () => {
     flip.dispose();
   });
 
+  it('does nothing behind an open dialog, where no one can see it', async () => {
+    const { createFlip } = await import('./flip');
+    document.body.innerHTML = '<main><ul><li data-flip-id="a">a</li><li data-flip-id="b">b</li></ul></main>';
+    const list = document.querySelector('ul')!;
+    placeAt(list.children[0]!, 0);
+    placeAt(list.children[1]!, 100);
+    const flip = createFlip(list);
+    await flip.ready;
+
+    document.querySelector('main')!.setAttribute('aria-hidden', 'true');
+    flip.capture();
+    list.firstElementChild!.remove();
+    flip.play();
+
+    expect(document.querySelector('[data-flip-ghost]')).toBeNull();
+    expect(list.firstElementChild!.getAttribute('style')).toBeNull();
+    flip.dispose();
+  });
+
   it('dispose() removes a leave copy that is still fading out', async () => {
     const { gsap } = await import('gsap');
     const { createFlip } = await import('./flip');

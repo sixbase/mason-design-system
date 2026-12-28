@@ -46,7 +46,7 @@
   -webkit-user-select: none; /* Safari ignores the unprefixed property */
   user-select: none;
 
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -109,12 +109,11 @@
 }
 
 /* ─── Page info text (mobile) ────────────────────────────── */
-/* "Page X of Y" — numeric family, two-class specificity beats .ds-text.
+/* "Page X of Y" — body face (words, not a price), two-class specificity beats .ds-text.
    The info is the only flexible part of the mobile row: min-width: 0 lets
    it shrink and wrap (balanced) instead of pushing Next off-screen — at
    320px the two labelled buttons leave ~68px, narrower than "Page 5 of 20". */
 .ds-pagination .ds-pagination__info {
-  font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
   color: var(--color-foreground-secondary);
   text-align: center;
@@ -162,7 +161,7 @@
    touch, and fine pointers keep exact bounds. */
 
 /* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-pagination__page {
     transform: translateY(0.05em);
   }

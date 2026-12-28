@@ -61,6 +61,17 @@ export function dialogOpener(): HTMLElement | null {
   return active instanceof HTMLElement && active !== document.body ? active : null;
 }
 
+const displayed = (el: HTMLElement) =>
+  getComputedStyle(el).display !== 'none' && el.checkVisibility?.() !== false;
+
+function nearestControl(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const control = [...node.querySelectorAll<HTMLElement>(PRESSABLE)].find(displayed);
+    if (control) return control;
+  }
+  return null;
+}
+
 /**
  * Give focus back to the opener when the dialog closes — without moving the
  * page. The page was scroll-locked while the dialog was open, so an opener
@@ -70,8 +81,14 @@ export function dialogOpener(): HTMLElement | null {
  * just under the bar nudged the page). An opener that is off screen (the
  * dialog was opened by code, or the window was resized) is scrolled to as
  * usual, so focus is never left somewhere the user can't see.
+ *
+ * An opener that is no longer displayed can't take focus: rotating a phone
+ * with the menu open closes it and hides the menu button, and focus fell to
+ * the top of the page. The nearest displayed control around it takes over
+ * (in the Header, the logo link).
  */
-export function returnFocus(opener: HTMLElement): void {
+export function returnFocus(target: HTMLElement): void {
+  const opener = displayed(target) ? target : (nearestControl(target) ?? target);
   const rect = opener.getBoundingClientRect();
   const onScreen =
     (rect.width > 0 || rect.height > 0) && rect.bottom > 0 && rect.top < window.innerHeight;

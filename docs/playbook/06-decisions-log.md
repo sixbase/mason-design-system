@@ -144,7 +144,8 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Touch hit-area pattern (pseudo-element, coarse-pointer guard when adjacent) | Active |
 | Motion layer `@ds/motion`; φ easings; native view transitions | Active |
 | Focus ring: solid 2px with background gap; composites per mode; `--color-border-control` | Active |
-| Docs site retired → visual workbench on stories | Active |
+| Docs site retired → visual workbench on stories | Changed → docs restored beside it (2026-12-28) |
+| Docs site restored at `/docs/`, hosted with the workbench | Active |
 | One Radix internals version; wrap Radix parts, never rename | Active |
 | Dev-only misuse warnings; one money formatter (cents for every currency) | Active |
 | Print and high-contrast token modes; iOS page globals | Active |
@@ -152,9 +153,13 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Round 4: `check-css`, hover gating, `.ds-motion-safe`, live regions on change, hit areas, per-component CSS, stories type-checked | Active |
 | Shopify theme extracted to its own repo | Active |
 | Playbook: how-to chapters state today's rules; logs are history; one open list | Active |
-| Storybook removed; workbench is the only app (stories stay Component Story Format) | Active |
+| Storybook removed (stories stay Component Story Format) | Active |
 | Divider hairline: `--color-border-subtle` (translucent, φ⁻⁶); Divider `subtle` variant deprecated | Active |
 | Measures in em (`--measure-character`), never `ch`; metric-matched stand-in fonts | Active |
+| Touch targets are measured on emulated phones (`audit:mobile`, in CI); fields and stacked rows are 44px on touch | Active |
+| 12px floor for readable text on phones (ProductCard price was 10px) | Active |
+| Cookie banner: Decline and Accept are the same button; optional categories start off | Active |
+| Fonts are self-hosted from `@ds/tokens/fonts.css`; no request to Google | Active |
 
 ---
 
@@ -2233,7 +2238,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** (c). `apps/workbench` (Vite + React): sidebar grouped by kind with review-status dots; a toolbar for Theme (Light / Dark / Both) and Screen (Phone 375 / Tablet 768 / Desktop 1280 / All), test modes (Motion off, Outlines, Long text, RTL), Replay and an on-demand axe check; device frames as real iframes, scaled to fit, with linked scrolling; a state picker per component; a review bar (Not reviewed / Looks good / Needs work + note, stored in localStorage) with keyboard shortcuts (G, N, J/K, T, W, R); an Overview with progress and "Copy notes". Plus foundation sheets (colors with live contrast in the frame's theme, type, space/radius/elevation, motion), three consistency line-ups (control heights on guide bands, status colors, form states), and the eight store pages. Deployed to GitHub Pages in place of the docs.
 **Rationale:** Stories already exist for all 58 components (418 states) and are the 4-file rule's specimens — rendering them directly removes the duplicate gallery layer entirely. Real iframes at true widths are the only way media/container queries behave like a device. Storybook (b) stays as the engineering tool and Chromatic baseline, but its UI is dense and it can't compare devices/themes side by side or track review verdicts.
 **Removed:** `apps/docs` (Astro, galleries, doc pages, demo-utilities.css). Store-page demos, product data and motion demos moved to `apps/workbench/src/specimens/`.
-**Status:** Active — Storybook itself was removed on 2026-09-27; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
+**Status:** Changed (2026-12-28) — the workbench stays, and the docs site is back beside it. See "Docs Site Restored Beside the Workbench". Originally: Active — Storybook itself was removed on 2026-09-27; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
 
 ---
 
@@ -2456,3 +2461,98 @@ These stay on `--color-border`:
 **Rationale:** nothing visible changes once the web font is showing (0.6em × 65 is the same 65ch it was). What changes is the moment before: same box, near-identical line breaks. Measured on ten storefront pages with the font held back, then released: the worst in-view hop went from 22px to 0 in Chromium (layout-shift score 0.119 → 0.0001) and from 19px to 5px in WebKit, which ignores the metric overrides and rounds a trimmed text box to whole pixels (each Accordion row grows 1px). With the fonts loaded, 42 of 44 storefront page views were identical element for element to the previous build; the other two are one sentence the storefront widened on purpose. Also tried and dropped: a separate size-adjust for capitals, lowercase, digits and spaces — tighter per string in Chromium, but in WebKit the mixed sizes made lines taller and more paragraphs re-wrapped. The numbers live in 03-tokens.md → "Stand-in Fonts" and must be re-measured if the typeface changes; the scripts are in the storefront repo (`scripts/fonts/`).
 **Status:** Active
 
+---
+
+### Touch Targets Are Measured, Not Declared
+
+**Date/Phase:** 2026-12-23 — mobile audit
+**Context:** the 44px rule had been written down since September and most components had an invisible 44px zone, yet hit-testing every component state and store page on three emulated phones found 727 controls whose real tap area was smaller (the same control counts once per state and phone). Neighbouring zones covered each other (colour swatches, header icons, filter checkboxes 25px apart), and text fields can't carry a zone at all.
+**Options considered:** (a) raise the φ control heights for everyone; (b) invisible zones only; (c) invisible zones where there is room, real 44px size under `pointer: coarse` where there isn't, and a script that measures.
+**Decision:** (c). `apps/workbench/scripts/mobile-audit.mjs` opens 123 views at 320×568, 390×844 and 844×390 with a touch pointer, and fails on sideways scroll, tap areas under 44px, fields under 16px, text under 12px and console errors; `--axe` adds accessibility rules, `--rtl` right-to-left. It runs in CI. Desktop keeps the 34/42/55 heights exactly.
+**Rationale:** a rule nobody measures drifts. Mouse layouts are unchanged; phones trade a little density (filter rows 44px instead of 25px) for taps that land.
+**Status:** Active — result after the fixes: 0 failures.
+
+---
+
+### Phone Reading Floor Is 12px
+
+**Date/Phase:** 2026-12-23 — mobile audit
+**Context:** ProductCard prices rendered at 10px on every phone (`--font-size-tight-2xs`), smaller than the product name above them.
+**Decision:** 12px (`--font-size-xs`) on narrow cards and phones. The audit fails on any readable text below 12px.
+**Rationale:** the price is what shoppers compare cards by.
+**Status:** Active — the storefront still has the 10px step; port it.
+
+---
+
+### Cookie Banner: Decline and Accept Are the Same Button
+
+**Date/Phase:** 2026-12-23
+**Context:** Accept was the primary button, Decline secondary, and the stories pre-ticked optional categories.
+**Decision:** both are primary; Manage Preferences stays secondary; optional categories start off in every story. `defaultChecked` remains for regions that allow it.
+**Rationale:** EU/UK regulators expect refusing to be as easy as accepting, and a pre-ticked box is not consent (CJEU, Planet49). This is design guidance, not legal advice.
+**Status:** Active
+
+### Fonts Ship With the Design System
+**Date/Phase:** 2026-12-23
+**Context:** The workbench loaded IBM Plex Sans and JetBrains Mono from Google: a render-blocking stylesheet from a second host, font files from a third, and each visitor's IP address sent to Google. The storefront already served its own.
+**Options considered:** Static files per weight (12 files); variable files; a separate fonts package.
+**Decision:** Variable woff2 files in `packages/tokens/fonts` (SIL OFL, licences beside them), exported as `@ds/tokens/fonts.css`. Latin and latin-ext subsets; the browser fetches latin-ext and italics only when a page uses them. The Latin roman file is preloaded.
+**Rationale:** One 46KB file covers every upright weight. Kept out of `tokens.css` so a consumer that serves its own fonts does not load them twice.
+**Status:** active
+
+### Look and Feel Pass
+**Date/Phase:** 2026-12-23
+**Context:** Every component reviewed at phone and desktop width in both themes. The base was consistent; the weak spots were specific.
+**Decision:**
+- **Dark surfaces step up.** page stone-950 → panels, cards and dialogs (`background-surface`) stone-875 → menus, popovers and toasts (`background-raised`, edge `border-raised`) stone-850. In dark, elevations also draw a hairline of light along the top edge, because a shadow cannot show on a near-black page.
+- **Shadows are warm and layered**: stone-950 instead of black, a tight contact shadow plus a wide soft one. `elevation-sticky` drops to `shadow-md`.
+- **Status colours whisper.** Badges get a pale `*-border` instead of the full-strength colour. Toast matches Alert: neutral card, coloured icon chip.
+- **Loading is not disabled.** A loading button keeps its full colour.
+- **Words with a number in them use the body face** (review counts, "Page 5 of 20"). The monospace numeric face stays for prices and quantities.
+- **Press goes down fast (100ms) and settles back slowly (262ms).**
+- **ProductCard:** name in medium weight; a photo that fails to load becomes the no-photo tile, keeping its description.
+- **Tabs** fade out at a scrollable edge. Text selection and native controls take brand colours.
+**Rationale:** calmer surfaces leave the product as the loudest thing on the page. Measured: control edges stay ≥3.08:1, brick text ≥4.64:1 on the lightest dark surface.
+**Status:** active. Alvin has not reviewed these visually yet; each is one token or one rule to reverse.
+
+### Optical Centering Uses `trim-both`, Except on Inputs and Tables
+**Date/Phase:** 2026-12-23
+**Context:** `text-box-trim: both` is invalid, so browsers ignored it and ran the fallback, which moved whole controls down 0.6–0.7px and blurred their edges.
+**Options considered:** delete it all; fix it everywhere; fix it where it helps.
+**Decision:** `trim-both` in the declaration and in the `@supports not` test, so modern browsers get no nudge. Not used on native inputs (it clips the tails off y, p and g) or table cells (rows lose about 10px). `check-css` rejects the invalid value, and any trim on an input.
+**Rationale:** edges now land on whole pixels (Button, Badge and Input checked pixel by pixel). It has no effect on flex containers, so badge height did not change.
+**Status:** active. CLAUDE.md still says `both` and lists inputs and table cells; its owner should update that line.
+
+### Store Pages on a Phone
+**Date/Phase:** 2026-12-23
+**Context:** All eight store pages read top to bottom at 390px. Components were sound alone; the pages still felt unfinished.
+**Options considered:** For the buy button: leave it in the page; make the page's own button sticky; a separate bar. The page's button sits mid-column between options and accordions, so sticking it would cover them.
+**Decision:**
+- **New `StickyAddToCart`** (below 768px): name, price and Add to Bag, shown while the page's own button is off screen. It takes the button as a child, so the page owns one status. The second button gets `announce={false}`, or screen readers hear "Added!" twice. It publishes `--sticky-add-to-cart-height`; Toast and `scroll-padding-bottom` read it.
+- **Footer:** link columns two across on phones.
+- **CartLineItem:** quantity and remove sit beside the photo on phones, not under it.
+- **Carousel** (phones) and **Table** fade out at a scrollable edge, as Tabs do. Table drops the fade while focused, because a mask clips the focus ring.
+- **ProductCard:** the 78.6% name measure applies from 320px-wide cards only, so short names stay on one line and prices line up.
+- **Sample photos are drawings**, not labelled blocks.
+**Rationale:** a page is judged as a shop, so test it as one.
+**Status:** active. Alvin has not reviewed these yet.
+
+### One Scroll Fade for Everything That Scrolls Sideways
+**Date/Phase:** 2026-12-26
+**Context:** Alvin found the edge fade weak. It was: 24px on Carousel, a straight two-stop ramp that read as a smudge, a start-side fade that dimmed the current photo after each swipe, strength tied to a percentage of the row (slow on long rows), three copies, and none on gallery thumbnails.
+**Options considered:** widen the existing gradients; a blur overlay (costly to repaint on phones, and hides the product); one shared eased mask.
+**Decision:** `.ds-scroll-fade` in `tokens.css`, used by Carousel, Tabs, Table and ImageGallery. Eased over 11 stops, full strength within one fade-width of scrolling. Reach is `--scroll-fade-size` (64px by default). Carousel sets it to roughly the peek (96px small slides, 48px medium, 96px tablet), fades only the side being cut, and switches off on desktop where slides are whole.
+**Rationale:** the fade should say "more this way" without covering what the shopper is looking at.
+**Status:** active. Replaces the per-component fades in "Look and Feel Pass" and "Store Pages on a Phone".
+**Second pass (same day):** mid-swipe, the leaving card was still cut by a hard line, because Carousel faded only one side. Each slide now carries its own mask (`.ds-scroll-fade-item`), so cards dissolve at both edges and the current one stays clear. Older browsers get the row fade from `useScrollFade`. Tabs and gallery thumbnails bring the chosen item clear of the fade, and left-hand thumbnails fade vertically.
+
+### Docs Site Restored Beside the Workbench
+
+**Date/Phase:** 2026-12-28 — Hosting
+**Context:** The owner looked for the old docs site several times: a left column, with one documented page per component. They also want everything viewable from any device at one link, with nothing to download or build.
+**Options considered:** (a) keep only the workbench; (b) a download or local build; (c) restore the docs and host both on GitHub Pages.
+**Decision:** (c). `apps/docs` is restored from before `067473d` on the current Astro. The workbench keeps the root of the Pages site, the docs live at `/mason-design-system/docs/`, and each links to the other. The deploy workflow builds both; CI builds the docs on every pull request.
+**Left out:** the docs' own store-page demos (the workbench has them) and the storefront's rendered pages (that repo is private; Pages is public).
+**Rationale:** The two answer different questions: the docs say what a component is and how to use it, the workbench shows whether it looks right.
+**Cost:** a new component needs a docs page as well as stories. Docs prose predates September 2026 and has not been fully reviewed.
+**Status:** Active

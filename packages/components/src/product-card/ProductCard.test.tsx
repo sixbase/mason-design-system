@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { describe, expect, it, vi } from 'vitest';
 import { ProductCard } from './ProductCard';
@@ -16,6 +16,19 @@ describe('ProductCard', () => {
     expect(screen.getByText('$285.00')).toBeInTheDocument();
   });
 
+  it('swaps a photo that fails to load for the no-photo tile, and tries again on a new photo', async () => {
+    const { container, rerender } = render(
+      <ProductCard name="Tote" price={4800} image="/gone.jpg" imageAlt="Canvas tote on a hook" hoverImage="/b.jpg" />,
+    );
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    // The photo's own description still reaches a screen reader
+    expect(screen.getByRole('img', { name: 'Canvas tote on a hook' })).toHaveClass('ds-product-card__placeholder');
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(<ProductCard name="Tote" price={4800} image="/new.jpg" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/new.jpg');
+  });
+
   // A card is usually wrapped in a link. With alt = name, the link was
   // announced "Sunglasses Sunglasses $99.00". The name is the text below.
   it('treats the photo as decorative by default, so a card link reads the name once', () => {
@@ -26,6 +39,13 @@ describe('ProductCard', () => {
     );
     expect(screen.getByRole('link')).toHaveAccessibleName('Sunglasses $99.00');
     expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('loads the photo lazily, or at once with priority', () => {
+    const { container, rerender } = render(<ProductCard name="Tote" price={4800} image="/a.jpg" />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'lazy');
+    rerender(<ProductCard name="Tote" price={4800} image="/a.jpg" priority />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'eager');
   });
 
   it('uses imageAlt when the photo is described', () => {

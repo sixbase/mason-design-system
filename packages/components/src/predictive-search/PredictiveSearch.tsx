@@ -458,6 +458,12 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
             aria-autocomplete="list"
             aria-haspopup="listbox"
             autoComplete="off"
+            // Phone keyboard: a "Search" key, and no autocorrect rewriting
+            // product names ("aramid" → "armed")
+            enterKeyHint="search"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
           />
 
           {query && (

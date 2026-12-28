@@ -4,6 +4,8 @@ A token-driven, accessible React component library built for premium ecommerce. 
 
 🔗 **Workbench:** https://sixbase.github.io/mason-design-system/ — every component at phone, tablet and desktop, light and dark
 
+📖 **Docs:** https://sixbase.github.io/mason-design-system/docs/ — a page for each component and foundation
+
 ## Quick Start
 
 Needs Node 18+ (CI uses 20) and pnpm 9.
@@ -19,10 +21,10 @@ pnpm dev         # workbench → http://localhost:4321
 |---------|-------------|
 | `@ds/tokens` | `tokens.json` source of truth → CSS variables (`@ds/tokens/css`) and a JS `motion` export |
 | `@ds/primitives` | Radix UI wrappers, shared TypeScript types |
-| `@ds/components` | Styled, accessible components — 58 plus the LayoutGrid utility |
+| `@ds/components` | Styled, accessible components — 59 plus the LayoutGrid utility |
 | `@ds/motion` | Lazy-loaded GSAP choreography (scroll reveals, FLIP, fly-to-cart) + CSS hero/page transitions (`@ds/motion/css`) |
 
-App: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`). `packages/dskit` is a separate URL-audit command-line tool, not part of the design system.
+Apps: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`) and `apps/docs` (a documented page per component). Both publish to GitHub Pages when `main` changes. `packages/dskit` is a separate URL-audit command-line tool, not part of the design system.
 
 ## Use it in an app
 
@@ -44,7 +46,7 @@ pnpm test         # Vitest + axe accessibility scans, all packages
 pnpm --filter @ds/components test:watch   # watch mode while working on components
 ```
 
-CI runs build → lint → typecheck → test on every pull request and push to `main`. If axe fails, the test fails.
+CI runs build → docs build → lint → typecheck → test → phone audit on every pull request and push to `main`. If axe fails, the test fails.
 
 ## Build
 

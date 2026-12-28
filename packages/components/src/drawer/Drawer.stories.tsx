@@ -165,7 +165,7 @@ export const SizePresets: Story = {
     const [openSize, setOpenSize] = useState<'sm' | 'md' | 'lg' | null>('md');
     return (
       <>
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-3)' }}>
           {(['sm', 'md', 'lg'] as const).map((size) => (
             <Button key={size} variant="secondary" onClick={() => setOpenSize(size)}>
               Open {{ sm: 'small', md: 'medium', lg: 'large' }[size]}

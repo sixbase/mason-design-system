@@ -33,16 +33,15 @@
 
 .ds-results-header__row {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: var(--spacing-3);
 }
 
-@media (min-width: 768px) {
-  .ds-results-header__row {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
+.ds-results-header__row > :first-child {
+  display: grid;
+  gap: var(--spacing-1);
 }
 
 .ds-results-header__sort {

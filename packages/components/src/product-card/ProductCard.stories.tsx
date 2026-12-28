@@ -163,6 +163,18 @@ export const NoImage: Story = {
   ),
 };
 
+export const PhotoFailsToLoad: Story = {
+  name: 'Photo fails to load',
+  render: () => (
+    <ProductCard
+      name="Waxed Canvas Apron"
+      price={6400}
+      image="data:image/png;base64,broken"
+      imageAlt="Olive waxed canvas apron"
+    />
+  ),
+};
+
 /**
  * The card is a container-query component: internals adapt to the grid
  * cell width, not the viewport. Narrow cells (< 200px) tighten insets and

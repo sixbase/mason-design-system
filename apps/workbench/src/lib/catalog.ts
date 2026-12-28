@@ -80,6 +80,7 @@ const GROUPS: Array<[string, string[]]> = [
       'price-display',
       'star-rating',
       'add-to-cart-button',
+      'sticky-add-to-cart',
       'cart-line-item',
       'cart-drawer',
       'collection-filters',
@@ -93,7 +94,7 @@ const GROUPS: Array<[string, string[]]> = [
   ['Navigation', ['header', 'footer', 'announcement-bar', 'breadcrumb', 'pagination', 'stepper', 'skip-link']],
 ];
 
-const SOLO = new Set(['modal', 'drawer', 'cart-drawer', 'cookie-consent', 'toast']);
+const SOLO = new Set(['sticky-add-to-cart', 'modal', 'drawer', 'cart-drawer', 'cookie-consent', 'toast']);
 
 const SMALL_WORDS = new Set(['to', 'and', 'of', 'a']);
 function labelFor(id: string): string {

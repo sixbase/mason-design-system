@@ -57,7 +57,7 @@ export const AllVariants: Story = {
 function ActiveFiltersDemo() {
   const [filters, setFilters] = useState(['Blue', 'Size: M', 'Under $50', 'In stock']);
   return (
-    <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+    <div style={{ display: 'flex', columnGap: 'var(--spacing-2)', rowGap: 'var(--spacing-5)', flexWrap: 'wrap', alignItems: 'center' }}>
       {filters.map((filter) => (
         <Tag
           key={filter}

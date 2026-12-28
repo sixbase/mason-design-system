@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useCallback, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Card, CardBody } from '../card/Card';
 import { Text } from '../typography/Typography';
@@ -41,6 +41,12 @@ export interface ProductCardProps extends Omit<HTMLAttributes<HTMLDivElement>, '
    * than the runtime default so server and browser render the same string.
    */
   locale?: string;
+  /**
+   * Load the photo right away instead of when it nears the screen. For cards
+   * visible on arrival (the first grid row, usually 2–4): a lazy image there
+   * is found late and delays the page's largest paint, most on phones.
+   */
+  priority?: boolean;
   /** Card size */
   size?: ProductCardSize;
   /** Fill parent width (use inside CSS Grid layouts) */
@@ -99,6 +105,7 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
     imageAlt = '',
     currency = 'USD',
     locale,
+    priority = false,
     size = 'default',
     fluid,
     renderPrice,
@@ -111,6 +118,19 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
   },
   ref,
 ) {
+  // A photo that fails to load falls back to the no-photo tile; the browser's
+  // torn-page icon over the alt text looked like a broken shop. Keyed by URL,
+  // so a new photo gets a fresh try.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const showImage = Boolean(image) && failedImage !== image;
+  // A server-rendered photo can fail before React attaches onError
+  const checkImage = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node?.complete && node.naturalWidth === 0 && node.currentSrc) setFailedImage(image);
+    },
+    [image],
+  );
+
   return (
     <Card
       ref={ref}
@@ -121,7 +141,7 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
         'ds-product-card',
         size !== 'default' && `ds-product-card--${size}`,
         fluid && 'ds-product-card--fluid',
-        image && hoverImage && 'ds-product-card--has-hover-image',
+        showImage && hoverImage && 'ds-product-card--has-hover-image',
         className,
       ]
         .filter(Boolean)
@@ -131,15 +151,26 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function
       <div className="ds-product-card__image-wrapper">
         {/* --card-image-ratio is set to var(--aspect-portrait) on the card root */}
         <div className="ds-card-image">
-          {image ? (
-            <img src={image} alt={imageAlt} className="ds-card-image__img" loading="lazy" />
+          {showImage ? (
+            <img
+              ref={checkImage}
+              src={image}
+              alt={imageAlt}
+              className="ds-card-image__img"
+              loading={priority ? 'eager' : 'lazy'}
+              onError={() => setFailedImage(image)}
+            />
           ) : (
-            // Decorative: the name is already announced from the card body.
-            <div className="ds-product-card__placeholder" aria-hidden="true">
+            // Decorative unless the photo had its own description: the name is
+            // already announced from the card body.
+            <div
+              className="ds-product-card__placeholder"
+              {...(image && imageAlt ? { role: 'img', 'aria-label': imageAlt } : { 'aria-hidden': true })}
+            >
               <Image size="lg" />
             </div>
           )}
-          {image && hoverImage && (
+          {showImage && hoverImage && (
             <img
               src={hoverImage}
               alt=""

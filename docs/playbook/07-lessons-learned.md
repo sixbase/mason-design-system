@@ -721,3 +721,42 @@ GSAP SplitText kept a plain-object `document.fonts` stub between tests and faile
 
 ### Print forces light tokens — dark-only filters must be screen-only {#print-dark-filters}
 Dark-mode logo inverts printed white on white.
+
+### A 44px `::after` is not a 44px target {#hit-test}
+Two controls 40px apart with 44px zones overlap: the later one in the DOM wins and the earlier one shrinks. Space neighbours so the zones *meet* (`gap = hit-area − visible size`), and check with `elementFromPoint`, not by reading CSS.
+
+### Text fields can't grow invisibly {#field-hit-area}
+`<input>` has no `::after`. On touch it needs `min-height: var(--size-hit-area)`, and controls that sit beside it (Select md, Button md, the price separator) must follow or the row goes ragged.
+
+### `pnpm update -r` rewrites `package.json` {#pnpm-update}
+It raised every minimum version, moved Radix up several minors and pulled React 19 into the test tooling. To patch indirect packages only: add temporary `pnpm.overrides`, install, remove them, install again — the lockfile keeps the patched versions and nothing else moves.
+
+### Check the build that ships, not the dev server {#check-the-build}
+The published workbench lost Container, Icon and LayoutGrid styles (store pages edge to edge, icons 34px) while `pnpm dev` was perfect: code splitting put those styles in a chunk nothing linked. Found only when the phone audit ran against `vite preview`; CI now runs it that way. The frame loads all component CSS up front.
+
+### Base styles that others override belong in `:where()` {#where-base}
+`.ds-icon { display; color }` had the same weight as `.ds-header__theme-icon--moon { display: none }`, so load order picked the winner: load Icon last and the header shows sun and moon together. A class meant to be restyled by its users gets zero weight.
+
+### Don't animate behind a dialog {#animate-behind-dialog}
+On a 6× slowed phone a filter tap took a median 204ms (n = 24). Memoizing the filter rows, the obvious fix, gained about 7%. The cost was the product grid being measured and FLIP-animated behind the full-width filter drawer. `createFlip` now does nothing while its container is `aria-hidden` or `inert`: median 124ms, slowest 176ms. Compare builds in alternation; a single run varies by 50% or more.
+
+### Check at double text size {#text-200}
+`pnpm audit:mobile --text=200` sets the root font size to 200% and fails on words cut by their box (`cut`). Type is in rem and boxes are in px, so this is where fixed heights break. Look at screenshots too: the squeezed breadcrumb ("H… › … › Phone …") was an ellipsis, not a cut, so the rule passed it.
+
+### Fixing a dead rule switches it on {#dead-rule}
+Correcting `text-box-trim` made a rule run for the first time in 26 files. Lint, 1,435 tests and types all passed while every input cut the tails off its letters ("maya" read "mava"). Only before/after screenshots showed it. When a fix activates something that never ran, compare every view, not just the one being fixed.
+
+### Review whole pages, not only components {#whole-pages}
+Four rounds of component review missed that the phone footer was taller than the screen, that cart lines wasted a third of their height, and that Add to Bag vanished after one scroll. Screenshot each store page full length at 390px and read it as a shopper. Grey placeholder blocks hide this: nobody judges a page that looks unfinished.
+
+### Judge scrolling mid-swipe {#mid-swipe}
+Resting screenshots of a carousel looked right while every swipe showed a hard cut. Capture several frames between two snap points, in both themes.
+
+### `view(inline)` breaks in RTL scrollers {#view-timeline-rtl}
+Chromium reported every slide of an RTL row as not yet entered, so a per-item fade hid the whole row. All tests and the RTL audit passed, because the items were present and only invisible. Scope per-item scroll animation to `:dir(ltr)`, and look at RTL screenshots.
+
+### Lightning CSS turns a scroll animation's automatic duration into `0s`
+
+**Found:** 2026-12-28, when the docs moved to a Vite 8 build. Every fully visible Carousel slide vanished in the docs, while the workbench (Vite 6, esbuild) was fine.
+**Cause:** `animation: name linear both` leaves `animation-duration` at `auto`, which a scroll timeline needs. Vite 8's default CSS minifier, Lightning CSS, expands the shorthand and writes `animation-duration: 0s`, so the "leaving" animation counts as finished and the mask covers the whole slide.
+**Rule:** Any app that ships our CSS through Lightning CSS must turn that minifier off (`build.cssMinify: false`) or check a Carousel in the built output. No test or console error reports it; only a screenshot of the production build does.

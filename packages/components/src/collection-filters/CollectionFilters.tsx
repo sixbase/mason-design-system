@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, memo, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, MutableRefObject, ReactNode } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../accordion/Accordion';
 import type { AccordionHeadingLevel } from '../accordion/Accordion';
@@ -11,6 +11,7 @@ import { Input } from '../input/Input';
 import { Text } from '../typography';
 import { currencyDecimals, formatMoney } from '../internal/format-money';
 import { useChangeAnnouncement } from '../internal/use-change-announcement';
+import { useStableCallback } from '../internal/use-stable-callback';
 import './CollectionFilters.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -201,6 +202,51 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
 
 // ─── Filter Value List Sub-component ──────────────────────
 
+interface FilterValueRowProps {
+  filterId: string;
+  value: string;
+  label: string;
+  count?: number;
+  active: boolean;
+  onFilterChange: (filterId: string, value: string, active: boolean) => void;
+}
+
+/** Memoized on plain values, so ticking one box re-renders one row, not the list. */
+const FilterValueRow = memo(function FilterValueRow({
+  filterId,
+  value,
+  label,
+  count,
+  active,
+  onFilterChange,
+}: FilterValueRowProps) {
+  return (
+    <div className="ds-collection-filters__value-row">
+      <Checkbox
+        size="sm"
+        label={label}
+        checked={active}
+        onCheckedChange={(checked) => {
+          onFilterChange(filterId, value, checked === true);
+        }}
+        // A zero count disables *adding* the value — but an already
+        // active value must stay uncheckable, or the user is stuck.
+        disabled={count === 0 && !active}
+      />
+      {count != null && (
+        <Text
+          as="span"
+          size="sm"
+          className="ds-collection-filters__value-count"
+          aria-label={`${count} products`}
+        >
+          ({count})
+        </Text>
+      )}
+    </div>
+  );
+});
+
 interface FilterValueListProps {
   filter: Filter;
   threshold: number;
@@ -216,29 +262,15 @@ function FilterValueList({ filter, threshold, onFilterChange }: FilterValueListP
   return (
     <div className="ds-collection-filters__value-list" role="group" aria-label={filter.label}>
       {visible.map((fv) => (
-        <div key={fv.value} className="ds-collection-filters__value-row">
-          <Checkbox
-            size="sm"
-            label={fv.label}
-            checked={fv.active ?? false}
-            onCheckedChange={(checked) => {
-              onFilterChange(filter.id, fv.value, checked === true);
-            }}
-            // A zero count disables *adding* the value — but an already
-            // active value must stay uncheckable, or the user is stuck.
-            disabled={fv.count === 0 && !fv.active}
-          />
-          {fv.count != null && (
-            <Text
-              as="span"
-              size="sm"
-              className="ds-collection-filters__value-count"
-              aria-label={`${fv.count} products`}
-            >
-              ({fv.count})
-            </Text>
-          )}
-        </div>
+        <FilterValueRow
+          key={fv.value}
+          filterId={filter.id}
+          value={fv.value}
+          label={fv.label}
+          count={fv.count}
+          active={fv.active ?? false}
+          onFilterChange={onFilterChange}
+        />
       ))}
       {needsTruncation && (
         <Button
@@ -417,6 +449,64 @@ function ActiveFilterPills({
   );
 }
 
+// ─── Filter Section ───────────────────────────────────────
+
+/** Same content, whatever the object identity: consumers rebuild `filters` on every render. */
+function sameFilter(a: Filter, b: Filter): boolean {
+  if (a === b) return true;
+  const { values: av = [], ...restA } = a;
+  const { values: bv = [], ...restB } = b;
+  const sameProps = (x: object, y: object) => {
+    const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+    return [...keys].every((k) => Object.is(x[k as keyof typeof x], y[k as keyof typeof y]));
+  };
+  return av.length === bv.length && sameProps(restA, restB) && av.every((v, i) => sameProps(v, bv[i]!));
+}
+
+interface FilterSectionProps {
+  filter: Filter;
+  showMoreThreshold: number;
+  /** Must keep its identity between renders, or the memo never holds */
+  onFilterChange: (filterId: string, value: string | [number, number], active: boolean) => void;
+  currency: string;
+  locale?: string;
+}
+
+/**
+ * One accordion section. Both panels (the desktop sidebar, hidden on phones,
+ * and the phone drawer) are mounted at once, so without the memo each tap
+ * re-rendered every checkbox twice — a third of a second on a slow phone.
+ */
+const FilterSection = memo(
+  function FilterSection({ filter, showMoreThreshold, onFilterChange, currency, locale }: FilterSectionProps) {
+    return (
+      <AccordionItem value={filter.id}>
+        <AccordionTrigger>{filter.label}</AccordionTrigger>
+        <AccordionContent>
+          {filter.type === 'price_range' ? (
+            <PriceRangeFilter
+              // Inputs are seeded from the applied range once; re-key on
+              // it so "Clear all" / pill removal resets them.
+              key={`${filter.activeMin ?? ''}:${filter.activeMax ?? ''}`}
+              filter={filter}
+              onApply={(filterId, range) => onFilterChange(filterId, range, true)}
+              money={{ currency, locale }}
+            />
+          ) : (
+            <FilterValueList filter={filter} threshold={showMoreThreshold} onFilterChange={onFilterChange} />
+          )}
+        </AccordionContent>
+      </AccordionItem>
+    );
+  },
+  (prev, next) =>
+    sameFilter(prev.filter, next.filter) &&
+    prev.showMoreThreshold === next.showMoreThreshold &&
+    prev.onFilterChange === next.onFilterChange &&
+    prev.currency === next.currency &&
+    prev.locale === next.locale,
+);
+
 // ─── Filter Panel Content (shared between desktop & mobile) ─
 
 interface FilterPanelContentProps {
@@ -445,13 +535,6 @@ function FilterPanelContent({
 }: FilterPanelContentProps) {
   // First 3 filters open by default
   const defaultOpen = filters.slice(0, 3).map((f) => f.id);
-
-  const handlePriceApply = useCallback(
-    (filterId: string, range: [number, number]) => {
-      onFilterChange(filterId, range, true);
-    },
-    [onFilterChange],
-  );
 
   const panelClasses = [
     'ds-collection-filters__panel',
@@ -506,35 +589,14 @@ function FilterPanelContent({
 
       <Accordion type="multiple" defaultValue={defaultOpen} size="sm" headingLevel={headingLevel}>
         {filters.map((filter) => (
-          <AccordionItem key={filter.id} value={filter.id}>
-            <AccordionTrigger>{filter.label}</AccordionTrigger>
-            <AccordionContent>
-              {filter.type === 'list' && (
-                <FilterValueList
-                  filter={filter}
-                  threshold={showMoreThreshold}
-                  onFilterChange={onFilterChange}
-                />
-              )}
-              {filter.type === 'price_range' && (
-                <PriceRangeFilter
-                  // Inputs are seeded from the applied range once; re-key on
-                  // it so "Clear all" / pill removal resets them.
-                  key={`${filter.activeMin ?? ''}:${filter.activeMax ?? ''}`}
-                  filter={filter}
-                  onApply={handlePriceApply}
-                  money={money}
-                />
-              )}
-              {filter.type === 'boolean' && (
-                <FilterValueList
-                  filter={filter}
-                  threshold={showMoreThreshold}
-                  onFilterChange={onFilterChange}
-                />
-              )}
-            </AccordionContent>
-          </AccordionItem>
+          <FilterSection
+            key={filter.id}
+            filter={filter}
+            showMoreThreshold={showMoreThreshold}
+            onFilterChange={onFilterChange}
+            currency={money.currency}
+            locale={money.locale}
+          />
         ))}
       </Accordion>
     </div>
@@ -602,6 +664,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
   ) {
     const money: Money = { currency, locale };
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const handleFilterChange = useStableCallback(onFilterChange);
 
     const classes = ['ds-collection-filters', className].filter(Boolean).join(' ');
 
@@ -610,7 +673,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
     const sharedProps = {
       filters,
       activeCount,
-      onFilterChange,
+      onFilterChange: handleFilterChange,
       onClearAll,
       showMoreThreshold,
       header,

@@ -56,6 +56,13 @@
   --alert-icon: var(--color-destructive);
 }
 
+/* Dark: the subtle tokens are mixed for the page, so on this lifted card the
+   chip was darker than its surroundings and all but vanished. Mix it from
+   the card's own colour instead. */
+:is(.dark, [data-theme="dark"]) .ds-alert {
+  --alert-chip-bg: color-mix(in srgb, var(--alert-icon) 20%, var(--alert-bg));
+}
+
 /* ─── Child elements ────────────────────────────────────── */
 
 .ds-alert__icon {

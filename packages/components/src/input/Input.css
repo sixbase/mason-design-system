@@ -49,9 +49,6 @@
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 
-  /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
 }
 
 /* ─── Sizes ─────────────────────────────────────────────────── */
@@ -192,12 +189,11 @@
   .ds-input-field--md,
   .ds-input-field--lg {
     font-size: var(--font-size-tight-base);
+    /* A field can't carry an invisible ::after zone, so it is 44px itself */
+    min-height: var(--size-hit-area);
   }
 }
 
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
-  .ds-input-field {
-    transform: translateY(0.05em);
-  }
-}
+/* ─── Optical centering ──────────────────────────────────── */
+/* None here on purpose: text-box-trim shrinks a native input's inner box to
+   cap height and the browser clips to it, cutting the tails off "y" and "p". */

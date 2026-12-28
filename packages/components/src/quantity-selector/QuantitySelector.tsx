@@ -11,6 +11,11 @@ export interface QuantitySelectorProps extends Omit<HTMLAttributes<HTMLDivElemen
   value: number;
   /** Called with the new number (not an event), already clamped to min/max */
   onChange: (value: number) => void;
+  /**
+   * Called when the shopper types 0 and `min` is above it — in a cart that
+   * means "remove this". Without it, 0 snaps back to `min`.
+   */
+  onZero?: () => void;
   /** Minimum value (default 1) */
   min?: number;
   /** Maximum value (default 99) */
@@ -37,6 +42,7 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
     {
       value,
       onChange,
+      onZero,
       min = 1,
       max = 99,
       step = 1,
@@ -83,12 +89,14 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
     const commitDraft = useCallback(() => {
       if (draft === null) return;
       const parsed = Number.parseInt(draft, 10);
-      if (!Number.isNaN(parsed)) {
+      if (parsed === 0 && min > 0 && onZero) {
+        onZero();
+      } else if (!Number.isNaN(parsed)) {
         const next = clamp(parsed);
         if (next !== value) onChange(next);
       }
       setDraft(null);
-    }, [draft, clamp, value, onChange]);
+    }, [draft, clamp, value, onChange, onZero, min]);
 
     const handleInputChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
       // Digits only — quantities are positive integers. A decimal or exponent
@@ -158,6 +166,7 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
           type="text"
           role="spinbutton"
           inputMode="numeric"
+          enterKeyHint="done"
           autoComplete="off"
           className="ds-quantity-selector__value"
           value={draft ?? (validValue ? String(value) : '')}

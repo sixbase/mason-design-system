@@ -57,12 +57,12 @@
   line-height: var(--line-height-snug);
   -webkit-user-select: none; /* Safari ignores the unprefixed property */
   user-select: none;
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
 /* Optical centering fallback for browsers without text-box-trim */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-spinner__label {
     transform: translateY(0.05em);
   }

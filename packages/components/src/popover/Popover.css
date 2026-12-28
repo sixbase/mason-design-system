@@ -1,6 +1,6 @@
 /* ─── Popover content ────────────────────────────────────── */
 .ds-popover {
-  --popover-bg: var(--color-background-surface);
+  --popover-bg: var(--color-background-raised);
   --popover-radius: var(--radius-lg);
   --popover-padding: var(--spacing-4);
   --popover-max-width: calc(42 * var(--measure-character));
@@ -12,7 +12,7 @@
   color: var(--color-foreground);
 
   background-color: var(--popover-bg);
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid var(--color-border-raised);
   border-radius: var(--popover-radius);
   box-shadow: var(--elevation-dropdown);
   padding: var(--popover-padding);
@@ -132,7 +132,7 @@
   transition: color var(--transition-fast), background-color var(--transition-fast);
 
   /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -160,7 +160,7 @@
 }
 
 /* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-popover__close {
     transform: translateY(0.05em);
   }

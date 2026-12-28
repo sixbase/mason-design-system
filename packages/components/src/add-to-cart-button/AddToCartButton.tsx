@@ -39,6 +39,11 @@ export interface AddToCartButtonProps
   size?: AddToCartButtonSize;
   /** Override default labels for each status */
   labels?: AddToCartButtonLabels;
+  /**
+   * Speak status changes to screen readers (default true). Turn off on the
+   * second of two buttons sharing one status, or "Added!" is read twice.
+   */
+  announce?: boolean;
 }
 
 const CheckIcon = () => (
@@ -81,6 +86,7 @@ export const AddToCartButton = forwardRef<HTMLButtonElement, AddToCartButtonProp
       fullWidth = false,
       size = 'lg',
       labels,
+      announce = true,
       onClick,
       className,
       ...props
@@ -142,12 +148,14 @@ export const AddToCartButton = forwardRef<HTMLButtonElement, AddToCartButtonProp
           {status === 'success' && <CheckIcon />}
           {getLabelForStatus(status, mergedLabels)}
         </Button>
-        <span
-          ref={liveRef}
-          className="ds-add-to-cart__live"
-          aria-live="polite"
-          aria-atomic="true"
-        />
+        {announce && (
+          <span
+            ref={liveRef}
+            className="ds-add-to-cart__live"
+            aria-live="polite"
+            aria-atomic="true"
+          />
+        )}
       </>
     );
   },

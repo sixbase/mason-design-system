@@ -124,7 +124,7 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
           </div>
 
           <Grid cols={2} colsSm={2} colsMd={3} colsLg={4}>
-            {results.map((product) => (
+            {results.map((product, index) => (
               <a
                 key={product.id}
                 href={`${basePath}/examples/product-detail`}
@@ -135,6 +135,7 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
                   price={product.price}
                   image={product.image}
                   fluid
+                  priority={index < 4}
                 />
               </a>
             ))}

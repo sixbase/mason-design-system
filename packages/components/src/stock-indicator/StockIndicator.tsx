@@ -6,7 +6,11 @@ import './StockIndicator.css';
 export type StockStatus = 'in-stock' | 'low-stock' | 'out-of-stock';
 
 export interface StockIndicatorProps extends HTMLAttributes<HTMLElement> {
-  /** Stock status. */
+  /**
+   * Stock status. Missing (inventory not loaded, a null from the API) and with
+   * no `label`, nothing renders: it used to fall back to "In stock and ready
+   * to ship", a promise the page had no data for.
+   */
   status?: StockStatus;
   /** Custom label. Defaults to a label based on status. */
   label?: string;
@@ -20,11 +24,12 @@ const defaultLabels: Record<StockStatus, string> = {
 
 export const StockIndicator = forwardRef<HTMLElement, StockIndicatorProps>(
   function StockIndicator(
-    { status = 'in-stock', label, className, ...props },
+    { status, label, className, ...props },
     ref,
   ) {
-    const text = label ?? defaultLabels[status];
-    const animate = status !== 'out-of-stock';
+    const text = label ?? (status && defaultLabels[status]);
+    if (!text) return null;
+    const animate = status === 'in-stock' || status === 'low-stock';
 
     return (
       <Text
@@ -33,7 +38,7 @@ export const StockIndicator = forwardRef<HTMLElement, StockIndicatorProps>(
         muted
         className={[
           'ds-stock-indicator',
-          `ds-stock-indicator--${status}`,
+          status && `ds-stock-indicator--${status}`,
           className,
         ]
           .filter(Boolean)

@@ -1,0 +1,68 @@
+import { forwardRef, useEffect, useState } from 'react';
+import type { HTMLAttributes, ReactNode, RefObject } from 'react';
+import { PriceDisplay } from '../price-display';
+import { Text } from '../typography';
+import './StickyAddToCart.css';
+
+export interface StickyAddToCartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The page's own Add to Bag button (or its wrapper). The bar shows only while this is off screen. */
+  watch: RefObject<Element | null>;
+  /** Product name, cut to one line */
+  name: string;
+  /** Current price, already formatted (e.g. "$48.00") */
+  price: string;
+  /** Original price, already formatted — shown struck through */
+  comparePrice?: string;
+  /** The action: an `<AddToCartButton size="md" announce={false}>` sharing the main button's status */
+  children: ReactNode;
+}
+
+/**
+ * StickyAddToCart
+ *
+ * Phones only: keeps the price and the Add to Bag button within thumb's
+ * reach while the page's own button is scrolled off screen. Place it outside
+ * anything with a transform (a transformed ancestor would pin it to itself
+ * instead of the screen).
+ *
+ * @example
+ * <div ref={mainRef}><AddToCartButton status={status} onClick={add} /></div>
+ * <StickyAddToCart watch={mainRef} name="Canvas Tote" price="$48.00">
+ *   <AddToCartButton size="md" announce={false} status={status} onClick={add} />
+ * </StickyAddToCart>
+ */
+export const StickyAddToCart = forwardRef<HTMLDivElement, StickyAddToCartProps>(
+  function StickyAddToCart({ watch, name, price, comparePrice, children, className, ...props }, ref) {
+    // Hidden until measured, so the bar never flashes over a visible button
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+      const target = watch.current;
+      if (!target || typeof IntersectionObserver === 'undefined') return undefined;
+      const observer = new IntersectionObserver((entries) => {
+        const last = entries[entries.length - 1];
+        if (last) setVisible(!last.isIntersecting);
+      });
+      observer.observe(target);
+      return () => observer.disconnect();
+    }, [watch]);
+
+    const classes = ['ds-sticky-add-to-cart', visible && 'ds-sticky-add-to-cart--visible', className]
+      .filter(Boolean)
+      .join(' ');
+
+    return (
+      <div ref={ref} role="region" aria-label={`Buy ${name}`} {...props} className={classes}>
+        <div className="ds-sticky-add-to-cart__info">
+          <Text as="span" size="sm" weight="medium" truncate>
+            {name}
+          </Text>
+          <PriceDisplay price={price} comparePrice={comparePrice} size="sm" />
+        </div>
+        <div className="ds-sticky-add-to-cart__action">{children}</div>
+      </div>
+    );
+  },
+);
+
+StickyAddToCart.displayName = 'StickyAddToCart';

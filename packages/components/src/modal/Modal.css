@@ -193,7 +193,7 @@
   transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 
   /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -305,7 +305,7 @@
 }
 
 /* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-modal__close {
     transform: translateY(0.05em);
   }

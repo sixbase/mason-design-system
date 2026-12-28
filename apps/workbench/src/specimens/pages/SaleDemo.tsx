@@ -114,7 +114,7 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Product Grid ─────────────────────────────────── */}
       <Grid cols={2} colsSm={2} colsMd={3} colsLg={4}>
-        {sorted.map((product) => (
+        {sorted.map((product, index) => (
           <a
             key={product.id}
             href={`${basePath}/examples/product-detail`}
@@ -125,6 +125,7 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
               price={product.price}
               image={product.image}
               fluid
+              priority={index < 4}
               // Visual only: the price already reads "Sale price …, Original price …"
               badge={<Badge variant="destructive" size="sm" aria-hidden="true">Sale</Badge>}
               renderPrice={

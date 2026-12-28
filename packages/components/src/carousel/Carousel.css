@@ -45,6 +45,58 @@
   gap: var(--carousel-gap);
 }
 
+/* Slides dissolve where the edge crosses them (.ds-scroll-fade-item,
+   tokens.css) instead of being sliced off, which read as a clipping bug. The
+   reach is about the width of the peek, and only the slide on its way in or
+   out is touched, so the one being looked at stays whole. */
+.ds-carousel__track.ds-scroll-fade {
+  --scroll-fade-size: var(--spacing-12);
+}
+
+@supports (animation-timeline: view()) {
+  .ds-carousel__track.ds-scroll-fade:dir(ltr) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
+
+  .ds-carousel__track.ds-scroll-fade:dir(rtl) {
+    animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+  }
+}
+
+/* Older browsers and RTL fade the track instead. Its start side waits for the last
+   slide, or it would dim the current photo after every swipe. */
+.ds-carousel__track.ds-scroll-fade[data-scroll-fade~='end'] {
+  --ds-scroll-fade-start: var(--spacing-0);
+}
+
+.ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide--sm) {
+  --scroll-fade-size: var(--spacing-24);
+}
+
+.ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide--lg) {
+  --scroll-fade-size: var(--spacing-5);
+}
+
+/* Tablet peeks are wider at every slide size */
+/* @breakpoint-md = 768px */
+@media (min-width: 768px) {
+  .ds-carousel__track.ds-scroll-fade:has(> .ds-carousel__slide) {
+    --scroll-fade-size: var(--spacing-24);
+  }
+}
+
+/* Track fade only: desktop shows whole slides (sm, md), so there is no
+   peek for the track to dissolve */
+/* @breakpoint-lg = 1024px */
+@media (min-width: 1024px) {
+  .ds-carousel__track.ds-scroll-fade:not(:has(> .ds-carousel__slide--lg)) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* Set by Carousel.tsx while a Prev/Next/dot scroll that replaced one still
    in flight (rapid clicks) is running. Safari cancels a re-targeted smooth
    scroll on a mandatory snap container at the next style change and snaps

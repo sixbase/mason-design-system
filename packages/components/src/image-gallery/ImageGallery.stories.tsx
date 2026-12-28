@@ -60,3 +60,15 @@ export const SquareRatio: Story = {
   },
   decorators: [(Story) => <div style={{ maxWidth: 'var(--size-modal-sm)' }}><Story /></div>],
 };
+
+export const ManyPhotos: Story = {
+  name: 'Many photos (thumbnails scroll)',
+  args: {
+    images: Array.from({ length: 12 }, (_, i) => {
+      const image = placeholderImages[i % placeholderImages.length]!;
+      return { ...image, alt: `${image.alt} (photo ${i + 1})` };
+    }),
+    aspectRatio: '1/1',
+  },
+  decorators: [(Story) => <div style={{ maxWidth: 'var(--size-modal-sm)' }}><Story /></div>],
+};

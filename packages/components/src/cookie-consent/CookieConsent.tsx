@@ -18,7 +18,11 @@ export interface CookieCategory {
   description?: string;
   /** Whether this category is always on and cannot be toggled */
   required?: boolean;
-  /** Default checked state (defaults to false for non-required) */
+  /**
+   * Default checked state (defaults to false for non-required). Leave optional
+   * categories off for visitors in the EU/UK: a pre-ticked box is not valid
+   * consent there (GDPR recital 32; CJEU, Planet49).
+   */
   defaultChecked?: boolean;
   /**
    * URL for a "Learn more" link shown below the description. An unsafe
@@ -390,7 +394,9 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
                     {preferencesLabel}
                   </Button>
                 )}
-                <Button variant="secondary" size="md" onClick={handleReject}>
+                {/* Reject looks exactly like Accept: refusing must be as easy
+                    as agreeing, so neither is the emphasised choice. */}
+                <Button variant="primary" size="md" onClick={handleReject}>
                   {rejectLabel}
                 </Button>
                 <Button variant="primary" size="md" onClick={handleAcceptAll}>

@@ -97,6 +97,28 @@
   border-radius: var(--radius-sm);
 }
 
+/* Touch: the bar is as tall as a finger needs and the link's zone fills it
+   (it was one 22px line of text). */
+@media (pointer: coarse) {
+  .ds-announcement-bar__inner {
+    min-height: var(--size-hit-area);
+  }
+
+  .ds-announcement-bar__link {
+    position: relative;
+  }
+
+  .ds-announcement-bar__link::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: max(100%, var(--size-hit-area));
+  }
+}
+
 /* ─── Dismiss button ──────────────────────────────────── */
 
 .ds-announcement-bar__dismiss {

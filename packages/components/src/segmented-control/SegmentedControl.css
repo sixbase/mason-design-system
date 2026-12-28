@@ -16,8 +16,8 @@
   --segmented-control-direction: -1;
 }
 
-/* Dark mode: background-surface = background-subtle (#1F1C18), so the pill
-   and the track were the same colour and black shadows don't show on a dark
+/* Dark mode: background-surface is barely lighter than background-subtle, so
+   the pill and the track look the same colour and shadows don't show on a dark
    page — the selection was invisible. Raise the pill to the secondary fill
    instead (stone.800; foreground on it ≥ 12:1). Same pattern as Skeleton. */
 :is(.dark, [data-theme="dark"]) .ds-segmented-control {
@@ -125,7 +125,7 @@
   transition: color var(--transition-fast);
 
   /* Optical centering */
-  text-box-trim: both;
+  text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
@@ -161,16 +161,19 @@
 
 /* ─── Touch hit area ───────────────────────────────────── */
 /* Segments are adjacent, so invisible hit-area extenders would
-   overlap neighbors. On coarse pointers the whole track grows to
-   the 44px minimum instead; segments stretch with it. */
+   overlap neighbors. On coarse pointers the track grows until each
+   SEGMENT is 44px both ways: sizing the track itself to 44px left the
+   segments 36px tall inside its padding, and a one-letter segment ("S")
+   40px wide. */
 @media (pointer: coarse) {
   .ds-segmented-control {
-    min-height: var(--size-hit-area);
+    min-height: calc(var(--size-hit-area) + 2 * var(--segmented-control-padding));
+    grid-auto-columns: minmax(var(--size-hit-area), 1fr);
   }
 }
 
 /* ─── Optical centering fallback ───────────────────────── */
-@supports not (text-box-trim: both) {
+@supports not (text-box-trim: trim-both) {
   .ds-segmented-control__item {
     transform: translateY(0.05em);
   }

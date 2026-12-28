@@ -78,6 +78,10 @@ export function Sidebar({ route, onGo }: { route: Route; onGo: (e: Entry | null)
         </span>
       </button>
 
+      <a className="wb-sidebar__item" href={`${import.meta.env.BASE_URL}docs/`}>
+        <span className="wb-sidebar__label">Docs</span>
+      </a>
+
       {groups.map(([group, items]) => (
         <div key={group} className="wb-sidebar__group">
           <div className="wb-sidebar__group-label">{group}</div>

@@ -84,8 +84,21 @@
   text-align: center;
 }
 
-.ds-account__link-btn:hover {
-  text-decoration: underline;
+/* Touch: a full 44px row each; the rows carry the space the gap gave. */
+@media (pointer: coarse) {
+  .ds-account__links {
+    gap: var(--spacing-1);
+  }
+
+  .ds-account__link-btn {
+    min-height: var(--size-hit-area);
+  }
+}
+
+@media (hover: hover) {
+  .ds-account__link-btn:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ─── Success State ─────────────────────────────────────── */

@@ -3,7 +3,7 @@
  * Outputs:
  *   - dist/tokens.css  (full CSS variable sheet, light + dark)
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -181,6 +181,13 @@ const css = lines(
   `  color-scheme: dark;`,
   semanticBlock('dark'),
   compositeBlock('dark'),
+  // A shadow can't show on a near-black page: floating layers are lifted by
+  // a lighter surface plus this hairline of light along the top edge.
+  // Re-emitted here because :root resolved its var()s with light values.
+  ...['card', 'dropdown', 'modal', 'toast'].map((k) => {
+    const ref = tokens.semantic.elevation[k].$value;
+    return `  --elevation-${k}: inset 0 var(--border-width-sm) 0 0 var(--color-border-subtle), ${ref};`;
+  }),
   `}`,
 );
 
@@ -210,6 +217,11 @@ const moreContrast = {
     `--color-border-subtle: var(--color-border-control);`,
     `--color-border: var(--color-border-control);`,
     `--color-border-strong: var(--color-stone-500);`,
+    `--color-border-raised: var(--color-border-control);`,
+    `--color-success-border: var(--color-success);`,
+    `--color-warning-border: var(--color-warning);`,
+    `--color-destructive-border: var(--color-destructive);`,
+    `--color-info-border: var(--color-info);`,
     `--color-foreground-subtle: var(--color-stone-600);`,
     `--color-foreground-muted: var(--color-stone-500);`,
   ],
@@ -217,6 +229,11 @@ const moreContrast = {
     `--color-border-subtle: var(--color-border-control);`,
     `--color-border: var(--color-border-control);`,
     `--color-border-strong: var(--color-stone-500);`,
+    `--color-border-raised: var(--color-border-control);`,
+    `--color-success-border: var(--color-success);`,
+    `--color-warning-border: var(--color-warning);`,
+    `--color-destructive-border: var(--color-destructive);`,
+    `--color-info-border: var(--color-info);`,
     `--color-foreground-subtle: var(--color-stone-300);`,
     `--color-foreground-muted: var(--color-stone-400);`,
   ],
@@ -250,6 +267,76 @@ const adaptive = lines(
   `}`,
 );
 
+/**
+ * .ds-scroll-fade: content dissolves at an edge that has more to scroll to.
+ * The ramp is an ease sampled at 11 points: it leaves full strength with no
+ * visible line (a plain two-stop gradient has one, and reads as a grey
+ * smudge) and reaches zero only at the very edge, so the next item stays
+ * recognisable. A symmetric S-curve left the last third blank. Each side grows
+ * over its own first/last stretch of scrolling, so it follows the finger at
+ * the same rate however long the row is. With nothing to scroll the timeline
+ * is inactive and both sides stay at zero. A mask reads only opacity.
+ */
+const FADE_STOPS = Array.from({ length: 11 }, (_, i) => i / 10);
+const ease = (t) => Math.sin((t * Math.PI) / 2) ** 1.5;
+const fadeStop = (t, at) => `rgb(0 0 0 / ${Math.round(ease(t) * 1000) / 1000}) ${at}`;
+const fadeMask = (cut) => [
+  ...FADE_STOPS.map((t) => fadeStop(t, `calc(${cut ? 'var(--ds-scroll-cut-start) + ' : ''}var(--ds-scroll-fade-start) * ${t})`)),
+  ...[...FADE_STOPS].reverse().map((t) => fadeStop(t, `calc(100% - ${cut ? 'var(--ds-scroll-cut-end) - ' : ''}var(--ds-scroll-fade-end) * ${t})`)),
+].join(', ');
+const maskRule = (cut) => [`-webkit-mask-image`, `mask-image`].map((prop) => `    ${prop}: linear-gradient(var(--scroll-fade-direction), ${fadeMask(cut)});`);
+const scrollFade = lines(
+  `/* ─── Scroll fade utility ───────────────────────────── */`,
+  `/* For anything that scrolls sideways. Set --scroll-fade-size to change its reach. */`,
+  ...['start', 'end'].map((side) => `@property --ds-scroll-fade-${side} { syntax: '<length>'; inherits: false; initial-value: 0px; }`),
+  ...['start', 'end'].map((side) => `@property --ds-scroll-cut-${side} { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }`),
+  `@keyframes ds-scroll-fade-start { from { --ds-scroll-fade-start: 0px; } to { --ds-scroll-fade-start: var(--scroll-fade-size); } }`,
+  `@keyframes ds-scroll-fade-end { from { --ds-scroll-fade-end: var(--scroll-fade-size); } to { --ds-scroll-fade-end: 0px; } }`,
+  `:where(.ds-scroll-fade) { --scroll-fade-size: var(--spacing-16); --scroll-fade-direction: to right; }`,
+  `:where(.ds-scroll-fade:dir(rtl)) { --scroll-fade-direction: to left; }`,
+  `@supports (animation-timeline: scroll()) {`,
+  `  .ds-scroll-fade {`,
+  ...maskRule(false),
+  `    animation: ds-scroll-fade-start linear both, ds-scroll-fade-end linear both;`,
+  `    animation-timeline: scroll(self inline);`,
+  `    animation-range: 0px var(--scroll-fade-size), calc(100% - var(--scroll-fade-size)) 100%;`,
+  `  }`,
+  `}`,
+  `/* No scroll-driven animation (Safari before 26, Firefox): the components'`,
+  `   useScrollFade marks the edges in data-scroll-fade instead. */`,
+  `@supports not (animation-timeline: scroll()) {`,
+  `  .ds-scroll-fade[data-scroll-fade] {`,
+  ...maskRule(false),
+  `    transition: --ds-scroll-fade-start var(--transition-normal), --ds-scroll-fade-end var(--transition-normal);`,
+  `  }`,
+  `  .ds-scroll-fade[data-scroll-fade~='start'] { --ds-scroll-fade-start: var(--scroll-fade-size); }`,
+  `  .ds-scroll-fade[data-scroll-fade~='end'] { --ds-scroll-fade-end: var(--scroll-fade-size); }`,
+  `}`,
+  `/* .ds-scroll-fade-item: for a row of large items (Carousel). Each item`,
+  `   dissolves where the row's edge crosses it, on its way in and out, so the`,
+  `   items in full view are never dimmed. Its parent sets --scroll-fade-size. */`,
+  `@keyframes ds-scroll-cut-end { from { --ds-scroll-cut-end: 100%; } to { --ds-scroll-cut-end: 0px; } }`,
+  `@keyframes ds-scroll-cut-start { from { --ds-scroll-cut-start: 0px; } to { --ds-scroll-cut-start: 100%; } }`,
+  `:where(.ds-scroll-fade-item) { --scroll-fade-direction: to right; }`,
+  `@supports (animation-timeline: view()) {`,
+  `  /* Left-to-right only: Chromium reports every item of an RTL row as not`,
+  `     yet entered, which hid them all. RTL rows fade as a whole instead. */`,
+  `  .ds-scroll-fade-item:dir(ltr) {`,
+  ...maskRule(true),
+  `    -webkit-mask-clip: no-clip;`,
+  `    mask-clip: no-clip;`,
+  `    animation: ds-scroll-cut-end linear both, ds-scroll-fade-end linear both, ds-scroll-cut-start linear both, ds-scroll-fade-start linear both;`,
+  `    animation-timeline: view(inline);`,
+  `    animation-range: entry 0% entry 100%, entry calc(100% - var(--scroll-fade-size)) entry 100%, exit 0% exit 100%, exit 0% exit var(--scroll-fade-size);`,
+  `  }`,
+  `  /* A mask would clip the ring of whatever has keyboard focus inside */`,
+  `  .ds-scroll-fade-item:dir(ltr):has(:focus-visible) {`,
+  `    -webkit-mask-image: none;`,
+  `    mask-image: none;`,
+  `  }`,
+  `}`,
+);
+
 const globals = lines(
   ``,
   `/* ─── Scrollbars ────────────────────────────────────── */`,
@@ -272,6 +359,8 @@ const globals = lines(
   `.ds-scroll-hidden { scrollbar-width: none; }`,
   `.ds-scroll-hidden::-webkit-scrollbar { display: none; }`,
   ``,
+  scrollFade,
+  ``,
   `/* ─── Mobile Safari defaults ────────────────────────── */`,
   `/* iOS enlarges text when a phone rotates to landscape; the type scale is`,
   `   already fluid, so keep sizes as authored. The grey tap flash is`,
@@ -280,6 +369,26 @@ const globals = lines(
   `  -webkit-text-size-adjust: 100%;`,
   `  text-size-adjust: 100%;`,
   `  -webkit-tap-highlight-color: transparent;`,
+  `}`,
+  ``,
+  `/* ─── No double-tap zoom on controls ────────────────── */`,
+  `/* Tapping "+" twice quickly on a quantity zoomed the page in on iOS.`,
+  `   manipulation keeps scrolling and pinch-zoom and drops only the`,
+  `   double-tap gesture. :where() = zero weight, so a component's own`,
+  `   touch-action (Slider, Toast, gallery) always wins. */`,
+  `:where(a, button, input, select, textarea, label, summary, [role='button']) {`,
+  `  touch-action: manipulation;`,
+  `}`,
+  ``,
+  `/* ─── Brand the browser's own colours ───────────────── */`,
+  `/* Selected text and native controls were the browser's default blue —`,
+  `   the only blue on the page. */`,
+  `::selection {`,
+  `  background-color: var(--color-border-strong);`,
+  `  color: var(--color-foreground);`,
+  `}`,
+  `html {`,
+  `  accent-color: var(--color-primary);`,
   `}`,
   ``,
   `/* ─── Form element font inheritance ────────────────── */`,
@@ -372,6 +481,36 @@ const fallbackFonts = lines(
   ``,
 );
 
+/*
+ * Self-hosted web fonts → dist/fonts.css. Separate from tokens.css so a
+ * consumer that already serves the fonts (the storefront) doesn't load them
+ * twice. Variable files: one download covers every weight. latin-ext only
+ * downloads when a page uses one of its characters.
+ */
+const FONT_RANGES = {
+  latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
+  'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
+};
+const webFont = (family, file, weight, style) =>
+  Object.entries(FONT_RANGES).map(
+    ([subset, range]) => `@font-face {
+  font-family: '${family}';
+  font-style: ${style};
+  font-weight: ${weight};
+  font-display: swap;
+  src: url('./fonts/${file}-${subset}-wght-${style}.woff2') format('woff2');
+  unicode-range: ${range};
+}`,
+  );
+const webFonts = [
+  ...webFont('IBM Plex Sans', 'ibm-plex-sans', '100 700', 'normal'),
+  ...webFont('IBM Plex Sans', 'ibm-plex-sans', '100 700', 'italic'),
+  ...webFont('JetBrains Mono', 'jetbrains-mono', '100 800', 'normal'),
+].join('\n');
+
+mkdirSync(join(root, 'dist/fonts'), { recursive: true });
+for (const f of readdirSync(join(root, 'fonts'))) copyFileSync(join(root, 'fonts', f), join(root, 'dist/fonts', f));
+writeFileSync(join(root, 'dist/fonts.css'), webFonts + '\n');
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/tokens.css'), css + adaptive + fallbackFonts + globals + '\n');
 console.log('✓ dist/tokens.css written');

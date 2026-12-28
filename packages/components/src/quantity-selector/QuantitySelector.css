@@ -102,6 +102,20 @@
   .ds-quantity-selector__btn:last-child::after {
     inset-inline-start: 0;
   }
+
+  /* The number is a target too (it opens the numeric keypad), and it can't
+     grow outward — the buttons are there. So the frame itself is at least
+     44px tall and the field 44px wide, overlapping the 1px frame edge top
+     and bottom so its own zone is the full 44px. */
+  .ds-quantity-selector .ds-quantity-selector__btn {
+    min-height: calc(var(--size-hit-area) - 2 * var(--border-width-sm));
+  }
+
+  .ds-quantity-selector .ds-quantity-selector__value {
+    min-width: var(--size-hit-area);
+    min-height: var(--size-hit-area);
+    margin-block: calc(-1 * var(--border-width-sm));
+  }
 }
 
 /* ─── Value input ────────────────────────────────────────── */
@@ -119,9 +133,6 @@
   outline: none;
   appearance: textfield;
 
-  /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: both;
-  text-box-edge: cap alphabetic;
 }
 
 .ds-quantity-selector__value:disabled {
@@ -186,9 +197,6 @@
   }
 }
 
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: both) {
-  .ds-quantity-selector__value {
-    transform: translateY(0.05em);
-  }
-}
+/* ─── Optical centering ──────────────────────────────────── */
+/* None here on purpose: text-box-trim shrinks a native input's inner box to
+   cap height and the browser clips to it, cutting the tails off "y" and "p". */

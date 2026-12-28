@@ -20,7 +20,7 @@
  * The Flip plugin is fetched during idle time on creation, so the first
  * interaction animates. If it hasn't arrived yet, the change just happens
  * instantly — never delayed. The same goes for a visitor who turns on
- * reduced motion after the page loaded.
+ * reduced motion after the page loaded, and for items behind an open dialog.
  */
 import { getMotionLevel, whenIdle } from './env';
 import { distance, duration, ease, loadFlip, loadGsap, spread, stagger } from './gsap';
@@ -66,6 +66,13 @@ function rootZ(el: Element): string {
   }
   return z;
 }
+
+/**
+ * An open modal hides the rest of the page (Radix marks it aria-hidden). The
+ * grid behind a full-width filter drawer was still measured and animated on
+ * every tap, inside the shopper's tap, where no one could see it.
+ */
+const behindDialog = (el: Element) => el.closest('[aria-hidden="true"], [inert]') !== null;
 
 export function createFlip(container: HTMLElement, selector = '[data-flip-id]'): FlipController {
   const level = getMotionLevel();
@@ -131,6 +138,13 @@ export function createFlip(container: HTMLElement, selector = '[data-flip-id]'):
     ready,
     capture() {
       if (disposed || !Flip || getMotionLevel() !== 'full') {
+        snapshot = null;
+        return;
+      }
+      if (behindDialog(container)) {
+        // Land a flip that was still running, so nothing keeps an offset
+        active?.progress(1).kill();
+        active = null;
         snapshot = null;
         return;
       }

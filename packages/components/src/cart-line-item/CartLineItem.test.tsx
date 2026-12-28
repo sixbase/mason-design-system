@@ -26,6 +26,18 @@ describe('CartLineItem', () => {
     expect(el).toHaveClass('ds-cart-line-item');
   });
 
+  it('removes the line when 0 is typed as the quantity', async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    const onQuantityChange = vi.fn();
+    render(<CartLineItem {...defaultProps} onRemove={onRemove} onQuantityChange={onQuantityChange} />);
+    const field = screen.getByRole('spinbutton');
+    await user.clear(field);
+    await user.type(field, '0{Enter}');
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onQuantityChange).not.toHaveBeenCalled();
+  });
+
   it('displays product name', () => {
     render(<CartLineItem {...defaultProps} />);
     expect(screen.getByText('Canvas Tote Bag')).toBeInTheDocument();
