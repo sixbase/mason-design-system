@@ -144,7 +144,8 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 | Touch hit-area pattern (pseudo-element, coarse-pointer guard when adjacent) | Active |
 | Motion layer `@ds/motion`; φ easings; native view transitions | Active |
 | Focus ring: solid 2px with background gap; composites per mode; `--color-border-control` | Active |
-| Docs site retired → visual workbench on stories | Active |
+| Docs site retired → visual workbench on stories | Changed → docs restored beside it (2026-12-28) |
+| Docs site restored at `/docs/`, hosted with the workbench | Active |
 | One Radix internals version; wrap Radix parts, never rename | Active |
 | Dev-only misuse warnings; one money formatter (cents for every currency) | Active |
 | Print and high-contrast token modes; iOS page globals | Active |
@@ -2237,7 +2238,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** (c). `apps/workbench` (Vite + React): sidebar grouped by kind with review-status dots; a toolbar for Theme (Light / Dark / Both) and Screen (Phone 375 / Tablet 768 / Desktop 1280 / All), test modes (Motion off, Outlines, Long text, RTL), Replay and an on-demand axe check; device frames as real iframes, scaled to fit, with linked scrolling; a state picker per component; a review bar (Not reviewed / Looks good / Needs work + note, stored in localStorage) with keyboard shortcuts (G, N, J/K, T, W, R); an Overview with progress and "Copy notes". Plus foundation sheets (colors with live contrast in the frame's theme, type, space/radius/elevation, motion), three consistency line-ups (control heights on guide bands, status colors, form states), and the eight store pages. Deployed to GitHub Pages in place of the docs.
 **Rationale:** Stories already exist for all 58 components (418 states) and are the 4-file rule's specimens — rendering them directly removes the duplicate gallery layer entirely. Real iframes at true widths are the only way media/container queries behave like a device. Storybook (b) stays as the engineering tool and Chromatic baseline, but its UI is dense and it can't compare devices/themes side by side or track review verdicts.
 **Removed:** `apps/docs` (Astro, galleries, doc pages, demo-utilities.css). Store-page demos, product data and motion demos moved to `apps/workbench/src/specimens/`.
-**Status:** Active — Storybook itself was removed on 2026-09-27; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
+**Status:** Changed (2026-12-28) — the workbench stays, and the docs site is back beside it. See "Docs Site Restored Beside the Workbench". Originally: Active — Storybook itself was removed on 2026-09-27; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
 
 ---
 
@@ -2544,3 +2545,14 @@ These stay on `--color-border`:
 **Rationale:** the fade should say "more this way" without covering what the shopper is looking at.
 **Status:** active. Replaces the per-component fades in "Look and Feel Pass" and "Store Pages on a Phone".
 **Second pass (same day):** mid-swipe, the leaving card was still cut by a hard line, because Carousel faded only one side. Each slide now carries its own mask (`.ds-scroll-fade-item`), so cards dissolve at both edges and the current one stays clear. Older browsers get the row fade from `useScrollFade`. Tabs and gallery thumbnails bring the chosen item clear of the fade, and left-hand thumbnails fade vertically.
+
+### Docs Site Restored Beside the Workbench
+
+**Date/Phase:** 2026-12-28 — Hosting
+**Context:** The owner looked for the old docs site several times: a left column, with one documented page per component. They also want everything viewable from any device at one link, with nothing to download or build.
+**Options considered:** (a) keep only the workbench; (b) a download or local build; (c) restore the docs and host both on GitHub Pages.
+**Decision:** (c). `apps/docs` is restored from before `067473d` on the current Astro. The workbench keeps the root of the Pages site, the docs live at `/mason-design-system/docs/`, and each links to the other. The deploy workflow builds both; CI builds the docs on every pull request.
+**Left out:** the docs' own store-page demos (the workbench has them) and the storefront's rendered pages (that repo is private; Pages is public).
+**Rationale:** The two answer different questions: the docs say what a component is and how to use it, the workbench shows whether it looks right.
+**Cost:** a new component needs a docs page as well as stories. Docs prose predates September 2026 and has not been fully reviewed.
+**Status:** Active

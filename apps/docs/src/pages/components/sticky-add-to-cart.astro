@@ -1,0 +1,30 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+import { StickyAddToCartDefault } from '../../components/StickyAddToCartGallery';
+---
+
+<ComponentPage
+  title="Sticky Add to Cart"
+  description="Phones only. Keeps the price and the Add to Bag button within reach while the page's own button is scrolled off screen."
+  installCode="import { StickyAddToCart } from '@ds/components';"
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>watch</code>', '<code>RefObject&lt;Element&gt;</code>', '—', 'The main Add to Bag button. The bar shows only while it is off screen'],
+        ['<code>name</code>', '<code>string</code>', '—', 'Product name, cut to one line'],
+        ['<code>price</code>', '<code>string</code>', '—', 'Current price, already formatted'],
+        ['<code>comparePrice</code>', '<code>string</code>', '—', 'Original price, shown struck through'],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'The button, sharing the main button’s status'],
+      ],
+    },
+  ]}
+  accessibility={['A labelled region (“Buy” and the product name)', 'Pass <code>announce={false}</code> to the second button so “Added” is read once']}
+>
+  <h2>Default</h2>
+  <StickyAddToCartDefault client:load />
+  <pre><code>{`<div ref={mainRef}><AddToCartButton status={status} onClick={add} /></div>
+<StickyAddToCart watch={mainRef} name="Canvas Tote" price="$48.00">
+  <AddToCartButton size="md" announce={false} status={status} onClick={add} />
+</StickyAddToCart>`}</code></pre>
+</ComponentPage>

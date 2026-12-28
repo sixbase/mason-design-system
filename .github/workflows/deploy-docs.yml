@@ -1,4 +1,4 @@
-name: Deploy Workbench
+name: Deploy Workbench and Docs
 
 on:
   push:
@@ -44,6 +44,11 @@ jobs:
 
       - name: Build workbench
         run: pnpm --filter @ds/workbench build
+
+      - name: Build docs into /docs
+        run: |
+          pnpm --filter @ds/docs build
+          cp -r apps/docs/dist apps/workbench/dist/docs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

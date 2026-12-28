@@ -754,3 +754,9 @@ Resting screenshots of a carousel looked right while every swipe showed a hard c
 
 ### `view(inline)` breaks in RTL scrollers {#view-timeline-rtl}
 Chromium reported every slide of an RTL row as not yet entered, so a per-item fade hid the whole row. All tests and the RTL audit passed, because the items were present and only invisible. Scope per-item scroll animation to `:dir(ltr)`, and look at RTL screenshots.
+
+### Lightning CSS turns a scroll animation's automatic duration into `0s`
+
+**Found:** 2026-12-28, when the docs moved to a Vite 8 build. Every fully visible Carousel slide vanished in the docs, while the workbench (Vite 6, esbuild) was fine.
+**Cause:** `animation: name linear both` leaves `animation-duration` at `auto`, which a scroll timeline needs. Vite 8's default CSS minifier, Lightning CSS, expands the shorthand and writes `animation-duration: 0s`, so the "leaving" animation counts as finished and the mask covers the whole slide.
+**Rule:** Any app that ships our CSS through Lightning CSS must turn that minifier off (`build.cssMinify: false`) or check a Carousel in the built output. No test or console error reports it; only a screenshot of the production build does.
