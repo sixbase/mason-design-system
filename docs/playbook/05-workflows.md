@@ -177,7 +177,7 @@ Structure: component tokens → base styles → variants → states → reduced 
 - [ ] Hit area ≥24px, 44px on touch (pseudo-element, outward)
 - [ ] Timing from tokens (`--transition-*`, `--motion-*`)
 - [ ] Reduced motion and forced colors checked (see `13`, `14`)
-- [ ] Fixed-height control: Button's optical-centering block and fallback (see `04`)
+- [ ] Fixed-height control: Button's optical-centering block (see `04`)
 - [ ] If component uses Radix Portal, explicit `font-family` on portalled elements
 - [ ] `pnpm --filter @ds/components lint` passes (runs `check-css`)
 
@@ -250,7 +250,7 @@ export * from './component-name'
 
 1. Add its folder name to the right group in `apps/component-groups.json`. Both sidebars read this file. Without it, the workbench lists the component under "Other" and the docs leave it out.
 2. **Workbench:** nothing else to write; it renders the stories. If a story opens an overlay on mount, add the id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
-3. **Docs:** copy a small pair such as `apps/docs/src/pages/components/badge.astro` and `apps/docs/src/components/BadgeGallery.tsx`, named after the new component. Add a small specimen to `THUMBS` in `apps/docs/src/components/Thumbs.tsx` for the overview. The sidebar link and one-line description appear by themselves.
+3. **Docs:** copy a small page such as `apps/docs/src/pages/components/badge.astro`, named after the new component, for its props and accessibility notes. The examples are the stories and appear by themselves. Add a small specimen to `THUMBS` in `apps/docs/src/components/Thumbs.tsx` for the overview. The sidebar link and one-line description appear by themselves.
 
 ### Step 9 — Build and verify
 

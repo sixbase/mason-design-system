@@ -33,8 +33,8 @@ export const Elevated: Story = {
   render: () => (
     <Card style={column}>
       <CardBody>
-        <Text weight="semibold">Free returns for 30 days</Text>
-        <Text muted size="sm">Send anything back within 30 days of delivery — we cover the postage.</Text>
+        <Text weight="semibold">30 days to change your mind</Text>
+        <Text muted size="sm">Send it back unused, in its original packaging, within 30 days of delivery.</Text>
       </CardBody>
     </Card>
   ),
@@ -56,7 +56,7 @@ export const Ghost: Story = {
     <Card variant="ghost" style={column}>
       <CardBody>
         <Text weight="semibold">Gift wrapping</Text>
-        <Text muted size="sm">Recycled kraft paper and cotton twine, $5 per order.</Text>
+        <Text muted size="sm">Recycled kraft paper and a ribbon, $5 per order.</Text>
       </CardBody>
     </Card>
   ),
@@ -88,14 +88,14 @@ export const ProductCard: Story = {
     // No noPadding here: CardImage is already full-bleed, and noPadding
     // would also strip the body/footer padding (text flush to the edge).
     <Card interactive style={{ ...column, maxWidth: 'calc(var(--spacing-phi-55) * 2)' }}>
-      <CardImage src={PRODUCTS.tote.image} alt={PRODUCTS.tote.imageAlt} aspectRatio="4/5" />
+      <CardImage src={PRODUCTS.pro.image} alt={PRODUCTS.pro.imageAlt} aspectRatio="4/5" />
       <CardBody>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-2)' }}>
-          <Text weight="semibold" size="sm">{PRODUCTS.tote.name}</Text>
+          <Text weight="semibold" size="sm">{PRODUCTS.pro.name}</Text>
           <Badge variant="default" size="sm">New</Badge>
         </div>
-        <Text muted size="sm">Organic canvas, leather handles</Text>
-        <Text weight="semibold">$48.00</Text>
+        <Text muted size="sm">0.90 mm thin, 22 g</Text>
+        <Text weight="semibold">$69.99</Text>
       </CardBody>
       <CardFooter>
         <Button fullWidth size="sm">Add to bag</Button>
@@ -110,7 +110,7 @@ export const ImageAspectRatios: Story = {
     <div style={{ display: 'flex', gap: 'var(--spacing-4)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {(['1/1', '4/5', '4/3', '3/2', '16/9'] as const).map((ratio) => (
         <Card key={ratio} variant="outlined" style={{ width: 'var(--spacing-phi-89)' }}>
-          <CardImage src={PRODUCTS.mug.image} alt={PRODUCTS.mug.imageAlt} aspectRatio={ratio} />
+          <CardImage src={PRODUCTS.air.image} alt={PRODUCTS.air.imageAlt} aspectRatio={ratio} />
           <CardBody>
             <Text size="sm">{ratio}</Text>
           </CardBody>

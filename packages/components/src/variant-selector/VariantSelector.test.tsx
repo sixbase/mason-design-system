@@ -106,15 +106,14 @@ describe('VariantSelector', () => {
       expect(colorGroup).toHaveAttribute('aria-label', 'Color');
     });
 
-    it('leaves disabled colors out of the swatch group', () => {
+    it('shows a disabled color, but it cannot be chosen', () => {
       const withDisabled: VariantOption = {
         ...colorOption,
         values: colorOption.values.map((v) => (v.value === 'navy' ? { ...v, disabled: true } : v)),
       };
       render(<VariantSelector {...defaultProps} options={[withDisabled]} />);
       const colorGroup = screen.getByRole('radiogroup', { name: 'Color' });
-      expect(within(colorGroup).getAllByRole('radio')).toHaveLength(2);
-      expect(within(colorGroup).queryByRole('radio', { name: /Navy/ })).not.toBeInTheDocument();
+      expect(within(colorGroup).getByRole('radio', { name: /Navy/ })).toBeDisabled();
     });
   });
 

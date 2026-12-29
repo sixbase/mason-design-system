@@ -64,7 +64,7 @@ export const WithLeadingIcon: Story = {
   },
 };
 
-/** A unit suffix — adornments are decorative (aria-hidden), so keep the unit in the label too. */
+/** A unit suffix — adornments are decorative (`aria-hidden`), so keep the unit in the label too. */
 export const WithTrailingAdornment: Story = {
   args: {
     label: 'Gift card amount (USD)',

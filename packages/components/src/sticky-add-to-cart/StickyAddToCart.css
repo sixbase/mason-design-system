@@ -41,14 +41,16 @@
   }
 
   /* Room for the bar: focus lands above it (WCAG 2.4.11), the last line of
-     the page can scroll clear of it, and toasts sit on top of it. */
+     the page can scroll clear of it, and toasts sit on top of it. The
+     component measures itself (enlarged text makes it taller); the sum is
+     its normal height, for the first paint. */
   html:has(.ds-sticky-add-to-cart--visible) {
-    --sticky-add-to-cart-height: calc(var(--size-hit-area) + 2 * var(--spacing-3) + var(--safe-area-bottom));
+    --sticky-add-to-cart-height: var(--sticky-add-to-cart-size, calc(var(--size-hit-area) + 2 * var(--spacing-3) + var(--safe-area-bottom)));
     scroll-padding-bottom: calc(var(--sticky-add-to-cart-height) + var(--spacing-4));
   }
 
   html:has(.ds-sticky-add-to-cart) body {
-    padding-bottom: calc(var(--size-hit-area) + 2 * var(--spacing-3) + var(--safe-area-bottom));
+    padding-bottom: var(--sticky-add-to-cart-size, calc(var(--size-hit-area) + 2 * var(--spacing-3) + var(--safe-area-bottom)));
   }
 }
 

@@ -1,0 +1,14 @@
+---
+import { Heading, Text } from '@ds/components';
+/* One titled picture on a foundation page */
+interface Props { title: string; note?: string; bare?: boolean }
+const { title, note, bare } = Astro.props;
+---
+
+<section class="example example--wide">
+  <div class="example__head">
+    <Heading as="h2" size="lg">{title}</Heading>
+    {note && <Text size="sm" muted>{note}</Text>}
+  </div>
+  {bare ? <div><slot /></div> : <div class="stage stage--padded"><slot /></div>}
+</section>

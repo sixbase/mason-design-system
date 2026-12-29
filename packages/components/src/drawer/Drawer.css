@@ -300,16 +300,6 @@
   }
 }
 
-/* ─── Optical centering fallback ───────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-drawer__close {
-    transform: translateY(0.05em);
-  }
-  .ds-drawer__close:active {
-    transform: translateY(0.05em) scale(var(--scale-press));
-  }
-}
-
 /* ─── Reduced motion ───────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ds-drawer__overlay,

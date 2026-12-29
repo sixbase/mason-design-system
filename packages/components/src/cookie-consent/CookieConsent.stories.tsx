@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Button } from '../button/Button';
-import { Text } from '../typography/Typography';
+import { WIDE } from '../story-fixtures';
+import { Heading, Text } from '../typography';
 import { CookieConsent } from './CookieConsent';
 import type { CookieCategory } from './CookieConsent';
 
@@ -38,20 +39,18 @@ const meta: Meta<typeof CookieConsent> = {
   title: 'Components/CookieConsent',
   component: CookieConsent,
   decorators: [
-    // Contain the fixed-position banner within the workbench frame
+    // A page for the banner to sit on; each state gets a screen of its own
     (Story) => (
-      <div style={{ transform: 'translateZ(0)', position: 'relative', minHeight: 'var(--size-modal-md)', overflow: 'hidden' }}>
-        <div style={{ padding: 'var(--spacing-6)' }}>
-          <Text size="sm" muted>
-            Page content behind the banner. The banner is pinned to the bottom of this box, as it is to the bottom of the screen on a real page.
-          </Text>
-        </div>
+      <div style={{ transform: 'translateZ(0)', position: 'relative', minHeight: '100dvh', overflow: 'hidden' }}>
+        <img src={WIDE.pair.src} alt="" style={{ display: 'block', width: '100%' }} />
+        <Heading as="h2" size="2xl" style={{ padding: 'var(--spacing-6) var(--spacing-4)', textAlign: 'center' }}>Protection so thin it disappears</Heading>
         <Story />
       </div>
     ),
   ],
   parameters: {
     docs: {
+      story: { inline: false, iframeHeight: 600 },
       description: {
         component:
           'The cookie banner pinned to the bottom of the screen, with Accept, Reject and a preferences panel.',

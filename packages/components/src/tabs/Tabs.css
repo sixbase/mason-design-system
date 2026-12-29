@@ -187,16 +187,6 @@
   border-radius: var(--radius-sm);
 }
 
-/* ─── Optical centering fallback ───────────────────────── */
-/* Nudge the label, never the trigger: the trigger carries the active
-   indicator, and translating it pushed the indicator past the bottom of
-   the scroll container. */
-@supports not (text-box-trim: trim-both) {
-  .ds-tabs__trigger-label {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Forced colors ────────────────────────────────────── */
 /* Box-shadows are dropped in forced-colors mode; restore the divider as a
    real border (currentColor resolves to the forced text colour). */

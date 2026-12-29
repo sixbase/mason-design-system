@@ -14,8 +14,8 @@ const NAV_ITEMS = [
 ];
 
 const FOOTER_COLUMNS = [
-  { heading: 'Shop', links: [{ label: 'Phone Cases', href: `${R}/collection` }, { label: 'Wallets', href: `${R}/collection` }, { label: 'Bags', href: `${R}/collection` }] },
-  { heading: 'Company', links: [{ label: 'About', href: '#' }, { label: 'Journal', href: '#' }, { label: 'Sustainability', href: '#' }] },
+  { heading: 'Shop', links: [{ label: 'Aramid Fiber', href: `${R}/collection` }, { label: 'Leather', href: `${R}/collection` }, { label: 'Super Thin', href: `${R}/collection` }] },
+  { heading: 'Company', links: [{ label: 'About', href: '#' }, { label: 'Journal', href: '#' }, { label: 'Reviews', href: '#' }] },
   { heading: 'Support', links: [{ label: 'Contact', href: '#' }, { label: 'Shipping & Returns', href: `${R}/terms` }, { label: 'Account', href: `${R}/account` }] },
 ];
 
@@ -41,7 +41,7 @@ export function PageChrome({ children, page }: { children: ReactNode; page?: str
         logoSrc={LOGO}
         logoAlt="Mason Supply Co."
         logoHref={`${R}/homepage`}
-        tagline="Thoughtfully designed accessories for everyday carry."
+        tagline="Thin, strong iPhone cases in aramid fiber and leather."
         columns={FOOTER_COLUMNS}
         copyright="© 2026 Mason Supply Co. All rights reserved."
         legalLinks={[{ label: 'Privacy Policy', href: '#' }, { label: 'Terms of Service', href: `${R}/terms` }]}

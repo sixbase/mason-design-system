@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { SelectDefault, SelectStates, SelectSizes, SelectGroups } from '../../components/SelectGallery';
 ---
 
 <ComponentPage
@@ -51,7 +50,6 @@ import { SelectDefault, SelectStates, SelectSizes, SelectGroups } from '../../co
   ]}
 >
   <h2>Default</h2>
-  <SelectDefault client:visible />
   <pre><code>{`<Select label="Size" placeholder="Choose a size">
   <SelectItem value="xs">XS</SelectItem>
   <SelectItem value="sm">SM</SelectItem>
@@ -60,7 +58,6 @@ import { SelectDefault, SelectStates, SelectSizes, SelectGroups } from '../../co
 </Select>`}</code></pre>
 
   <h2>States</h2>
-  <SelectStates client:visible />
   <pre><code>{`{/* Hint */}
 <Select label="Size" hint="Choose your preferred size" placeholder="Select...">...</Select>
 
@@ -71,21 +68,19 @@ import { SelectDefault, SelectStates, SelectSizes, SelectGroups } from '../../co
 <Select label="Size" disabled placeholder="Out of stock">...</Select>`}</code></pre>
 
   <h2>Sizes</h2>
-  <SelectSizes client:visible />
   <pre><code>{`<Select size="sm" label="Small" placeholder="34px">...</Select>
 <Select size="md" label="Medium" placeholder="42px">...</Select>   {/* default */}
 <Select size="lg" label="Large" placeholder="55px">...</Select>`}</code></pre>
 
   <h2>Grouped options</h2>
-  <SelectGroups client:visible />
-  <pre><code>{`<Select label="Category" placeholder="Browse categories">
-  <SelectGroup label="Clothing">
-    <SelectItem value="tops">Tops</SelectItem>
-    <SelectItem value="bottoms">Bottoms</SelectItem>
+  <pre><code>{`<Select label="Model" placeholder="Choose your iPhone">
+  <SelectGroup label="iPhone 18">
+    <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+    <SelectItem value="18-pro-max">iPhone 18 Pro Max</SelectItem>
   </SelectGroup>
   <SelectSeparator />
-  <SelectGroup label="Accessories">
-    <SelectItem value="bags">Bags</SelectItem>
+  <SelectGroup label="iPhone 17">
+    <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
   </SelectGroup>
 </Select>`}</code></pre>
 </ComponentPage>

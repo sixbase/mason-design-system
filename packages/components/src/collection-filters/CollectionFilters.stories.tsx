@@ -12,7 +12,7 @@ const meta: Meta<typeof CollectionFilters> = {
     docs: {
       description: {
         component:
-          'The filter panel beside a product list — colour, size, price, availability. On phones it opens as a drawer.',
+          'The filter panel beside a product list — color, model, price, availability. On phones it opens as a drawer.',
       },
     },
   },
@@ -97,22 +97,22 @@ const sampleFilters: [Filter, Filter, Filter, Filter] = [
     type: 'list',
     values: [
       { label: 'Black', value: 'black', count: 42, active: false },
-      { label: 'White', value: 'white', count: 28, active: false },
-      { label: 'Navy', value: 'navy', count: 15, active: false },
-      { label: 'Stone', value: 'stone', count: 8, active: false },
+      { label: 'Clear', value: 'clear', count: 28, active: false },
+      { label: 'Shadow', value: 'shadow', count: 15, active: false },
+      { label: 'Brown', value: 'brown', count: 8, active: false },
     ],
   },
   {
-    id: 'size',
-    label: 'Size',
+    id: 'model',
+    label: 'Model',
     type: 'list',
     values: [
-      { label: 'XS', value: 'xs', count: 5, active: false },
-      { label: 'S', value: 's', count: 12, active: false },
-      { label: 'M', value: 'm', count: 18, active: false },
-      { label: 'L', value: 'l', count: 14, active: false },
-      { label: 'XL', value: 'xl', count: 9, active: false },
-      { label: 'XXL', value: 'xxl', count: 3, active: false },
+      { label: 'iPhone 18 Pro Max', value: '18-pro-max', count: 5, active: false },
+      { label: 'iPhone 18 Pro', value: '18-pro', count: 12, active: false },
+      { label: 'iPhone Air', value: 'air', count: 18, active: false },
+      { label: 'iPhone 17 Pro', value: '17-pro', count: 14, active: false },
+      { label: 'iPhone 16 Pro', value: '16-pro', count: 9, active: false },
+      { label: 'iPhone 15 Pro', value: '15-pro', count: 3, active: false },
     ],
   },
   {
@@ -120,7 +120,7 @@ const sampleFilters: [Filter, Filter, Filter, Filter] = [
     label: 'Price',
     type: 'price_range',
     min: 0,
-    max: 50000,
+    max: 15000,
   },
   {
     id: 'availability',
@@ -229,15 +229,15 @@ export const ManyValues: Story = {
 export const ZeroCountValues: Story = {
   render: function ZeroCountStory() {
     const withZeros: Filter = {
-      id: 'size',
-      label: 'Size',
+      id: 'model',
+      label: 'Model',
       type: 'list',
       values: [
-        { label: 'XS', value: 'xs', count: 5, active: false },
-        { label: 'S', value: 's', count: 0, active: false },
-        { label: 'M', value: 'm', count: 12, active: false },
-        { label: 'L', value: 'l', count: 0, active: false },
-        { label: 'XL', value: 'xl', count: 3, active: false },
+        { label: 'iPhone 18 Pro Max', value: '18-pro-max', count: 5, active: false },
+        { label: 'iPhone 18 Pro', value: '18-pro', count: 0, active: false },
+        { label: 'iPhone Air', value: 'air', count: 12, active: false },
+        { label: 'iPhone 17 Pro', value: '17-pro', count: 0, active: false },
+        { label: 'iPhone 16 Pro', value: '16-pro', count: 3, active: false },
       ],
     };
     const state = useFilterState([withZeros]);

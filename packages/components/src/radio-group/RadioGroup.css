@@ -268,13 +268,6 @@
   opacity: var(--opacity-medium);
 }
 
-/* Optical centering fallback for browsers without text-box-trim */
-@supports not (text-box-trim: trim-both) {
-  .ds-radio-item-label {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Item description ───────────────────────────────────── */
 .ds-radio-item-description {
   font-size: var(--font-size-xs);

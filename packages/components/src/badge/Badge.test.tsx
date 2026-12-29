@@ -51,6 +51,16 @@ describe('Badge', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-label', '3 notifications');
   });
 
+  it('shortens a count above max but announces the real number', () => {
+    const { rerender } = render(<Badge count={128} />);
+    expect(screen.getByRole('status')).toHaveTextContent('99+');
+    expect(screen.getByRole('status')).toHaveAccessibleName('128 notifications');
+    rerender(<Badge count={99} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^99$/);
+    rerender(<Badge count={12} max={9} />);
+    expect(screen.getByRole('status')).toHaveTextContent('9+');
+  });
+
   it('uses singular for count of 1', () => {
     render(<Badge count={1} />);
     expect(screen.getByRole('status')).toHaveAttribute('aria-label', '1 notification');

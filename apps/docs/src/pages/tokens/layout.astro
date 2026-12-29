@@ -1,34 +1,35 @@
 ---
-import { Heading } from '@ds/components';
 import Foundation from '../../components/Foundation.astro';
-import '../../styles/foundations.css';
+import Part from '../../components/Part.astro';
 
 const splits: [string, number[]][] = [
   ['Full', [12]], ['Halves', [6, 6]], ['Golden', [7, 5]], ['Golden, reversed', [5, 7]],
   ['Wide and narrow', [8, 4]], ['Thirds', [4, 4, 4]], ['Quarters', [3, 3, 3, 3]],
 ];
-const screens = [['Phone', 'Up to 639 px', 1], ['Large phone', 'From 640 px', 2], ['Tablet', 'From 768 px', 3], ['Desktop', 'From 1024 px', 4]] as const;
+const screens = [['Phone', 'Up to 767 px', 2, 'phone'], ['Tablet', 'From 768 px', 3, 'tablet'], ['Computer', 'From 1024 px', 4, 'computer']] as const;
 ---
 
 <Foundation id="layout">
-  <section class="example">
-    <Heading as="h2" size="xl">Column splits</Heading>
+  <Part title="Page frame" note="Everything sits in one centered column, 1200 pixels at most, with 64 pixels between sections." bare>
+    <div class="frame" role="img" aria-label="A page: a header, a picture beside text, a row of four products, and a footer, with even space between them">
+      <i class="frame__bar"></i>
+      <i class="frame__a"></i><i class="frame__b"></i>
+      <i></i><i></i><i></i><i></i>
+      <i class="frame__bar"></i>
+    </div>
+  </Part>
+  <Part title="Products per row" bare>
+    <ul class="per-row">
+      {screens.map(([name, from, n, kind]) => (
+        <li><div class={`per-row__screen per-row__screen--${kind}`} style={`grid-template-columns: repeat(${n}, 1fr)`}>{Array.from({ length: n * 2 }, () => <i />)}</div><b>{name}</b><small>{from}</small></li>
+      ))}
+    </ul>
+  </Part>
+  <Part title="Column splits" note="Twelve columns, shared out. On a phone the parts stack, one above the other." bare>
     <ul class="splits">
       {splits.map(([name, parts]) => (
-        <li><div>{parts.map((n) => <i style={`grid-column: span ${n}`}>{n}</i>)}</div><small>{name}</small></li>
+        <li><div>{parts.map((n) => <i style={`grid-column: span ${n}`}>{n}</i>)}</div><b>{name}</b></li>
       ))}
     </ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Products per row</Heading>
-    <ul class="screens">
-      {screens.map(([name, from, n]) => (
-        <li><div style={`grid-template-columns: repeat(${n}, 1fr)`}>{Array.from({ length: n * 2 }, () => <i />)}</div><b>{name}</b><small>{from}</small></li>
-      ))}
-    </ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Page frame</Heading>
-    <div class="page-frame ds-preview"><i>1200 px at most, centered</i><i>64 px between sections</i></div>
-  </section>
+  </Part>
 </Foundation>

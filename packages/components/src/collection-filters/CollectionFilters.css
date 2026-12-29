@@ -264,13 +264,6 @@
   }
 }
 
-/* ─── Optical centering fallback ──────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-collection-filters__pill {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Reduced motion ──────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ds-collection-filters__pill {

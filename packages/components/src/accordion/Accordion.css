@@ -250,10 +250,3 @@
   border: var(--border-width-sm) solid var(--color-border);
   border-radius: var(--radius-md);
 }
-
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-accordion__trigger {
-    transform: translateY(0.05em);
-  }
-}

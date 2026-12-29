@@ -10,6 +10,16 @@
   padding: var(--spacing-fluid-xl) var(--spacing-4);
   background-color: var(--color-background-subtle);
   border-radius: var(--radius-3xl);
+  gap: var(--spacing-fluid-lg);
+}
+
+.ds-homepage__hero-image {
+  display: block;
+  width: 100%;
+  max-width: var(--size-content-lg);
+  aspect-ratio: var(--aspect-landscape);
+  object-fit: cover;
+  border-radius: var(--radius-2xl);
 }
 
 .ds-homepage__hero-content {
@@ -20,6 +30,25 @@
   /* 100%: a centred column sizes this box to its longest word, which
      overflowed a 320px screen before the heading inside could wrap */
   max-width: min(100%, var(--size-content-lg));
+}
+
+/* Words beside the picture once there is room (@breakpoint-lg = 1024px) */
+@media (min-width: 1024px) {
+  .ds-homepage__hero {
+    flex-direction: row;
+    text-align: start;
+    padding: var(--spacing-fluid-lg);
+  }
+
+  .ds-homepage__hero-content {
+    align-items: flex-start;
+    flex: 1;
+  }
+
+  .ds-homepage__hero-image {
+    flex: 1.618; /* the golden split: words 5, picture 7 */
+    min-width: 0;
+  }
 }
 
 /* ─── Featured section ────────────────────────────────────── */

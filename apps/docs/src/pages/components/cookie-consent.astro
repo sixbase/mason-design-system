@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { CookieConsentDefault, CookieConsentWithCategories, CookieConsentControlled } from '../../components/CookieConsentGallery';
 ---
 
 <ComponentPage
@@ -57,7 +56,6 @@ import type { CookieCategory } from '@ds/components';`}
 >
   <h2>Default</h2>
   <p>Without categories, the banner offers two equal choices: Accept All and Decline All.</p>
-  <CookieConsentDefault client:visible />
   <pre><code>{`<CookieConsent
   onAccept={(ids) => saveCookiePreferences(ids)}
   onReject={() => rejectAllCookies()}
@@ -69,7 +67,6 @@ import type { CookieCategory } from '@ds/components';`}
     accordion sections for each cookie category with inline checkboxes. Categories
     with <code>required: true</code> are always checked and disabled.
   </p>
-  <CookieConsentWithCategories client:visible />
   <pre><code>{`const categories: CookieCategory[] = [
   { id: 'essential', label: 'Strictly Necessary Cookies', description: 'Essential for the site to function.', required: true },
   { id: 'functional', label: 'Functional Cookies', description: 'Enhanced functionality and personalization.' },
@@ -88,7 +85,6 @@ import type { CookieCategory } from '@ds/components';`}
     Use <code>open</code> and <code>onOpenChange</code> for external state management.
     Useful when you need to re-show the banner from a settings page.
   </p>
-  <CookieConsentControlled client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <CookieConsent

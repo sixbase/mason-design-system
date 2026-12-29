@@ -173,16 +173,6 @@
   pointer-events: none;
 }
 
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-variant-selector__option {
-    transform: translateY(0.05em);
-  }
-  .ds-variant-selector__option:active:not(:disabled) {
-    transform: translateY(0.05em) scale(var(--scale-press));
-  }
-}
-
 /* ─── Touch hit areas ────────────────────────────────────── */
 /* Options sit adjacent (8px gaps), so the invisible 44px extension is
    guarded to coarse pointers — on desktop it would overlap neighbors and

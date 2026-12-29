@@ -1,4 +1,5 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../button';
 import { Text } from '../typography/Typography';
 import { Divider } from './Divider';
 
@@ -22,73 +23,65 @@ export default meta;
 
 type Story = StoryObj<typeof Divider>;
 
-/** Text above and below, so the line — and the space it keeps around it — is visible. */
-const inContext: Decorator = (Story) => (
-  <div style={{ maxWidth: 'var(--measure-reading)' }}>
-    <Text>Handmade in Portland from organic cotton canvas.</Text>
-    <Story />
-    <Text>Ships in 1–2 business days.</Text>
-  </div>
-);
+const column = { width: '100%', maxWidth: 'var(--size-modal-sm)' } as const;
+const line = { display: 'flex', justifyContent: 'space-between', gap: 'var(--spacing-4)' } as const;
 
-export const Default: Story = { decorators: [inContext] };
-
-export const SpacingNone: Story = { args: { spacing: 'none' }, decorators: [inContext] };
-
-export const SpacingSm: Story = { args: { spacing: 'sm' }, decorators: [inContext] };
-
-export const SpacingMd: Story = { args: { spacing: 'md' }, decorators: [inContext] };
-
-export const SpacingLg: Story = { args: { spacing: 'lg' }, decorators: [inContext] };
-
-export const AllSpacings: Story = {
+export const BetweenLines: Story = {
+  name: 'Between the lines of an order',
   render: () => (
-    <div>
-      <Text>No spacing</Text>
+    <div style={column}>
+      <Text as="div" style={line}><span>Subtotal</span><span>$137.00</span></Text>
+      <Divider />
+      <Text as="div" style={line}><span>Shipping</span><span>Free</span></Text>
+      <Divider />
+      <Text as="div" style={line}><span>Estimated tax</span><span>$11.30</span></Text>
+    </div>
+  ),
+};
+
+export const WithLabel: Story = {
+  render: () => (
+    <div style={column}>
+      <Button size="lg" fullWidth>Express checkout</Button>
+      <Divider label="or" spacing="lg" />
+      <Button size="lg" variant="secondary" fullWidth>Pay with card</Button>
+    </div>
+  ),
+};
+
+/** The label wraps, and the lines on each side never disappear. */
+export const LongLabel: Story = {
+  render: () => (
+    <div style={{ width: '100%', maxWidth: 'calc(var(--spacing-24) * 3)' }}>
+      <Divider spacing="none" label="or choose another way to pay for this order" />
+    </div>
+  ),
+};
+
+export const Spacings: Story = {
+  render: () => (
+    <div style={column}>
+      <Text>None</Text>
       <Divider spacing="none" />
-      <Text>Small spacing</Text>
+      <Text>Small</Text>
       <Divider spacing="sm" />
-      <Text>Medium spacing (default)</Text>
+      <Text>Medium</Text>
       <Divider spacing="md" />
-      <Text>Large spacing</Text>
+      <Text>Large</Text>
       <Divider spacing="lg" />
       <Text>End</Text>
     </div>
   ),
 };
 
-export const WithLabel: Story = { args: { label: 'OR' }, decorators: [inContext] };
-
-export const CheckoutOrPattern: Story = {
-  name: '“OR” between checkout options',
-  render: () => (
-    <div style={{ maxWidth: 'var(--measure-reading)' }}>
-      <Text>Express checkout</Text>
-      <Divider label="OR" spacing="lg" />
-      <Text>Pay with card</Text>
-    </div>
-  ),
-};
-
 export const Vertical: Story = {
   render: () => (
-    <div style={{ display: 'flex', alignItems: 'center', height: 'var(--spacing-12)' }}>
-      <Text as="span">Left</Text>
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <Text as="span">Details</Text>
       <Divider orientation="vertical" />
-      <Text as="span">Right</Text>
-    </div>
-  ),
-};
-
-export const BetweenSections: Story = {
-  name: 'Between lines of an order summary',
-  render: () => (
-    <div>
-      <Text>Subtotal · $137.00</Text>
-      <Divider />
-      <Text>Shipping · Free</Text>
-      <Divider />
-      <Text>Estimated tax · $11.30</Text>
+      <Text as="span">Specs</Text>
+      <Divider orientation="vertical" />
+      <Text as="span">Reviews</Text>
     </div>
   ),
 };

@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { CheckboxStates, CheckboxWithText, CheckboxFilter } from '../../components/CheckboxGallery';
 ---
 
 <ComponentPage
@@ -31,7 +30,6 @@ import { CheckboxStates, CheckboxWithText, CheckboxFilter } from '../../componen
   ]}
 >
   <h2>States</h2>
-  <CheckboxStates client:visible />
   <pre><code>{`<Checkbox label="Unchecked" />
 <Checkbox label="Checked" defaultChecked />
 <Checkbox label="Indeterminate" checked="indeterminate" />
@@ -39,7 +37,6 @@ import { CheckboxStates, CheckboxWithText, CheckboxFilter } from '../../componen
 <Checkbox label="Disabled checked" disabled defaultChecked />`}</code></pre>
 
   <h2>With hint and error</h2>
-  <CheckboxWithText client:visible />
   <pre><code>{`<Checkbox
   label="Subscribe to newsletter"
   hint="We send at most one email per week"
@@ -51,7 +48,6 @@ import { CheckboxStates, CheckboxWithText, CheckboxFilter } from '../../componen
 
   <h2>Small, for filters</h2>
   <p>A smaller box for long lists of filters.</p>
-  <CheckboxFilter client:visible />
   <pre><code>{`<Checkbox size="sm" label="XS" defaultChecked />
 <Checkbox size="sm" label="S" defaultChecked />
 <Checkbox size="sm" label="M" />

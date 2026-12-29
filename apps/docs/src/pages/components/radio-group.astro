@@ -1,12 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  RadioGroupDefault,
-  RadioGroupWithDescriptions,
-  RadioGroupWithText,
-  RadioGroupStates,
-  RadioGroupLayouts,
-} from '../../components/RadioGroupGallery';
 ---
 
 <ComponentPage
@@ -50,7 +43,6 @@ import {
   ]}
 >
   <h2>Default</h2>
-  <RadioGroupDefault client:visible />
   <pre><code>{`<RadioGroup label="Shipping method" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" />
   <RadioGroupItem value="express" label="Express" />
@@ -58,7 +50,6 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>With descriptions</h2>
-  <RadioGroupWithDescriptions client:visible />
   <pre><code>{`<RadioGroup label="Shipping method" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" description="4–7 business days · Free" />
   <RadioGroupItem value="express" label="Express" description="1–2 business days · $12.00" />
@@ -66,7 +57,6 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>With hint and error</h2>
-  <RadioGroupWithText client:visible />
   <pre><code>{`<RadioGroup label="Delivery frequency" hint="You can change this any time" defaultValue="monthly">
   ...
 </RadioGroup>
@@ -75,7 +65,6 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>Disabled</h2>
-  <RadioGroupStates client:visible />
   <pre><code>{`<RadioGroup label="Disabled group" disabled defaultValue="standard">...</RadioGroup>
 <RadioGroup label="Disabled item" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" />
@@ -84,7 +73,6 @@ import {
 
   <h2>Sizes and orientation</h2>
   <p>Small circles suit filters and sorting; a row suits short sets of choices.</p>
-  <RadioGroupLayouts client:visible />
   <pre><code>{`<RadioGroup label="Sort by" size="sm" defaultValue="featured">...</RadioGroup>
 <RadioGroup label="Condition" orientation="horizontal" defaultValue="new">...</RadioGroup>`}</code></pre>
 </ComponentPage>

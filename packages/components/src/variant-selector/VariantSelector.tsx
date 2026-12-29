@@ -140,14 +140,13 @@ interface ColorOptionGroupProps {
 }
 
 function ColorOptionGroup({ option, selectedValue, onChange, size }: ColorOptionGroupProps) {
-  const colorOptions: ColorOption[] = option.values
-    .filter((v) => !v.disabled)
-    .map((v) => ({
-      color: v.colorHex ?? 'transparent',
-      label: v.label,
-      value: v.value,
-      unavailable: v.available === false,
-    }));
+  const colorOptions: ColorOption[] = option.values.map((v) => ({
+    color: v.colorHex ?? 'transparent',
+    label: v.label,
+    value: v.value,
+    unavailable: v.available === false,
+    disabled: v.disabled,
+  }));
 
   return (
     <ColorPicker

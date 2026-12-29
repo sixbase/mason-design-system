@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { InputStates, InputSizes, InputIcons } from '../../components/InputGallery';
 ---
 
 <ComponentPage
@@ -30,9 +29,6 @@ import { InputStates, InputSizes, InputIcons } from '../../components/InputGalle
     'On touch devices the field font-size is at least 1rem to prevent iOS auto-zoom',
   ]}
 >
-  <h2>All states</h2>
-  <InputStates client:visible />
-
   <h2>Default</h2>
   <pre><code>{`<Input label="Email address" type="email" placeholder="you@example.com" />`}</code></pre>
 
@@ -55,13 +51,11 @@ import { InputStates, InputSizes, InputIcons } from '../../components/InputGalle
   <pre><code>{`<Input label="Order number" defaultValue="MS-1042" readOnly />`}</code></pre>
 
   <h2>Sizes</h2>
-  <InputSizes client:visible />
   <pre><code>{`<Input label="Small" size="sm" />
 <Input label="Medium" />   {/* default */}
 <Input label="Large" size="lg" />`}</code></pre>
 
   <h2>With an icon</h2>
-  <InputIcons client:visible />
   <pre><code>{`<Input
   label="Search products"
   placeholder="Search…"

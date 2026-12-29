@@ -18,7 +18,6 @@ html {
   font-family: var(--font-family-body);
   color: var(--color-foreground);
   background: var(--color-background);
-  -webkit-font-smoothing: antialiased;
 }
 
 kbd {

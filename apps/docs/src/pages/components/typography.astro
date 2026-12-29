@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { HeadingGallery, DisplayHeadingGallery, TextGallery, LineClampGallery, InlineGallery } from '../../components/TypographyGallery';
 ---
 
 <ComponentPage
@@ -36,7 +35,6 @@ import { HeadingGallery, DisplayHeadingGallery, TextGallery, LineClampGallery, I
 >
   <h2>Heading</h2>
   <p>Use for page titles, section headers, and card titles. Pick the level that matches the page structure — don't pick based on size alone; <code>size</code> changes the look without changing the level.</p>
-  <HeadingGallery client:visible />
   <pre><code>{`<Heading as="h1">Page title</Heading>
 <Heading as="h2">Section title</Heading>
 <Heading as="h3">Subsection</Heading>
@@ -54,24 +52,22 @@ import { HeadingGallery, DisplayHeadingGallery, TextGallery, LineClampGallery, I
   <p>Each heading size maps to one display token:</p>
   <table>
     <thead>
-      <tr><th>size</th><th>Normal token</th><th>Display token</th><th>Desktop size</th></tr>
+      <tr><th>size</th><th>Normal token</th><th>Display token</th><th>Phone → desktop</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>lg</code></td><td><code>--font-size-lg</code></td><td><code>--font-size-display-md</code></td><td>fluid → 26px</td></tr>
-      <tr><td><code>xl</code></td><td><code>--font-size-xl</code></td><td><code>--font-size-display-md</code></td><td>fluid → 26px</td></tr>
-      <tr><td><code>2xl</code></td><td><code>--font-size-2xl</code></td><td><code>--font-size-display-lg</code></td><td>fluid → 42px</td></tr>
-      <tr><td><code>3xl</code></td><td><code>--font-size-3xl</code></td><td><code>--font-size-display-xl</code></td><td>fluid → 68px</td></tr>
-      <tr><td><code>4xl</code></td><td><code>--font-size-4xl</code></td><td><code>--font-size-display-2xl</code></td><td>fluid → 110px</td></tr>
+      <tr><td><code>lg</code></td><td><code>--font-size-lg</code></td><td><code>--font-size-display-md</code></td><td>22 → 26px</td></tr>
+      <tr><td><code>xl</code></td><td><code>--font-size-xl</code></td><td><code>--font-size-display-md</code></td><td>22 → 26px</td></tr>
+      <tr><td><code>2xl</code></td><td><code>--font-size-2xl</code></td><td><code>--font-size-display-lg</code></td><td>28 → 42px</td></tr>
+      <tr><td><code>3xl</code></td><td><code>--font-size-3xl</code></td><td><code>--font-size-display-xl</code></td><td>36 → 68px</td></tr>
+      <tr><td><code>4xl</code></td><td><code>--font-size-4xl</code></td><td><code>--font-size-display-2xl</code></td><td>46 → 110px</td></tr>
     </tbody>
   </table>
-  <DisplayHeadingGallery client:visible />
   <pre><code>{`<Heading as="h1" display>Hero headline</Heading>       {/* display-2xl */}
 <Heading as="h2" display>Campaign title</Heading>      {/* display-xl */}
 <Heading as="h2" size="2xl" display>Subhead</Heading>  {/* display-lg */}`}</code></pre>
 
   <h2>Text</h2>
   <p>General body copy. Use <code>size</code> to control how big it is, <code>weight</code> to control boldness.</p>
-  <TextGallery client:visible />
   <pre><code>{`<Text size="xl">Standout intro</Text>
 <Text size="lg">Lead paragraph</Text>
 <Text size="base">Body copy</Text>        {/* default */}
@@ -88,7 +84,6 @@ import { HeadingGallery, DisplayHeadingGallery, TextGallery, LineClampGallery, I
     descriptions, search results, and anywhere copy of unknown length has a fixed budget. Use
     <code>truncate</code> instead when you want a single line.
   </p>
-  <LineClampGallery client:visible />
   <pre><code>{`<Text lineClamp={2}>
   A long product description that gets cut
   after two lines with an ellipsis…
@@ -96,7 +91,6 @@ import { HeadingGallery, DisplayHeadingGallery, TextGallery, LineClampGallery, I
 
   <h2>Caption & Code</h2>
   <p><code>Caption</code> is extra-small muted text for timestamps and metadata. <code>Code</code> is inline monospace for variable names or short snippets.</p>
-  <InlineGallery client:visible />
   <pre><code>{`<Caption>Last updated 2 hours ago</Caption>
 
 <Text>Use the <Code>variant</Code> prop to change the style.</Text>`}</code></pre>

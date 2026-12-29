@@ -46,7 +46,7 @@ export const CustomTarget: Story = {
   ),
 };
 
-/**
+/*
  * Focused on load, so its look can be checked without pressing Tab. It
  * shows at the top-left of the screen (where it would on a real page) and
  * hides again as soon as focus moves on.

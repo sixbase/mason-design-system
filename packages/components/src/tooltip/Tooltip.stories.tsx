@@ -8,6 +8,7 @@ const meta: Meta<typeof Tooltip> = {
   component: Tooltip,
   parameters: {
     docs: {
+      story: { inline: false, iframeHeight: 200 },
       description: {
         component:
           'A tiny label that appears when you hover over or tab to a button, naming what it does.',
@@ -23,7 +24,7 @@ export default meta;
 
 type Story = StoryObj<typeof Tooltip>;
 
-/** Open on load so it can be seen without hovering; it closes like any tooltip once you move away. */
+// Open on load so it can be seen without hovering; it closes like any tooltip once you move away
 export const Default: Story = {
   args: {
     content: 'Add to wishlist',
@@ -44,16 +45,16 @@ export const AllSides: Story = {
   render: () => (
     // Wraps on phones: four triggers plus 64px side padding overflowed 375px
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--spacing-4)', padding: 'var(--spacing-16) 0' }}>
-      <Tooltip content="Tooltip on top" side="top">
+      <Tooltip defaultOpen content="Tooltip on top" side="top">
         <Button variant="secondary">Top</Button>
       </Tooltip>
-      <Tooltip content="Tooltip on right" side="right">
+      <Tooltip defaultOpen content="Tooltip on right" side="right">
         <Button variant="secondary">Right</Button>
       </Tooltip>
-      <Tooltip content="Tooltip on bottom" side="bottom">
+      <Tooltip defaultOpen content="Tooltip on bottom" side="bottom">
         <Button variant="secondary">Bottom</Button>
       </Tooltip>
-      <Tooltip content="Tooltip on left" side="left">
+      <Tooltip defaultOpen content="Tooltip on left" side="left">
         <Button variant="secondary">Left</Button>
       </Tooltip>
     </div>
@@ -62,17 +63,21 @@ export const AllSides: Story = {
 
 export const LongContent: Story = {
   render: () => (
-    <Tooltip content="Free standard shipping applies to orders over $75 after discounts and before taxes. Excludes oversized items.">
-      <Button variant="secondary">Shipping details</Button>
-    </Tooltip>
+    <div style={{ padding: 'var(--spacing-16) 0' }}>
+      <Tooltip defaultOpen content="Free standard shipping applies to orders over $50, after discounts and before taxes.">
+        <Button variant="secondary">Shipping details</Button>
+      </Tooltip>
+    </div>
   ),
 };
 
 export const InstantOpen: Story = {
   name: 'No delay before showing',
   render: () => (
-    <Tooltip content="Share this product" delayDuration={0}>
-      <Button variant="secondary">Share</Button>
-    </Tooltip>
+    <div style={{ padding: 'var(--spacing-12) 0' }}>
+      <Tooltip defaultOpen content="Share this product" delayDuration={0}>
+        <Button variant="secondary">Share</Button>
+      </Tooltip>
+    </div>
   ),
 };

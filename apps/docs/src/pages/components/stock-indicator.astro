@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { StockIndicatorDefault, StockIndicatorStatuses, StockIndicatorCustomLabel } from '../../components/StockIndicatorGallery';
 ---
 
 <ComponentPage
@@ -23,19 +22,16 @@ import { StockIndicatorDefault, StockIndicatorStatuses, StockIndicatorCustomLabe
   ]}
 >
   <h2>Default</h2>
-  <StockIndicatorDefault client:visible />
   <pre><code>{`<StockIndicator status="in-stock" />`}</code></pre>
 
   <h2>Statuses</h2>
   <p>Three built-in statuses with default labels and color-coded dots.</p>
-  <StockIndicatorStatuses client:visible />
   <pre><code>{`<StockIndicator status="in-stock" />
 <StockIndicator status="low-stock" />
 <StockIndicator status="out-of-stock" />`}</code></pre>
 
   <h2>Custom labels</h2>
   <p>Override the default label with the <code>label</code> prop.</p>
-  <StockIndicatorCustomLabel client:visible />
   <pre><code>{`<StockIndicator status="in-stock" label="Ships in 1–2 days" />
 <StockIndicator status="low-stock" label="Only 3 left" />
 <StockIndicator status="out-of-stock" label="Back in stock in 2 weeks" />`}</code></pre>

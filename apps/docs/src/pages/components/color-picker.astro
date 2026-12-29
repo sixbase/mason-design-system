@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { ColorPickerDefault, ColorPickerWithLabel, ColorPickerSizes } from '../../components/ColorPickerGallery';
 ---
 
 <ComponentPage
@@ -30,7 +29,6 @@ import { ColorPickerDefault, ColorPickerWithLabel, ColorPickerSizes } from '../.
   ]}
 >
   <h2>Default</h2>
-  <ColorPickerDefault client:visible />
   <pre><code>{`const COLORS = [
   { value: 'black', color: '#1a1a1a', label: 'Carbon Black' },
   { value: 'navy', color: '#1e3a5f', label: 'Navy Blue' },
@@ -41,12 +39,10 @@ import { ColorPickerDefault, ColorPickerWithLabel, ColorPickerSizes } from '../.
 
   <h2>With selected label</h2>
   <p>Pass <code>showLabel</code> to display the selected option's name next to the group.</p>
-  <ColorPickerWithLabel client:visible />
   <pre><code>{`<ColorPicker options={COLORS} value={value} onChange={setValue} showLabel aria-label="Case color" />`}</code></pre>
 
   <h2>Sizes</h2>
   <p>Three swatch sizes: small, medium (default), and large.</p>
-  <ColorPickerSizes client:visible />
   <pre><code>{`<ColorPicker options={COLORS} value={value} onChange={setValue} aria-label="Case color" size="sm" />
 <ColorPicker options={COLORS} value={value} onChange={setValue} aria-label="Case color" size="md" />
 <ColorPicker options={COLORS} value={value} onChange={setValue} aria-label="Case color" size="lg" />`}</code></pre>

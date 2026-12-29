@@ -175,13 +175,6 @@
    Page buttons sit 4px apart, so those areas overlap slightly — fine for
    touch, and fine pointers keep exact bounds. */
 
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-pagination__page {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Reduced motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ds-pagination__page {

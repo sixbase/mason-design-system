@@ -111,7 +111,7 @@ No components are currently deferred. Open design decisions live in `12-audit-20
 
 They answer different questions, and publish together to GitHub Pages from `main`:
 
-- **`apps/docs`** (`:4322` locally, `/docs/` hosted) — *what is it?* One page per component, led by live examples; code, props and accessibility notes sit in a closed "For developers" section.
+- **`apps/docs`** (`:4322` locally, `/docs/` hosted) — *what is it?* One page per component, showing its stories live, and one per sample store page; code, props and accessibility notes sit in a closed "For developers" section.
 - **`apps/workbench`** (`:4321` locally, the root hosted) — *does it look right?* Renders the stories directly: every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
 
 There is no Storybook app (removed 2026-09-27); stories stay in Component Story Format. The docs site was retired in September and restored in December 2026. See `06-decisions-log.md`.

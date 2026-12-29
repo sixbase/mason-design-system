@@ -27,16 +27,16 @@ export const Default: Story = {
         <TabsTrigger value="specs">Specifications</TabsTrigger>
       </TabsList>
       <TabsContent value="description">
-        Crafted from sustainably sourced clay and finished with a matte glaze, each piece
-        is shaped by hand for quiet, organic character. No two are exactly alike.
+        For people who want their iPhone protected, not padded. Woven from aerospace-grade
+        aramid fiber, and thin enough that the phone still feels like the phone.
       </TabsContent>
       <TabsContent value="reviews">
-        Customers love the tactile quality and understated beauty of this piece.
+        Customers mention the grip and how thin it feels.
         Average rating: 4.8 out of 5 stars from 127 reviews.
       </TabsContent>
       <TabsContent value="specs">
-        Material: Stoneware clay. Dimensions: 14cm × 14cm × 8cm.
-        Weight: 320g. Dishwasher safe. Microwave safe.
+        Material: 1500D aramid fiber. Thickness: 0.90 mm.
+        Weight: 22 g. MagSafe magnets built in.
       </TabsContent>
     </Tabs>
   ),
@@ -51,13 +51,13 @@ export const WithBadges: Story = {
         <TabsTrigger value="questions" badge={4}>Questions</TabsTrigger>
       </TabsList>
       <TabsContent value="description">
-        A minimal stoneware bowl with a matte finish.
+        A thin case, woven from aramid fiber.
       </TabsContent>
       <TabsContent value="reviews">
-        127 reviews — 4.8 average. Customers highlight the weight and texture.
+        127 reviews — 4.8 average. Customers highlight the grip and the fit.
       </TabsContent>
       <TabsContent value="questions">
-        4 answered questions about care, sizing, and shipping.
+        4 answered questions about fit, MagSafe and shipping.
       </TabsContent>
     </Tabs>
   ),
@@ -76,13 +76,13 @@ export const Controlled: Story = {
           <TabsTrigger value="specs">Specifications</TabsTrigger>
         </TabsList>
         <TabsContent value="description">
-          A minimal stoneware bowl with a matte finish.
+          A thin case, woven from aramid fiber.
         </TabsContent>
         <TabsContent value="reviews">
-          127 reviews — 4.8 average. Customers highlight the weight and texture.
+          127 reviews — 4.8 average. Customers highlight the grip and the fit.
         </TabsContent>
         <TabsContent value="specs">
-          Stoneware, 14cm diameter, 320g, dishwasher and microwave safe.
+          1500D aramid fiber, 0.90 mm thick, 22 g, MagSafe ready.
         </TabsContent>
       </Tabs>
     );
@@ -98,13 +98,13 @@ export const WithDisabledTab: Story = {
         <TabsTrigger value="specs">Specifications</TabsTrigger>
       </TabsList>
       <TabsContent value="description">
-        Hand-thrown stoneware with a speckled matte glaze. Holds 350 ml.
+        Woven from aerospace-grade aramid fiber, with a raised lip around the camera.
       </TabsContent>
       <TabsContent value="reviews">
         Reviews open once the first orders arrive.
       </TabsContent>
       <TabsContent value="specs">
-        Stoneware, 350 ml, dishwasher and microwave safe.
+        1500D aramid fiber, 0.90 mm thick, 22 g, MagSafe ready.
       </TabsContent>
     </Tabs>
   ),
@@ -123,12 +123,12 @@ export const ManyTabs: Story = {
           <TabsTrigger value="tab-5">Returns</TabsTrigger>
           <TabsTrigger value="tab-6">Warranty</TabsTrigger>
         </TabsList>
-        <TabsContent value="tab-1">Hand-thrown stoneware with a speckled matte glaze.</TabsContent>
+        <TabsContent value="tab-1">Woven from aerospace-grade aramid fiber.</TabsContent>
         <TabsContent value="tab-2">4.8 out of 5 from 127 reviews.</TabsContent>
-        <TabsContent value="tab-3">Stoneware, 350 ml, dishwasher and microwave safe.</TabsContent>
+        <TabsContent value="tab-3">1500D aramid fiber, 0.90 mm thick, 22 g, MagSafe ready.</TabsContent>
         <TabsContent value="tab-4">Free standard shipping on orders over $50.</TabsContent>
         <TabsContent value="tab-5">Free returns within 30 days of delivery.</TabsContent>
-        <TabsContent value="tab-6">Chips and cracks from normal use are covered for a year.</TabsContent>
+        <TabsContent value="tab-6">Covered for a year of normal use.</TabsContent>
       </Tabs>
     </div>
   ),
@@ -141,7 +141,7 @@ export const SingleTab: Story = {
         <TabsTrigger value="only">Product Details</TabsTrigger>
       </TabsList>
       <TabsContent value="only">
-        Hand-thrown stoneware with a speckled matte glaze. Holds 350 ml.
+        Woven from aerospace-grade aramid fiber, with a raised lip around the camera.
       </TabsContent>
     </Tabs>
   ),

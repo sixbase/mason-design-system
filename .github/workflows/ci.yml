@@ -40,6 +40,7 @@ jobs:
           - { name: sideways, args: --viewports=844x390 }
           - { name: double text, args: "--viewports=320x568,390x844 --text=200" }
           - { name: double text sideways, args: --viewports=844x390 --text=200 }
+          - { name: docs site, args: --docs, docs: true }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -57,9 +58,15 @@ jobs:
             timeout 90 pnpm --filter @ds/workbench exec playwright install chromium && exit 0
           done
           exit 1
+      - name: Build workbench
+        run: pnpm --filter @ds/workbench build
+      - name: Build docs into /docs
+        if: matrix.docs
+        run: |
+          pnpm --filter @ds/docs build
+          cp -r apps/docs/dist apps/workbench/dist/docs
       - name: Audit
         run: |
-          pnpm --filter @ds/workbench build
           pnpm --filter @ds/workbench preview --port 4321 &
           timeout 60 bash -c 'until curl -sf http://localhost:4321/mason-design-system/frame.html > /dev/null; do sleep 1; done'
           pnpm --filter @ds/workbench audit:mobile --url=http://localhost:4321/mason-design-system ${{ matrix.args }}

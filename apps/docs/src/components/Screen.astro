@@ -1,0 +1,74 @@
+---
+/**
+ * A whole screen, shrunk to fit: the workbench frame for a story or store page.
+ * It is a picture until the pointer reaches it (`inert`), so it never grabs
+ * focus from the page, and never traps a finger that is scrolling past. On a
+ * touch screen, a tap opens the real thing full size instead.
+ * Its real width is `--w` in stage.css.
+ */
+interface Props {
+  /** "component/modal?story=Default" or "page/homepage" */
+  view: string;
+  title: string;
+  /** `plain` is not shrunk: a small area at its own size */
+  device?: 'desktop' | 'half' | 'phone' | 'plain';
+  height?: number;
+}
+const { view, title, device = 'desktop', height } = Astro.props;
+const app = import.meta.env.DEV ? 'http://localhost:4321' : '/mason-design-system';
+const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`;
+---
+
+<div class={`screen screen--${device}`} style={height && `--h: ${height}px`}>
+  <div class="screen__glass" role="img" aria-label={title} data-src={`${full}&motion=0`}>
+    <iframe title={title} loading="lazy" inert></iframe>
+  </div>
+  {device !== 'plain' && <a class="screen__open" href={full} data-src={full} aria-label={`Open full size: ${title}`}>Open full size</a>}
+</div>
+
+<script>
+  const root = document.documentElement;
+  const theme = () => (root.classList.contains('dark') ? 'dark' : 'light');
+  let shown = theme();
+  const screens = [...document.querySelectorAll<HTMLElement>('.screen__glass')].map((el) => ({ el, frame: el.querySelector('iframe')! }));
+  const links = document.querySelectorAll<HTMLAnchorElement>('a[data-src]');
+  const point = () => {
+    for (const { el, frame } of screens) frame.src = `${el.dataset.src}&theme=${shown}`;
+    for (const a of links) a.href = `${a.dataset.src}&theme=${shown}`;
+  };
+  const wake = ({ el, frame }: (typeof screens)[number]) => {
+    frame.removeAttribute('inert');
+    el.removeAttribute('role');
+    el.removeAttribute('aria-label');
+  };
+
+  const fit = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      const width = parseFloat(getComputedStyle(target).getPropertyValue('--w')) || contentRect.width;
+      (target as HTMLElement).style.setProperty('--scale', String(contentRect.width / width));
+    }
+  });
+  point();
+  const hovers = matchMedia('(hover: hover)').matches;
+  for (const screen of screens) {
+    fit.observe(screen.el);
+    if (hovers) screen.el.addEventListener('pointerenter', () => wake(screen), { once: true });
+  }
+
+  addEventListener('message', ({ data, source }) => {
+    const screen = screens.find(({ frame }) => frame.contentWindow === source);
+    if (!screen) return;
+    if (data?.type === 'wb:rendered') screen.el.dataset.ready = '';
+    // Small areas have nothing to scroll, so they can be live as soon as they
+    // have settled (whatever opens on load has taken focus by then, in vain)
+    if (data?.type === 'wb:rendered' && screen.el.closest('.screen--plain')) setTimeout(wake, 500, screen);
+    // A link inside a store page goes to that page here
+    if (data?.type === 'wb:navigate') document.querySelector<HTMLAnchorElement>(`.nav-link[href$="/store/${CSS.escape(data.id)}/"]`)?.click();
+  });
+
+  new MutationObserver(() => {
+    if (theme() === shown) return;
+    shown = theme();
+    point(); // only the part after # changes, so a loaded frame switches in place
+  }).observe(root, { attributeFilter: ['class'] });
+</script>

@@ -2,10 +2,12 @@
 import '@ds/tokens/fonts.css';
 import '@ds/tokens/css';
 import '@ds/components/styles';
-import { Input, Menu, Moon, Search, Sun } from '@ds/components';
+import { Input, Menu, Moon, Search, Sun, X } from '@ds/components';
+import tokens from '../../../../packages/tokens/src/tokens.json';
 import { GROUPS } from '../lib/site';
 import './base.css';
 import '../styles/demo-utilities.css';
+import '../styles/stage.css';
 
 interface Props {
   title: string;
@@ -24,6 +26,7 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content={tokens.primitive.color.stone[50]} data-dark={tokens.primitive.color.stone[950]} />
     <title>{title} — Mason Design System</title>
     <script is:inline>
       (function () {
@@ -31,6 +34,9 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
         try { t = localStorage.getItem('ds-theme') } catch (e) {}
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme:dark)').matches))
           document.documentElement.classList.add('dark');
+        /* The phone browser's own bars take the page color */
+        var meta = document.querySelector('meta[name="theme-color"]'), light = meta.content;
+        (window.paintBars = function () { meta.content = document.documentElement.classList.contains('dark') ? meta.dataset.dark : light })();
       })();
     </script>
   </head>
@@ -54,6 +60,7 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
           <button type="button" class="icon-button" data-theme-toggle aria-label="Switch light or dark">
             <Sun size="sm" className="sun" /><Moon size="sm" className="moon" />
           </button>
+          <button type="button" class="icon-button sidebar__close" id="nav-close" aria-label="Close navigation"><X size="md" /></button>
         </div>
         <Input id="nav-filter" size="sm" type="text" placeholder="Find a component" aria-label="Find a component" autoComplete="off">
           <Search size="sm" slot="leading-adornment" />
@@ -89,6 +96,7 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
         document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
           button.addEventListener('click', function () {
             var dark = root.classList.toggle('dark');
+            paintBars();
             try { localStorage.setItem('ds-theme', dark ? 'dark' : 'light') } catch (e) {}
           });
         });
@@ -123,11 +131,17 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
         function setNav(open) {
           root.classList.toggle('nav-open', open);
           toggle.setAttribute('aria-expanded', String(open));
+          $('content').inert = document.querySelector('.topbar').inert = open;
         }
-        toggle.addEventListener('click', function () { setNav(!root.classList.contains('nav-open')) });
-        $('nav-backdrop').addEventListener('click', function () { setNav(false) });
+        function close() { setNav(false); toggle.focus() }
+        toggle.addEventListener('click', function () { setNav(true); $('nav-close').focus() });
+        $('nav-close').addEventListener('click', close);
+        $('nav-backdrop').addEventListener('click', close);
+        /* Coming Back to a page the browser kept would find the menu still open */
+        addEventListener('pagehide', function () { setNav(false) });
+        matchMedia('(min-width: 1024px)').addEventListener('change', function () { setNav(false) });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && root.classList.contains('nav-open')) { setNav(false); toggle.focus() }
+          if (e.key === 'Escape' && root.classList.contains('nav-open')) close();
           if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable) { e.preventDefault(); filter.focus() }
         });
       })();

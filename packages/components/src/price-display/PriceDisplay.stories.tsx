@@ -5,6 +5,7 @@ const meta: Meta<typeof PriceDisplay> = {
   title: 'Components/PriceDisplay',
   component: PriceDisplay,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
@@ -41,12 +42,12 @@ export const LargeOnSale: Story = {
   args: { price: '$96.00', comparePrice: '$120.00', size: 'lg' },
 };
 
-/** Sale emphasis without a compare price — forces the destructive color. */
+/** The sale color without an old price beside it. */
 export const SaleEmphasis: Story = {
   args: { price: '$38.00', emphasis: 'sale' },
 };
 
-/** In narrow containers the compare price wraps instead of overflowing. */
+/** Where space is tight the old price moves to a second line. */
 export const NarrowContainerWrap: Story = {
   render: () => (
     <div style={{ width: 'var(--spacing-phi-34)' }}>

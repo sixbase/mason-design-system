@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import * as DS from '@ds/components';
+import { FEATURES, PHOTOS, PRODUCTS, WIDE } from '../../../../packages/components/src/story-fixtures';
 import type { Page } from '../lib/site';
 
 /* One small, real specimen per component for the overview. Nothing here is
    interactive: the whole picture is inert and the tile's link covers it. */
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const photo = `${base}/products/aramid-case.jpg`;
+const case_ = PRODUCTS.pro.image;
 const logo = `${base}/mason-supply-co-logo.svg`;
 const none = () => {};
 const colors = [
@@ -50,7 +51,7 @@ const THUMBS: Record<string, ReactNode> = {
   'segmented-control': <DS.SegmentedControl aria-label="View" defaultValue="a"><DS.SegmentedControlItem value="a">Grid</DS.SegmentedControlItem><DS.SegmentedControlItem value="b">List</DS.SegmentedControlItem></DS.SegmentedControl>,
   'quantity-selector': <DS.QuantitySelector value={2} onChange={none} />,
   'color-picker': <DS.ColorPicker options={colors} value="black" />,
-  'variant-selector': <DS.VariantSelector options={[{ name: 'Size', type: 'button', values: ['S', 'M', 'L'].map((v) => ({ value: v, label: v, available: true })) }]} selectedValues={{ Size: 'M' }} onValueChange={none} />,
+  'variant-selector': <DS.VariantSelector options={[{ name: 'Model', type: 'button', values: ['17 Pro', '18 Pro'].map((v) => ({ value: v, label: v, available: true })) }]} selectedValues={{ Model: '18 Pro' }} onValueChange={none} />,
   container: <div className="thumb-frame"><Bars n={1} tall /></div>,
   grid: <Bars n={4} tall />,
   'layout-grid': <div className="thumb-golden"><i /><i /></div>,
@@ -60,28 +61,28 @@ const THUMBS: Record<string, ReactNode> = {
   table: <DS.Table aria-label="Specs"><DS.TableBody>{[['Weight', '22 g'], ['Thickness', '0.90 mm'], ['Material', 'Aramid']].map(([a, b]) => <DS.TableRow key={a}><DS.TableCell>{a}</DS.TableCell><DS.TableCell>{b}</DS.TableCell></DS.TableRow>)}</DS.TableBody></DS.Table>,
   modal: <Sheet title="Remove item?"><div className="ds-gallery-row"><DS.Button size="sm">Remove</DS.Button><DS.Button size="sm" variant="secondary">Keep</DS.Button></div></Sheet>,
   drawer: <div className="thumb-frame thumb-frame--drawer"><i /></div>,
-  popover: <Sheet title="Size guide"><DS.Text size="sm">Opens beside its button.</DS.Text></Sheet>,
+  popover: <Sheet title="Which iPhone?"><DS.Text size="sm">Opens beside its button.</DS.Text></Sheet>,
   tooltip: <span className="thumb-tip">Save for later</span>,
   'dropdown-menu': <DS.Card><div className="thumb-menu"><span>Edit</span><span>Duplicate</span><span>Archive</span></div></DS.Card>,
   toast: <DS.Card><div className="thumb-toast"><DS.Check size="sm" /><DS.Text size="sm" weight="medium">Added to your bag</DS.Text></div></DS.Card>,
   'cookie-consent': <Sheet title="Cookies"><div className="ds-gallery-row"><DS.Button size="sm">Accept</DS.Button><DS.Button size="sm" variant="secondary">Reject</DS.Button></div></Sheet>,
-  alert: <DS.Alert variant="success" title="Back in stock">Size M is available again.</DS.Alert>,
+  alert: <DS.Alert variant="success" title="Back in stock">Matte Black is available again.</DS.Alert>,
   'empty-state': <div className="ds-gallery-stack thumb-center"><DS.ShoppingBag size="lg" /><DS.Text weight="medium">Your bag is empty</DS.Text></div>,
   'progress-bar': <div className="thumb--fill"><DS.ProgressBar value={62} label="Checkout" showValue /></div>,
   'stock-indicator': <div className="ds-gallery-stack"><DS.StockIndicator status="in-stock" /><DS.StockIndicator status="low-stock" /></div>,
   countdown: <div className="thumb-digits"><b>02</b>:<b>14</b>:<b>36</b></div>,
-  'product-card': <div className="thumb-product"><DS.ProductCard name="Aramid Fiber Case" price={6999} image={photo} fluid /></div>,
-  'price-display': <DS.PriceDisplay price="$38.00" comparePrice="$48.00" />,
+  'product-card': <div className="thumb-product"><DS.ProductCard name="Aramid Fiber Case" price={6999} image={case_} fluid /></div>,
+  'price-display': <DS.PriceDisplay price="$75.00" comparePrice="$150.00" />,
   'star-rating': <DS.StarRating rating={4.5} reviewCount={128} />,
   'add-to-cart-button': <DS.AddToCartButton status="success" />,
   'sticky-add-to-cart': <div className="thumb-frame thumb-frame--bar"><i><DS.Button size="sm">Add to Bag</DS.Button></i></div>,
-  'cart-line-item': <div className="thumb-line"><img src={photo} alt="" /><DS.Text size="sm" weight="medium">Aramid Fiber Case</DS.Text><DS.QuantitySelector value={1} onChange={none} size="sm" /></div>,
+  'cart-line-item': <div className="thumb-line"><img src={case_} alt="" /><DS.Text size="sm" weight="medium">Aramid Fiber Case</DS.Text><DS.QuantitySelector value={1} onChange={none} size="sm" /></div>,
   'cart-drawer': <div className="thumb-frame thumb-frame--drawer"><i><DS.ShoppingBag size="sm" /></i></div>,
   'collection-filters': <div className="ds-gallery-stack"><DS.Checkbox label="In stock" defaultChecked /><DS.Checkbox label="On sale" /><DS.Checkbox label="New" /></div>,
-  'image-gallery': <div className="thumb-photos"><img src={photo} alt="" /><span><img src={photo} alt="" /><img src={photo} alt="" /><img src={photo} alt="" /></span></div>,
+  'image-gallery': <div className="thumb-photos"><img src={PHOTOS[0]!.src} alt="" /><span>{PHOTOS.slice(1).map((p) => <img key={p.src} src={p.src} alt="" />)}</span></div>,
   carousel: <Bars n={3} tall />,
-  'feature-block': <div className="thumb-golden"><img src={photo} alt="" /><DS.Skeleton variant="text" lines={3} animate={false} /></div>,
-  highlights: <div className="thumb-photos thumb-photos--row"><img src={photo} alt="" /><img src={photo} alt="" /><img src={photo} alt="" /></div>,
+  'feature-block': <div className="thumb-golden"><img src={WIDE.weave.src} alt="" /><DS.Skeleton variant="text" lines={3} animate={false} /></div>,
+  highlights: <div className="thumb-photos thumb-photos--row">{FEATURES.slice(0, 3).map((f) => <img key={f.title} src={f.tall.src} alt="" />)}</div>,
   'predictive-search': <DS.Input type="search" aria-label="Search" defaultValue="iphone 18" leadingAdornment={<DS.Search size="sm" />} />,
   header: <div className="thumb-header"><img src={logo} alt="" className="logo" /><span><DS.Search size="sm" /><DS.ShoppingBag size="sm" /></span></div>,
   footer: <div className="thumb-columns"><DS.Skeleton variant="text" lines={4} animate={false} /><DS.Skeleton variant="text" lines={4} animate={false} /><DS.Skeleton variant="text" lines={4} animate={false} /></div>,
@@ -90,7 +91,7 @@ const THUMBS: Record<string, ReactNode> = {
   pagination: <div className="thumb-pages"><span>1</span><b>2</b><span>3</span><span>4</span></div>,
   stepper: <div className="thumb--fill"><DS.Stepper activeStep={1} label="Checkout"><DS.Step label="Cart" /><DS.Step label="Ship" /><DS.Step label="Pay" /></DS.Stepper></div>,
   'skip-link': <DS.Button variant="secondary" size="sm">Skip to content</DS.Button>,
-  colors: <div className="thumb-ramp">{[50, 200, 400, 600, 800, 950].map((s) => <i key={s} style={{ background: `var(--color-stone-${s})` }} />)}</div>,
+  colors: <div className="thumb-ramp">{[100, 200, 400, 600, 800, 950].map((s) => <i key={s} style={{ background: `var(--color-stone-${s})` }} />)}</div>,
   spacing: <div className="thumb-shapes"><i /><i /><i /><i /></div>,
   layout: <Bars n={12} tall />,
 };

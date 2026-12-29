@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { StarRatingDefault, StarRatingSizes, StarRatingValues, StarRatingWithCount, StarRatingWithLabel, StarRatingInteractive } from '../../components/StarRatingGallery';
 ---
 
 <ComponentPage
@@ -29,18 +28,15 @@ import { StarRatingDefault, StarRatingSizes, StarRatingValues, StarRatingWithCou
   ]}
 >
   <h2>Default</h2>
-  <StarRatingDefault client:visible />
   <pre><code>{`<StarRating rating={4.5} reviewCount={128} />`}</code></pre>
 
   <h2>Sizes</h2>
-  <StarRatingSizes client:visible />
   <pre><code>{`<StarRating rating={4} reviewCount={42} size="sm" />
 <StarRating rating={4} reviewCount={42} size="md" />  {/* default */}
 <StarRating rating={4} reviewCount={42} size="lg" />`}</code></pre>
 
   <h2>Rating values</h2>
   <p>Supports whole and half-star values from 0 to 5. Values are clamped to this range.</p>
-  <StarRatingValues client:visible />
   <pre><code>{`<StarRating rating={5} />
 <StarRating rating={4.5} />
 <StarRating rating={3} />
@@ -49,19 +45,16 @@ import { StarRatingDefault, StarRatingSizes, StarRatingValues, StarRatingWithCou
 
   <h2>With label</h2>
   <p>An optional visible label renders before the stars and is included in the accessible name.</p>
-  <StarRatingWithLabel client:visible />
   <pre><code>{`<StarRating rating={4.5} reviewCount={128} label="Customer rating" />`}</code></pre>
 
   <h2>Let shoppers rate</h2>
   <p>Pass <code>onRate</code> to turn the rating into a radiogroup — click a star or use arrow keys. Hovering previews the fill. Stars are visually identical to display mode.</p>
-  <StarRatingInteractive client:visible />
   <pre><code>{`const [rating, setRating] = useState(0);
 
 <StarRating rating={rating} onRate={setRating} label="Your rating" />`}</code></pre>
 
   <h2>With review count</h2>
   <p>The number of reviews can sit next to the stars.</p>
-  <StarRatingWithCount client:visible />
   <pre><code>{`<StarRating rating={4.5} reviewCount={1} />
 <StarRating rating={4} reviewCount={128} />
 <StarRating rating={3.5} reviewCount={2403} />`}</code></pre>

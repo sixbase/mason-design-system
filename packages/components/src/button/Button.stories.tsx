@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { ChevronRight, Heart, Search, ShoppingBag } from '../icon';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -37,40 +38,22 @@ const meta: Meta<typeof Button> = {
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-export const Primary: Story = {
-  args: {
-    children: 'Button',
-    variant: 'primary',
-    size: 'md',
-  },
-};
-
-export const Secondary: Story = {
-  args: { ...Primary.args, variant: 'secondary' },
-};
-
-export const Ghost: Story = {
-  args: { ...Primary.args, variant: 'ghost' },
-};
-
-export const Destructive: Story = {
-  args: { ...Primary.args, variant: 'destructive', children: 'Delete' },
-};
+const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-3)' } as const;
 
 export const AllVariants: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-3)' }}>
-      <Button variant="primary">Primary</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="destructive">Destructive</Button>
+    <div style={row}>
+      <Button>Add to Bag</Button>
+      <Button variant="secondary">View details</Button>
+      <Button variant="ghost">Not now</Button>
+      <Button variant="destructive">Delete</Button>
     </div>
   ),
 };
 
 export const Sizes: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-3)' }}>
+    <div style={row}>
       <Button size="sm">Small</Button>
       <Button size="md">Medium</Button>
       <Button size="lg">Large</Button>
@@ -78,77 +61,58 @@ export const Sizes: Story = {
   ),
 };
 
+export const WithIcons: Story = {
+  render: () => (
+    <div style={row}>
+      <Button leadingIcon={<ShoppingBag size="sm" />}>Add to Bag</Button>
+      <Button variant="secondary" trailingIcon={<ChevronRight size="sm" />}>See all cases</Button>
+    </div>
+  ),
+};
+
+/** Small ones still give a finger 44 pixels to hit. */
+export const IconOnly: Story = {
+  render: () => (
+    <div style={row}>
+      <Button size="sm" variant="secondary" iconOnly aria-label="Save (small)"><Heart size="sm" /></Button>
+      <Button size="md" variant="secondary" iconOnly aria-label="Search (medium)"><Search /></Button>
+      <Button size="lg" iconOnly aria-label="Open bag (large)"><ShoppingBag /></Button>
+    </div>
+  ),
+};
+
 export const Loading: Story = {
-  args: { ...Primary.args, loading: true, children: 'Saving...' },
+  render: () => (
+    <div style={row}>
+      <Button loading>Saving</Button>
+      <Button loading variant="secondary">Checking stock</Button>
+      <Button loading iconOnly variant="ghost" aria-label="Refreshing" />
+    </div>
+  ),
 };
 
 export const Disabled: Story = {
-  args: { ...Primary.args, disabled: true },
+  render: () => (
+    <div style={row}>
+      <Button disabled>Sold out</Button>
+      <Button disabled variant="secondary">Notify me</Button>
+    </div>
+  ),
 };
 
 export const FullWidth: Story = {
-  args: { ...Primary.args, fullWidth: true },
-  decorators: [
-    (Story) => (
-      <div style={{ width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
-        <Story />
-      </div>
-    ),
-  ],
-};
-
-// ─── With icons ───────────────────────────────────────────────
-
-const PlusIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const ArrowIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path
-      d="M3 8h10M9 4l4 4-4 4"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-export const WithLeadingIcon: Story = {
-  args: {
-    ...Primary.args,
-    leadingIcon: <PlusIcon />,
-    children: 'New item',
-  },
-};
-
-export const WithTrailingIcon: Story = {
-  args: {
-    ...Primary.args,
-    trailingIcon: <ArrowIcon />,
-    children: 'Continue',
-  },
-};
-
-// ─── Icon-only ────────────────────────────────────────────────
-// On coarse pointers, sm/md sizes expand their tap zone to
-// --size-hit-area (44px) via an invisible pseudo-element.
-
-export const IconOnly: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-3)' }}>
-      <Button size="sm" iconOnly aria-label="Add item (small)">
-        <PlusIcon />
-      </Button>
-      <Button size="md" iconOnly aria-label="Add item (medium)">
-        <PlusIcon />
-      </Button>
-      <Button size="lg" variant="secondary" iconOnly aria-label="Continue (large)">
-        <ArrowIcon />
-      </Button>
+    <div style={{ width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
+      <Button size="lg" fullWidth>Check out</Button>
+    </div>
+  ),
+};
+
+/** On a phone, a label wider than the screen wraps. */
+export const LongLabel: Story = {
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-modal-sm)' }}>
+      <Button>Email me when the iPhone 18 Pro Max case is back in stock</Button>
     </div>
   ),
 };

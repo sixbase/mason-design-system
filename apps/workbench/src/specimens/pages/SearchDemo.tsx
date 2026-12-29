@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import {
-  Button, Grid, Heading, Input, ProductCard, Select, SelectItem, Text,
+  Button, Grid, Heading, Input, ProductCard, Select, SelectItem, Text, Badge, PriceDisplay,
 } from '@ds/components';
 import { PRODUCTS, formatPrice } from '../data/products';
 import type { Product } from '../data/products';
@@ -38,7 +38,7 @@ function filterProducts(products: Product[], query: string): Product[] {
   return products.filter(
     (p) =>
       p.name.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
+      p.material.toLowerCase().includes(q) ||
       (p.description && p.description.toLowerCase().includes(q)),
   );
 }
@@ -65,7 +65,7 @@ const SearchIcon = (
 // ─── Component ────────────────────────────────────────────
 
 export function SearchDemo({ basePath = '' }: { basePath?: string }) {
-  const [query, setQuery] = useState('canvas');
+  const [query, setQuery] = useState('leather');
   const [sortValue, setSortValue] = useState<SortKey>('relevance');
 
   const results = useMemo(() => {
@@ -136,6 +136,13 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
                   image={product.image}
                   fluid
                   priority={index < 4}
+                  // Visual only: the price already reads both amounts
+                  badge={product.compareAtPrice ? <Badge variant="destructive" size="sm" aria-hidden="true">Sale</Badge> : undefined}
+                  renderPrice={
+                    product.compareAtPrice
+                      ? (price) => <PriceDisplay size="sm" price={formatPrice(price)} comparePrice={formatPrice(product.compareAtPrice!)} />
+                      : undefined
+                  }
                 />
               </a>
             ))}

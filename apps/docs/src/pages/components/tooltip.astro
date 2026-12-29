@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from '../../components/TooltipGallery';
 ---
 
 <ComponentPage
@@ -31,7 +30,6 @@ import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from
   ]}
 >
   <h2>Default</h2>
-  <TooltipDefault client:visible />
   <pre><code>{`<Tooltip content="Add to wishlist">
   <Button variant="secondary" iconOnly aria-label="Add to wishlist">
     <Heart size="sm" />
@@ -39,21 +37,18 @@ import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from
 </Tooltip>`}</code></pre>
 
   <h2>Sides</h2>
-  <TooltipSides client:visible />
   <pre><code>{`<Tooltip content="Tooltip on top" side="top">...</Tooltip>
 <Tooltip content="Tooltip on right" side="right">...</Tooltip>
 <Tooltip content="Tooltip on bottom" side="bottom">...</Tooltip>
 <Tooltip content="Tooltip on left" side="left">...</Tooltip>`}</code></pre>
 
   <h2>Long content</h2>
-  <TooltipLongContent client:visible />
   <pre><code>{`{/* Wraps at about 36 characters */}
-<Tooltip content="Free standard shipping applies to orders over $75...">
+<Tooltip content="Free standard shipping applies to orders over $50...">
   <Button variant="secondary">Shipping details</Button>
 </Tooltip>`}</code></pre>
 
   <h2>Custom delay</h2>
-  <TooltipInstant client:visible />
   <pre><code>{`{/* Default delay is 262ms (--transition-duration-slow) */}
 <Tooltip content="No delay on this one" delayDuration={0}>
   <Button variant="secondary">Hover me</Button>

@@ -132,18 +132,18 @@ describe('Tag', () => {
     expect(cssRule('.ds-tag')).toMatch(/max-width:\s*100%/);
     const label = cssRule('.ds-tag__label');
     expect(label).toMatch(/min-width:\s*0/);
-    expect(label).toMatch(/overflow-x:\s*clip/);
+    expect(label).toMatch(/overflow:\s*clip visible/);
     expect(label).toMatch(/text-overflow:\s*ellipsis/);
   });
 
   // Regression: the 24px remove button made a dismissible md tag 42px
   // tall next to a 26px plain tag.
   it('cancels the remove button extra height so dismissible tags match', () => {
-    expect(cssRule('.ds-tag--md .ds-tag__remove')).toMatch(
-      /margin-block:\s*calc\(var\(--spacing-2\) \* -1\)/,
-    );
-    expect(cssRule('.ds-tag--sm .ds-tag__remove')).toMatch(
+    expect(cssRule('.ds-tag--md :is(.ds-tag__remove, .ds-tag__icon)')).toMatch(
       /margin-block:\s*calc\(var\(--spacing-1\) \* -1\)/,
+    );
+    expect(cssRule('.ds-tag--sm :is(.ds-tag__remove, .ds-tag__icon)')).toMatch(
+      /margin-block:\s*calc\(var\(--spacing-phi-1\) \* -1\)/,
     );
   });
 

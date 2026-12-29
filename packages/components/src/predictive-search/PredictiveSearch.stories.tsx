@@ -8,7 +8,7 @@ import type { SampleProduct } from '../story-fixtures';
 
 // ─── Sample data (the story catalogue) ──────────────────────
 
-const { tote, shirt, wallet, blanket, apron } = PRODUCTS;
+const { pro, max, folio, clear, shadow } = PRODUCTS;
 const asResult = (p: SampleProduct): SearchResult => ({
   type: 'product',
   id: p.id,
@@ -20,16 +20,16 @@ const asResult = (p: SampleProduct): SearchResult => ({
 });
 
 const MOCK_RESULTS: SearchResult[] = [
-  asResult(tote),
-  asResult(shirt),
-  asResult(wallet),
-  { type: 'collection', id: 'c1', title: 'Bags & Totes', url: '/collections/bags' },
+  asResult(pro),
+  asResult(max),
+  asResult(folio),
+  { type: 'collection', id: 'c1', title: 'iPhone 18 Series', url: '/collections/iphone-18' },
   { type: 'collection', id: 'c2', title: 'New Arrivals', url: '/collections/new' },
   { type: 'page', id: 'pg1', title: 'About Our Materials', url: '/pages/materials' },
-  { type: 'article', id: 'a1', title: 'How to Care for Canvas and Leather', url: '/blogs/journal/canvas-care' },
+  { type: 'article', id: 'a1', title: 'How to Care for a Leather Case', url: '/blogs/journal/leather-care' },
 ];
 
-const SALE_PRODUCTS: SearchResult[] = [asResult(shirt), asResult(blanket), { ...asResult(apron), price: 4800, compareAtPrice: apron.price }];
+const SALE_PRODUCTS: SearchResult[] = [asResult(clear), asResult(shadow), asResult(folio)];
 
 /**
  * Types a query into the search box once, on load — the box has no prop
@@ -56,6 +56,7 @@ const meta: Meta<typeof PredictiveSearch> = {
   parameters: {
     layout: 'centered',
     docs: {
+      story: { inline: false, iframeHeight: 460 },
       description: {
         component:
           'The search box that suggests products, collections and articles as you type.',
@@ -74,11 +75,15 @@ const meta: Meta<typeof PredictiveSearch> = {
 export default meta;
 type Story = StoryObj<typeof PredictiveSearch>;
 
+/** Nothing opens below the box, so the docs need less room for it */
+const BOX_ONLY = { docs: { story: { iframeHeight: 120 } } };
+
 export const Default: Story = {
   args: {
     onSearch: () => {},
     placeholder: 'Search products\u2026',
   },
+  parameters: BOX_ONLY,
 };
 
 export const Small: Story = {
@@ -87,6 +92,7 @@ export const Small: Story = {
     size: 'sm',
     placeholder: 'Search\u2026',
   },
+  parameters: BOX_ONLY,
 };
 
 export const Large: Story = {
@@ -95,14 +101,15 @@ export const Large: Story = {
     size: 'lg',
     placeholder: 'Search products\u2026',
   },
+  parameters: BOX_ONLY,
 };
 
-/** “tote” typed on load: products, collections, pages and articles, grouped. */
+/** Products, collections, pages and articles, grouped. */
 export const WithResults: Story = {
   // Four groups run taller than the space the other states reserve
   decorators: [(Story) => <div style={{ minHeight: 'var(--size-modal-md)' }}><Story /></div>],
   render: () => (
-    <Typed query="tote">
+    <Typed query="iphone">
       <PredictiveSearch onSearch={() => {}} results={MOCK_RESULTS} />
     </Typed>
   ),
@@ -110,7 +117,7 @@ export const WithResults: Story = {
 
 export const ProductsOnly: Story = {
   render: () => (
-    <Typed query="tote">
+    <Typed query="iphone">
       <PredictiveSearch
         onSearch={() => {}}
         results={MOCK_RESULTS.filter((r) => r.type === 'product')}
@@ -122,17 +129,17 @@ export const ProductsOnly: Story = {
 
 export const WithSaleProducts: Story = {
   render: () => (
-    <Typed query="linen">
+    <Typed query="thin">
       <PredictiveSearch onSearch={() => {}} results={SALE_PRODUCTS} showTypes={['product']} />
     </Typed>
   ),
 };
 
-/** `currency` + `locale` format result prices: 48,00 €. */
+/** `currency` + `locale` format result prices: 69,99 €. */
 export const EuroPrices: Story = {
   name: 'Prices in euros (Germany)',
   render: () => (
-    <Typed query="tote">
+    <Typed query="iphone">
       <PredictiveSearch
         onSearch={() => {}}
         results={MOCK_RESULTS.filter((r) => r.type === 'product')}
@@ -146,7 +153,7 @@ export const EuroPrices: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <Typed query="mug">
+    <Typed query="iphone 18">
       <PredictiveSearch onSearch={() => {}} loading />
     </Typed>
   ),

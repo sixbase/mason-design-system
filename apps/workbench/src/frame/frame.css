@@ -13,7 +13,6 @@ html {
   font-family: var(--font-family-body);
   color: var(--color-foreground);
   background-color: var(--color-background);
-  -webkit-font-smoothing: antialiased;
 }
 
 body {
@@ -65,6 +64,12 @@ body {
 .wb-frame--foundation {
   padding: var(--spacing-4);
 }
+
+/* Embedded in the docs site: just the component, centered, no bars */
+.wb-bare { scrollbar-width: none; }
+.wb-bare::-webkit-scrollbar { display: none; }
+.wb-bare .wb-story__label, .wb-bare [data-wb-loading] { display: none; }
+.wb-bare .wb-story__canvas:not(.wb-story__canvas--fullscreen) { display: grid; justify-items: center; padding: var(--spacing-6) var(--spacing-4); }
 
 /* ─── Crash + empty ──────────────────────────────────────── */
 .wb-crash {

@@ -9,7 +9,7 @@ const meta: Meta<typeof Table> = {
     docs: {
       description: {
         component:
-          'Rows and columns of data — order history, size charts, specifications.',
+          'Rows and columns of data — order history, phone sizes, specifications.',
       },
     },
   },
@@ -40,20 +40,21 @@ type Story = StoryObj<typeof Table>;
 
 /* ─── Sample data ─────────────────────────────────────────── */
 
-const sizeChartData = [
-  { size: 'XS', chest: '82', waist: '64', hips: '88' },
-  { size: 'S', chest: '86', waist: '68', hips: '92' },
-  { size: 'M', chest: '92', waist: '74', hips: '98' },
-  { size: 'L', chest: '98', waist: '80', hips: '104' },
-  { size: 'XL', chest: '106', waist: '88', hips: '112' },
+// How big each phone is, in millimetres
+const phones = [
+  { model: 'iPhone Air', height: '156.2', width: '74.7', depth: '5.6' },
+  { model: 'iPhone 17', height: '149.6', width: '71.5', depth: '8.0' },
+  { model: 'iPhone 17 Pro', height: '150.0', width: '71.9', depth: '8.8' },
+  { model: 'iPhone 16 Pro', height: '149.6', width: '71.5', depth: '8.3' },
+  { model: 'iPhone 15 Pro Max', height: '159.9', width: '76.7', depth: '8.3' },
 ];
 
 const specData = [
-  { property: 'Material', value: '100% Organic Cotton' },
-  { property: 'Weight', value: '180 GSM' },
-  { property: 'Care', value: 'Machine wash cold, tumble dry low' },
-  { property: 'Origin', value: 'Made in Portugal' },
-  { property: 'Certification', value: 'GOTS Certified' },
+  { property: 'Material', value: '1500D aramid fiber' },
+  { property: 'Thickness', value: '0.90 mm' },
+  { property: 'Weight', value: '22 g' },
+  { property: 'MagSafe', value: 'Yes, magnets built in' },
+  { property: 'Fits', value: 'iPhone 18 Pro Max' },
 ];
 
 export const Default: Story = {
@@ -82,22 +83,22 @@ export const Default: Story = {
 
 export const Striped: Story = {
   render: () => (
-    <Table variant="striped" aria-label="Size chart">
+    <Table variant="striped" aria-label="Phone sizes">
       <Table.Header>
         <Table.Row>
-          <Table.Head>Size</Table.Head>
-          <Table.Head>Chest (cm)</Table.Head>
-          <Table.Head>Waist (cm)</Table.Head>
-          <Table.Head>Hips (cm)</Table.Head>
+          <Table.Head>Model</Table.Head>
+          <Table.Head>Height (mm)</Table.Head>
+          <Table.Head>Width (mm)</Table.Head>
+          <Table.Head>Depth (mm)</Table.Head>
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sizeChartData.map((row) => (
-          <Table.Row key={row.size}>
-            <Table.Cell>{row.size}</Table.Cell>
-            <Table.Cell>{row.chest}</Table.Cell>
-            <Table.Cell>{row.waist}</Table.Cell>
-            <Table.Cell>{row.hips}</Table.Cell>
+        {phones.map((row) => (
+          <Table.Row key={row.model}>
+            <Table.Cell>{row.model}</Table.Cell>
+            <Table.Cell>{row.height}</Table.Cell>
+            <Table.Cell>{row.width}</Table.Cell>
+            <Table.Cell>{row.depth}</Table.Cell>
           </Table.Row>
         ))}
       </Table.Body>
@@ -130,22 +131,22 @@ export const SmallSize: Story = {
 export const WithSortIndicator: Story = {
   name: 'Shows the sort order',
   render: () => (
-    <Table aria-label="Sortable size chart">
+    <Table aria-label="Sortable phone sizes">
       <Table.Header>
         <Table.Row>
-          <Table.Head sorted="asc">Size</Table.Head>
-          <Table.Head>Chest (cm)</Table.Head>
-          <Table.Head sorted="desc">Waist (cm)</Table.Head>
-          <Table.Head>Hips (cm)</Table.Head>
+          <Table.Head sorted="asc">Model</Table.Head>
+          <Table.Head>Height (mm)</Table.Head>
+          <Table.Head sorted="desc">Width (mm)</Table.Head>
+          <Table.Head>Depth (mm)</Table.Head>
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sizeChartData.map((row) => (
-          <Table.Row key={row.size}>
-            <Table.Cell>{row.size}</Table.Cell>
-            <Table.Cell>{row.chest}</Table.Cell>
-            <Table.Cell>{row.waist}</Table.Cell>
-            <Table.Cell>{row.hips}</Table.Cell>
+        {phones.map((row) => (
+          <Table.Row key={row.model}>
+            <Table.Cell>{row.model}</Table.Cell>
+            <Table.Cell>{row.height}</Table.Cell>
+            <Table.Cell>{row.width}</Table.Cell>
+            <Table.Cell>{row.depth}</Table.Cell>
           </Table.Row>
         ))}
       </Table.Body>
@@ -165,10 +166,10 @@ export const SortableHeaders: Story = {
   },
   render: () => {
     function SortableDemo() {
-      const [sortKey, setSortKey] = useState<'size' | 'chest'>('size');
+      const [sortKey, setSortKey] = useState<'model' | 'height'>('model');
       const [direction, setDirection] = useState<'asc' | 'desc'>('asc');
 
-      const handleSort = (key: 'size' | 'chest') => {
+      const handleSort = (key: 'model' | 'height') => {
         if (key === sortKey) {
           setDirection(direction === 'asc' ? 'desc' : 'asc');
         } else {
@@ -177,39 +178,39 @@ export const SortableHeaders: Story = {
         }
       };
 
-      const rows = [...sizeChartData].sort((a, b) => {
+      const rows = [...phones].sort((a, b) => {
         const compared =
-          sortKey === 'size'
-            ? a.size.localeCompare(b.size)
-            : Number(a.chest) - Number(b.chest);
+          sortKey === 'model'
+            ? a.model.localeCompare(b.model)
+            : Number(a.height) - Number(b.height);
         return direction === 'asc' ? compared : -compared;
       });
 
       return (
-        <Table aria-label="Sortable size chart">
+        <Table aria-label="Sortable phone sizes">
           <Table.Header>
             <Table.Row>
               <Table.Head
-                sorted={sortKey === 'size' && direction}
-                onSort={() => handleSort('size')}
+                sorted={sortKey === 'model' && direction}
+                onSort={() => handleSort('model')}
               >
-                Size
+                Model
               </Table.Head>
               <Table.Head
-                sorted={sortKey === 'chest' && direction}
-                onSort={() => handleSort('chest')}
+                sorted={sortKey === 'height' && direction}
+                onSort={() => handleSort('height')}
               >
-                Chest (cm)
+                Height (mm)
               </Table.Head>
-              <Table.Head>Waist (cm)</Table.Head>
+              <Table.Head>Width (mm)</Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
             {rows.map((row) => (
-              <Table.Row key={row.size}>
-                <Table.Cell>{row.size}</Table.Cell>
-                <Table.Cell>{row.chest}</Table.Cell>
-                <Table.Cell>{row.waist}</Table.Cell>
+              <Table.Row key={row.model}>
+                <Table.Cell>{row.model}</Table.Cell>
+                <Table.Cell>{row.height}</Table.Cell>
+                <Table.Cell>{row.width}</Table.Cell>
               </Table.Row>
             ))}
           </Table.Body>
@@ -224,9 +225,9 @@ export const StickyHeader: Story = {
   name: 'Header stays put while scrolling',
   render: () => {
     const manyRows = Array.from({ length: 20 }, (_, i) => ({
-      size: `Size ${i + 1}`,
-      chest: `${80 + i * 2}`,
-      waist: `${62 + i * 2}`,
+      model: `Order #${1001 + i}`,
+      height: i % 3 ? 'Delivered' : 'On its way',
+      width: `$${(69.99 * (1 + (i % 2))).toFixed(2)}`,
     }));
     // maxHeight bounds the table's own scroll area — an outer scrolling
     // div can't work: the wrapper's overflow-x makes it the header's
@@ -235,17 +236,17 @@ export const StickyHeader: Story = {
       <Table stickyHeader maxHeight="var(--size-modal-sm)" aria-label="Long table with sticky header">
         <Table.Header>
           <Table.Row>
-            <Table.Head>Size</Table.Head>
-            <Table.Head>Chest (cm)</Table.Head>
-            <Table.Head>Waist (cm)</Table.Head>
+            <Table.Head>Order</Table.Head>
+            <Table.Head>Status</Table.Head>
+            <Table.Head>Total</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
           {manyRows.map((row) => (
-            <Table.Row key={row.size}>
-              <Table.Cell>{row.size}</Table.Cell>
-              <Table.Cell>{row.chest}</Table.Cell>
-              <Table.Cell>{row.waist}</Table.Cell>
+            <Table.Row key={row.model}>
+              <Table.Cell>{row.model}</Table.Cell>
+              <Table.Cell>{row.height}</Table.Cell>
+              <Table.Cell>{row.width}</Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>
@@ -266,22 +267,22 @@ export const ResponsiveStack: Story = {
     },
   },
   render: () => (
-    <Table responsive="stack" variant="striped" aria-label="Size chart (stacked on mobile)">
+    <Table responsive="stack" variant="striped" aria-label="Phone sizes (stacked on mobile)">
       <Table.Header>
         <Table.Row>
-          <Table.Head>Size</Table.Head>
-          <Table.Head>Chest (cm)</Table.Head>
-          <Table.Head>Waist (cm)</Table.Head>
-          <Table.Head>Hips (cm)</Table.Head>
+          <Table.Head>Model</Table.Head>
+          <Table.Head>Height (mm)</Table.Head>
+          <Table.Head>Width (mm)</Table.Head>
+          <Table.Head>Depth (mm)</Table.Head>
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sizeChartData.map((row) => (
-          <Table.Row key={row.size}>
-            <Table.Cell>{row.size}</Table.Cell>
-            <Table.Cell>{row.chest}</Table.Cell>
-            <Table.Cell>{row.waist}</Table.Cell>
-            <Table.Cell>{row.hips}</Table.Cell>
+        {phones.map((row) => (
+          <Table.Row key={row.model}>
+            <Table.Cell>{row.model}</Table.Cell>
+            <Table.Cell>{row.height}</Table.Cell>
+            <Table.Cell>{row.width}</Table.Cell>
+            <Table.Cell>{row.depth}</Table.Cell>
           </Table.Row>
         ))}
       </Table.Body>
@@ -293,26 +294,26 @@ export const WideTableScroll: Story = {
   name: 'Too wide: scrolls sideways',
   render: () => (
     <div style={{ maxWidth: 'var(--size-modal-sm)' }}>
-      <Table aria-label="Full size chart">
+      <Table aria-label="Phone and case sizes">
         <Table.Header>
           <Table.Row>
-            <Table.Head>Size</Table.Head>
-            <Table.Head>Chest (cm)</Table.Head>
-            <Table.Head>Waist (cm)</Table.Head>
-            <Table.Head>Hips (cm)</Table.Head>
-            <Table.Head>Shoulder (cm)</Table.Head>
-            <Table.Head>Sleeve (cm)</Table.Head>
+            <Table.Head>Model</Table.Head>
+            <Table.Head>Height (mm)</Table.Head>
+            <Table.Head>Width (mm)</Table.Head>
+            <Table.Head>Depth (mm)</Table.Head>
+            <Table.Head>Case thickness</Table.Head>
+            <Table.Head>Case weight</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {sizeChartData.map((row) => (
-            <Table.Row key={row.size}>
-              <Table.Cell>{row.size}</Table.Cell>
-              <Table.Cell>{row.chest}</Table.Cell>
-              <Table.Cell>{row.waist}</Table.Cell>
-              <Table.Cell>{row.hips}</Table.Cell>
-              <Table.Cell>{Number(row.chest) - 46}</Table.Cell>
-              <Table.Cell>{Number(row.chest) - 22}</Table.Cell>
+          {phones.map((row) => (
+            <Table.Row key={row.model}>
+              <Table.Cell>{row.model}</Table.Cell>
+              <Table.Cell>{row.height}</Table.Cell>
+              <Table.Cell>{row.width}</Table.Cell>
+              <Table.Cell>{row.depth}</Table.Cell>
+              <Table.Cell>0.90 mm</Table.Cell>
+              <Table.Cell>22 g</Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>

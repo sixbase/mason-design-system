@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { QuantitySelectorDefault, QuantitySelectorEditable, QuantitySelectorSizes, QuantitySelectorStates } from '../../components/QuantitySelectorGallery';
 ---
 
 <ComponentPage
@@ -32,25 +31,21 @@ import { QuantitySelectorDefault, QuantitySelectorEditable, QuantitySelectorSize
   ]}
 >
   <h2>Default</h2>
-  <QuantitySelectorDefault client:visible />
   <pre><code>{`const [qty, setQty] = useState(1);
 
 <QuantitySelector value={qty} onChange={setQty} />`}</code></pre>
 
   <h2>Typed entry</h2>
   <p>Click the value and type a quantity — it clamps to the min/max bounds (here 1–20) on blur or Enter.</p>
-  <QuantitySelectorEditable client:visible />
   <pre><code>{`<QuantitySelector value={qty} onChange={setQty} min={1} max={20} />`}</code></pre>
 
   <h2>Sizes</h2>
-  <QuantitySelectorSizes client:visible />
   <pre><code>{`<QuantitySelector size="sm" value={qty} onChange={setQty} />
 <QuantitySelector size="md" value={qty} onChange={setQty} />  {/* default */}
 <QuantitySelector size="lg" value={qty} onChange={setQty} />`}</code></pre>
 
   <h2>States</h2>
   <p>Disabled state and constrained range (min 1, max 5).</p>
-  <QuantitySelectorStates client:visible />
   <pre><code>{`<QuantitySelector disabled value={1} onChange={setQty} />
 <QuantitySelector value={qty} onChange={setQty} min={1} max={5} />`}</code></pre>
 </ComponentPage>

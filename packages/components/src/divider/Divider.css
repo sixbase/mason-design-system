@@ -19,6 +19,7 @@
 /* ─── Orientation: vertical ─────────────────────────────── */
 .ds-divider--vertical {
   align-self: stretch;
+  min-height: 1em; /* still a line where nothing stretches it */
   width: 0;
   border-left: var(--divider-thickness) solid var(--divider-color);
 }
@@ -35,13 +36,14 @@
 }
 
 .ds-divider__line {
-  flex: 1;
+  flex: 1 0 var(--spacing-6); /* a long label wraps; the lines never vanish */
   border-top: var(--divider-thickness) solid var(--divider-color);
 }
 
 .ds-divider--labeled .ds-divider__label {
   color: var(--color-foreground-secondary);
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* ─── Variant: subtle (deprecated) ──────────────────────── */

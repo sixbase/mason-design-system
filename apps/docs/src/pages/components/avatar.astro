@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { AvatarSizes, AvatarImage, AvatarFallbackTones, AvatarShapes } from '../../components/AvatarGallery';
 ---
 
 <ComponentPage
@@ -22,19 +21,17 @@ import { AvatarSizes, AvatarImage, AvatarFallbackTones, AvatarShapes } from '../
     'Image mode: the <code>&lt;img&gt;</code> receives <code>alt={name}</code> — <code>name</code> is required by the types so an avatar image can never ship without alt text',
     'Fallback mode: the root receives <code>role="img"</code> + <code>aria-label={name}</code>; the initials are <code>aria-hidden</code>',
     'All fallback tone pairs meet WCAG 1.4.3 AA (4.5:1) in light and dark mode — pairs reuse the Badge-audited semantic combos',
-    'Initials use optical centering (<code>text-box: trim-both cap alphabetic</code>) with a fallback nudge',
+    'Initials use optical centering (<code>text-box: trim-both cap alphabetic</code>)',
   ]}
 >
   <h2>Sizes</h2>
   <p>Sizes reuse the Fibonacci control heights: sm 34px, md 42px, lg 55px.</p>
-  <AvatarSizes client:visible />
   <pre><code>{`<Avatar name="Ada Lovelace" size="sm" />
 <Avatar name="Ada Lovelace" size="md" />   {/* default */}
 <Avatar name="Ada Lovelace" size="lg" />`}</code></pre>
 
   <h2>Image with fallback</h2>
   <p>The second avatar points at a broken URL and falls back to initials automatically.</p>
-  <AvatarImage client:visible />
   <pre><code>{`<Avatar name="Ada Lovelace" src="/ada.jpg" />
 <Avatar name="Grace Hopper" src="/does-not-exist.jpg" />   {/* → "GH" */}`}</code></pre>
 
@@ -43,13 +40,11 @@ import { AvatarSizes, AvatarImage, AvatarFallbackTones, AvatarShapes } from '../
     The fallback background rotates through five muted semantic tones, keyed
     deterministically by name hash — the same name always gets the same tone.
   </p>
-  <AvatarFallbackTones client:visible />
   <pre><code>{`<Avatar name="Ada Lovelace" />
 <Avatar name="Grace Hopper" />
 <Avatar name="Alan Turing" />`}</code></pre>
 
   <h2>Shapes</h2>
-  <AvatarShapes client:visible />
   <pre><code>{`<Avatar name="Ada Lovelace" />                 {/* circle (default) */}
 <Avatar name="Mason Supply" shape="square" />`}</code></pre>
 </ComponentPage>

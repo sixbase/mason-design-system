@@ -9,6 +9,15 @@ export default defineConfig({
   output: 'static',
   server: { host: true, port: 4322 },
   vite: {
+    // Stories import each component's own CSS; the page already has the full
+    // stylesheet that ships, so a second copy would only upset the order
+    plugins: [
+      {
+        name: 'one-stylesheet',
+        enforce: 'pre',
+        load: (id) => (/packages\/components\/src\/.*\.css$/.test(id) ? '' : undefined),
+      },
+    ],
     // Vite 8 minifies CSS with Lightning CSS, which writes the scroll fade's
     // automatic animation-duration as 0s and so hides every fully visible slide
     build: { cssMinify: false },

@@ -24,18 +24,18 @@ function line(key: keyof typeof PRODUCTS, quantity: number, extra: Partial<CartD
 }
 
 const SAMPLE_ITEMS: CartDrawerItemData[] = [
-  line('tote', 1),
-  line('shirt', 2, { options: [{ name: 'Size', value: 'M' }, { name: 'Color', value: 'Oat' }] }),
-  line('wallet', 1),
+  line('pro', 1),
+  line('folio', 2, { options: [{ name: 'Color', value: 'Matte Black' }] }),
+  line('air', 1),
 ];
 
 const MANY_ITEMS: CartDrawerItemData[] = [
   ...SAMPLE_ITEMS,
-  line('mug', 4, { options: [{ name: 'Glaze', value: 'Speckled white' }] }),
-  line('apron', 1, { options: [{ name: 'Color', value: 'Olive' }] }),
-  line('beanie', 2, { options: [{ name: 'Color', value: 'Charcoal' }] }),
-  line('blanket', 1),
-  line('candle', 3),
+  line('clear', 4, { options: [{ name: 'Color', value: 'Clear' }] }),
+  line('pebble', 1, { options: [{ name: 'Color', value: 'Matte Black' }] }),
+  line('shadow', 2, { options: [{ name: 'Color', value: 'Shadow' }] }),
+  line('base', 1),
+  line('pro16', 3),
 ];
 
 function computeSubtotal(items: CartDrawerItemData[]): number {
@@ -127,7 +127,7 @@ export const WithFooterContent: Story = {
   ),
 };
 
-/** `currency` + `locale` format every price in the drawer: 48,00 € in Germany. */
+/** `currency` + `locale` format every price in the drawer: 69,99 € in Germany. */
 export const EuroPrices: Story = {
   name: 'Prices in euros (Germany)',
   render: () => <CartDemo initialItems={SAMPLE_ITEMS} currency="EUR" locale="de-DE" />,
@@ -138,7 +138,7 @@ export const EmptyCart: Story = {
 };
 
 export const CustomEmptyMessage: Story = {
-  render: () => <CartDemo initialItems={[]} emptyMessage="Nothing in here yet — your next favourite mug is waiting." />,
+  render: () => <CartDemo initialItems={[]} emptyMessage="Nothing in here yet — your next case is waiting." />,
 };
 
 /** Eight lines: the item list scrolls while the subtotal and checkout stay put. */

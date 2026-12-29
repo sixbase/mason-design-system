@@ -1,26 +1,26 @@
 ---
-import { Heading } from '@ds/components';
 import tokens from '../../../../../packages/tokens/src/tokens.json';
+import { Button } from '@ds/components';
 import Foundation from '../../components/Foundation.astro';
-import '../../styles/foundations.css';
+import Part from '../../components/Part.astro';
 
-const { spacing, radius } = tokens.primitive;
+const { spacing } = tokens.primitive;
 const steps = Object.entries(spacing).filter(([name]) => /^\d+$/.test(name) && name !== '0').sort((a, b) => +a[0] - +b[0]);
-const corners = Object.entries(radius).filter(([name]) => !['none', 'xs'].includes(name));
-const shadows = [['sm', 'Resting'], ['md', 'Cards'], ['lg', 'Menus'], ['xl', 'Pop-ups'], ['2xl', 'Messages']];
+const corners = [['sm', 'Small details'], ['md', 'Buttons and fields'], ['lg', 'Cards and menus'], ['xl', 'Pop-ups'], ['3xl', 'Product photos'], ['full', 'Badges']];
+const layers = [['card', 'Card'], ['dropdown', 'Menu'], ['modal', 'Pop-up'], ['toast', 'Message']];
 ---
 
 <Foundation id="spacing">
-  <section class="example">
-    <Heading as="h2" size="xl">Gaps</Heading>
-    <ul class="gaps ds-preview">{steps.map(([name, value]) => <li><i style={`width: var(--spacing-${name})`} /><small>{value}</small></li>)}</ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Corners</Heading>
-    <ul class="shapes">{corners.map(([name, value]) => <li><i style={`border-radius: var(--radius-${name})`} /><small>{name === 'full' ? 'Round' : value}</small></li>)}</ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Shadows</Heading>
-    <ul class="shapes shapes--shadow">{shadows.map(([name, use]) => <li><i style={`box-shadow: var(--shadow-${name})`} /><small>{use}</small></li>)}</ul>
-  </section>
+  <Part title="Gaps" note="Every space between things is one of these, shown at real size, in pixels.">
+    <ul class="gaps">{steps.map(([name, value]) => <li><i style={`width: var(--spacing-${name}); height: var(--spacing-${name})`} /><small>{parseInt(value)}</small></li>)}</ul>
+  </Part>
+  <Part title="Corners" bare>
+    <ul class="shapes">{corners.map(([name, use]) => <li><i style={`border-radius: var(--radius-${name})`} /><b>{use}</b><small>{name === 'full' ? 'Round' : `${parseInt((tokens.primitive.radius as Record<string, string>)[name!]!)} px`}</small></li>)}</ul>
+  </Part>
+  <Part title="Heights" note="On a phone, everything you tap is at least 44 pixels for your finger, even when it looks smaller.">
+    <div class="heights"><Button size="sm">Small, 34 px</Button><Button size="md">Medium, 42 px</Button><Button size="lg">Large, 55 px</Button></div>
+  </Part>
+  <Part title="Shadows" note="The higher something floats, the softer its shadow.">
+    <ul class="floats">{layers.map(([name, use]) => <li style={`box-shadow: var(--elevation-${name})`}>{use}</li>)}</ul>
+  </Part>
 </Foundation>

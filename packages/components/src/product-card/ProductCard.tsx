@@ -26,10 +26,10 @@ export interface ProductCardProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   image: string;
   /**
    * Alt text for the product photo — describe what the photo shows beyond
-   * the name (e.g. "Canvas tote worn on the shoulder"; Shopify's media alt).
+   * the name (e.g. "Black aramid case, back view"; Shopify's media alt).
    * Omitted, the photo is treated as decorative (`alt=""`): the name is
    * read right after it, and a card wrapped in a link used to be announced
-   * as "Canvas Tote Canvas Tote $48.00" — alt and name back to back.
+   * as "Aramid Case Aramid Case $69.99" — alt and name back to back.
    */
   imageAlt?: string;
   /** ISO 4217 currency code */

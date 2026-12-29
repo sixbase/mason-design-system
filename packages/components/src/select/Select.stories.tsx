@@ -22,16 +22,16 @@ type Story = StoryObj<typeof Select>;
 
 export const Default: Story = {
   args: {
-    label: 'Size',
-    placeholder: 'Choose a size',
+    label: 'Model',
+    placeholder: 'Choose your iPhone',
   },
   render: (args) => (
     <Select {...args}>
-      <SelectItem value="xs">XS</SelectItem>
-      <SelectItem value="sm">SM</SelectItem>
-      <SelectItem value="md">MD</SelectItem>
-      <SelectItem value="lg">LG</SelectItem>
-      <SelectItem value="xl">XL</SelectItem>
+      <SelectItem value="18-pro-max">iPhone 18 Pro Max</SelectItem>
+      <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+      <SelectItem value="air">iPhone Air</SelectItem>
+      <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
+      <SelectItem value="17">iPhone 17</SelectItem>
     </Select>
   ),
 };
@@ -64,17 +64,16 @@ export const NoVisibleLabel: Story = {
 
 export const WithGroups: Story = {
   render: () => (
-    <Select label="Category" placeholder="Browse categories">
-      <SelectGroup label="Clothing">
-        <SelectItem value="tops">Tops</SelectItem>
-        <SelectItem value="bottoms">Bottoms</SelectItem>
-        <SelectItem value="outerwear">Outerwear</SelectItem>
+    <Select label="Model" placeholder="Choose your iPhone">
+      <SelectGroup label="iPhone 18">
+        <SelectItem value="18-pro-max">iPhone 18 Pro Max</SelectItem>
+        <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
       </SelectGroup>
       <SelectSeparator />
-      <SelectGroup label="Accessories">
-        <SelectItem value="bags">Bags</SelectItem>
-        <SelectItem value="shoes">Shoes</SelectItem>
-        <SelectItem value="jewelry">Jewelry</SelectItem>
+      <SelectGroup label="iPhone 17">
+        <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
+        <SelectItem value="17">iPhone 17</SelectItem>
+        <SelectItem value="air">iPhone Air</SelectItem>
       </SelectGroup>
     </Select>
   ),
@@ -100,10 +99,10 @@ export const AllSizes: Story = {
         ['md', 'Medium (default)'],
         ['lg', 'Large'],
       ] as const).map(([size, name]) => (
-        <Select key={size} size={size} label={name} defaultValue="oat">
-          <SelectItem value="oat">Oat</SelectItem>
-          <SelectItem value="charcoal">Charcoal</SelectItem>
-          <SelectItem value="sage">Sage</SelectItem>
+        <Select key={size} size={size} label={name} defaultValue="black">
+          <SelectItem value="black">Matte Black</SelectItem>
+          <SelectItem value="clear">Clear</SelectItem>
+          <SelectItem value="shadow">Shadow</SelectItem>
         </Select>
       ))}
     </div>
@@ -123,19 +122,19 @@ export const WithHint: Story = {
 
 export const WithError: Story = {
   render: () => (
-    <Select label="Size" error="Please select a size to continue" placeholder="Choose a size">
-      <SelectItem value="sm">SM</SelectItem>
-      <SelectItem value="md">MD</SelectItem>
-      <SelectItem value="lg">LG</SelectItem>
+    <Select label="Model" error="Choose your iPhone to continue" placeholder="Choose your iPhone">
+      <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+      <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
+      <SelectItem value="17">iPhone 17</SelectItem>
     </Select>
   ),
 };
 
 export const Disabled: Story = {
   render: () => (
-    <Select label="Size" disabled placeholder="Out of stock">
-      <SelectItem value="sm">SM</SelectItem>
-      <SelectItem value="md">MD</SelectItem>
+    <Select label="Model" disabled placeholder="Out of stock">
+      <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+      <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
     </Select>
   ),
 };
@@ -143,12 +142,12 @@ export const Disabled: Story = {
 export const DisabledItems: Story = {
   name: 'Some options sold out',
   render: () => (
-    <Select label="Size" placeholder="Choose a size">
-      <SelectItem value="xs">XS</SelectItem>
-      <SelectItem value="sm">SM</SelectItem>
-      <SelectItem value="md" disabled>MD (sold out)</SelectItem>
-      <SelectItem value="lg">LG</SelectItem>
-      <SelectItem value="xl" disabled>XL (sold out)</SelectItem>
+    <Select label="Model" placeholder="Choose your iPhone">
+      <SelectItem value="air">iPhone Air</SelectItem>
+      <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+      <SelectItem value="17-pro" disabled>iPhone 17 Pro (sold out)</SelectItem>
+      <SelectItem value="17">iPhone 17</SelectItem>
+      <SelectItem value="16-pro" disabled>iPhone 16 Pro (sold out)</SelectItem>
     </Select>
   ),
 };

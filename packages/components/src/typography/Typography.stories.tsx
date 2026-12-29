@@ -18,35 +18,35 @@ export default meta;
 
 export const HeadingScale: StoryObj = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
-      <Heading as="h1">Heading 1 — Page title</Heading>
-      <Heading as="h2">Heading 2 — Section title</Heading>
-      <Heading as="h3">Heading 3 — Subsection</Heading>
-      <Heading as="h4">Heading 4 — Card title</Heading>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-5)' }}>
+      <Heading as="h3" size="4xl">Under a millimeter</Heading>
+      <Heading as="h3" size="3xl">Made from aramid fiber</Heading>
+      <Heading as="h3" size="2xl">Drop protection you can feel</Heading>
+      <Heading as="h3" size="xl">What’s in the box</Heading>
     </div>
   ),
 };
 
+/** For the one big line at the top of a page. Each size grows with the screen. */
 export const DisplayScale: StoryObj = {
-  name: 'Display scale (fluid, editorial)',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
-      <Heading as="h1" display>Hero headline</Heading>
-      <Heading as="h2" display>Campaign title</Heading>
-      <Heading as="h3" display>Editorial subhead</Heading>
-      <Heading as="h4" display>Display kicker</Heading>
+      <Heading as="h3" size="4xl" display>Barely there</Heading>
+      <Heading as="h3" size="3xl" display>Thinner than a dime</Heading>
+      <Heading as="h3" size="2xl" display>Woven, not molded</Heading>
+      <Heading as="h3" size="xl" display>New for iPhone 18</Heading>
     </div>
   ),
 };
 
 export const BodyScale: StoryObj = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-      <Text size="xl">Extra large body — for standout intros and pull quotes.</Text>
-      <Text size="lg">Large body — for lead paragraphs and introductory text.</Text>
-      <Text size="base">Base body — the default size for most content.</Text>
-      <Text size="sm">Small body — for secondary content, form hints, and labels.</Text>
-      <Text size="xs">Extra small body — for fine print and dense metadata.</Text>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
+      <Text size="xl">Extra large opens a story or holds a quote.</Text>
+      <Text size="lg">Large introduces a page, just under its title.</Text>
+      <Text>Regular is for reading. Our cases are woven from aramid fiber, the material used in body armor, so they stay thin and still take a fall.</Text>
+      <Text size="sm">Small is for labels, hints and details.</Text>
+      <Text size="xs">Extra small is for fine print.</Text>
     </div>
   ),
 };
@@ -79,8 +79,8 @@ export const CaptionAndCode: StoryObj = {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
       <Caption>Last modified March 14, 2026 · 2 min read</Caption>
       <Text>
-        Use the <Code>Button</Code> component with <Code>variant="primary"</Code> for primary
-        actions.
+        Search for <Code>aramid</Code>, or paste a link such as{' '}
+        <Code>https://example.com/products/aramid-case-for-iphone-18-pro-max?variant=black</Code>.
       </Text>
     </div>
   ),
@@ -90,14 +90,14 @@ export const Truncate: StoryObj = {
   name: 'Cut off on one line',
   render: () => (
     <div style={{ width: 'var(--spacing-phi-89)' }}>
-      <Text truncate>Hand-Stitched Vegetable-Tanned Leather Weekender Bag</Text>
-      <Heading as="h4" truncate>Cedar & Sage Soy Candle, Amber Glass</Heading>
+      <Text truncate>Hand-Stitched Pebble Leather iPhone 15 Pro Max Folio Wallet Case</Text>
+      <Heading as="h3" size="xl" truncate>Rugged aramid iPhone 18 Pro Max case</Heading>
     </div>
   ),
 };
 
 export const LineClamp: StoryObj = {
-  name: 'Line clamp (multi-line truncation)',
+  name: 'Cut off after a few lines',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)', maxWidth: 'var(--size-modal-sm)' }}>
       <Text lineClamp={1}>
@@ -106,12 +106,12 @@ export const LineClamp: StoryObj = {
       </Text>
       <Text lineClamp={2}>
         Two lines max. Our phone cases are made from aramid fiber, the same material used in
-        aerospace and body armor. At 0.65mm thin, they add virtually no bulk while protecting
+        aerospace and body armor. At 0.90 mm thin, they add virtually no bulk while protecting
         against drops up to 6 feet.
       </Text>
       <Text lineClamp={3}>
         Three lines max. Our phone cases are made from aramid fiber, the same material used in
-        aerospace and body armor. At 0.65mm thin, they add virtually no bulk while protecting
+        aerospace and body armor. At 0.90 mm thin, they add virtually no bulk while protecting
         against drops up to 6 feet. Each case is precision-cut for your exact device model with
         openings for every port and button.
       </Text>

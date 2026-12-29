@@ -1,12 +1,12 @@
 ---
 import { Heading, Text } from '@ds/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { FOUNDATIONS, PAGES } from '../lib/site';
+import Pager from './Pager.astro';
+import { FOUNDATIONS } from '../lib/site';
+import '../styles/foundations.css';
 
 const { id } = Astro.props as { id: string };
-const at = FOUNDATIONS.findIndex((p) => p.id === id);
-const page = FOUNDATIONS[at]!;
-const [previous, next] = [PAGES[at - 1], PAGES[at + 1]];
+const page = FOUNDATIONS.find((p) => p.id === id)!;
 ---
 
 <BaseLayout title={page.label} description={page.about}>
@@ -15,9 +15,6 @@ const [previous, next] = [PAGES[at - 1], PAGES[at + 1]];
     <Heading as="h1" size="4xl">{page.label}</Heading>
     <Text size="lg" muted className="page-head__about">{page.about}</Text>
   </header>
-  <slot />
-  <nav class="pager" aria-label="Previous and next">
-    {previous && <a href={previous.href}><span>Previous</span>{previous.label}</a>}
-    {next && <a href={next.href} class="pager__next"><span>Next</span>{next.label}</a>}
-  </nav>
+  <div class="examples"><slot /></div>
+  <Pager page={page} />
 </BaseLayout>

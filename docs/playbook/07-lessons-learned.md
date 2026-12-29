@@ -114,7 +114,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="hit-area-selection"></a>**Pick the tap-area method by what is next to the control.** Alone: a centred `::after` of `max(100%, var(--size-hit-area))`. Beside others: the same, only for touch, with wider gaps. Full-width rows: `min-height: var(--size-hit-area)`. Links inside text: grow the height only.
 - <a id="hit-test"></a>**Two tap areas must meet, not overlap: `gap = hit area − visible size`.** Where they overlap, the later control wins and the earlier one shrinks. Check with `elementFromPoint`, not by reading CSS.
 - <a id="field-hit-area"></a>**Text fields need a real `min-height` of 44px on touch.** An `<input>` has no `::after`. Controls beside it must grow with it.
-- <a id="ios-zoom-fluid-base"></a>**Form controls pin their text to 16px on touch.** iOS zooms the page when a focused field is smaller, and the fluid base size is smaller on phones.
+- <a id="ios-zoom-fluid-base"></a>**Form controls pin their text to 16px on touch.** iOS zooms the page when a focused field is smaller.
 
 ## Testing and review
 
@@ -129,6 +129,11 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="mid-swipe"></a>**Judge scrolling half-way through a swipe, in both themes.** Resting screenshots looked right while every swipe showed a hard cut.
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
 - <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check.
+- <a id="measure-fixed-bars"></a>**A bar fixed over the page measures itself and publishes its height.** Room reserved from tokens was too small once text was enlarged, and the bar covered the last footer link. CookieConsent and StickyAddToCart both do this.
+
+- <a id="webkit-here"></a>**Check Safari's engine without a Mac:** `apt-get install webkit2gtk-driver xvfb`, then drive `WebKitWebDriver` over HTTP. It is the current Safari engine, not an iPhone: no touch, no toolbar, and it rounds letter widths, so compare layout, not single pixels.
+- <a id="measure-the-fallback"></a>**Test a fallback in a browser that needs it.** Strip the modern property from the built CSS and take the same pictures. The centering fallback had made older browsers worse since the day it was added.
+- <a id="mobile-emulation-overflow"></a>**In phone emulation, compare the page's `scrollWidth` with the width you asked for, not `innerWidth`.** Chromium widens `innerWidth` to fit an overflowing page, so the check always passed.
 
 ## Workbench, stories and docs
 
@@ -137,6 +142,13 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="page-level-demo-pattern"></a>**Build a page layout in the workbench before porting it to the storefront.** With only separate components to copy, the storefront invented its own collection page and nobody could say which side was right.
 - <a id="workbench-storage"></a>**Check everything read from saved browser state, field by field.** One `null` blanked the whole workbench.
 - <a id="compose-once"></a>**Call `composeStories()` once per file and keep the result.** Repeating it grew memory by about 17MB a pass.
+- <a id="one-example"></a>**Write each example once.** The docs kept 5,139 lines of examples beside the stories. They drifted into other products, wrong specs and missing states, and nobody noticed because the stories were right.
+- <a id="sample-catalogue"></a>**Sample products come from one shared list that matches the shop.** Mugs, dresses and tote bags made it impossible to judge a phone-case shop.
+- <a id="overlay-specimens"></a>**Show an overlay open, on a whole screen.** A page of buttons that open things looks like a page of identical buttons.
+- <a id="embedded-frames"></a>**Keep an embedded frame `inert` until someone points at it.** Otherwise whatever opens inside takes focus and scrolls the page. Radix menus also close when their window loses focus, which an embedded one always has.
+- <a id="percent-max-width"></a>**In a grid, `max-width: 100%` needs a `minmax(0, 1fr)` column.** An `auto` column grows to the content first, so 100% is already too wide.
+- <a id="offscreen-slide"></a>**Something that slides in from beyond the edge needs a clipping parent.** `position: fixed` doesn't help: a phone still widens the page to fit it.
+- <a id="hover-only-demo"></a>**Anything that comes alive on hover needs a way in by touch.** The docs' whole-screen examples were pictures on a phone, and nobody noticed on a computer.
 - <a id="iframe-flash"></a>**Keep a new iframe hidden until it has loaded.** Dark frames flashed white.
 - <a id="fixed-toolbar-rows"></a>**A toolbar above a preview keeps a fixed height.** Wrapping moved every frame by 46px.
 

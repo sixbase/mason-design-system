@@ -234,6 +234,20 @@ describe('ColorPicker', () => {
       expect(onChange).toHaveBeenCalledWith('ink');
     });
 
+    it('arrow keys and the tab stop skip a disabled swatch', async () => {
+      const onChange = vi.fn();
+      const [a, b, c] = ['a', 'b', 'c'].map((value) => ({ color: '#000', label: value, value }));
+      render(<ColorPicker aria-label="Color" onChange={onChange} options={[{ ...a!, disabled: true }, b!, { ...c!, disabled: true }]} />);
+      const [first, middle] = screen.getAllByRole('radio');
+      expect(first).toBeDisabled();
+      expect(middle).toHaveAttribute('tabindex', '0');
+      middle!.focus();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(middle).toHaveFocus();
+      expect(first).toHaveAttribute('tabindex', '-1');
+      expect(onChange).toHaveBeenCalledTimes(1); // nothing was selected yet, so moving selects it
+    });
+
     it('swatches wrap instead of overflowing a phone-width container', () => {
       const style = document.createElement('style');
       style.textContent = readFileSync(resolve(__dirname, 'ColorPicker.css'), 'utf8');

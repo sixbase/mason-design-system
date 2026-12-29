@@ -327,10 +327,3 @@
   line-height: var(--line-height-normal);
   overflow-wrap: anywhere;
 }
-
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-select-trigger {
-    transform: translateY(0.05em);
-  }
-}

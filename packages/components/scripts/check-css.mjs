@@ -29,8 +29,6 @@
  *   - 0 in any unit; percentages; fr; deg/turn (geometry, not design values)
  *   - viewport units (100vh, 50dvh…): proportions of the screen, like %
  *   - 1em / 1lh / 1cap: "exactly the size of the surrounding text"
- *   - 0.05em: the optical-centering nudge in the text-box-trim fallbacks
- *     (token pending — see 03-tokens.md, "No optical nudge token")
  *   - scale(1), scale(-1) / scaleX(-1): identity and mirroring
  *   - z-index -1 / 0 / 1: stacking inside one component
  *   - 1px / -1px on width, height, margin in the visually-hidden pattern
@@ -178,7 +176,6 @@ function rawValues(decl, rel) {
     const [tok, num, unit] = m;
     if (Number(num) === 0) continue;
     if (/^(em|lh|cap|ic)$/i.test(unit) && Math.abs(Number(num)) === 1) continue;
-    if (tok === '0.05em' || tok === '-0.05em') continue;
     if (/^-?1px$/.test(tok) && /^(width|height|margin)$/.test(decl.prop) && isVisuallyHidden(decl.rule)) continue;
     if (allowed.includes(tok)) continue;
     found.push(tok);

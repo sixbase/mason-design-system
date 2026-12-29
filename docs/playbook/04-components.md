@@ -297,11 +297,9 @@ Text in fixed-height controls (buttons, badges, tags, select triggers, tabs) loo
   text-box-trim: trim-both;          /* not `both`: that is invalid and silently ignored */
   text-box-edge: cap alphabetic;
 }
-@supports not (text-box-trim: trim-both) {
-  .ds-x__label { transform: translateY(0.05em); }
-}
 ```
 
+- **No fallback nudge.** Older browsers land within half a pixel of this without one; the old `translateY(0.05em)` made them worse ([decision](./06-decisions-log.md#no-nudge-for-browsers-without-text-box-trim)).
 - **Never on native inputs** (it clips the tails off y, p and g) **or table cells** (rows lose height). Not on body text.
 - It has no effect on a flex container's own box; put it on the text.
 - `check-css` rejects `both`, and any trim on an input.
@@ -399,13 +397,13 @@ Sizes are the desktop maximum; `base` and up shrink with the screen (`03` → Ty
 
 | Element | Size | Weight | Line Height | Letter Spacing |
 |---------|------|--------|-------------|----------------|
-| Heading h1 (4xl) | 54px | semibold | tight (1.15) | normal |
-| Heading h2 (3xl) | 42px | semibold | tight | normal |
+| Heading h1 (4xl) | 54px | semibold | tight (1.15) | tight |
+| Heading h2 (3xl) | 42px | semibold | tight | tight |
 | Heading h3 (2xl) | 33px | semibold | tight | normal |
 | Heading h4 (xl) | 26px | semibold | tight | normal |
 | Text xl | 26px | normal | snug (1.382) | normal |
 | Text lg | 20px | normal | snug (1.382) | normal |
-| Text base | 16px | normal | snug (1.382) | normal |
+| Text base | 16px | normal | normal (1.5) | normal |
 | Text sm | 14px | normal | normal (1.5) | normal |
 | Caption | 12px | normal | normal (1.5) | normal |
 | Code | 0.9em | normal | inherited | normal |
@@ -460,12 +458,15 @@ it('has no accessibility violations', async () => {
 
 ## Workbench Standards
 
-`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) also has a page and a small gallery file per component; see `05-workflows.md` → Step 8.
+`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) shows the same stories, so a state is written once; see `05-workflows.md` → Step 8.
 
 - **One story per meaningful state, in reading order.** The workbench lists states in file order: default first, then variants, sizes, states (disabled, loading, error), then edge cases.
 - **Include the edge cases you'd want to eyeball** — long labels, empty, many items. The workbench's *Long text* and *RTL* modes stress every story automatically; don't write a story just to double a label.
 - **Stories that open overlays on mount** (a banner, a toast) are shown one at a time — add the component id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
 - **Give the meta a one-line description** (`parameters.docs.description.component`); the workbench shows it under the title, and the docs site uses it on the overview. Plain language: people who don't write code read it.
+- **A comment above a story is shown to visitors** in the docs, under the example's name. Write it in plain words; one with `code` in it goes to "For developers". Use `//` for notes to ourselves.
+- **Use the shared catalogue for products**: `PRODUCTS`, `PHOTOS`, `WIDE` and `FEATURES` in `src/story-fixtures.ts`. Names, prices and specs match the shop. The pictures are drawings (`src/story-drawings.ts`), not product photos.
+- **`layout`** says how a story sits: `padded` fills the width, `centered` keeps its own size, `fullscreen` touches the edges.
 - **Non-story sheets** (foundations, line-ups, store pages) live in `apps/workbench/src/specimens/`, use `<Heading>`/`<Text>`, and never restyle components.
 
 ### Review checklist (in the workbench)

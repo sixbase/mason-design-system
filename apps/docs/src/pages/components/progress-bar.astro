@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { ProgressBarDefault, ProgressBarIndeterminate, ProgressBarSizes, ProgressBarSuccess, ProgressBarCustomText, ProgressBarEcommerce } from '../../components/ProgressBarGallery';
 ---
 
 <ComponentPage
@@ -34,31 +33,26 @@ import { ProgressBarDefault, ProgressBarIndeterminate, ProgressBarSizes, Progres
 >
   <h2>Default</h2>
   <p>Basic progress bar with optional percentage display.</p>
-  <ProgressBarDefault client:visible />
   <pre><code>{`<ProgressBar value={60} label="Progress" />
 <ProgressBar value={45} label="Upload progress" showValue />`}</code></pre>
 
   <h2>Unknown length</h2>
   <p>When completion is unknown — fetching products, refreshing a cart — pass <code>indeterminate</code>. A sweep loops along the track until the work finishes. Screen readers hear "Loading"; reduced-motion users see a static mid-track fill instead of the animation.</p>
-  <ProgressBarIndeterminate client:visible />
   <pre><code>{`<ProgressBar indeterminate label="Loading products" />
 <ProgressBar indeterminate size="sm" label="Refreshing cart" />`}</code></pre>
 
   <h2>Sizes</h2>
   <p>Two sizes: <code>sm</code> (4px) for inline/subtle indicators, <code>md</code> (8px) for standard use.</p>
-  <ProgressBarSizes client:visible />
   <pre><code>{`<ProgressBar value={60} size="sm" label="Small" />
 <ProgressBar value={60} size="md" label="Medium" />`}</code></pre>
 
   <h2>Turns green when done</h2>
   <p>The <code>success</code> variant shows default fill until 100%, then turns green to signal completion.</p>
-  <ProgressBarSuccess client:visible />
   <pre><code>{`<ProgressBar value={60} variant="success" label="In progress" showValue />
 <ProgressBar value={100} variant="success" label="Complete!" showValue />`}</code></pre>
 
   <h2>Custom value text</h2>
   <p>Use <code>valueText</code> for contextual messaging. This also sets <code>aria-valuetext</code> for screen readers.</p>
-  <ProgressBarCustomText client:visible />
   <pre><code>{`<ProgressBar
   value={36}
   max={48}
@@ -69,7 +63,6 @@ import { ProgressBarDefault, ProgressBarIndeterminate, ProgressBarSizes, Progres
 
   <h2>In a store</h2>
   <p>Free shipping thresholds and multi-step checkout indicators.</p>
-  <ProgressBarEcommerce client:visible />
   <pre><code>{`<ProgressBar
   value={36} max={48}
   label="Free shipping progress"

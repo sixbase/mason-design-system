@@ -5,6 +5,7 @@ const meta: Meta<typeof Spinner> = {
   title: 'Components/Spinner',
   component: Spinner,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
@@ -20,43 +21,23 @@ export default meta;
 
 type Story = StoryObj<typeof Spinner>;
 
-export const Default: Story = {
-  args: {},
-};
-
-export const Small: Story = {
-  args: { size: 'sm' },
-};
-
-export const Large: Story = {
-  args: { size: 'lg' },
-};
-
-export const WithVisibleLabel: Story = {
-  args: { label: 'Loading products', showLabel: true },
-};
-
-export const CustomLabel: Story = {
-  args: { label: 'Checking availability' },
-};
-
-export const AllSizes: Story = {
+export const Sizes: Story = {
   render: () => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-6)' }}>
-      <Spinner size="sm" label="Small spinner" />
-      <Spinner size="md" label="Medium spinner" />
-      <Spinner size="lg" label="Large spinner" />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-8)' }}>
+      <Spinner size="sm" label="Loading, small" />
+      <Spinner size="md" label="Loading, medium" />
+      <Spinner size="lg" label="Loading, large" />
     </div>
   ),
 };
 
-export const EcommerceContext: Story = {
-  name: 'In the store (with visible labels)',
+export const WithLabel: Story = {
+  name: 'With words beside it',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-5)' }}>
       <Spinner size="sm" label="Checking availability" showLabel />
-      <Spinner size="md" label="Updating cart" showLabel />
-      <Spinner size="lg" label="Loading search results" showLabel />
+      <Spinner size="md" label="Updating your bag" showLabel />
+      <Spinner size="lg" label="Loading results" showLabel />
     </div>
   ),
 };

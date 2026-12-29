@@ -1,11 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  GridResponsive,
-  GridPerAxisGaps,
-  GridAlignment,
-  GridAutoFit,
-} from '../../components/GridGallery';
 ---
 
 <ComponentPage
@@ -40,7 +34,6 @@ import {
     (<code>--spacing-4</code>, stepping to <code>--spacing-6</code> at desktop). Override any
     breakpoint with the <code>cols*</code> props.
   </p>
-  <GridResponsive client:visible />
   <pre><code>{`<Grid>{cards}</Grid>
 
 <Grid cols={2} colsMd={3} colsLg={4}>
@@ -53,7 +46,6 @@ import {
     <code>gap</code> and override it per axis — useful when cards need more breathing room
     between rows than between columns.
   </p>
-  <GridPerAxisGaps client:visible />
   <pre><code>{`<Grid colsLg={3} rowGap={8} columnGap={3}>
   {cards}
 </Grid>`}</code></pre>
@@ -63,7 +55,6 @@ import {
     <code>alignItems</code> and <code>justifyItems</code> align items within their cells when
     children have different intrinsic sizes.
   </p>
-  <GridAlignment client:visible />
   <pre><code>{`<Grid colsLg={3} alignItems="center">
   {mixedHeightItems}
 </Grid>`}</code></pre>
@@ -76,7 +67,6 @@ import {
     guard prevents overflow on narrow screens. When set, all <code>cols*</code> props are ignored.
     Prefer a token, such as a multiple of <code>--measure-character</code>, over raw pixels.
   </p>
-  <GridAutoFit client:visible />
   <pre><code>{`<Grid minChildWidth="calc(18 * var(--measure-character))">
   {cards}
 </Grid>`}</code></pre>

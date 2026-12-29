@@ -9,6 +9,9 @@
      (not anywhere) so ordinary words never split mid-word. */
   overflow-wrap: break-word;
 
+  /* No single word left alone on the last line */
+  text-wrap: pretty;
+
   /* No text-box-trim here: Typography is flowing text, and the
      playbook reserves optical trimming for fixed-height controls. */
 
@@ -51,6 +54,11 @@
 
 .ds-heading--3xl {
   font-size: var(--font-size-3xl);
+}
+
+/* Letters drawn for reading sizes look loose when they are large */
+:is(.ds-heading--4xl, .ds-heading--3xl, .ds-heading--display-lg, .ds-heading--display-xl, .ds-heading--display-2xl) {
+  letter-spacing: var(--letter-spacing-tight);
 }
 
 .ds-heading--2xl {
@@ -99,7 +107,7 @@
 
 .ds-text--base {
   font-size: var(--font-size-base);
-  line-height: var(--line-height-snug);
+  line-height: var(--line-height-normal);
 }
 
 .ds-text--sm {
@@ -130,6 +138,11 @@
   border: var(--border-width-sm) solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 0.1em 0.35em;
+  /* A long path or address breaks rather than widening the page, and each
+     line keeps its own box */
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   color: var(--color-foreground);
 }
 
@@ -150,7 +163,8 @@
 /* ─── Truncate ─────────────────────────────────────────────── */
 .ds-text--truncate,
 .ds-heading--truncate {
-  overflow: hidden;
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip visible; /* sideways only: hidden shaved the tails off g and y */
   text-overflow: ellipsis;
   white-space: nowrap;
 }

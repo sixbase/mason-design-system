@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { FeatureBlockDefault, FeatureBlockReverse } from '../../components/FeatureBlockGallery';
 ---
 
 <ComponentPage
@@ -26,16 +25,14 @@ import { FeatureBlockDefault, FeatureBlockReverse } from '../../components/Featu
   ]}
 >
   <h2>Default</h2>
-  <FeatureBlockDefault client:visible />
   <pre><code>{`<FeatureBlock
   title="Engineered for Everyday Protection"
-  description="Woven from 600D aramid fiber..."
+  description="Woven from 1500D aramid fiber..."
   image={<img src="..." alt="Feature image" />}
 />`}</code></pre>
 
   <h2>Reversed</h2>
   <p>Swaps the image and text on tablets and wider, for alternating rows.</p>
-  <FeatureBlockReverse client:visible />
   <pre><code>{`<FeatureBlock
   reverse
   title="Seamless MagSafe Integration"

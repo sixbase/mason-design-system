@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardWithRenderPrice, ProductCardNoImage, ProductCardWithHoverImage, ProductCardWithActionSlot, ProductCardWithFooterSlot, ProductCardContainerAdaptive, ProductCardGrid } from '../../components/ProductCardGallery';
 ---
 
 <ComponentPage
@@ -37,7 +36,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   ]}
 >
   <h2>Single card</h2>
-  <ProductCardSingle client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -45,7 +43,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
 />`}</code></pre>
 
   <h2>Large card</h2>
-  <ProductCardLarge client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -57,7 +54,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     Use the <code>badge</code> prop to position a label over the image — ideal for sale tags, "New" indicators, or stock badges.
   </p>
-  <ProductCardWithBadge client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -69,12 +65,11 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     Use <code>renderPrice</code> with the <code>PriceDisplay</code> component to show strikethrough compare-at pricing.
   </p>
-  <ProductCardWithRenderPrice client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={6800}
   image="/products/phone-case.jpg"
-  badge={<Badge variant="destructive" size="sm">20% Off</Badge>}
+  badge={<Badge variant="destructive" size="sm">50% off</Badge>}
   renderPrice={(price) => (
     <PriceDisplay
       price={\`$\${(price / 100).toFixed(2)}\`}
@@ -86,14 +81,12 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
 
   <h2>No photo yet</h2>
   <p>A neutral tile keeps the card's shape when a product has no photo.</p>
-  <ProductCardNoImage client:visible />
   <pre><code>{`<ProductCard name="Gift Card" price={5000} image="" />`}</code></pre>
 
   <h2>Second photo on hover</h2>
   <p>
     Provide a <code>hoverImage</code> to swap to a secondary product shot on hover — useful for showing lifestyle vs product photography.
   </p>
-  <ProductCardWithHoverImage client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -105,7 +98,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     Use <code>actionSlot</code> to overlay a control on the top-right of the image — typically a wishlist toggle. The slot is behavior-free: bring your own button and handler. Slotted controls get an invisible 44px hit area.
   </p>
-  <ProductCardWithActionSlot client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -121,7 +113,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     Use <code>footerSlot</code> for a quick-add button or similar call to action below the price. Insets match the card body.
   </p>
-  <ProductCardWithFooterSlot client:visible />
   <pre><code>{`<ProductCard
   name="Aramid Fiber iPhone 17 Pro Max Case"
   price={8500}
@@ -137,7 +128,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     The card is a container-query component — internals respond to the width of its grid cell, not the viewport. Cells 200px or narrower tighten insets, corner radius, and type; cells 320px and wider relax type up to base size. The 220px standalone card is the reference appearance.
   </p>
-  <ProductCardContainerAdaptive client:visible />
   <pre><code>{`/* No props needed — drop a fluid card into any grid */
 <div style={{ display: 'grid', gridTemplateColumns: '160px 220px 340px' }}>
   <ProductCard {...product} fluid />
@@ -149,7 +139,6 @@ import { ProductCardSingle, ProductCardLarge, ProductCardWithBadge, ProductCardW
   <p>
     Four columns of cards, each filling its column.
   </p>
-  <ProductCardGrid client:visible />
   <pre><code>{`<Grid cols={4}>
   {products.map((p) => (
     <ProductCard key={p.name} {...p} fluid />

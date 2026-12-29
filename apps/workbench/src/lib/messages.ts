@@ -18,6 +18,8 @@ export interface FrameParams {
   outlines: boolean;
   stretch: boolean;
   rtl: boolean;
+  /** No state labels or scroll bars: how the docs site embeds a frame */
+  bare?: boolean;
   /** Frame id, echoed back on every message */
   fid: string;
 }
@@ -31,6 +33,7 @@ export function frameHash(p: FrameParams): string {
     stretch: p.stretch ? '1' : '0',
     rtl: p.rtl ? '1' : '0',
     fid: p.fid,
+    ...(p.bare && { bare: '1' }),
   });
   return `#/${p.kind}/${p.id}?${q.toString()}`;
 }
@@ -48,6 +51,7 @@ export function parseFrameHash(hash: string): FrameParams {
     outlines: q.get('outlines') === '1',
     stretch: q.get('stretch') === '1',
     rtl: q.get('rtl') === '1',
+    bare: q.get('bare') === '1',
     fid: q.get('fid') ?? '',
   };
 }

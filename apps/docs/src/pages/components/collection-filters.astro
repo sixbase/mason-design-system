@@ -1,12 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  CollectionFiltersDefault,
-  CollectionFiltersActive,
-  CollectionFiltersWithHeader,
-  CollectionFiltersManyValues,
-  CollectionFiltersMobile,
-} from '../../components/CollectionFiltersGallery';
 ---
 
 <ComponentPage
@@ -69,7 +62,6 @@ import {
 >
   <h2>Default</h2>
   <p>Renders filter groups as collapsible accordion sections. The first 3 are open by default.</p>
-  <CollectionFiltersDefault client:visible />
   <pre><code>{`const [filters, setFilters] = useState(initialFilters);
 
 <CollectionFilters
@@ -80,13 +72,8 @@ import {
   resultsCount={resultsCount}
 />`}</code></pre>
 
-  <h2>With active filters</h2>
-  <p>Active filters appear as dismissible pills above the filter panel. A "Clear all" button appears when any filter is active.</p>
-  <CollectionFiltersActive client:visible />
-
   <h2>With header</h2>
   <p>Pass a <code>header</code> prop to render content above the filter groups.</p>
-  <CollectionFiltersWithHeader client:visible />
   <pre><code>{`<CollectionFilters
   {...state}
   header={<Heading as="h3" size="xl">Filter by</Heading>}
@@ -94,13 +81,8 @@ import {
 
   <h2>Show more / Show less</h2>
   <p>When a filter has more values than <code>showMoreThreshold</code> (default: 5), a "Show more" toggle appears.</p>
-  <CollectionFiltersManyValues client:visible />
   <pre><code>{`<CollectionFilters
   {...state}
   showMoreThreshold={5}
 />`}</code></pre>
-
-  <h2>On phones</h2>
-  <p>On screens below 768px, the sidebar is replaced by a "Filters" button that opens a panel from the left. A badge on the button shows how many filters are on.</p>
-  <CollectionFiltersMobile client:visible />
 </ComponentPage>

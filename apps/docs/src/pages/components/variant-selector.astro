@@ -1,13 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  VariantSelectorDefault,
-  VariantSelectorThreeOptions,
-  VariantSelectorSmall,
-  VariantSelectorSoldOut,
-  VariantSelectorSoldOutColors,
-  VariantSelectorTextOnly,
-} from '../../components/VariantSelectorGallery';
 ---
 
 <ComponentPage
@@ -59,9 +51,8 @@ import {
   ]}
 >
   <h2>Default</h2>
-  <p>Color swatches and size buttons, the most common pairing on a product page.</p>
-  <VariantSelectorDefault client:visible />
-  <pre><code>{`const [selected, setSelected] = useState<Record<string, string>>({ Color: 'black', Size: 'm' });
+  <p>Color swatches and model buttons, the most common pairing on a product page.</p>
+  <pre><code>{`const [selected, setSelected] = useState<Record<string, string>>({ Color: 'black', Model: '18-pro' });
 
 <VariantSelector
   options={[
@@ -74,36 +65,16 @@ import {
       ],
     },
     {
-      name: 'Size',
+      name: 'Model',
       type: 'button',
       values: [
-        { label: 'S', value: 's' },
-        { label: 'M', value: 'm' },
-        { label: 'L', value: 'l', available: false },
+        { label: '17 Pro', value: '17-pro' },
+        { label: '18 Pro', value: '18-pro' },
+        { label: '18 Pro Max', value: '18-pro-max', available: false },
       ],
     },
   ]}
   selectedValues={selected}
   onValueChange={(name, value) => setSelected((prev) => ({ ...prev, [name]: value }))}
 />`}</code></pre>
-
-  <h2>Three options</h2>
-  <p>Color, size, and material together.</p>
-  <VariantSelectorThreeOptions client:visible />
-
-  <h2>Small</h2>
-  <p>A compact version for tight spaces.</p>
-  <VariantSelectorSmall client:visible />
-
-  <h2>Sold-out sizes</h2>
-  <p>Sold-out sizes are muted with a line through them. Shoppers can still pick one to see its details.</p>
-  <VariantSelectorSoldOut client:visible />
-
-  <h2>Sold-out colors</h2>
-  <p>Sold-out colors get a diagonal slash. Shoppers can still pick one.</p>
-  <VariantSelectorSoldOutColors client:visible />
-
-  <h2>Text buttons only</h2>
-  <p>For products without a color choice.</p>
-  <VariantSelectorTextOnly client:visible />
 </ComponentPage>

@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { SkeletonDefault, SkeletonVariants, SkeletonText, SkeletonProductCard, SkeletonAvatarWithText, SkeletonProductGrid, SkeletonStatic } from '../../components/SkeletonGallery';
 ---
 
 <ComponentPage
@@ -27,12 +26,10 @@ import { SkeletonDefault, SkeletonVariants, SkeletonText, SkeletonProductCard, S
 >
   <h2>Default</h2>
   <p>A simple rectangular placeholder. Fills container width by default.</p>
-  <SkeletonDefault client:visible />
   <pre><code>{`<Skeleton variant="rectangular" width={300} height={120} />`}</code></pre>
 
   <h2>Variants</h2>
   <p>Three shape variants to match the content being loaded: rectangular for images and cards, circular for avatars, and text for paragraph lines.</p>
-  <SkeletonVariants client:visible />
   <pre><code>{`<Skeleton variant="rectangular" height={100} />
 <Skeleton variant="circular" width={48} height={48} />
 <Skeleton variant="text" />
@@ -40,12 +37,10 @@ import { SkeletonDefault, SkeletonVariants, SkeletonText, SkeletonProductCard, S
 
   <h2>Text lines</h2>
   <p>Use the <code>lines</code> prop to render multiple text placeholders. The last line is shorter (75%) to mimic natural paragraph endings.</p>
-  <SkeletonText client:visible />
   <pre><code>{`<Skeleton variant="text" lines={4} />`}</code></pre>
 
   <h2>Product card</h2>
   <p>Several placeholders arranged like a product card: image, title, and price.</p>
-  <SkeletonProductCard client:visible />
   <pre><code>{`<div style={{ width: '280px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
   <Skeleton variant="rectangular" height={280} />
   <Skeleton variant="text" />
@@ -55,7 +50,6 @@ import { SkeletonDefault, SkeletonVariants, SkeletonText, SkeletonProductCard, S
 
   <h2>Avatar with text</h2>
   <p>Common pattern for user profiles, reviews, and comment sections.</p>
-  <SkeletonAvatarWithText client:visible />
   <pre><code>{`<div style={{ display: 'flex', gap: 'var(--spacing-3)', alignItems: 'center' }}>
   <Skeleton variant="circular" width={40} height={40} />
   <div style={{ flex: 1 }}>
@@ -66,10 +60,8 @@ import { SkeletonDefault, SkeletonVariants, SkeletonText, SkeletonProductCard, S
 
   <h2>Product grid</h2>
   <p>Full loading state for a collection grid. Replace with real <code>ProductCard</code> components when data loads.</p>
-  <SkeletonProductGrid client:visible />
 
   <h2>Without animation</h2>
   <p>Set <code>animate={'{false}'}</code> to disable the shimmer effect. Visitors who ask for reduced motion get this automatically.</p>
-  <SkeletonStatic client:visible />
   <pre><code>{`<Skeleton variant="rectangular" width={300} height={100} animate={false} />`}</code></pre>
 </ComponentPage>

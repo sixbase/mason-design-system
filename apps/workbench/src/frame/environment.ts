@@ -21,6 +21,9 @@ export function applyEnvironment(p: FrameParams) {
   root.classList.toggle('dark', p.theme === 'dark');
   root.dir = p.rtl ? 'rtl' : 'ltr';
   root.classList.toggle('wb-outlines', p.outlines);
+  root.classList.toggle('wb-bare', p.bare ?? false);
+  // Menus close when the window loses focus; an embedded one never has it
+  if (p.bare && window.parent !== window) window.addEventListener('blur', keepOpen, true);
   // Motion off = the design system's own switch: tokens.css stops CSS
   // motion under <html data-motion="off"> and @ds/motion skips its JS.
   // (No frame-level freeze stylesheet: a blanket `*` reset also froze
@@ -51,6 +54,26 @@ export function whenSettled(timeout = 5000): Promise<void> {
     };
     tick();
   });
+}
+
+// ─── Embedded frames ────────────────────────────────────────
+
+const keepOpen = (e: Event) => e.stopImmediatePropagation();
+
+/**
+ * The docs site embeds a frame to show the thing itself, not just the button
+ * that opens it. Opens the first menu, panel or popover.
+ */
+export function openTriggers() {
+  const story = document.querySelector('.wb-story');
+  const poke = (el: Element, type: string) =>
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', button: 0 }));
+  if (story?.querySelector('[aria-haspopup][data-state="open"]') || document.querySelector('[role="dialog"]')) return;
+  const trigger = story?.querySelector<HTMLElement>('[aria-haspopup][data-state="closed"], .ds-header__menu-btn');
+  // The header's menu fills the screen: only worth opening on a whole phone
+  if (!trigger?.offsetParent || (trigger.matches('.ds-header__menu-btn') && innerHeight < 480)) return;
+  poke(trigger, 'pointerdown'); // menus open on press,
+  if (trigger.dataset.state !== 'open') trigger.click(); // panels on click
 }
 
 // ─── Stretch text (stress test) ─────────────────────────────
@@ -337,7 +360,12 @@ export function installLinkRouting() {
     e.preventDefault();
     const route = href.match(/^#\/page\/(?:examples\/)?([\w-]*)/);
     if (route) {
-      post({ type: 'wb:navigate', kind: 'page', id: route[1] || 'homepage' });
+      const id = route[1] || 'homepage';
+      if (window.parent === window) {
+        // Opened on its own from the docs: it is the whole tab
+        window.location.hash = frameHash({ ...parseFrameHash(window.location.hash), id, story: '' });
+        window.scrollTo(0, 0);
+      } else post({ type: 'wb:navigate', kind: 'page', id });
       return;
     }
     const anchor = href.match(/^#([\w-]+)$/);

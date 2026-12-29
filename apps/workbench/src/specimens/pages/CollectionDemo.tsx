@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
 import {
+  Badge,
   Breadcrumb,
   CollectionFilters,
   Grid,
   Heading,
+  PriceDisplay,
   ProductCard,
   Select,
   SelectItem,
   Text,
 } from '@ds/components';
 import type { Filter } from '@ds/components';
-import { PRODUCTS } from '../data/products';
+import { MATERIALS, PRODUCTS, formatPrice } from '../data/products';
 import type { Product } from '../data/products';
 import { useFlip } from '@ds/motion/react';
 import './CollectionDemo.css';
@@ -43,22 +45,15 @@ function sortProducts(products: Product[], key: SortKey): Product[] {
 
 // ─── Filter helpers ────────────────────────────────────────
 
-const CATEGORY_LABELS: Record<string, string> = {
-  bags: 'Bags',
-  home: 'Home',
-  clothing: 'Clothing',
-  accessories: 'Accessories',
-};
-
 interface FilterState {
-  categories: Set<string>;
+  materials: Set<string>;
   priceMin: number | null; // cents
   priceMax: number | null; // cents
   onSale: boolean;
 }
 
 const EMPTY_FILTERS: FilterState = {
-  categories: new Set(),
+  materials: new Set(),
   priceMin: null,
   priceMax: null,
   onSale: false,
@@ -66,7 +61,7 @@ const EMPTY_FILTERS: FilterState = {
 
 function applyFilters(products: Product[], state: FilterState): Product[] {
   return products.filter((p) => {
-    if (state.categories.size > 0 && !state.categories.has(p.category)) return false;
+    if (state.materials.size > 0 && !state.materials.has(p.material)) return false;
     if (state.priceMin != null && p.price < state.priceMin) return false;
     if (state.priceMax != null && p.price > state.priceMax) return false;
     if (state.onSale && !p.compareAtPrice) return false;
@@ -75,7 +70,7 @@ function applyFilters(products: Product[], state: FilterState): Product[] {
 }
 
 function countActive(state: FilterState): number {
-  let n = state.categories.size;
+  let n = state.materials.size;
   if (state.priceMin != null || state.priceMax != null) n += 1;
   if (state.onSale) n += 1;
   return n;
@@ -96,23 +91,23 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
   );
 
   // Build the filter definitions for <CollectionFilters>. Counts reflect the
-  // total inventory per category, not the filtered subset — this is the
+  // total inventory per material, not the filtered subset — this is the
   // ecommerce convention so users see what's available before narrowing.
   const filters: Filter[] = useMemo(() => {
-    const categoryCounts = PRODUCTS.reduce<Record<string, number>>((acc, p) => {
-      acc[p.category] = (acc[p.category] ?? 0) + 1;
+    const counts = PRODUCTS.reduce<Record<string, number>>((acc, p) => {
+      acc[p.material] = (acc[p.material] ?? 0) + 1;
       return acc;
     }, {});
     return [
       {
-        id: 'category',
-        label: 'Category',
+        id: 'material',
+        label: 'Material',
         type: 'list',
-        values: Object.keys(CATEGORY_LABELS).map((cat) => ({
-          label: CATEGORY_LABELS[cat] ?? cat,
-          value: cat,
-          count: categoryCounts[cat] ?? 0,
-          active: filterState.categories.has(cat),
+        values: Object.entries(MATERIALS).map(([value, label]) => ({
+          label,
+          value,
+          count: counts[value] ?? 0,
+          active: filterState.materials.has(value),
         })),
       },
       {
@@ -120,7 +115,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
         label: 'Price',
         type: 'price_range',
         min: 0,
-        max: 30000,
+        max: 10000,
         activeMin: filterState.priceMin ?? undefined,
         activeMax: filterState.priceMax ?? undefined,
       },
@@ -142,11 +137,11 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
   ) => {
     capture();
     setFilterState((prev) => {
-      if (filterId === 'category' && typeof value === 'string') {
-        const next = new Set(prev.categories);
+      if (filterId === 'material' && typeof value === 'string') {
+        const next = new Set(prev.materials);
         if (active) next.add(value);
         else next.delete(value);
-        return { ...prev, categories: next };
+        return { ...prev, materials: next };
       }
       if (filterId === 'price' && Array.isArray(value)) {
         return { ...prev, priceMin: value[0], priceMax: value[1] };
@@ -171,7 +166,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
         items={[
           { label: 'Home', href: `${basePath}/examples/homepage` },
           { label: 'Collections', href: `${basePath}/examples/collection` },
-          { label: 'All Products' },
+          { label: 'All Cases' },
         ]}
       />
 
@@ -179,7 +174,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
         <div className="ds-results-header__row">
           <div>
             <Heading as="h1" size="2xl">
-              All Products
+              All Cases
             </Heading>
             <Text size="sm" muted>
               {filtered.length} of {PRODUCTS.length} products
@@ -234,6 +229,13 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
                     name={product.name}
                     price={product.price}
                     image={product.image}
+                    // Visual only: the price already reads both amounts
+                    badge={product.compareAtPrice ? <Badge variant="destructive" size="sm" aria-hidden="true">Sale</Badge> : product.badge && <Badge size="sm">{product.badge}</Badge>}
+                    renderPrice={
+                      product.compareAtPrice
+                        ? (price) => <PriceDisplay size="sm" price={formatPrice(price)} comparePrice={formatPrice(product.compareAtPrice!)} />
+                        : undefined
+                    }
                   />
                 </a>
               ))}

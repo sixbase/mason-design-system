@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, DropdownMenuDisabled } from '../../components/DropdownMenuGallery';
 ---
 
 <ComponentPage
@@ -60,7 +59,6 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
   ]}
 >
   <h2>Default</h2>
-  <DropdownMenuDefault client:visible />
   <pre><code>{`<DropdownMenu>
   <DropdownMenuTrigger asChild>
     <Button variant="secondary">Account</Button>
@@ -74,7 +72,6 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
 </DropdownMenu>`}</code></pre>
 
   <h2>With a heading and a risky action</h2>
-  <DropdownMenuDestructive client:visible />
   <pre><code>{`<DropdownMenuContent>
   <DropdownMenuLabel>Order actions</DropdownMenuLabel>
   <DropdownMenuItem>View details</DropdownMenuItem>
@@ -83,7 +80,6 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
 </DropdownMenuContent>`}</code></pre>
 
   <h2>Choices that stay selected</h2>
-  <DropdownMenuSelection client:visible />
   <pre><code>{`{/* Checkbox items */}
 <DropdownMenuCheckboxItem checked={inStock} onCheckedChange={setInStock}>
   In stock only
@@ -96,6 +92,5 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
 </DropdownMenuRadioGroup>`}</code></pre>
 
   <h2>Disabled items</h2>
-  <DropdownMenuDisabled client:visible />
   <pre><code>{`<DropdownMenuItem disabled>Return items (window closed)</DropdownMenuItem>`}</code></pre>
 </ComponentPage>
