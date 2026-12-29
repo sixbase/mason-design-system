@@ -148,6 +148,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="embedded-frames"></a>**Keep an embedded frame `inert` until someone points at it.** Otherwise whatever opens inside takes focus and scrolls the page. Radix menus also close when their window loses focus, which an embedded one always has.
 - <a id="percent-max-width"></a>**In a grid, `max-width: 100%` needs a `minmax(0, 1fr)` column.** An `auto` column grows to the content first, so 100% is already too wide.
 - <a id="offscreen-slide"></a>**Something that slides in from beyond the edge needs a clipping parent.** `position: fixed` doesn't help: a phone still widens the page to fit it.
+- <a id="nested-round"></a>**A round button inside a round end needs the same gap on every side.** Measure all of them with the hover shape showing: at rest only the icon is visible, so the fault hides.
 - <a id="hover-only-demo"></a>**Anything that comes alive on hover needs a way in by touch.** The docs' whole-screen examples were pictures on a phone, and nobody noticed on a computer.
 - <a id="iframe-flash"></a>**Keep a new iframe hidden until it has loaded.** Dark frames flashed white.
 - <a id="fixed-toolbar-rows"></a>**A toolbar above a preview keeps a fixed height.** Wrapping moved every frame by 46px.
