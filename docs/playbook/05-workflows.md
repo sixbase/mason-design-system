@@ -255,7 +255,7 @@ export * from './component-name'
 
 ### Step 8 — Place it in the workbench
 
-Nothing to write: the workbench renders the component's stories. Add its folder name to the right group in `apps/workbench/src/lib/catalog.ts` (otherwise it appears under "Other"). If a story opens an overlay on mount, add the id to `SOLO`.
+Nothing to write: the workbench renders the component's stories. Add its folder name to the right group in `apps/component-groups.json` (otherwise it appears under "Other"). If a story opens an overlay on mount, add the id to `SOLO`.
 
 ### Step 9 — Build and verify
 

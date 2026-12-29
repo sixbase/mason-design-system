@@ -9,7 +9,7 @@ const NAV_ITEMS = [
 
 export function HeaderDefault({ basePath = '' }: { basePath?: string }) {
   return (
-    <Preview stack>
+    <Preview flush>
       <Header
         logoSrc={`${basePath}/mason-supply-co-logo.svg`}
         logoAlt="Mason Supply Co."
@@ -23,7 +23,7 @@ export function HeaderDefault({ basePath = '' }: { basePath?: string }) {
 
 export function HeaderMinimal({ basePath = '' }: { basePath?: string }) {
   return (
-    <Preview stack>
+    <Preview flush>
       <Header
         logoSrc={`${basePath}/mason-supply-co-logo.svg`}
         logoAlt="Mason Supply Co."

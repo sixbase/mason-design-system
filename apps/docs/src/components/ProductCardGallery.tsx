@@ -139,7 +139,7 @@ export function ProductCardContainerAdaptive() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: '160px 220px 340px',
+          gridTemplateColumns: '160px 220px 340px', maxWidth: '100%', overflowX: 'auto',
           gap: 'var(--spacing-4)',
           alignItems: 'start',
         }}

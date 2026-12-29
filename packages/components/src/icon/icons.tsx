@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ReactNode, SVGAttributes } from 'react';
+import './Icon.css';
 
 export type IconSize = 'sm' | 'md' | 'lg';
 

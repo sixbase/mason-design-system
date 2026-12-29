@@ -6,7 +6,7 @@
 
 ## Rules for This File
 
-- **When adding or removing a component:** Update the component list below (and the group in `apps/workbench/src/lib/catalog.ts`).
+- **When adding or removing a component:** Update the component list below (and the group in `apps/component-groups.json`).
 - **When changing the design mandate:** Add a decisions log entry in `06-decisions-log.md` explaining why.
 
 ---
@@ -85,7 +85,7 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 ### Components (60 folders: 59 components + LayoutGrid)
 
-Grouped as in the workbench sidebar (`apps/workbench/src/lib/catalog.ts`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
+Grouped as in the workbench sidebar (`apps/component-groups.json`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
 | Group | Components |
 |-------|-----------|

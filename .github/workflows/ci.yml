@@ -57,6 +57,8 @@ jobs:
         run: pnpm turbo test
 
       - name: Install Chromium
+        # The download can hang; fail fast instead of blocking for GitHub's 6-hour default
+        timeout-minutes: 5
         run: pnpm --filter @ds/workbench exec playwright install --with-deps chromium
 
       - name: Phone audit

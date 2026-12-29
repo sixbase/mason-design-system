@@ -48,6 +48,10 @@ kbd {
   overflow-y: auto;
   border-right: var(--border-width-sm) solid var(--color-border);
   background: var(--color-background);
+  overscroll-behavior: contain;
+  /* The scroll bar is hidden, so the fade is what says there is more below */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--spacing-12)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--spacing-12)), transparent);
 }
 
 .wb-main {

@@ -8,7 +8,7 @@ export function DrawerDefault() {
       <Button onClick={() => setOpen(true)}>Open drawer</Button>
       <Drawer open={open} onOpenChange={setOpen} title="Default drawer">
         <div className="ds-gallery-stack">
-          <Heading level={3} size="md">Drawer content</Heading>
+          <Heading as="h3" size="xl">Drawer content</Heading>
           <Text>
             A generic slide-out panel. Use it as the base for cart drawers,
             mobile navigation menus, and filter sidebars.
@@ -59,7 +59,7 @@ export function DrawerCustomWidth() {
         title="Shopping cart"
       >
         <div className="ds-gallery-stack">
-          <Heading level={3} size="md">Your cart</Heading>
+          <Heading as="h3" size="xl">Your cart</Heading>
           <Text muted>Your cart is empty. Start shopping to add items.</Text>
           <Button onClick={() => setOpen(false)}>Continue shopping</Button>
         </div>
@@ -81,7 +81,7 @@ export function DrawerBottomSheet() {
         description="Refine the product list by category and price"
       >
         <div className="ds-gallery-stack">
-          <Heading level={3} size="md">Sort by</Heading>
+          <Heading as="h3" size="xl">Sort by</Heading>
           {['Newest', 'Price: low to high', 'Price: high to low', 'Best selling'].map(
             (option) => (
               <Button key={option} variant="ghost" fullWidth>
@@ -116,7 +116,7 @@ export function DrawerSizes() {
           title={`${size} drawer`}
         >
           <div className="ds-gallery-stack">
-            <Heading level={3} size="md">Size preset: {size}</Heading>
+            <Heading as="h3" size="xl">Size preset: {size}</Heading>
             <Text>
               This drawer uses the <code>{size}</code> width preset, which maps
               to <code>--size-modal-{size}</code>.
@@ -135,7 +135,7 @@ export function DrawerScrollable() {
       <Button onClick={() => setOpen(true)}>Open with long content</Button>
       <Drawer open={open} onOpenChange={setOpen} title="Filter products">
         <div className="ds-gallery-stack">
-          <Heading level={3} size="md">Filters</Heading>
+          <Heading as="h3" size="xl">Filters</Heading>
           {Array.from({ length: 20 }, (_, i) => (
             <div
               key={i}

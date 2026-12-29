@@ -1,63 +1,87 @@
 ---
+import { Heading, Text } from '@ds/components';
 import BaseLayout from './BaseLayout.astro';
-
-interface PropTable {
-  name?: string;
-  headers: string[];
-  rows: string[][];
-}
+import { PAGES } from '../lib/site';
 
 interface Props {
   title: string;
   description: string;
   installCode: string;
-  props?: PropTable[];
+  props?: { name?: string; headers: string[]; rows: string[][] }[];
   accessibility?: string[];
 }
 
-const { title, description, installCode, props, accessibility } = Astro.props;
+const { title, installCode, props = [], accessibility = [] } = Astro.props;
+const id = Astro.url.pathname.replace(/\/(index\.html)?$/, '').split('/').at(-1);
+const at = PAGES.findIndex((p) => p.id === id);
+const page = PAGES[at];
+const [previous, next] = [PAGES[at - 1], PAGES[at + 1]];
+
+/* Pages are written as headings, live examples, notes and code. Visitors come
+   for the examples, so anything about code moves to the one closed section at
+   the end. Examples are set aside first so their own markup is never touched. */
+const islands: string[] = [];
+const source = (await Astro.slots.render('default')).replace(
+  /<astro-island[\s\S]*?<\/astro-island>/g,
+  (island: string) => `@@${islands.push(island) - 1}@@`,
+);
+const restore = (html: string) => html.replace(/@@(\d+)@@/g, (_, i) => islands[+i]!);
+const [lead = '', ...chunks] = source.split(/<h2[^>]*>/);
+const sections = chunks.map((chunk) => {
+  const [heading = '', ...rest] = chunk.split('</h2>');
+  const name = heading.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const notes: string[] = [];
+  let live = rest.join('</h2>').replace(/(?:<p>(?:(?!<\/p>)[\s\S])*<\/p>\s*)?<table[\s\S]*?<\/table>|<pre[\s\S]*?<\/pre>|<p>(?:(?!<\/p>)[\s\S])*<code[\s\S]*?<\/p>/g, (m) => (notes.push(m), ''));
+  if (!/@@\d+@@/.test(live)) [live] = ['', notes.unshift(live)];
+  // Examples that don't bring their own stage get one
+  live = live.replace(/@@(\d+)@@/g, (m, i) => (islands[+i]!.includes('ds-preview') ? m : `<div class="ds-preview ds-preview--auto">${m}</div>`));
+  return { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), live: restore(live), notes: notes.join('').replace(/<pre/g, '<pre tabindex="0"') };
+});
+const examples = sections.filter((s) => s.live);
 ---
 
-<BaseLayout title={title}>
-  <div class="prose">
-    <h1>{title}</h1>
-    <p set:html={description} />
-
-    <h2>Installation</h2>
-    <pre><code>{installCode}</code></pre>
-
-    <slot />
-
-    {props && props.length > 0 && (
-      <h2>Props</h2>
+<BaseLayout title={title} description={page?.about}>
+  <header class="page-head">
+    <Text size="sm" muted className="page-head__group">{page?.group}</Text>
+    <Heading as="h1" size="4xl">{title}</Heading>
+    <Text size="lg" muted className="page-head__about">{page?.about}</Text>
+    {examples.length > 2 && (
+      <nav class="jump" aria-label="Examples on this page">
+        {examples.map((s) => <a href={`#${s.slug}`}>{s.name}</a>)}
+      </nav>
     )}
-    {props?.map((table) => (
-      <>
-        {table.name && <h3>{table.name}</h3>}
-        <table class="props-table">
-          <thead>
-            <tr>
-              {table.headers.map((h) => <th>{h}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row) => (
-              <tr>
-                {row.map((cell) => <td set:html={cell} />)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </>
-    ))}
+  </header>
 
-    {accessibility && accessibility.length > 0 && (
-      <>
-        <h2>Accessibility</h2>
-        <ul>
-          {accessibility.map((item) => <li set:html={item} />)}
-        </ul>
-      </>
-    )}
-  </div>
+  <Fragment set:html={restore(lead)} />
+  {examples.map((s) => (
+    <section class="example" id={s.slug}>
+      <Heading as="h2" size="xl">{s.name}</Heading>
+      <Fragment set:html={s.live} />
+    </section>
+  ))}
+
+  <details class="code">
+    <summary>For developers</summary>
+    <div class="code__body">
+      <pre tabindex="0"><code>{installCode}</code></pre>
+      {sections.filter((s) => s.notes.trim()).map((s) => <><h2>{s.name}</h2><Fragment set:html={s.notes} /></>)}
+      {props.map((table) => (
+        <>
+          <h2>{table.name ?? 'Props'}</h2>
+          <div class="code__table" tabindex="0" role="group" aria-label={`${table.name ?? title} props`}>
+            <table>
+              <thead><tr>{table.headers.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+              <tbody>{table.rows.map((row) => <tr>{row.map((cell) => <td set:html={cell} />)}</tr>)}</tbody>
+            </table>
+          </div>
+        </>
+      ))}
+      {accessibility.length > 0 && <><h2>Accessibility</h2><ul>{accessibility.map((item) => <li set:html={item} />)}</ul></>}
+    </div>
+  </details>
+
+  <nav class="pager" aria-label="Previous and next">
+    {previous && <a href={previous.href}><span>Previous</span>{previous.label}</a>}
+    {next && <a href={next.href} class="pager__next"><span>Next</span>{next.label}</a>}
+  </nav>
 </BaseLayout>
