@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { StickyAddToCartDefault } from '../../components/StickyAddToCartGallery';
 ---
 
 <ComponentPage
@@ -22,9 +21,8 @@ import { StickyAddToCartDefault } from '../../components/StickyAddToCartGallery'
   accessibility={['A labelled region (“Buy” and the product name)', 'The bar stays visible while keyboard focus is inside it', 'Pass <code>announce={false}</code> to the second button so “Added” is read once']}
 >
   <h2>Default</h2>
-  <StickyAddToCartDefault client:visible />
   <pre><code>{`<div ref={mainRef}><AddToCartButton status={status} onClick={add} /></div>
-<StickyAddToCart watch={mainRef} name="Canvas Tote" price="$48.00">
+<StickyAddToCart watch={mainRef} name="Aramid Fiber iPhone 18 Pro Case" price="$69.99">
   <AddToCartButton size="md" announce={false} status={status} onClick={add} />
 </StickyAddToCart>`}</code></pre>
 </ComponentPage>

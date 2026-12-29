@@ -25,7 +25,7 @@ type Story = StoryObj<typeof Divider>;
 /** Text above and below, so the line — and the space it keeps around it — is visible. */
 const inContext: Decorator = (Story) => (
   <div style={{ maxWidth: 'var(--measure-reading)' }}>
-    <Text>Handmade in Portland from organic cotton canvas.</Text>
+    <Text>Woven from aerospace-grade aramid fiber.</Text>
     <Story />
     <Text>Ships in 1–2 business days.</Text>
   </div>

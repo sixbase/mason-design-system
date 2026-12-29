@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { DividerDefault, DividerSpacings, DividerLabeled, DividerVertical } from '../../components/DividerGallery';
 ---
 
 <ComponentPage
@@ -27,12 +26,10 @@ import { DividerDefault, DividerSpacings, DividerLabeled, DividerVertical } from
 >
   <h2>Default</h2>
   <p>A simple horizontal rule between content sections.</p>
-  <DividerDefault client:visible />
   <pre><code>{`<Divider />`}</code></pre>
 
   <h2>Spacing</h2>
   <p>Control the margin around the divider with the <code>spacing</code> prop.</p>
-  <DividerSpacings client:visible />
   <pre><code>{`<Divider spacing="none" />   {/* 0px */}
 <Divider spacing="sm" />     {/* 8px */}
 <Divider spacing="md" />     {/* 16px — default */}
@@ -40,12 +37,10 @@ import { DividerDefault, DividerSpacings, DividerLabeled, DividerVertical } from
 
   <h2>With a label</h2>
   <p>Pass <code>label</code> to render centered text between two rule lines — the classic "OR" pattern between express checkout and card payment. </p>
-  <DividerLabeled client:visible />
   <pre><code>{`<Divider label="OR" spacing="lg" />`}</code></pre>
 
   <h2>Vertical</h2>
   <p>Use <code>orientation="vertical"</code> to separate inline content. The divider stretches to fill its container height.</p>
-  <DividerVertical client:visible />
   <pre><code>{`<div style={{ display: 'flex', alignItems: 'center' }}>
   <Text as="span">Left</Text>
   <Divider orientation="vertical" />

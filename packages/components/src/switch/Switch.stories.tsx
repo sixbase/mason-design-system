@@ -5,6 +5,7 @@ const meta: Meta<typeof Switch> = {
   title: 'Components/Switch',
   component: Switch,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

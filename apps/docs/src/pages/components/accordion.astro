@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSizes, AccordionWithCheckbox, AccordionBordered } from '../../components/AccordionGallery';
 ---
 
 <ComponentPage
@@ -64,7 +63,6 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
 >
   <h2>One open at a time</h2>
   <p>Only one item open at a time. Set <code>collapsible</code> to allow closing all items.</p>
-  <AccordionDefault client:visible />
   <pre><code>{`<Accordion type="single" collapsible>
   <AccordionItem value="shipping">
     <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
@@ -78,7 +76,6 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
 
   <h2>Disabled item</h2>
   <p>Pass <code>disabled</code> on an <code>AccordionItem</code> to prevent it opening — for sections that aren't available yet. Sibling items stay fully interactive.</p>
-  <AccordionDisabledItem client:visible />
   <pre><code>{`<AccordionItem value="preorders" disabled>
   <AccordionTrigger>Pre-orders (coming soon)</AccordionTrigger>
   <AccordionContent>…</AccordionContent>
@@ -86,21 +83,18 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
 
   <h2>Several open at once</h2>
   <p>Multiple items can be open simultaneously. Use <code>defaultValue</code> to pre-expand items.</p>
-  <AccordionMultiple client:visible />
   <pre><code>{`<Accordion type="multiple" defaultValue={['features', 'specs']}>
   <AccordionItem value="features">…</AccordionItem>
   <AccordionItem value="specs">…</AccordionItem>
 </Accordion>`}</code></pre>
 
   <h2>Sizes</h2>
-  <AccordionSizes client:visible />
   <pre><code>{`<Accordion type="single" collapsible size="sm">…</Accordion>
 <Accordion type="single" collapsible size="md">…</Accordion>  {/* default */}
 <Accordion type="single" collapsible size="lg">…</Accordion>`}</code></pre>
 
   <h2>Bordered</h2>
   <p>Wraps the accordion in a bordered, rounded panel.</p>
-  <AccordionBordered client:visible />
   <pre><code>{`<Accordion type="single" collapsible bordered>
   <AccordionItem value="faq-1">
     <AccordionTrigger>Question?</AccordionTrigger>
@@ -113,7 +107,6 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
     Add checkboxes to accordion triggers for selection-based patterns like cookie preferences
     or notification settings. The checkbox operates independently from the expand/collapse behavior.
   </p>
-  <AccordionWithCheckbox client:visible />
   <pre><code>{`<Accordion type="multiple" size="sm" bordered>
   <AccordionItem value="essential">
     <AccordionTrigger

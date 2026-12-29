@@ -28,6 +28,7 @@ const meta: Meta<typeof SegmentedControl> = {
   title: 'Components/SegmentedControl',
   component: SegmentedControl,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

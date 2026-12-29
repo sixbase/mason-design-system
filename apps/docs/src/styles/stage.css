@@ -1,0 +1,87 @@
+/* ─── Where examples stand ────────────────────────────── */
+.examples { display: grid; gap: var(--spacing-16) var(--spacing-6); }
+.examples > * { min-width: 0; }
+.example--wide { grid-column: 1 / -1; }
+/* Headings and stages share rows, so neighbours line up even when only one has a note */
+.example { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: var(--spacing-4); }
+.example__head { display: grid; gap: var(--spacing-1); align-content: end; }
+.example__head > .ds-text { max-width: var(--measure-reading); }
+
+.stage {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: calc(var(--spacing-20) * 2);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--spacing-10) var(--spacing-8);
+  border: var(--border-width-sm) solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-background-surface);
+}
+/* `astro-island` is display: contents, so the story itself is the grid item */
+.stage > astro-island > * { max-width: 100%; }
+:where(.stage--padded > astro-island > :is(div, nav, section)) { width: 100%; } /* unless it sets its own */
+/* A row of small things sits in the middle rather than against the left edge */
+/* The lead example has the whole row; most things look better at their usual size */
+.examples--pairs > .example:first-child .stage--padded > astro-island > * { max-width: min(100%, calc(var(--spacing-24) * 5)); }
+.stage > astro-island > [style*='flex-wrap'] { justify-content: center; }
+
+/* Edge-to-edge components: clipped to the stage's corners */
+.stage--fullscreen { display: block; justify-items: normal; min-height: 0; padding: 0; overflow: clip; background: var(--color-background); }
+
+/* ─── Whole screens (components/Screen.astro) ─────────── */
+.screen {
+  --w: 1280; /* the screen's real width; the script scales it to the space there is */
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1280 / 800;
+  overflow: clip;
+  border: var(--border-width-sm) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-background);
+}
+.screen iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--w) * 1px);
+  height: calc(100% / var(--scale, 1));
+  border: 0;
+  transform: scale(var(--scale, 1));
+  transform-origin: 0 0;
+  /* Hidden until its story is on screen: a loading frame flashes white in dark mode */
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+.screen[data-ready] iframe { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .screen iframe { transition: none; } }
+.screen--half { --w: 960; aspect-ratio: 960 / 680; }
+.screen--phone { --w: 390; width: 100%; max-width: calc(var(--spacing-24) * 3); aspect-ratio: 390 / 800; border-radius: var(--radius-2xl); }
+.screen--plain { --w: ; height: var(--h); aspect-ratio: auto; }
+.screen--plain iframe { width: 100%; }
+
+/* A computer and a phone, side by side and the same height */
+.screens { display: grid; grid-template-columns: 77fr 23fr; gap: var(--spacing-5); }
+.screens .screen--phone { max-width: none; aspect-ratio: auto; }
+
+/* Store pages get most of the window */
+.screens--tall .screen--desktop { aspect-ratio: 1280 / 960; }
+.screens__open { display: inline-flex; align-items: center; gap: var(--spacing-2); margin-top: var(--spacing-5); min-height: var(--size-hit-area); font-weight: var(--font-weight-medium); color: var(--color-foreground); }
+
+/* @breakpoint-md = 768px */
+@media (min-width: 768px) {
+  .examples--pairs { grid-template-columns: 1fr 1fr; }
+  .examples--phones { grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing-24) * 2), 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .examples { gap: var(--spacing-12); }
+  .stage { padding: var(--spacing-8) var(--spacing-4); }
+  .stage--fullscreen { padding: 0; }
+  /* On a phone, the phone version is the one that matters */
+  .screens { grid-template-columns: 1fr; }
+  .screens > .screen:not(.screen--phone) { display: none; }
+  .screens .screen--phone { justify-self: center; max-width: calc(var(--spacing-24) * 3); aspect-ratio: 390 / 800; }
+  .screens--tall .screen--phone { max-width: calc(var(--spacing-24) * 3.5); }
+  .screen--half { --w: 390; aspect-ratio: 390 / 640; }
+}

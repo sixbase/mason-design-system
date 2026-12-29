@@ -63,7 +63,7 @@ export const Default: Story = {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
             <Text weight="semibold">Shipping & returns</Text>
             <Text muted>
-              Free standard shipping on orders over $50. Returns are free within 30 days of
+              Free standard shipping on orders over $50. Returns are accepted within 30 days of
               delivery — just keep the tags on.
             </Text>
             <Button variant="secondary" onClick={() => setOpen(false)}>
@@ -90,7 +90,7 @@ export const LeftSide: Story = {
         >
           <nav>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
-              {['Kitchen', 'Hardware', 'Workshop', 'Journal'].map((item) => (
+              {['iPhone 18', 'Aramid', 'Leather', 'Super Thin'].map((item) => (
                 <li key={item}>
                   <Button variant="ghost" fullWidth>
                     {item}
@@ -192,9 +192,10 @@ export const SizePresets: Story = {
 };
 
 const FILTER_VALUES = [
-  'Black', 'Bone', 'Brass', 'Charcoal', 'Clay', 'Cognac', 'Forest', 'Indigo', 'Ivory', 'Moss',
-  'Natural', 'Navy', 'Oat', 'Olive', 'Rust', 'Sage', 'Sand', 'Slate', 'Stone', 'Walnut',
-  'Canvas', 'Ceramic', 'Cotton', 'Leather', 'Linen', 'Merino', 'Stoneware', 'Waxed canvas',
+  'iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone Duo', 'iPhone Air', 'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17',
+  'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus',
+  'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14', 'iPhone 13 Pro Max', 'iPhone 13 Pro',
+  'iPhone 13', 'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 12', 'Aramid fiber', 'Leather', 'Super thin',
 ];
 
 /** A long filter list: the panel scrolls; the page behind it stays put. */

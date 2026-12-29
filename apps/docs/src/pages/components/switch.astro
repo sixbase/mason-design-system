@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { SwitchStates, SwitchWithText, SwitchSizes, SwitchSettings } from '../../components/SwitchGallery';
 ---
 
 <ComponentPage
@@ -32,14 +31,12 @@ import { SwitchStates, SwitchWithText, SwitchSizes, SwitchSettings } from '../..
   ]}
 >
   <h2>States</h2>
-  <SwitchStates client:visible />
   <pre><code>{`<Switch label="Off" />
 <Switch label="On" defaultChecked />
 <Switch label="Disabled" disabled />
 <Switch label="Disabled on" disabled defaultChecked />`}</code></pre>
 
   <h2>With hint and error</h2>
-  <SwitchWithText client:visible />
   <pre><code>{`<Switch
   label="Gift wrapping"
   hint="Adds $5.00 at checkout"
@@ -50,13 +47,11 @@ import { SwitchStates, SwitchWithText, SwitchSizes, SwitchSettings } from '../..
 />`}</code></pre>
 
   <h2>Sizes</h2>
-  <SwitchSizes client:visible />
   <pre><code>{`<Switch size="md" label="Medium (default)" defaultChecked />
 <Switch size="sm" label="Small" defaultChecked />`}</code></pre>
 
   <h2>Notification settings</h2>
   <p>A typical account-settings panel — each switch applies immediately.</p>
-  <SwitchSettings client:visible />
   <pre><code>{`<Switch label="Order updates" defaultChecked hint="Shipping and delivery notifications" />
 <Switch label="Restock alerts" hint="When wishlist items are back in stock" />
 <Switch label="Promotions" hint="Sales, discounts, and early access" />

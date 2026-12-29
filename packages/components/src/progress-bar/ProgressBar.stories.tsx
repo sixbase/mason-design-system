@@ -65,7 +65,7 @@ export const SuccessComplete: Story = {
   },
 };
 
-/** The success colour only arrives at 100% — below that it looks like the default bar. */
+/** The success color only arrives at 100% — below that it looks like the default bar. */
 export const SuccessIncomplete: Story = {
   name: 'Success, not yet complete',
   args: {

@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { BadgeVariants, BadgeStatusDots, BadgeSizes, BadgeCount, BadgeEcommerce } from '../../components/BadgeGallery';
 ---
 
 <ComponentPage
@@ -28,7 +27,6 @@ import { BadgeVariants, BadgeStatusDots, BadgeSizes, BadgeCount, BadgeEcommerce 
 >
   <h2>Variants</h2>
   <p>Six styles, from a neutral label to stock and sale status.</p>
-  <BadgeVariants client:visible />
   <pre><code>{`<Badge variant="default">New</Badge>
 <Badge variant="secondary">Sale</Badge>
 <Badge variant="success">In stock</Badge>
@@ -38,28 +36,24 @@ import { BadgeVariants, BadgeStatusDots, BadgeSizes, BadgeCount, BadgeEcommerce 
 
   <h2>Status dot</h2>
   <p>Pass <code>dot</code> to prepend a small dot in the variant color — the standard pattern for stock and order status.</p>
-  <BadgeStatusDots client:visible />
   <pre><code>{`<Badge variant="success" dot>In stock</Badge>
 <Badge variant="warning" dot>Low stock</Badge>
 <Badge variant="destructive" dot>Out of stock</Badge>
 <Badge variant="outline" dot>Discontinued</Badge>`}</code></pre>
 
   <h2>Sizes</h2>
-  <BadgeSizes client:visible />
   <pre><code>{`<Badge size="sm">Small</Badge>
 <Badge size="md">Medium</Badge>   {/* default */}`}</code></pre>
 
   <h2>Notification count</h2>
   <p>Pass <code>count</code> for auto-labelled notification badges.</p>
-  <BadgeCount client:visible />
   <pre><code>{`<Badge count={3} />              {/* aria-label="3 notifications" */}
 <Badge count={1} variant="destructive" />`}</code></pre>
 
   <h2>In a store</h2>
   <p>Small badges work well as overlays or inline labels on product cards.</p>
-  <BadgeEcommerce client:visible />
   <pre><code>{`<Badge variant="default" size="sm">New arrival</Badge>
-<Badge variant="secondary" size="sm">20% off</Badge>
+<Badge variant="secondary" size="sm">50% off</Badge>
 <Badge variant="success" size="sm">Free shipping</Badge>
 <Badge variant="destructive" size="sm">Final sale</Badge>
 <Badge variant="warning" size="sm">2 left</Badge>`}</code></pre>

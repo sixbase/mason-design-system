@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { PredictiveSearchInteractive, PredictiveSearchProducts, PredictiveSearchSizes } from '../../components/PredictiveSearchGallery';
 ---
 
 <ComponentPage
@@ -58,7 +57,6 @@ import type { SearchResult, SearchResultType } from '@ds/components';`}
 >
   <h2>Try it</h2>
   <p>Type at least 2 letters, such as "le". Use the arrow keys to move, Enter to pick, and Escape to close.</p>
-  <PredictiveSearchInteractive client:visible />
   <pre><code>{`const [results, setResults] = useState<SearchResult[]>([]);
 const [loading, setLoading] = useState(false);
 
@@ -80,7 +78,6 @@ function handleSearch(query: string) {
 
   <h2>Products only</h2>
   <p>Use <code>showTypes</code> to filter which result types appear. Here only products are shown.</p>
-  <PredictiveSearchProducts client:visible />
   <pre><code>{`<PredictiveSearch
   onSearch={handleSearch}
   results={results}
@@ -88,9 +85,4 @@ function handleSearch(query: string) {
   showTypes={['product']}
   onSelect={(r) => navigate(r.url)}
 />`}</code></pre>
-
-  <h2>Sizes</h2>
-  <p>Three heights, the same as Input: 34, 42, and 55px (at least 44px on touch screens).</p>
-  <PredictiveSearchSizes client:visible />
-
 </ComponentPage>

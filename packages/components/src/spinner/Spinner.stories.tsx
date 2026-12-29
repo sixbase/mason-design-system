@@ -5,6 +5,7 @@ const meta: Meta<typeof Spinner> = {
   title: 'Components/Spinner',
   component: Spinner,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

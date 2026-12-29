@@ -76,7 +76,7 @@ export const AutoResizePrefilled: Story = {
     autoResize: true,
     rows: 2,
     defaultValue:
-      'Happy housewarming, Sam and Priya!\n\nWe hope this mug sees a lot of slow Sunday mornings in the new place. Can’t wait to visit.\n\n— Love, the Chens',
+      'Happy birthday, Sam!\n\nWe hope this case keeps the new phone looking new. Can’t wait to see you.\n\n— Love, the Chens',
   },
 };
 

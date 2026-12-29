@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft } from '../../components/ImageGalleryGallery';
 ---
 
 <ComponentPage
@@ -38,7 +37,6 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
 >
   <h2>Default</h2>
   <p>Bottom thumbnails with 4:5 aspect ratio. Swipe to navigate on touch devices.</p>
-  <ImageGalleryDefault client:visible />
   <pre><code>{`<ImageGallery
   images={[
     { src: '/product-1.jpg', alt: 'Front view' },
@@ -50,12 +48,10 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
 
   <h2>Aspect ratios</h2>
   <p>A square frame. Five shapes are available, from tall to wide.</p>
-  <ImageGalleryAspectRatios client:visible />
   <pre><code>{`<ImageGallery images={images} aspectRatio="1/1" />
 {/* Also supports: '4/5' (default), '3/4', '4/3', '16/9' */}`}</code></pre>
 
   <h2>Thumbnails on left</h2>
   <p>On desktop the thumbnails sit beside the image; on smaller screens they stay below.</p>
-  <ImageGalleryThumbsLeft client:visible />
   <pre><code>{`<ImageGallery images={images} thumbnailPosition="left" />`}</code></pre>
 </ComponentPage>

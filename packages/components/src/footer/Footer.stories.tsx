@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import logoSrc from '../story-logo.svg?url';
 import { Footer } from './Footer';
 
 const meta: Meta<typeof Footer> = {
@@ -18,16 +19,13 @@ export default meta;
 
 type Story = StoryObj<typeof Footer>;
 
-const logoSrc =
-  'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="24" viewBox="0 0 140 24"><text x="0" y="18" font-family="Georgia, serif" font-size="18" fill="%23342F2A">Mason Supply</text></svg>';
-
 const columns = [
   {
     heading: 'Shop',
     links: [
-      { label: 'Kitchen', href: '/collections/kitchen' },
-      { label: 'Hardware', href: '/collections/hardware' },
-      { label: 'Workshop', href: '/collections/workshop' },
+      { label: 'Aramid Fiber', href: '/collections/aramid' },
+      { label: 'Leather', href: '/collections/leather' },
+      { label: 'Super Thin', href: '/collections/super-thin' },
       { label: 'Gift Cards', href: '/products/gift-card' },
     ],
   },
@@ -52,8 +50,8 @@ const columns = [
 export const Default: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
-    tagline: 'Housewares and hardware built to outlast trends.',
+    logoAlt: 'Mason Supply Co. home',
+    tagline: 'Thin, strong iPhone cases in aramid fiber and leather.',
     columns,
     copyright: '© 2026 Mason Supply Co. All rights reserved.',
     legalLinks: [
@@ -66,7 +64,7 @@ export const Default: Story = {
 export const WithoutTagline: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     columns,
     copyright: '© 2026 Mason Supply Co. All rights reserved.',
   },
@@ -77,15 +75,15 @@ export const WithoutTagline: Story = {
 export const ManyColumns: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
-    tagline: 'Housewares and hardware built to outlast trends.',
+    logoAlt: 'Mason Supply Co. home',
+    tagline: 'Thin, strong iPhone cases in aramid fiber and leather.',
     columns: [
       ...columns,
       {
         heading: 'Visit',
         links: [
-          { label: 'Portland Store', href: '/pages/portland' },
-          { label: 'Workshops', href: '/pages/workshops' },
+          { label: 'Find a Store', href: '/pages/stores' },
+          { label: 'Events', href: '/pages/events' },
         ],
       },
       {
@@ -109,7 +107,7 @@ export const ManyColumns: Story = {
 export const Minimal: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     copyright: '© 2026 Mason Supply Co. All rights reserved.',
   },
 };

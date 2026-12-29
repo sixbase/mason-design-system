@@ -70,7 +70,7 @@ packages/dskit/                          separate URL-audit CLI (Bun); not part 
 apps/workbench/                          visual test bench (renders every story)
 apps/workbench/src/lib/catalog.ts        foundations and store-page lists, SOLO list
 apps/workbench/src/specimens/            foundations, line-ups, store pages, mock data
-apps/docs/                               docs site (Astro): one page per component
+apps/docs/                               docs site (Astro): one page per component and store page
 apps/component-groups.json               component groups, shared by the workbench and the docs
 tooling/                                 shared TypeScript and ESLint configs, pinned test tools
 ```

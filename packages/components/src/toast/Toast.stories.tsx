@@ -90,7 +90,7 @@ export const Default: Story = {
 export const WithTitle: Story = {
   render: () => (
     <StaticToast
-      data={{ variant: 'success', title: 'Added to cart', description: 'Minimal Canvas Tote — Qty 1' }}
+      data={{ variant: 'success', title: 'Added to cart', description: 'Aramid Fiber iPhone 18 Pro Case — Qty 1' }}
     />
   ),
 };
@@ -99,8 +99,8 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
       <StaticToast data={{ variant: 'default', description: 'Added to your wishlist.' }} />
-      <StaticToast data={{ variant: 'success', title: 'Added to cart', description: 'Handmade Ceramic Mug — Qty 2' }} />
-      <StaticToast data={{ variant: 'warning', title: 'Low stock', description: 'Only 2 left in size M.' }} />
+      <StaticToast data={{ variant: 'success', title: 'Added to cart', description: 'Super Thin iPhone 14 Case — Qty 2' }} />
+      <StaticToast data={{ variant: 'warning', title: 'Low stock', description: 'Only 2 left in Matte Black.' }} />
       <StaticToast data={{ variant: 'error', title: 'Couldn’t update cart', description: 'Check your connection and try again.' }} />
     </div>
   ),
@@ -112,7 +112,7 @@ export const WithAction: Story = {
       data={{
         variant: 'default',
         title: 'Item removed',
-        description: 'Relaxed Linen Shirt was removed from your cart.',
+        description: 'Leather Folio Wallet was removed from your cart.',
         action: { label: 'Undo', onClick: () => {} },
       }}
     />
@@ -128,14 +128,14 @@ export const EcommerceContext: Story = {
         label="Add to cart"
         variant="success"
         title="Added to cart"
-        description="Minimal Canvas Tote — Qty 1"
+        description="Aramid Fiber iPhone 18 Pro Case — Qty 1"
       />
       <TriggerButton label="Save to wishlist" variant="default" description="Added to your wishlist." />
       <TriggerButton
         label="Remove from cart"
         variant="default"
         title="Item removed"
-        description="Relaxed Linen Shirt was removed from your cart."
+        description="Leather Folio Wallet was removed from your cart."
         withAction
       />
       <TriggerButton
@@ -156,9 +156,9 @@ export const EcommerceContext: Story = {
 
 const MESSAGES: Array<[ToastVariant, string, string]> = [
   ['default', 'Saved', 'Your address was updated.'],
-  ['success', 'Added to cart', 'Minimal Canvas Tote — Qty 1'],
+  ['success', 'Added to cart', 'Aramid Fiber iPhone 18 Pro Case — Qty 1'],
   ['error', 'Couldn’t apply code', 'SUMMER25 has expired.'],
-  ['warning', 'Low stock', 'Only 2 Handmade Ceramic Mugs left.'],
+  ['warning', 'Low stock', 'Only 2 Pebble Leather cases left.'],
 ];
 
 export const Stacking: Story = {

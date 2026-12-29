@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { CarouselDefault, CarouselSizes, CarouselWithControls } from '../../components/CarouselGallery';
 ---
 
 <ComponentPage
@@ -41,7 +40,6 @@ import { CarouselDefault, CarouselSizes, CarouselWithControls } from '../../comp
   ]}
 >
   <h2>Default</h2>
-  <CarouselDefault client:visible />
   <pre><code>{`<Carousel label="Featured products">
   <CarouselSlide>
     <img src="..." alt="Slide 1" />
@@ -60,14 +58,12 @@ import { CarouselDefault, CarouselSizes, CarouselWithControls } from '../../comp
     unless <code>loop</code> is set; dots track the scroll position and jump
     to a slide on click.
   </p>
-  <CarouselWithControls client:visible />
   <pre><code>{`<Carousel controls indicators label="Featured products">
   <CarouselSlide>...</CarouselSlide>
 </Carousel>`}</code></pre>
 
   <h2>Slide sizes</h2>
   <p>Control how many slides are visible at once with the <code>size</code> prop on each slide. Widths are exposed as <code>--carousel-slide-*</code> component tokens.</p>
-  <CarouselSizes client:visible />
   <pre><code>{`<CarouselSlide size="sm">...</CarouselSlide>  {/* 70% → 45% → 3 across */}
 <CarouselSlide size="md">...</CarouselSlide>  {/* 85% → 65% → 2 across (default) */}
 <CarouselSlide size="lg">...</CarouselSlide>  {/* 95% → 80% → two thirds */}`}</code></pre>

@@ -82,6 +82,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Docs Site Retired → Visual Workbench Built on Stories](#docs-site-retired--visual-workbench-built-on-stories) *(changed)*
 - [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)
 - [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals)
+- [The Docs Show the Stories](#the-docs-show-the-stories)
 
 ### Shopify storefront
 
@@ -2673,7 +2674,7 @@ These stay on `--color-border`:
 **Options considered:** (1) Restyle the existing pages; (2) rewrite all 59 component pages; (3) keep the pages as written and have the shared page template rearrange them.
 **Decision:** Option 3. `ComponentPage.astro` shows each live example on a wide stage and moves every snippet, code note, props table and accessibility note into one closed "For developers" section. The overview is a gallery of real component thumbnails. The sidebar is grouped, filterable (press `/`), keeps its scroll position between pages, and hides its scroll bar, fading the list at both ends instead.
 **Rationale:** One template change covers every page, and nothing written for developers was lost. Component groups now live in `apps/component-groups.json`, shared by the docs and the workbench, and one-line descriptions come from the component stories, so neither can drift.
-**Status:** Active
+**Status:** Active; the examples now come from the stories ([The Docs Show the Stories](#the-docs-show-the-stories))
 
 ---
 
@@ -2714,7 +2715,19 @@ These stay on `--color-border`:
 
 **Date/Phase:** 2026-12-29 — Component audit
 **Context:** VariantSelector recognised a sold-out colour by matching label text; a typed quantity over the limit changed silently; a quantity above 99 dropped to 99; the cart drawer's words could not be translated.
-**Decision:** `ColorOption.unavailable`; QuantitySelector announces "Maximum is 12", and its default limit of 99 gives way to a larger current value; `CartDrawer labels`; `Heading size="lg"`; `PredictiveSearch name` and `defaultQuery`. The token stylesheet now sets `box-sizing: border-box`, which every component already assumed.
+**Decision:** `ColorOption.unavailable` (and `disabled`, for a colour that doesn't exist in the chosen combination: dimmed, like a size); QuantitySelector announces "Maximum is 12", and its default limit of 99 gives way to a larger current value; `CartDrawer labels`; `Heading size="lg"`; `PredictiveSearch name` and `defaultQuery`. The token stylesheet now sets `box-sizing: border-box`, which every component already assumed.
 **Options considered:** Leaving each as a page-level workaround, which the no-overrides rule forbids.
 **Rationale:** Each was a missing option that pages would otherwise have had to work around.
+**Status:** Active
+
+---
+
+### The Docs Show the Stories
+
+**Date/Phase:** 2026-12-29 — Docs site
+**Context:** Each docs page had its own hand-written example file: 59 files, 5,139 lines, repeating what the stories already show. They had drifted: clothing and kitchenware, three different specs for the same case, grey boxes for pictures, and pages for pop-ups that showed only the button that opens them.
+**Options considered:** (a) correct the example files; (b) link to the workbench instead; (c) show the stories themselves.
+**Decision:** (c). Component pages render that component's stories live, in story order. Anything that opens over the page, or only exists on phones, appears open on a whole computer and phone screen, using the workbench's frame. The sample store pages have docs pages too, and lead the overview. Every story and store page now draws on one catalogue that matches the shop.
+**Rationale:** A state is written once and appears in the workbench, the docs and the phone audit. The pictures are drawings: this repo is public, and putting real shop photos in it is the owner's call.
+**Cost:** the docs need the workbench beside them for whole screens (they are published together).
 **Status:** Active

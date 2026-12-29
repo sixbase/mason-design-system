@@ -44,13 +44,13 @@ export const Default: Story = {
       <AccordionItem value="returns">
         <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
         <AccordionContent>
-          We accept returns within 30 days of purchase. Items must be unused and in original packaging.
+          We accept returns within 30 days of delivery. Items must be unused and in original packaging.
         </AccordionContent>
       </AccordionItem>
-      <AccordionItem value="warranty">
-        <AccordionTrigger>Warranty</AccordionTrigger>
+      <AccordionItem value="returns">
+        <AccordionTrigger>Returns</AccordionTrigger>
         <AccordionContent>
-          All products come with a 1-year manufacturer warranty against defects.
+          Changed your mind? Return or exchange it within 30 days of delivery.
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -67,11 +67,11 @@ export const Multiple: Story = {
     <Accordion {...args}>
       <AccordionItem value="features">
         <AccordionTrigger>Materials</AccordionTrigger>
-        <AccordionContent>12 oz organic cotton canvas, vegetable-tanned leather handles, solid brass rivets.</AccordionContent>
+        <AccordionContent>Aerospace-grade 1500D aramid fiber with built-in magnets. 0.90 mm thick, 22 g.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="specs">
         <AccordionTrigger>Care</AccordionTrigger>
-        <AccordionContent>Spot clean with a damp cloth. Condition the handles twice a year. Do not machine wash.</AccordionContent>
+        <AccordionContent>Wipe with a damp cloth. Take the phone out first.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -211,7 +211,7 @@ export const DisabledItem: Story = {
       <AccordionItem value="returns">
         <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
         <AccordionContent>
-          We accept returns within 30 days of purchase.
+          We accept returns within 30 days of delivery.
         </AccordionContent>
       </AccordionItem>
     </Accordion>

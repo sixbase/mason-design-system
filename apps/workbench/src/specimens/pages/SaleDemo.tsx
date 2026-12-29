@@ -7,25 +7,7 @@ import { PRODUCTS, formatPrice } from '../data/products';
 import type { Product } from '../data/products';
 import './SaleDemo.css';
 
-// ─── Sale products: items with compareAtPrice ─────────────
-
 const SALE_PRODUCTS: Product[] = PRODUCTS.filter((p) => p.compareAtPrice);
-
-// If not enough products have compareAtPrice, create synthetic sale items
-// for the demo by applying a discount to additional products.
-const DEMO_SALE_PRODUCTS: Product[] =
-  SALE_PRODUCTS.length >= 4
-    ? SALE_PRODUCTS
-    : [
-        ...SALE_PRODUCTS,
-        ...PRODUCTS.filter((p) => !p.compareAtPrice)
-          .slice(0, 8 - SALE_PRODUCTS.length)
-          .map((p) => ({
-            ...p,
-            compareAtPrice: Math.round(p.price * 1.25),
-            badge: 'Sale',
-          })),
-      ];
 
 // ─── Sort helpers ─────────────────────────────────────────
 
@@ -63,7 +45,7 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
   const [sortValue, setSortValue] = useState<SortKey>('newest');
 
   const sorted = useMemo(
-    () => sortProducts(DEMO_SALE_PRODUCTS, sortValue),
+    () => sortProducts(SALE_PRODUCTS, sortValue),
     [sortValue],
   );
 
@@ -79,10 +61,10 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Sale Banner ──────────────────────────────────── */}
       <div className="ds-sale__banner">
         <Heading as="h1" size="2xl">
-          End of Season Sale
+          Overstock Sale
         </Heading>
         <Text size="base" muted>
-          Up to 40% off select items. While stocks last.
+          Cases for earlier iPhones, up to 75% off while they last.
         </Text>
       </div>
 

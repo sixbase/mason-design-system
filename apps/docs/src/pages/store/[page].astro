@@ -1,0 +1,27 @@
+---
+import { Heading, Text } from '@ds/components';
+import Pager from '../../components/Pager.astro';
+import Screen from '../../components/Screen.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { STORE } from '../../lib/site';
+
+export const getStaticPaths = () => STORE.map((page) => ({ params: { page: page.id }, props: { page } }));
+
+const { page } = Astro.props;
+const app = import.meta.env.DEV ? 'http://localhost:4321' : '/mason-design-system';
+const src = `${app}/frame.html#/page/${page.id}?bare=1`;
+---
+
+<BaseLayout title={page.label} description={page.about}>
+  <header class="page-head">
+    <Text size="sm" muted className="page-head__group">{page.group}</Text>
+    <Heading as="h1" size="4xl">{page.label}</Heading>
+    <Text size="lg" muted className="page-head__about">{page.about}</Text>
+  </header>
+  <div class="screens screens--tall">
+    <Screen view={`page/${page.id}`} title={`${page.label} page on a computer`} />
+    <Screen view={`page/${page.id}`} title={`${page.label} page on a phone`} device="phone" />
+  </div>
+  <a class="screens__open" href={src} data-src={src}>Open it full size</a>
+  <Pager page={page} />
+</BaseLayout>

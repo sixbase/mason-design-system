@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { PHOTOS } from '../story-fixtures';
 import { ImageGallery } from './ImageGallery';
 
 const meta: Meta<typeof ImageGallery> = {
@@ -20,12 +21,7 @@ export default meta;
 
 type Story = StoryObj<typeof ImageGallery>;
 
-const placeholderImages = [
-  { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="%23E3DED6"/><text x="200" y="250" text-anchor="middle" fill="%23847D73" font-size="20">Front</text></svg>', alt: 'Minimal Canvas Tote, front, standing on a table' },
-  { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="%23C8C2B8"/><text x="200" y="250" text-anchor="middle" fill="%23675F56" font-size="20">Side</text></svg>', alt: 'Minimal Canvas Tote, side, showing the gusset' },
-  { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="%23A59E94"/><text x="200" y="250" text-anchor="middle" fill="%23342F2A" font-size="20">Back</text></svg>', alt: 'Minimal Canvas Tote, back, with the stitched Mason label' },
-  { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="%23847D73"/><text x="200" y="250" text-anchor="middle" fill="%23FAF9F7" font-size="20">Detail</text></svg>', alt: 'Close-up of the leather handle and brass rivet' },
-];
+const placeholderImages = PHOTOS;
 
 export const Default: Story = {
   args: {

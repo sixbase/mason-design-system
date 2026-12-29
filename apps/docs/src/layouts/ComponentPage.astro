@@ -1,8 +1,14 @@
 ---
 import { Heading, Text } from '@ds/components';
 import BaseLayout from './BaseLayout.astro';
-import { PAGES } from '../lib/site';
+import Pager from '../components/Pager.astro';
+import Screen from '../components/Screen.astro';
+import { Story } from '../components/Story';
+import { COMPONENTS } from '../lib/site';
+import { examplesOf } from '../lib/stories';
 
+/* Visitors come for the examples, which are the component's own stories. What a
+   page writes itself (notes, code, props) goes in the closed section at the end. */
 interface Props {
   title: string;
   description: string;
@@ -12,32 +18,27 @@ interface Props {
 }
 
 const { title, installCode, props = [], accessibility = [] } = Astro.props;
-const id = Astro.url.pathname.replace(/\/(index\.html)?$/, '').split('/').at(-1);
-const at = PAGES.findIndex((p) => p.id === id);
-const page = PAGES[at];
-const [previous, next] = [PAGES[at - 1], PAGES[at + 1]];
+const id = Astro.url.pathname.replace(/\/(index\.html)?$/, '').split('/').at(-1)!;
+const page = COMPONENTS.find((p) => p.id === id);
 
-/* Pages are written as headings, live examples, notes and code. Visitors come
-   for the examples, so anything about code moves to the one closed section at
-   the end. Examples are set aside first so their own markup is never touched. */
-const islands: string[] = [];
-const source = (await Astro.slots.render('default')).replace(
-  /<astro-island[\s\S]*?<\/astro-island>/g,
-  (island: string) => `@@${islands.push(island) - 1}@@`,
-);
-const restore = (html: string) => html.replace(/@@(\d+)@@/g, (_, i) => islands[+i]!);
-const [lead = '', ...chunks] = source.split(/<h2[^>]*>/);
-const sections = chunks.map((chunk) => {
-  const [heading = '', ...rest] = chunk.split('</h2>');
-  const name = heading.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  const notes: string[] = [];
-  let live = rest.join('</h2>').replace(/(?:<p>(?:(?!<\/p>)[\s\S])*<\/p>\s*)?<table[\s\S]*?<\/table>|<pre[\s\S]*?<\/pre>|<p>(?:(?!<\/p>)[\s\S])*<code[\s\S]*?<\/p>/g, (m) => (notes.push(m), ''));
-  if (!/@@\d+@@/.test(live)) [live] = ['', notes.unshift(live)];
-  // Examples that don't bring their own stage get one
-  live = live.replace(/@@(\d+)@@/g, (m, i) => (islands[+i]!.includes('ds-preview') ? m : `<div class="ds-preview ds-preview--auto">${m}</div>`));
-  return { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), live: restore(live), notes: notes.join('').replace(/<pre/g, '<pre tabindex="0"') };
-});
-const examples = sections.filter((s) => s.live);
+const examples = examplesOf(id);
+const phonesOnly = examples.every((e) => e.screen?.phone);
+const codeNotes = examples.filter((e) => e.codeNote);
+const mark = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+const view = (name: string) => `component/${id}?story=${name}`;
+
+// Small enough to sit two to a row
+const PAIRS = new Set([
+  'button', 'badge', 'tag', 'avatar', 'icon', 'divider', 'spinner', 'skeleton', 'input', 'textarea', 'select', 'checkbox', 'radio-group',
+  'switch', 'slider', 'segmented-control', 'quantity-selector', 'color-picker', 'variant-selector', 'card', 'alert', 'empty-state',
+  'progress-bar', 'stock-indicator', 'countdown', 'price-display', 'star-rating', 'add-to-cart-button', 'popover',
+  'tooltip', 'dropdown-menu', 'toast', 'skip-link', 'breadcrumb', 'collection-filters', 'predictive-search', 'modal', 'drawer', 'cart-drawer',
+  'cookie-consent', 'product-card',
+]);
+// …and the ones among them that need the whole row
+const WHOLE_ROW = new Set(['product-card/ContainerAdaptive', 'product-card/Grid', 'product-card/OtherCurrencies']);
+const isWide = (e: (typeof examples)[number], i: number) =>
+  (i === 0 && !phonesOnly && id !== 'product-card') || WHOLE_ROW.has(`${id}/${e.name}`) || (!phonesOnly && e.screen?.phone);
 ---
 
 <BaseLayout title={title} description={page?.about}>
@@ -47,24 +48,42 @@ const examples = sections.filter((s) => s.live);
     <Text size="lg" muted className="page-head__about">{page?.about}</Text>
     {examples.length > 2 && (
       <nav class="jump" aria-label="Examples on this page">
-        {examples.map((s) => <a href={`#${s.slug}`}>{s.name}</a>)}
+        {examples.map((e) => <a href={`#${e.slug}`}>{e.label}</a>)}
       </nav>
     )}
   </header>
 
-  <Fragment set:html={restore(lead)} />
-  {examples.map((s) => (
-    <section class="example" id={s.slug}>
-      <Heading as="h2" size="xl">{s.name}</Heading>
-      <Fragment set:html={s.live} />
-    </section>
-  ))}
+  <div class:list={['examples', phonesOnly ? 'examples--phones' : PAIRS.has(id) && 'examples--pairs']}>
+    {examples.map(({ name, label, slug, note, layout, screen }, i) => (
+      <section class:list={['example', isWide(examples[i]!, i) && 'example--wide']} id={slug}>
+        <div class="example__head">
+          <Heading as="h2" size="lg">{label}</Heading>
+          {note && <Text size="sm" muted>{note}</Text>}
+        </div>
+        {!screen ? (
+          <div class={`stage stage--${layout}`}><Story id={id} name={name} client:visible /></div>
+        ) : screen.phone ? (
+          <div class:list={[!phonesOnly && 'stage']}><Screen view={view(name)} title={`${title}: ${label}`} device="phone" /></div>
+        ) : screen.height < 480 ? (
+          <Screen view={view(name)} title={`${title}: ${label}`} device="plain" height={screen.height} />
+        ) : i === 0 ? (
+          <div class="screens">
+            <Screen view={view(name)} title={`${title} on a computer`} />
+            <Screen view={view(name)} title={`${title} on a phone`} device="phone" />
+          </div>
+        ) : (
+          <Screen view={view(name)} title={`${title}: ${label}`} device="half" />
+        )}
+      </section>
+    ))}
+  </div>
 
   <details class="code">
     <summary>For developers</summary>
     <div class="code__body">
       <pre tabindex="0"><code>{installCode}</code></pre>
-      {sections.filter((s) => s.notes.trim()).map((s) => <><h2>{s.name}</h2><Fragment set:html={s.notes} /></>)}
+      <Fragment set:html={(await Astro.slots.render('default')).replace(/<pre/g, '<pre tabindex="0"')} />
+      {codeNotes.length > 0 && <><h2>About the examples</h2><ul>{codeNotes.map((e) => <li><strong>{e.label}:</strong> <Fragment set:html={mark(e.codeNote!)} /></li>)}</ul></>}
       {props.map((table) => (
         <>
           <h2>{table.name ?? 'Props'}</h2>
@@ -80,8 +99,5 @@ const examples = sections.filter((s) => s.live);
     </div>
   </details>
 
-  <nav class="pager" aria-label="Previous and next">
-    {previous && <a href={previous.href}><span>Previous</span>{previous.label}</a>}
-    {next && <a href={next.href} class="pager__next"><span>Next</span>{next.label}</a>}
-  </nav>
+  {page && <Pager page={page} />}
 </BaseLayout>

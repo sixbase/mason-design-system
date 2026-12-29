@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { SliderDefault, SliderRange, SliderStepped, SliderDisabled, SliderEcommerce } from '../../components/SliderGallery';
 ---
 
 <ComponentPage
@@ -37,13 +36,11 @@ import { SliderDefault, SliderRange, SliderStepped, SliderDisabled, SliderEcomme
 >
   <h2>Default</h2>
   <p>Single-value slider with an optional visible value.</p>
-  <SliderDefault client:visible />
   <pre><code>{`<Slider label="Volume" defaultValue={[60]} />
 <Slider label="Brightness" defaultValue={[45]} showValue />`}</code></pre>
 
   <h2>Range</h2>
   <p>Pass a two-element array for a range slider — the primary use case for price filtering. <code>formatValue</code> formats both the visible value and <code>aria-valuetext</code>.</p>
-  <SliderRange client:visible />
   <pre><code>{`const [range, setRange] = useState([25, 80]);
 
 <Slider
@@ -60,17 +57,14 @@ import { SliderDefault, SliderRange, SliderStepped, SliderDisabled, SliderEcomme
 
   <h2>Fixed steps</h2>
   <p>Use <code>step</code> to snap values to an increment.</p>
-  <SliderStepped client:visible />
   <pre><code>{`<Slider label="Quantity" min={0} max={50} step={5} defaultValue={[20]} showValue />`}</code></pre>
 
   <h2>Disabled</h2>
   <p>Disabled sliders reduce to <code>--opacity-medium</code> and ignore all interaction.</p>
-  <SliderDisabled client:visible />
   <pre><code>{`<Slider label="Unavailable" defaultValue={[40]} disabled />`}</code></pre>
 
   <h2>Price filter</h2>
   <p>Price range filter working in cents (the store convention) — <code>formatValue</code> converts to dollars for display and screen readers. Use <code>onValueCommit</code> (not <code>onValueChange</code>) to trigger collection refiltering, so it fires once per gesture.</p>
-  <SliderEcommerce client:visible />
   <pre><code>{`const [range, setRange] = useState([2500, 8000]); // cents
 
 <Slider

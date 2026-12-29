@@ -2,7 +2,8 @@
 import { Heading, Text } from '@ds/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Gallery } from '../components/Thumbs';
-import { COMPONENTS, GROUPS } from '../lib/site';
+import Screen from '../components/Screen.astro';
+import { COMPONENTS, GROUPS, STORE } from '../lib/site';
 ---
 
 <BaseLayout title="Overview">
@@ -12,5 +13,12 @@ import { COMPONENTS, GROUPS } from '../lib/site';
       The colors, type and {COMPONENTS.length} components behind Mason Supply Co. Pick one to see it work.
     </Text>
   </header>
-  <Gallery groups={GROUPS} />
+  <div class="screens">
+    <Screen view="page/homepage" title="The home page on a computer" />
+    <Screen view="page/product-detail" title="A product page on a phone" device="phone" />
+  </div>
+  <nav class="jump" aria-label="Store pages">
+    {STORE.map((page) => <a href={page.href}>{page.label}</a>)}
+  </nav>
+  <Gallery groups={GROUPS.filter((group) => group.name !== 'Store pages')} />
 </BaseLayout>

@@ -13,7 +13,7 @@ import './CartLineItem.css';
 export interface CartLineItemOption {
   /** Option name — e.g. "Color", "Size" */
   name: string;
-  /** Chosen value — e.g. "Brushed Brass", "M" */
+  /** Chosen value — e.g. "Matte Black", "iPhone 18 Pro" */
   value: string;
 }
 
@@ -58,7 +58,7 @@ export interface CartLineItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * @example
  * <CartLineItem
  *   id="1"
- *   name="Canvas Tote"
+ *   name="Aramid Fiber iPhone 18 Pro Case"
  *   price={4800}
  *   quantity={2}
  *   onQuantityChange={(q) => update(q)}

@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { IconDefault, IconSizes, IconColors, IconAccessible, IconInline } from '../../components/IconGallery';
 ---
 
 <ComponentPage
@@ -27,7 +26,6 @@ import { IconDefault, IconSizes, IconColors, IconAccessible, IconInline } from '
 >
   <h2>Default</h2>
   <p>The ready-made icons. Each takes the color of the text around it.</p>
-  <IconDefault client:visible />
   <pre><code>{`<Heart />
 <Search />
 {/* Your own shape, drawn on a 24 × 24 grid */}
@@ -35,26 +33,22 @@ import { IconDefault, IconSizes, IconColors, IconAccessible, IconInline } from '
 
   <h2>Sizes</h2>
   <p>Three sizes: sm (16px), md (20px, default), lg (24px).</p>
-  <IconSizes client:visible />
   <pre><code>{`<Heart size="sm" />
 <Heart size="md" />   {/* default */}
 <Heart size="lg" />`}</code></pre>
 
   <h2>Color</h2>
   <p>Icons use <code>currentColor</code> — wrap in a colored parent to change the icon color.</p>
-  <IconColors client:visible />
   <pre><code>{`<span style={{ color: 'var(--color-success)' }}>
   <Check />
 </span>`}</code></pre>
 
   <h2>Icons with meaning</h2>
   <p>For icons that say something on their own, provide a <code>label</code>.</p>
-  <IconAccessible client:visible />
   <pre><code>{`<Heart label="Favorite" />`}</code></pre>
 
   <h2>Inline with text</h2>
   <p>Icons align naturally with text at each size.</p>
-  <IconInline client:visible />
   <pre><code>{`<span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
   <ShoppingCart size="sm" />
   Add to cart

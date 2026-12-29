@@ -28,7 +28,7 @@ pnpm --filter @ds/docs dev        # or just the docs
 | `@ds/components` | Styled, accessible components — 59 plus the LayoutGrid utility |
 | `@ds/motion` | Lazy-loaded GSAP choreography (scroll reveals, FLIP, fly-to-cart) + CSS hero/page transitions (`@ds/motion/css`) |
 
-Apps: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`) and `apps/docs` (a page per component, built around live examples). Both publish to one GitHub Pages site when `main` changes, and share their component groups from `apps/component-groups.json`. `packages/dskit` is a separate URL-audit command-line tool, not part of the design system.
+Apps: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`) and `apps/docs` (a page per component, showing its stories live, and one per sample store page). Both publish to one GitHub Pages site when `main` changes, and share their component groups from `apps/component-groups.json`. `packages/dskit` is a separate URL-audit command-line tool, not part of the design system.
 
 ## Use it in an app
 
@@ -40,7 +40,7 @@ import '@ds/components/styles';                 // all component CSS…
 import { Button } from '@ds/components';
 ```
 
-Prices are integer hundredths of the currency unit (4800 = $48.00).
+Prices are integer hundredths of the currency unit (6999 = $69.99).
 
 ## Checks
 

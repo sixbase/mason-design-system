@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { ButtonVariants, ButtonSizes, ButtonStates, ButtonWithIcons } from '../../components/ButtonGallery';
 ---
 
 <ComponentPage
@@ -34,26 +33,22 @@ import { ButtonVariants, ButtonSizes, ButtonStates, ButtonWithIcons } from '../.
 >
   <h2>Variants</h2>
   <p>Four variants to match the weight of the action.</p>
-  <ButtonVariants client:visible />
   <pre><code>{`<Button variant="primary">Primary</Button>
 <Button variant="secondary">Secondary</Button>
 <Button variant="ghost">Ghost</Button>
 <Button variant="destructive">Destructive</Button>`}</code></pre>
 
   <h2>Sizes</h2>
-  <ButtonSizes client:visible />
   <pre><code>{`<Button size="sm">Small</Button>
 <Button size="md">Medium</Button>   {/* default */}
 <Button size="lg">Large</Button>`}</code></pre>
 
   <h2>States</h2>
-  <ButtonStates client:visible />
   <pre><code>{`<Button loading>Saving…</Button>
 <Button disabled>Disabled</Button>
 <Button fullWidth>Full width</Button>`}</code></pre>
 
   <h2>With icons</h2>
-  <ButtonWithIcons client:visible />
   <pre><code>{`<Button leadingIcon={<Plus size="sm" />}>New item</Button>
 <Button variant="secondary" trailingIcon={<ChevronRight size="sm" />}>Continue</Button>
 <Button variant="ghost" leadingIcon={<Search size="sm" />}>Search</Button>

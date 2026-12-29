@@ -15,9 +15,10 @@ const meta: Meta<typeof Popover> = {
   component: Popover,
   parameters: {
     docs: {
+      story: { inline: false, iframeHeight: 240 },
       description: {
         component:
-          'A small panel that opens next to a button with extra detail — a size tip, shipping info.',
+          'A small panel that opens next to a button with extra detail — a fit tip, shipping info.',
       },
     },
   },
@@ -26,17 +27,17 @@ export default meta;
 
 type Story = StoryObj<typeof Popover>;
 
-/** Opens on load so it can be seen without a click; the space below keeps it off the next state. */
+// Opens on load so it can be seen without a click; the space below keeps it off the next state
 export const Default: Story = {
   render: () => (
     <div style={{ minHeight: 'var(--spacing-phi-89)' }}>
       <Popover defaultOpen>
         <PopoverTrigger asChild>
-          <Button variant="secondary">Size guide</Button>
+          <Button variant="secondary">Which iPhone do I have?</Button>
         </PopoverTrigger>
         <PopoverContent>
           <PopoverArrow />
-          Measurements are in inches. Between sizes? Size up for a relaxed fit.
+          Open Settings, then General, then About. The model name is near the top.
         </PopoverContent>
       </Popover>
     </div>
@@ -52,7 +53,7 @@ export const WithCloseButton: Story = {
       <PopoverContent showClose>
         <PopoverArrow />
         {/* showClose already reserves the close button's column */}
-        Free standard shipping on orders over $75. Express available at checkout.
+        Free standard shipping on orders over $50. Express available at checkout.
       </PopoverContent>
     </Popover>
   ),
@@ -101,7 +102,7 @@ export const WithTitle: Story = {
               Care instructions
             </Text>
             <Text as="span" size="sm">
-              Dishwasher and microwave safe. Avoid sudden temperature changes.
+              Wipe with a damp cloth. Leather darkens and softens with use.
             </Text>
           </div>
         </PopoverContent>

@@ -460,12 +460,15 @@ it('has no accessibility violations', async () => {
 
 ## Workbench Standards
 
-`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) also has a page and a small gallery file per component; see `05-workflows.md` → Step 8.
+`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) shows the same stories, so a state is written once; see `05-workflows.md` → Step 8.
 
 - **One story per meaningful state, in reading order.** The workbench lists states in file order: default first, then variants, sizes, states (disabled, loading, error), then edge cases.
 - **Include the edge cases you'd want to eyeball** — long labels, empty, many items. The workbench's *Long text* and *RTL* modes stress every story automatically; don't write a story just to double a label.
 - **Stories that open overlays on mount** (a banner, a toast) are shown one at a time — add the component id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
 - **Give the meta a one-line description** (`parameters.docs.description.component`); the workbench shows it under the title, and the docs site uses it on the overview. Plain language: people who don't write code read it.
+- **A comment above a story is shown to visitors** in the docs, under the example's name. Write it in plain words; one with `code` in it goes to "For developers". Use `//` for notes to ourselves.
+- **Use the shared catalogue for products**: `PRODUCTS`, `PHOTOS`, `WIDE` and `FEATURES` in `src/story-fixtures.ts`. Names, prices and specs match the shop. The pictures are drawings (`src/story-drawings.ts`), not product photos.
+- **`layout`** says how a story sits: `padded` fills the width, `centered` keeps its own size, `fullscreen` touches the edges.
 - **Non-story sheets** (foundations, line-ups, store pages) live in `apps/workbench/src/specimens/`, use `<Heading>`/`<Text>`, and never restyle components.
 
 ### Review checklist (in the workbench)

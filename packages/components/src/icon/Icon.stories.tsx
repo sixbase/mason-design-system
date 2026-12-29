@@ -6,10 +6,11 @@ const meta: Meta<typeof Icon> = {
   title: 'Components/Icon',
   component: Icon,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
-          'Small line drawings (heart, search, cart) that take on the colour of the text around them.',
+          'Small line drawings (heart, search, cart) that take on the color of the text around them.',
       },
     },
   },

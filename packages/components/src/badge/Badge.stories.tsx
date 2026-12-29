@@ -7,6 +7,7 @@ const meta: Meta<typeof Badge> = {
   title: 'Components/Badge',
   component: Badge,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
@@ -108,7 +109,7 @@ export const EcommerceContext: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
       <Badge variant="default" size="sm">New arrival</Badge>
-      <Badge variant="secondary" size="sm">20% off</Badge>
+      <Badge variant="secondary" size="sm">50% off</Badge>
       <Badge variant="success" size="sm">Free shipping</Badge>
       <Badge variant="destructive" size="sm">Final sale</Badge>
       <Badge variant="warning" size="sm">2 left</Badge>

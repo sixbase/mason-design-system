@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { SkipLinkDefault, SkipLinkCustom } from '../../components/SkipLinkGallery';
 ---
 
 <ComponentPage
@@ -25,7 +24,6 @@ import { SkipLinkDefault, SkipLinkCustom } from '../../components/SkipLinkGaller
   ]}
 >
   <h2>Default</h2>
-  <SkipLinkDefault client:visible />
   <pre><code>{`<SkipLink />   {/* "Skip to content" → #main-content */}
 
 <main id="main-content" tabIndex={-1}>
@@ -33,7 +31,6 @@ import { SkipLinkDefault, SkipLinkCustom } from '../../components/SkipLinkGaller
 </main>`}</code></pre>
 
   <h2>Custom target and label</h2>
-  <SkipLinkCustom client:visible />
   <pre><code>{`<SkipLink href="#product-list">Skip to products</SkipLink>`}</code></pre>
 
   <h2>Placement</h2>

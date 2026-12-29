@@ -6,6 +6,7 @@ const meta: Meta<typeof Checkbox> = {
   title: 'Components/Checkbox',
   component: Checkbox,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
@@ -74,13 +75,13 @@ export const FilterPanel: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)', width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
       <Text size="xs" weight="semibold" muted style={{ textTransform: 'uppercase', letterSpacing: 'var(--letter-spacing-wider)' }}>
-        Size
+        Model
       </Text>
-      <Checkbox size="sm" label="XS" defaultChecked />
-      <Checkbox size="sm" label="S" defaultChecked />
-      <Checkbox size="sm" label="M" />
-      <Checkbox size="sm" label="L" />
-      <Checkbox size="sm" label="XL" disabled />
+      <Checkbox size="sm" label="iPhone 18 Pro Max" defaultChecked />
+      <Checkbox size="sm" label="iPhone 18 Pro" defaultChecked />
+      <Checkbox size="sm" label="iPhone Air" />
+      <Checkbox size="sm" label="iPhone 17 Pro" />
+      <Checkbox size="sm" label="iPhone 17" disabled />
     </div>
   ),
 };

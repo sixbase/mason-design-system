@@ -86,7 +86,7 @@
 /* Hover ring only where a real pointer hovers: touch screens (iOS Safari)
    keep :hover after a tap, and a ring is this control's selection mark. */
 @media (hover: hover) {
-  .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active) {
+  .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
     --color-picker-ring: var(--color-border-strong);
   }
 }
@@ -133,6 +133,12 @@
   pointer-events: none;
 }
 
+/* ─── Disabled ──────────────────────────────────────────── */
+.ds-color-picker__btn:disabled {
+  opacity: var(--opacity-medium);
+  cursor: not-allowed;
+}
+
 /* ─── Forced colors (Windows High Contrast) ─────────────── */
 /* Forced colors repaint every background to the canvas colour, which
    turned all swatches into identical blank circles. The colour IS the
@@ -148,7 +154,7 @@
   }
 
   @media (hover: hover) {
-    .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active) {
+    .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
       --color-picker-ring: CanvasText;
     }
   }

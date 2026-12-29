@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, BreadcrumbShort } from '../../components/BreadcrumbGallery';
 ---
 
 <ComponentPage
@@ -37,19 +36,16 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
 >
   <h2>Default</h2>
   <p>Pass an array of items. The last item renders as plain text with a chevron (›) separator.</p>
-  <BreadcrumbDefault client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },
-    { label: 'Women', href: '/women' },
-    { label: 'Dresses', href: '/women/dresses' },
-    { label: 'Midi Dresses' },
+    { label: 'iPhone 18', href: '/collections/iphone-18' },
+    { label: 'Aramid Fiber iPhone 18 Pro Case' },
   ]}
 />`}</code></pre>
 
   <h2>Long trails</h2>
   <p>Use <code>maxItems</code> to collapse middle items into an ellipsis. This applies on phones only (below 768px).</p>
-  <BreadcrumbTruncated client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },
@@ -63,11 +59,9 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
 
   <h2>Custom separator</h2>
   <p>Override the default "›" separator with any string or ReactNode.</p>
-  <BreadcrumbCustomSeparator client:visible />
   <pre><code>{`<Breadcrumb items={items} separator="/" />`}</code></pre>
 
   <h2>Short trail</h2>
-  <BreadcrumbShort client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },

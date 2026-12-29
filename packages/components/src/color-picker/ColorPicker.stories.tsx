@@ -8,10 +8,11 @@ const meta: Meta<typeof ColorPicker> = {
   title: 'Components/ColorPicker',
   component: ColorPicker,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:
-          'Round colour swatches for choosing a product finish, like Brushed Brass or Carbon Black.',
+          'Round color swatches for choosing a product finish, like Matte Black or Saddle Brown.',
       },
     },
   },
@@ -26,26 +27,26 @@ type Story = StoryObj<typeof ColorPicker>;
 /* ─── Product finish options ───────────────────────────────────── */
 
 const finishes: ColorOption[] = [
-  { color: '#26241F', label: 'Carbon Black', value: 'carbon-black' },
-  { color: '#B08D57', label: 'Brushed Brass', value: 'brushed-brass' },
-  { color: '#8A8D8F', label: 'Satin Nickel', value: 'satin-nickel' },
-  { color: '#F5F2EC', label: 'Matte White', value: 'matte-white' },
+  { color: '#26241F', label: 'Matte Black', value: 'matte-black' },
+  { color: '#8B5A3C', label: 'Saddle Brown', value: 'saddle-brown' },
+  { color: '#8A8D8F', label: 'Stone Gray', value: 'stone-gray' },
+  { color: '#F5F2EC', label: 'Clear', value: 'clear' },
 ];
 
 function Controlled(props: Partial<React.ComponentProps<typeof ColorPicker>>) {
-  const [value, setValue] = useState(props.value ?? 'carbon-black');
+  const [value, setValue] = useState(props.value ?? 'matte-black');
   const selected = finishes.find((f) => f.value === value);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
       <Text as="span" size="sm" muted>
-        Finish: {selected?.label}
+        Color: {selected?.label}
       </Text>
       <ColorPicker
         {...props}
         options={props.options ?? finishes}
         value={value}
         onChange={setValue}
-        aria-label="Cabinet pull finish"
+        aria-label="Case color"
       />
     </div>
   );
@@ -56,7 +57,7 @@ export const Default: Story = {
 };
 
 export const Preselected: Story = {
-  render: () => <Controlled value="brushed-brass" />,
+  render: () => <Controlled value="saddle-brown" />,
 };
 
 /** `showLabel` names the chosen finish beside the swatches. Arrow keys move between them. */
@@ -73,7 +74,7 @@ export const Large: Story = {
 };
 
 function ControlledWithLabel(props: Partial<React.ComponentProps<typeof ColorPicker>>) {
-  const [value, setValue] = useState('carbon-black');
+  const [value, setValue] = useState('matte-black');
   return (
     <ColorPicker
       {...props}
@@ -81,7 +82,7 @@ function ControlledWithLabel(props: Partial<React.ComponentProps<typeof ColorPic
       value={value}
       onChange={setValue}
       showLabel
-      aria-label="Cabinet pull finish"
+      aria-label="Case color"
     />
   );
 }

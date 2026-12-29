@@ -8,7 +8,7 @@ const meta: Meta<typeof Breadcrumb> = {
     docs: {
       description: {
         component:
-          'The trail of links above a page title showing where you are: Home › Bags › Canvas Tote.',
+          'The trail of links above a page title showing where you are: Home › iPhone 18 › Aramid Fiber Case.',
       },
     },
   },
@@ -21,8 +21,8 @@ export const Default: Story = {
   args: {
     items: [
       { label: 'Home', href: '/' },
-      { label: 'Bags', href: '/collections/bags' },
-      { label: 'Minimal Canvas Tote' },
+      { label: 'iPhone 18', href: '/collections/iphone-18' },
+      { label: 'Aramid Fiber iPhone 18 Pro Case' },
     ],
   },
 };
@@ -41,8 +41,8 @@ export const CustomSeparator: Story = {
   args: {
     items: [
       { label: 'Home', href: '/' },
-      { label: 'Kitchen', href: '/collections/kitchen' },
-      { label: 'Handmade Ceramic Mug' },
+      { label: 'Leather', href: '/collections/leather' },
+      { label: 'Pebble Leather iPhone 15 Pro Max Case' },
     ],
     separator: '/',
   },
@@ -53,7 +53,7 @@ export const CustomSeparator: Story = {
 
 /**
  * `schema` also writes the trail as search-engine data (a hidden JSON-LD
- * script), so Google can show “Home › Bags › …” under the result. It looks
+ * script), so Google can show “Home › iPhone 18 › …” under the result. It looks
  * exactly like Default — check the page source, not the pixels.
  */
 export const WithSearchData: Story = {
@@ -61,8 +61,8 @@ export const WithSearchData: Story = {
   args: {
     items: [
       { label: 'Home', href: '/' },
-      { label: 'Bags', href: '/collections/bags' },
-      { label: 'Minimal Canvas Tote' },
+      { label: 'iPhone 18', href: '/collections/iphone-18' },
+      { label: 'Aramid Fiber iPhone 18 Pro Case' },
     ],
     schema: 'https://masonsupply.co',
   },
@@ -73,9 +73,9 @@ export const Collapsed: Story = {
     items: [
       { label: 'Home', href: '/' },
       { label: 'Collections', href: '/collections' },
-      { label: 'Kitchen', href: '/collections/kitchen' },
-      { label: 'Cookware', href: '/collections/kitchen/cookware' },
-      { label: 'Hand-Forged Carbon Steel Skillet, 12 inch' },
+      { label: 'Leather', href: '/collections/leather' },
+      { label: 'Folio Wallets', href: '/collections/leather/folio' },
+      { label: 'Leather iPhone 15 Pro Max Case - Folio Wallet' },
     ],
     maxItems: 3,
   },

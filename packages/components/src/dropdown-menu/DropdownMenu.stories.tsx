@@ -18,6 +18,7 @@ const meta: Meta<typeof DropdownMenu> = {
   component: DropdownMenu,
   parameters: {
     docs: {
+      story: { inline: false, iframeHeight: 300 },
       description: {
         component:
           'A short list of actions that opens from a button — account links, order actions, sort options.',

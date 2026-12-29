@@ -15,13 +15,10 @@
 .ds-price-display .ds-text {
   font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* a price never splits: "$1,238." on one line, "00" on the next */
 }
 
-/* Sale price (the non-strikethrough one when a comparePrice is present).
-   Contrast: --color-destructive #A03830 on --color-background #FAF9F7 is
-   ~6.4:1 (≥ 4.5:1 WCAG AA). Dark-mode #C45040 on #131010 measures ~4.1:1 —
-   flagged as a token gap (needs a lighter dark-mode destructive text step);
-   do not "fix" here with a one-off value. */
+/* Sale price (the non-strikethrough one when a comparePrice is present) */
 .ds-price-display:has(.ds-price-display__compare) .ds-price-display__price {
   color: var(--color-destructive);
 }

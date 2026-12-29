@@ -11,7 +11,7 @@ const meta: Meta<typeof VariantSelector> = {
     docs: {
       description: {
         component:
-          'Picks a product’s options — colour swatches and size or material buttons — on the product page.',
+          'Picks a product’s options — color swatches and size or material buttons — on the product page.',
       },
     },
   },
@@ -44,15 +44,15 @@ const colorOption: VariantOption = {
 };
 
 const sizeOption: VariantOption = {
-  name: 'Size',
+  name: 'Model',
   type: 'button',
   values: [
-    { label: 'XS', value: 'xs' },
-    { label: 'S', value: 's' },
-    { label: 'M', value: 'm' },
-    { label: 'L', value: 'l' },
-    { label: 'XL', value: 'xl' },
-    { label: 'XXL', value: 'xxl' },
+    { label: 'Air', value: 'air' },
+    { label: '17', value: '17' },
+    { label: '17 Pro', value: '17-pro' },
+    { label: '18 Pro', value: '18-pro' },
+    { label: '18 Pro Max', value: '18-pro-max' },
+    { label: '16 Pro', value: '16-pro' },
   ],
 };
 
@@ -60,9 +60,9 @@ const materialOption: VariantOption = {
   name: 'Material',
   type: 'button',
   values: [
-    { label: 'Cotton', value: 'cotton' },
-    { label: 'Linen', value: 'linen' },
-    { label: 'Silk', value: 'silk' },
+    { label: 'Aramid', value: 'aramid' },
+    { label: 'Leather', value: 'leather' },
+    { label: 'Super Thin', value: 'super-thin' },
   ],
 };
 
@@ -101,7 +101,7 @@ export const Default: Story = {
     <div style={column}>
       <InteractiveVariantSelector
         options={[colorOption, sizeOption]}
-        initialValues={{ Color: 'carbon-black', Size: 'm' }}
+        initialValues={{ Color: 'carbon-black', Model: '17-pro' }}
       />
     </div>
   ),
@@ -112,7 +112,7 @@ export const Small: Story = {
     <div style={column}>
       <InteractiveVariantSelector
         options={[colorOption, sizeOption]}
-        initialValues={{ Color: 'navy-blue', Size: 'l' }}
+        initialValues={{ Color: 'navy-blue', Model: '18-pro' }}
         size="sm"
       />
     </div>
@@ -124,7 +124,7 @@ export const MultipleOptionGroups: Story = {
     <div style={column}>
       <InteractiveVariantSelector
         options={[colorOption, sizeOption, materialOption]}
-        initialValues={{ Color: 'bone-white', Size: 's', Material: 'linen' }}
+        initialValues={{ Color: 'bone-white', Model: '17', Material: 'leather' }}
       />
     </div>
   ),
@@ -135,15 +135,15 @@ export const WithUnavailableOptions: Story = {
   name: 'Some sizes out of stock',
   render: () => {
     const sizeWithStock: VariantOption = {
-      name: 'Size',
+      name: 'Model',
       type: 'button',
       values: [
-        { label: 'XS', value: 'xs', available: false },
-        { label: 'S', value: 's' },
-        { label: 'M', value: 'm' },
-        { label: 'L', value: 'l' },
-        { label: 'XL', value: 'xl', available: false },
-        { label: 'XXL', value: 'xxl', available: false },
+        { label: 'Air', value: 'air', available: false },
+        { label: '17', value: '17' },
+        { label: '17 Pro', value: '17-pro' },
+        { label: '18 Pro', value: '18-pro' },
+        { label: '18 Pro Max', value: '18-pro-max', available: false },
+        { label: '16 Pro', value: '16-pro', available: false },
       ],
     };
 
@@ -151,7 +151,7 @@ export const WithUnavailableOptions: Story = {
       <div style={column}>
         <InteractiveVariantSelector
           options={[colorOption, sizeWithStock]}
-          initialValues={{ Color: 'carbon-black', Size: 'm' }}
+          initialValues={{ Color: 'carbon-black', Model: '17-pro' }}
         />
       </div>
     );
@@ -159,7 +159,7 @@ export const WithUnavailableOptions: Story = {
 };
 
 export const WithUnavailableColors: Story = {
-  name: 'Some colours out of stock',
+  name: 'Some colors out of stock',
   render: () => {
     const colorWithStock: VariantOption = {
       name: 'Color',
@@ -187,22 +187,31 @@ export const WithUnavailableColors: Story = {
 export const WithDisabledOptions: Story = {
   name: 'An option that doesn’t exist',
   render: () => {
+    const colorWithDisabled: VariantOption = {
+      name: 'Color',
+      type: 'color',
+      values: [
+        { label: 'Carbon Black', value: 'carbon-black', colorHex: '#1A1A1A' },
+        { label: 'Navy Blue', value: 'navy-blue', colorHex: '#1B2A4A' },
+        { label: 'Forest Green', value: 'forest-green', colorHex: '#2D4A2D', disabled: true },
+      ],
+    };
     const sizeWithDisabled: VariantOption = {
-      name: 'Size',
+      name: 'Model',
       type: 'button',
       values: [
-        { label: 'S', value: 's' },
-        { label: 'M', value: 'm' },
-        { label: 'L', value: 'l' },
-        { label: 'XL', value: 'xl', disabled: true },
+        { label: '17', value: '17' },
+        { label: '17 Pro', value: '17-pro' },
+        { label: '18 Pro', value: '18-pro' },
+        { label: '18 Pro Max', value: '18-pro-max', disabled: true },
       ],
     };
 
     return (
       <div style={column}>
         <InteractiveVariantSelector
-          options={[sizeWithDisabled]}
-          initialValues={{ Size: 'm' }}
+          options={[colorWithDisabled, sizeWithDisabled]}
+          initialValues={{ Color: 'carbon-black', Model: '17-pro' }}
         />
       </div>
     );
@@ -210,12 +219,12 @@ export const WithDisabledOptions: Story = {
 };
 
 export const ButtonOnlyOptions: Story = {
-  name: 'Buttons only (no colours)',
+  name: 'Buttons only (no colors)',
   render: () => (
     <div style={column}>
       <InteractiveVariantSelector
         options={[sizeOption, materialOption]}
-        initialValues={{ Size: 'l', Material: 'cotton' }}
+        initialValues={{ Model: '18-pro', Material: 'aramid' }}
       />
     </div>
   ),
@@ -227,9 +236,9 @@ export const LongLabels: Story = {
       name: 'Material',
       type: 'button',
       values: [
-        { label: 'Hand-Stitched Italian Leather', value: 'leather' },
-        { label: 'Organic Japanese Cotton', value: 'cotton' },
-        { label: 'Recycled Polyester', value: 'polyester' },
+        { label: 'Hand-Stitched Pebble Leather', value: 'leather' },
+        { label: 'Aerospace-Grade Aramid Fiber', value: 'aramid' },
+        { label: 'Super Thin Matte Resin', value: 'resin' },
       ],
     };
 

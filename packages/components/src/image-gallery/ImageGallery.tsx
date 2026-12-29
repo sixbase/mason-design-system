@@ -8,7 +8,7 @@ import './ImageGallery.css';
 export interface GalleryImage {
   /** Full-size image URL shown in the main frame */
   src: string;
-  /** Specific description of this shot (e.g. "Case, back view, brass finish") */
+  /** Specific description of this shot (e.g. "Case, back view, matte black") */
   alt: string;
   /** Optional thumbnail src (falls back to src) */
   thumbSrc?: string;

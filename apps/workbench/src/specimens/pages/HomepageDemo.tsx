@@ -4,34 +4,12 @@ import {
   Input, ProductCard, Text,
 } from '@ds/components';
 import { useReveal } from '@ds/motion/react';
-import { PRODUCTS } from '../data/products';
-import { makeDrawing } from '../data/drawings';
+import { FEATURES, PRODUCTS, WIDE } from '../data/products';
 import './HomepageDemo.css';
 
 // ─── Data ─────────────────────────────────────────────────
 
 const FEATURED = PRODUCTS.slice(0, 6);
-
-const FEATURES = [
-  {
-    title: 'Thoughtfully Sourced Materials',
-    description:
-      'Every product starts with the best raw materials — organic cotton, vegetable-tanned leather, and sustainably harvested wood. We partner directly with mills and tanneries to ensure quality from the source.',
-    image: makeDrawing('spool', '#C8C1B6'),
-  },
-  {
-    title: 'Designed to Last',
-    description:
-      'We believe the most sustainable product is one you never have to replace. Our pieces are stress-tested and refined until they meet a standard of durability that makes fast fashion obsolete.',
-    image: makeDrawing('wallet', '#B9B1A2'),
-  },
-  {
-    title: 'Small-Batch, Zero Waste',
-    description:
-      'We produce in small runs to minimize overstock and waste. Off-cuts are repurposed into accessories, and our packaging is 100% recyclable or compostable.',
-    image: makeDrawing('leaf', '#DAD5C6'),
-  },
-];
 
 // ─── Component ────────────────────────────────────────────
 
@@ -47,15 +25,16 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
       <section className="ds-homepage__hero ds-section" aria-labelledby="home-hero-title">
         <div className="ds-homepage__hero-content" data-motion="hero">
           <Heading as="h1" size="4xl" id="home-hero-title">
-            Everyday Essentials, Thoughtfully Made
+            Protection So Thin It Disappears
           </Heading>
           <Text size="lg" muted>
-            Sustainably crafted goods designed to stand the test of time. From canvas totes to ceramic mugs — fewer things, made better.
+            Cases woven from aerospace-grade aramid fiber, made for people who want their iPhone protected, not padded.
           </Text>
           <Button variant="primary" size="lg" asChild>
             <a href={`${basePath}/examples/collection`}>Shop the Collection</a>
           </Button>
         </div>
+        <img src={WIDE.pair.src} alt={WIDE.pair.alt} className="ds-homepage__hero-image" />
       </section>
 
       {/* ── Featured Products ────────────────────────────── */}
@@ -67,7 +46,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
             Featured Products
           </Heading>
           <Text size="sm" muted data-motion="reveal">
-            Our most-loved pieces, curated for you.
+            Aramid, leather and super thin, for every recent iPhone.
           </Text>
         </div>
 
@@ -97,16 +76,16 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
             Why Mason
           </Heading>
           <Text size="sm" muted data-motion="reveal">
-            Fewer things, made better — and made to last.
+            Strength you can actually feel.
           </Text>
         </div>
         <Highlights data-motion="stagger">
-          {FEATURES.map((feature) => (
+          {FEATURES.slice(0, 3).map((feature) => (
             <Highlight
               key={feature.title}
               title={feature.title}
               description={feature.description}
-              image={<img src={feature.image} alt="" className="ds-highlights__img" />}
+              image={<img src={feature.tall.src} alt="" className="ds-highlights__img" />}
             />
           ))}
         </Highlights>
@@ -119,7 +98,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
             Stay in the Loop
           </Heading>
           <Text size="sm" muted>
-            New drops, restocks, and stories — delivered to your inbox. No spam, ever.
+            New cases and restocks, sent to your inbox. No spam, ever.
           </Text>
         </div>
         <form

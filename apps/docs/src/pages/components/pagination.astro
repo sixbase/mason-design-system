@@ -1,14 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  PaginationDefault,
-  PaginationFewPages,
-  PaginationManyPages,
-  PaginationSizes,
-  PaginationSSR,
-  PaginationEdgeCases,
-  PaginationWiderSiblings,
-} from '../../components/PaginationGallery';
 ---
 
 <ComponentPage
@@ -41,7 +32,6 @@ import {
 >
   <h2>Default</h2>
   <p>Click through the pages: long lists shorten to an ellipsis.</p>
-  <PaginationDefault client:visible />
   <pre><code>{`<Pagination
   currentPage={page}
   totalPages={20}
@@ -50,34 +40,25 @@ import {
 
   <h2>Few pages</h2>
   <p>With 7 pages or fewer, every number shows.</p>
-  <PaginationFewPages client:visible />
   <pre><code>{`<Pagination currentPage={1} totalPages={5} onPageChange={setPage} />`}</code></pre>
 
   <h2>Many pages</h2>
   <p>The first, last, and nearby pages always show.</p>
-  <PaginationManyPages client:visible />
   <pre><code>{`<Pagination currentPage={50} totalPages={100} onPageChange={setPage} />`}</code></pre>
 
   <h2>Sizes</h2>
-  <PaginationSizes client:visible />
   <pre><code>{`<Pagination size="sm" currentPage={page} totalPages={10} onPageChange={setPage} />
 <Pagination size="md" currentPage={page} totalPages={10} onPageChange={setPage} />  {/* default */}`}</code></pre>
 
   <h2>As links</h2>
   <p>Pass <code>baseUrl</code> to render anchor tags instead of buttons. Page 1 links to the bare URL; subsequent pages append <code>?page=N</code>.</p>
-  <PaginationSSR client:visible />
   <pre><code>{`<Pagination
   currentPage={3}
   totalPages={10}
   baseUrl="/collections/all"
 />`}</code></pre>
 
-  <h2>First, last, and two pages</h2>
-  <p>Previous is off on the first page, and Next on the last.</p>
-  <PaginationEdgeCases client:visible />
-
   <h2>More page numbers</h2>
   <p>Increase <code>siblingCount</code> to show more pages around the current page.</p>
-  <PaginationWiderSiblings client:visible />
   <pre><code>{`<Pagination siblingCount={2} currentPage={10} totalPages={20} onPageChange={setPage} />`}</code></pre>
 </ComponentPage>

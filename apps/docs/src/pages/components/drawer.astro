@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCustomWidth, DrawerScrollable } from '../../components/DrawerGallery';
 ---
 
 <ComponentPage
@@ -37,7 +36,6 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 >
   <h2>Default</h2>
   <p>Slides in from the right by default. Width defaults to <code>var(--size-content-sm)</code> (640px) on desktop, full-width on mobile.</p>
-  <DrawerDefault client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <Button onClick={() => setOpen(true)}>Open drawer</Button>
@@ -48,7 +46,6 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
   <h2>Left side</h2>
   <p>Use <code>side="left"</code> for navigation menus and filter sidebars.</p>
-  <DrawerLeftSide client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -60,7 +57,6 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
   <h2>Bottom sheet</h2>
   <p>Use <code>side="bottom"</code> for mobile-first actions like filter/sort panels. The sheet slides up, caps at 85dvh, shows a drag-handle affordance, and pads its bottom edge for the device safe area. It is always full-width — <code>size</code> and <code>width</code> are ignored.</p>
-  <DrawerBottomSheet client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -73,14 +69,12 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
   <h2>Sizes</h2>
   <p>For left/right drawers, <code>size</code> maps to the shared modal width tokens: <code>sm</code> (400px), <code>md</code> (520px), <code>lg</code> (680px). Without a <code>size</code>, the drawer keeps its default <code>var(--size-content-sm)</code> width.</p>
-  <DrawerSizes client:visible />
   <pre><code>{`<Drawer {...props} size="sm">…</Drawer>  {/* --size-modal-sm, 400px */}
 <Drawer {...props} size="md">…</Drawer>  {/* --size-modal-md, 520px */}
 <Drawer {...props} size="lg">…</Drawer>  {/* --size-modal-lg, 680px */}`}</code></pre>
 
   <h2>Custom width</h2>
   <p>Pass any CSS value to <code>width</code>. On mobile (&lt;768px), the drawer always becomes full-width regardless of the width prop.</p>
-  <DrawerCustomWidth client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -92,7 +86,6 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
   <h2>Scrollable content</h2>
   <p>Content taller than the viewport scrolls inside the drawer body. The close button stays fixed.</p>
-  <DrawerScrollable client:visible />
   <pre><code>{`<Drawer open={open} onOpenChange={setOpen} title="Filter products">
   {/* Long content scrolls automatically */}
   {items.map(item => <FilterOption key={item.id} {...item} />)}

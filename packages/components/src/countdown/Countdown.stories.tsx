@@ -9,6 +9,7 @@ const meta: Meta<typeof Countdown> = {
   title: 'Components/Countdown',
   component: Countdown,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

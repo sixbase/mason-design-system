@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { FooterDefault, FooterMinimal } from '../../components/FooterGallery';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -42,7 +41,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   ]}
 >
   <h2>Default</h2>
-  <FooterDefault client:visible basePath={base} />
   <pre><code>{`<Footer
   logoSrc="/logo.svg"
   logoAlt="Brand Name"
@@ -52,7 +50,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       heading: 'Shop',
       links: [
         { label: 'Phone Cases', href: '/cases' },
-        { label: 'Wallets', href: '/wallets' },
+        { label: 'Leather', href: '/leather' },
       ],
     },
     {
@@ -72,7 +70,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <h2>Minimal</h2>
   <p>Logo and copyright only — no columns or legal links.</p>
-  <FooterMinimal client:visible basePath={base} />
   <pre><code>{`<Footer
   logoSrc="/logo.svg"
   logoAlt="Brand Name"

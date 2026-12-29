@@ -27,7 +27,7 @@ const meta: Meta<typeof Modal> = {
       story: { inline: false, iframeHeight: 560 },
       description: {
         component:
-          'A window that opens over the page and must be closed before you carry on — confirmations, forms, size guides.',
+          'A window that opens over the page and must be closed before you carry on — confirmations, forms, policies.',
       },
     },
   },
@@ -105,9 +105,9 @@ export const Large: Story = {
         </ModalHeader>
         <ModalBody>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-            <Text>Minimal Canvas Tote × 1 — $48.00</Text>
-            <Text>Handmade Ceramic Mug × 2 — $64.00</Text>
-            <Text>Merino Wool Beanie × 1 — $32.00</Text>
+            <Text>Aramid Fiber iPhone 18 Pro Case × 1 — $69.99</Text>
+            <Text>Super Thin iPhone 14 Pro Case × 2 — $40.00</Text>
+            <Text>Pebble Leather iPhone 15 Pro Max Case × 1 — $85.00</Text>
             <Divider />
             <Text weight="semibold">Total: $144.00</Text>
           </div>
@@ -123,6 +123,7 @@ export const Large: Story = {
 };
 
 export const FullScreenOnMobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => (
     <Modal defaultOpen>
       <ModalTrigger asChild>
@@ -130,23 +131,23 @@ export const FullScreenOnMobile: Story = {
       </ModalTrigger>
       <ModalContent fullScreenOnMobile>
         <ModalHeader>
-          <ModalTitle>Size guide</ModalTitle>
+          <ModalTitle>Report a problem</ModalTitle>
           <ModalDescription>
-            Below 640px this modal fills the screen — padding respects device
-            safe areas. Resize the viewport to see it.
+            Tell us what happened and we’ll make it right. On a phone this
+            fills the whole screen.
           </ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
-            <Input label="Chest (cm)" defaultValue="96" />
-            <Input label="Waist (cm)" defaultValue="81" />
+            <Input label="Order number" defaultValue="#1042" />
+            <Input label="Email" type="email" defaultValue="maya@example.com" />
           </div>
         </ModalBody>
         <ModalFooter>
           <ModalClose asChild>
             <Button variant="secondary">Close</Button>
           </ModalClose>
-          <Button>Find my size</Button>
+          <Button>Send</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
@@ -201,8 +202,8 @@ export const LongContent: Story = {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
             {Array.from({ length: 12 }, (_, i) => (
               <Text key={i}>
-                {i + 1}. Items can be returned within 30 days of delivery, unworn and with
-                their tags attached. Refunds go back to the original payment method.
+                {i + 1}. Items can be returned within 30 days of delivery, unused and in their
+                original packaging. Refunds go back to the original payment method.
               </Text>
             ))}
           </div>
@@ -226,17 +227,17 @@ export const WithPopover: Story = {
       </ModalTrigger>
       <ModalContent size="sm">
         <ModalHeader>
-          <ModalTitle>Choose a size</ModalTitle>
-          <ModalDescription>The popover must open above the modal, not behind it.</ModalDescription>
+          <ModalTitle>Choose your model</ModalTitle>
+          <ModalDescription>Not sure? The tip opens above the window, not behind it.</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <Popover defaultOpen>
             <PopoverTrigger asChild>
-              <Button variant="secondary">Size guide</Button>
+              <Button variant="secondary">Which iPhone do I have?</Button>
             </PopoverTrigger>
             <PopoverContent>
               <PopoverArrow />
-              Between sizes? Size up for a relaxed fit.
+              Open Settings, then General, then About.
             </PopoverContent>
           </Popover>
         </ModalBody>

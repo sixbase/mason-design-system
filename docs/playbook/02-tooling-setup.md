@@ -256,12 +256,15 @@ The Storybook app was removed on 2026-09-27 (`06-decisions-log.md` → "Storyboo
 
 ## Docs site (Astro)
 
-**Role:** Shows what each component is. One page per component (`src/pages/components/<name>.astro`) with live examples from `src/components/<Name>Gallery.tsx`.
+**Role:** Shows what each component is. One page per component (`src/pages/components/<name>.astro`) whose examples are that component's own stories, and one page per sample store page.
 
-- **One template.** `src/layouts/ComponentPage.astro` puts the live examples on a wide stage and moves snippets, props and accessibility notes into a closed "For developers" section.
+- **Examples are stories.** `src/lib/stories.ts` reads each `*.stories.tsx` at build time (order, names, one-line notes); `src/components/Story.tsx` renders them live. There is nothing to copy.
+- **One template.** `src/layouts/ComponentPage.astro` lays the stories out and puts what the page itself writes (snippets, props, accessibility notes) in a closed "For developers" section. Its `PAIRS` list says which components sit two to a row.
+- **Whole screens are workbench frames** (`src/components/Screen.astro`): an overlay, a store page or a phone-only component shows in an iframe of the workbench with `bare=1`, shrunk to fit. A story asks for one with `parameters.docs.story = { inline: false, iframeHeight }` or `viewport: { defaultViewport: 'mobile1' }`; under 480px high it is shown at its own size. Locally, run the workbench too, or these stay blank.
+- **One stylesheet.** Stories import each component's CSS from source; a small Vite plugin drops those, because the page already has the shipped file.
 - **The sidebar builds itself** (`src/lib/site.ts`): groups from `apps/component-groups.json`, one-line descriptions from each component's stories. A component with no page is left out without an error.
 - **The overview thumbnails** are the `THUMBS` list in `src/components/Thumbs.tsx`.
-- **It reads the built packages**, so run `pnpm build` before `pnpm --filter @ds/docs dev` (`:4322`), and rebuild after a component change.
+- **It reads the built packages**, so run `pnpm build` before `pnpm --filter @ds/docs dev` (`:4322`), and rebuild after a component change (the overview and page headings use the built package).
 - **Base path** is `/mason-design-system/docs`; it is published inside the workbench's output, so one Pages site serves both.
 - **`build.cssMinify` is off on purpose.** See `07-lessons-learned.md` → "Lightning CSS turns a scroll animation's automatic duration into `0s`".
 - **Vite versions differ:** Astro 7 brings Vite 8, which our React plugin for Vitest does not support. `tooling/vitest` pins Vite 6 for the tests.

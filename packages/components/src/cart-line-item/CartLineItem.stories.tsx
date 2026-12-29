@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../button';
-import { PRODUCTS, productImage } from '../story-fixtures';
+import { PRODUCTS } from '../story-fixtures';
 import { CartLineItem } from './CartLineItem';
 
 const meta: Meta<typeof CartLineItem> = {
@@ -20,7 +20,7 @@ export default meta;
 
 type Story = StoryObj<typeof CartLineItem>;
 
-const { tote, shirt, wallet, beanie, blanket } = PRODUCTS;
+const { pro, clear, air, pebble, folio } = PRODUCTS;
 
 /** A line with working quantity and remove (and a way to bring it back). */
 function Controlled(props: Partial<React.ComponentProps<typeof CartLineItem>>) {
@@ -36,10 +36,10 @@ function Controlled(props: Partial<React.ComponentProps<typeof CartLineItem>>) {
       ) : (
         <CartLineItem
           id="demo-1"
-          name={tote.name}
-          price={tote.price}
-          image={tote.image}
-          imageAlt={tote.imageAlt}
+          name={pro.name}
+          price={pro.price}
+          image={pro.image}
+          imageAlt={pro.imageAlt}
           onQuantityChange={setQuantity}
           onRemove={() => setRemoved(true)}
           {...props}
@@ -57,13 +57,13 @@ export const Default: Story = {
 export const WithOptions: Story = {
   render: () => (
     <Controlled
-      name={shirt.name}
-      price={shirt.price}
-      image={shirt.image}
-      imageAlt={shirt.imageAlt}
+      name={clear.name}
+      price={clear.price}
+      image={clear.image}
+      imageAlt={clear.imageAlt}
       options={[
-        { name: 'Size', value: 'XL' },
-        { name: 'Color', value: 'Oat' },
+        { name: 'Model', value: 'iPhone 14 Pro' },
+        { name: 'Color', value: 'Clear' },
       ]}
     />
   ),
@@ -72,11 +72,11 @@ export const WithOptions: Story = {
 export const OnSale: Story = {
   render: () => (
     <Controlled
-      name={blanket.name}
-      price={blanket.price}
-      compareAtPrice={blanket.compareAtPrice}
-      image={blanket.image}
-      imageAlt={blanket.imageAlt}
+      name={folio.name}
+      price={folio.price}
+      compareAtPrice={folio.compareAtPrice}
+      image={folio.image}
+      imageAlt={folio.imageAlt}
     />
   ),
 };
@@ -85,25 +85,25 @@ export const OnSale: Story = {
 export const WithLink: Story = {
   render: () => (
     <Controlled
-      name={beanie.name}
-      price={beanie.price}
-      href={beanie.href}
-      image={beanie.image}
-      imageAlt={beanie.imageAlt}
+      name={pebble.name}
+      price={pebble.price}
+      href={pebble.href}
+      image={pebble.image}
+      imageAlt={pebble.imageAlt}
     />
   ),
 };
 
-/** `currency` + `locale` format both prices: 128,00 € and the struck-through 160,00 €. */
+/** `currency` + `locale` format both prices: 75,00 € and the struck-through 150,00 €. */
 export const EuroPrices: Story = {
   name: 'Prices in euros (Germany)',
   render: () => (
     <Controlled
-      name={blanket.name}
-      price={blanket.price}
-      compareAtPrice={blanket.compareAtPrice}
-      image={blanket.image}
-      imageAlt={blanket.imageAlt}
+      name={folio.name}
+      price={folio.price}
+      compareAtPrice={folio.compareAtPrice}
+      image={folio.image}
+      imageAlt={folio.imageAlt}
       currency="EUR"
       locale="de-DE"
     />
@@ -117,13 +117,13 @@ export const NoImage: Story = {
 export const LongName: Story = {
   render: () => (
     <Controlled
-      name="Hand-Stitched Vegetable-Tanned Leather Weekender Bag with Brass Hardware and Adjustable Shoulder Strap"
-      price={24500}
-      image={productImage('Weekender', 3)}
-      imageAlt="Tan leather weekender bag with brass buckles"
+      name="Hand-Stitched Pebble Leather iPhone 15 Pro Max Folio Wallet Case with Card Slots and a Hands-Free Kickstand"
+      price={8500}
+      image={folio.image}
+      imageAlt="Black leather folio case with a stitched edge and a clasp"
       options={[
-        { name: 'Color', value: 'Cognac' },
-        { name: 'Size', value: 'Large' },
+        { name: 'Color', value: 'Matte Black' },
+        { name: 'Model', value: 'iPhone 15 Pro Max' },
         { name: 'Monogram', value: 'A.T.' },
       ]}
     />
@@ -133,9 +133,9 @@ export const LongName: Story = {
 export const MultipleItems: Story = {
   render: function CartList() {
     const [items, setItems] = useState([
-      { ...tote, quantity: 1, options: undefined },
-      { ...shirt, quantity: 2, options: [{ name: 'Size', value: 'M' }] },
-      { ...wallet, quantity: 1, options: undefined },
+      { ...pro, quantity: 1, options: undefined },
+      { ...clear, quantity: 2, options: [{ name: 'Color', value: 'Clear' }] },
+      { ...air, quantity: 1, options: undefined },
     ]);
 
     return (

@@ -1,12 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  CountdownDefault,
-  CountdownSizes,
-  CountdownCustomLabels,
-  CountdownHideZeroUnits,
-  CountdownCompletion,
-} from '../../components/CountdownGallery';
 ---
 
 <ComponentPage
@@ -36,17 +29,14 @@ import {
 >
   <h2>Default</h2>
   <p>Four segments — days, hours, minutes, seconds — separated by colons. Digits use <code>--font-family-numeric</code> with tabular figures for stable widths.</p>
-  <CountdownDefault client:visible />
   <pre><code>{`<Countdown target={saleEnds} />`}</code></pre>
 
   <h2>Sizes</h2>
-  <CountdownSizes client:visible />
   <pre><code>{`<Countdown target={saleEnds} size="md" />
 <Countdown target={saleEnds} size="sm" />`}</code></pre>
 
   <h2>Custom labels</h2>
   <p>Override any subset of unit labels with the <code>labels</code> prop.</p>
-  <CountdownCustomLabels client:visible />
   <pre><code>{`<Countdown
   target={saleEnds}
   labels={{ days: 'd', hours: 'h', minutes: 'm', seconds: 's' }}
@@ -54,13 +44,11 @@ import {
 
   <h2>Hide empty units</h2>
   <p>With <code>hideZeroUnits</code>, leading zero-value units are dropped — a 45-minute timer shows only minutes and seconds.</p>
-  <CountdownHideZeroUnits client:visible />
   <pre><code>{`<Countdown target={endsIn45Minutes} hideZeroUnits />
 <Countdown target={endsIn3Hours} hideZeroUnits />`}</code></pre>
 
   <h2>When it ends</h2>
   <p>When the target passes, the display settles at zeros and <code>onComplete</code> fires exactly once.</p>
-  <CountdownCompletion client:visible />
   <pre><code>{`<Countdown
   target={saleEnds}
   hideZeroUnits

@@ -6,6 +6,7 @@ const meta: Meta<typeof StarRating> = {
   title: 'Components/StarRating',
   component: StarRating,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

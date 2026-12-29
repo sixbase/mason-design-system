@@ -27,6 +27,17 @@ const about = Object.fromEntries(
 const label = (id: string) =>
   id.replace(/-/g, ' ').replace(/(^| )(?!to |of |and )(\w)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase());
 
+export const STORE: Page[] = [
+  ['homepage', 'Home', 'The front door: one promise, the newest cases, and why they’re different.'],
+  ['collection', 'Collection', 'Every case in one grid, with filters and sorting.'],
+  ['product-detail', 'Product', 'Photos, options and one clear way to buy.'],
+  ['cart', 'Cart', 'What’s in it, what it costs, and the way to checkout.'],
+  ['search', 'Search', 'Results for a word or two, as easy to scan as a collection.'],
+  ['sale', 'Sale', 'Past models at a lower price, with the old price beside it.'],
+  ['account', 'Account', 'Signing in, with nothing else in the way.'],
+  ['terms', 'Policies', 'Long text, set to be read.'],
+].map(([id, name, text]) => ({ id: id!, label: name!, group: 'Store pages', href: `${base}/store/${id}/`, about: text }));
+
 export const FOUNDATIONS: Page[] = [
   ['colors', 'Colors', 'Warm stone, with four quiet accents.'],
   ['typography', 'Type', 'One family, sized to scale with the screen.'],
@@ -40,7 +51,7 @@ export const COMPONENTS: Page[] = (groups as Array<[string, string[]]>).flatMap(
     .map((id) => ({ id, label: label(id), group, href: `${base}/components/${id}/`, about: about[id] })),
 );
 
-export const PAGES = [...FOUNDATIONS, ...COMPONENTS];
+export const PAGES = [...STORE, ...FOUNDATIONS, ...COMPONENTS];
 export const GROUPS = [...new Set(PAGES.map((p) => p.group))].map((name) => ({
   name,
   pages: PAGES.filter((p) => p.group === name),

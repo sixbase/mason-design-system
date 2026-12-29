@@ -31,7 +31,7 @@ export const Default: Story = {
   args: {
     variant: 'info',
     title: 'New collection available',
-    children: 'Our spring collection is now live. Browse the latest arrivals.',
+    children: 'Cases for iPhone 18 are here. See the full range.',
   },
 };
 
@@ -39,7 +39,7 @@ export const Success: Story = {
   args: {
     variant: 'success',
     title: 'Back in stock',
-    children: 'The Organic Cotton Tee in size M is available again.',
+    children: 'The Aramid Fiber iPhone 18 Pro Case is available again.',
   },
 };
 
@@ -47,7 +47,7 @@ export const Warning: Story = {
   args: {
     variant: 'warning',
     title: 'Low stock',
-    children: 'Only 2 left in this size. Order soon to secure yours.',
+    children: 'Only 2 left in Matte Black. Order soon to secure yours.',
   },
 };
 
@@ -63,13 +63,13 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
       <Alert variant="info" title="Free shipping">
-        Orders over $100 qualify for free standard shipping.
+        Orders over $50 qualify for free standard shipping.
       </Alert>
       <Alert variant="success" title="Back in stock">
-        The Organic Cotton Tee in size M is available again.
+        The Aramid Fiber iPhone 18 Pro Case is available again.
       </Alert>
       <Alert variant="warning" title="Low stock">
-        Only 2 left in this size. Order soon to secure yours.
+        Only 2 left in Matte Black. Order soon to secure yours.
       </Alert>
       <Alert variant="destructive" title="Payment failed">
         Your card was declined. Please update your payment method.
@@ -81,7 +81,7 @@ export const AllVariants: Story = {
 export const DescriptionOnly: Story = {
   args: {
     variant: 'info',
-    children: 'Free returns within 30 days of purchase.',
+    children: 'Return or exchange within 30 days of delivery.',
   },
 };
 
@@ -91,7 +91,7 @@ export const CustomIcon: Story = {
   args: {
     variant: 'info',
     title: 'Ships in 1–2 days',
-    children: 'Order by 2pm for same-day dispatch from our Portland workshop.',
+    children: 'Orders placed on a weekday leave the next morning.',
     icon: (
       <Icon>
         <rect x="1" y="3" width="15" height="13" />
@@ -151,10 +151,10 @@ export const EcommerceContext: Story = {
         Only 3 remaining at this price.
       </Alert>
       <Alert variant="destructive" title="Out of stock">
-        This item is no longer available in the selected size.
+        This item is no longer available for the selected model.
       </Alert>
       <Alert variant="info" dismissible onDismiss={() => {}}>
-        Free returns within 30 days of purchase.
+        Return or exchange within 30 days of delivery.
       </Alert>
     </div>
   ),

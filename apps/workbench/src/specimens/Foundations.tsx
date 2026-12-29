@@ -200,7 +200,7 @@ export function TypeSheet() {
           <div key={`t-${size}`} className="wb-type-row">
             <span className="wb-row__label">Text {size}</span>
             <Text size={size}>
-              Sustainably crafted goods designed to stand the test of time. From canvas totes to ceramic mugs.
+              For people who want their iPhone protected, not padded. Woven from aerospace-grade aramid fiber.
             </Text>
           </div>
         ))}

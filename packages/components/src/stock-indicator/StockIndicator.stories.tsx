@@ -5,6 +5,7 @@ const meta: Meta<typeof StockIndicator> = {
   title: 'Components/StockIndicator',
   component: StockIndicator,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

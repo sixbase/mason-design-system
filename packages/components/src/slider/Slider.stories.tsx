@@ -52,7 +52,7 @@ export const Range: Story = {
 export const Stepped: Story = {
   name: 'Moves in steps of 5',
   args: {
-    label: 'Bulk order (mugs)',
+    label: 'Bulk order (cases)',
     min: 0,
     max: 50,
     step: 5,

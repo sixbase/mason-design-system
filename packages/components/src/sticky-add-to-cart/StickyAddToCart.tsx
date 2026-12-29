@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { PriceDisplay } from '../price-display';
 import { Text } from '../typography';
@@ -27,7 +27,7 @@ export interface StickyAddToCartProps extends Omit<HTMLAttributes<HTMLDivElement
  *
  * @example
  * <div ref={mainRef}><AddToCartButton status={status} onClick={add} /></div>
- * <StickyAddToCart watch={mainRef} name="Canvas Tote" price="$48.00">
+ * <StickyAddToCart watch={mainRef} name="Aramid Fiber iPhone 18 Pro Case" price="$69.99">
  *   <AddToCartButton size="md" announce={false} status={status} onClick={add} />
  * </StickyAddToCart>
  */
@@ -64,12 +64,31 @@ export const StickyAddToCart = forwardRef<HTMLDivElement, StickyAddToCartProps>(
       [],
     );
 
+    // Its height, for the room the page keeps at its end (StickyAddToCart.css).
+    // Measured, not a token: enlarged text makes the bar taller.
+    const bar = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => bar.current!, []);
+    useEffect(() => {
+      const root = document.documentElement;
+      const publish = () => {
+        const height = bar.current?.offsetHeight;
+        if (height) root.style.setProperty('--sticky-add-to-cart-size', `${height}px`);
+      };
+      publish();
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+      if (bar.current) observer?.observe(bar.current, { box: 'border-box' });
+      return () => {
+        observer?.disconnect();
+        root.style.removeProperty('--sticky-add-to-cart-size');
+      };
+    }, []);
+
     const classes = ['ds-sticky-add-to-cart', visible && 'ds-sticky-add-to-cart--visible', className]
       .filter(Boolean)
       .join(' ');
 
     return (
-      <div ref={ref} role="region" aria-label={`Buy ${name}`} {...props} className={classes}>
+      <div ref={bar} role="region" aria-label={`Buy ${name}`} {...props} className={classes}>
         <div className="ds-sticky-add-to-cart__info">
           <Text as="span" size="sm" weight="medium" truncate>
             {name}

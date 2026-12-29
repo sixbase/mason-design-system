@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { CartDrawerDefault, CartDrawerEmpty, CartDrawerManyItems, CartDrawerWithFooter } from '../../components/CartDrawerGallery';
 ---
 
 <ComponentPage
@@ -57,7 +56,6 @@ import type { CartDrawerItemData } from '@ds/components';`}
 >
   <h2>Default</h2>
   <p>A cart drawer with items. Quantity can be adjusted and items removed. The footer shows the subtotal, checkout link, and continue shopping button.</p>
-  <CartDrawerDefault client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 const [items, setItems] = useState(cartItems);
 const subtotal = computeSubtotal(items);
@@ -73,7 +71,6 @@ const subtotal = computeSubtotal(items);
 
   <h2>Empty state</h2>
   <p>When the cart has no items, a centered message and continue shopping button are shown. Customize the message with <code>emptyMessage</code>.</p>
-  <CartDrawerEmpty client:visible />
   <pre><code>{`<CartDrawer
   open={open}
   onOpenChange={setOpen}
@@ -84,13 +81,8 @@ const subtotal = computeSubtotal(items);
   emptyMessage="Your bag is empty"  // default
 />`}</code></pre>
 
-  <h2>Many items</h2>
-  <p>With many items, the list scrolls while the total and checkout button stay at the bottom. On very short screens (480px tall or less) everything scrolls together.</p>
-  <CartDrawerManyItems client:visible />
-
   <h2>With a note above the total</h2>
   <p>Pass children to render content in the footer area above the subtotal. Useful for shipping thresholds, promo codes, or trust badges.</p>
-  <CartDrawerWithFooter client:visible />
   <pre><code>{`<CartDrawer
   open={open}
   onOpenChange={setOpen}

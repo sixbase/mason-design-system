@@ -12,6 +12,8 @@ export interface ColorOption {
   value: string;
   /** Out of stock but still choosable: struck through, and announced */
   unavailable?: boolean;
+  /** Doesn't exist in this combination: shown dimmed, can't be chosen */
+  disabled?: boolean;
 }
 
 /** Swatch diameter step. */
@@ -50,10 +52,10 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
     const selectedIndex = options.findIndex((option) => option.value === value);
+    const selected = options[selectedIndex];
     // Roving tabindex: the selected swatch is the single tab stop;
-    // fall back to the first swatch when nothing is selected.
-    const tabStopIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+    // fall back to the first one that can be chosen.
+    const tabStopIndex = selected && !selected.disabled ? selectedIndex : options.findIndex((option) => !option.disabled);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
       // Swatches lay out right-to-left in RTL, so the horizontal arrows swap.
@@ -61,15 +63,17 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       const forwardKey = rtl ? 'ArrowLeft' : 'ArrowRight';
       const backwardKey = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-      let nextIndex: number;
+      let step: number;
       if (event.key === forwardKey || event.key === 'ArrowDown') {
-        nextIndex = (index + 1) % options.length;
+        step = 1;
       } else if (event.key === backwardKey || event.key === 'ArrowUp') {
-        nextIndex = (index - 1 + options.length) % options.length;
+        step = -1;
       } else {
         return;
       }
-      const next = options[nextIndex];
+      const choosable = options.filter((option, i) => i === index || !option.disabled);
+      const from = choosable.indexOf(options[index]!);
+      const next = choosable[(from + step + choosable.length) % choosable.length];
       if (!next) return;
       event.preventDefault();
       // A one-swatch group wraps onto itself — don't report a "change".
@@ -114,6 +118,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             aria-label={option.unavailable ? `${option.label} (out of stock)` : option.label}
             aria-checked={value === option.value}
             role="radio"
+            disabled={option.disabled}
             tabIndex={index === tabStopIndex ? 0 : -1}
             onClick={() => onChange?.(option.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}

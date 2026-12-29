@@ -90,8 +90,8 @@ export const Truncate: StoryObj = {
   name: 'Cut off on one line',
   render: () => (
     <div style={{ width: 'var(--spacing-phi-89)' }}>
-      <Text truncate>Hand-Stitched Vegetable-Tanned Leather Weekender Bag</Text>
-      <Heading as="h4" truncate>Cedar & Sage Soy Candle, Amber Glass</Heading>
+      <Text truncate>Hand-Stitched Pebble Leather iPhone 15 Pro Max Folio Wallet Case</Text>
+      <Heading as="h4" truncate>Aramid Fiber iPhone 18 Pro Max Case</Heading>
     </div>
   ),
 };
@@ -106,12 +106,12 @@ export const LineClamp: StoryObj = {
       </Text>
       <Text lineClamp={2}>
         Two lines max. Our phone cases are made from aramid fiber, the same material used in
-        aerospace and body armor. At 0.65mm thin, they add virtually no bulk while protecting
+        aerospace and body armor. At 0.90 mm thin, they add virtually no bulk while protecting
         against drops up to 6 feet.
       </Text>
       <Text lineClamp={3}>
         Three lines max. Our phone cases are made from aramid fiber, the same material used in
-        aerospace and body armor. At 0.65mm thin, they add virtually no bulk while protecting
+        aerospace and body armor. At 0.90 mm thin, they add virtually no bulk while protecting
         against drops up to 6 feet. Each case is precision-cut for your exact device model with
         openings for every port and button.
       </Text>

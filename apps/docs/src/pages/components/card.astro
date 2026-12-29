@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { CardVariants, CardProduct } from '../../components/CardGallery';
 ---
 
 <ComponentPage
@@ -37,7 +36,6 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
   ]}
 >
   <h2>Variants</h2>
-  <CardVariants client:visible />
   <pre><code>{`<Card variant="elevated">...</Card>   {/* default — border + subtle shadow */}
 <Card variant="outlined">...</Card>   {/* border only, no shadow */}
 <Card variant="ghost">...</Card>      {/* subtle background fill */}`}</code></pre>
@@ -47,7 +45,6 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
     Add <code>interactive</code> for clickable cards. The image zooms on hover and the card
     lifts slightly. Combine with <code>Badge</code> and <code>Button</code>.
   </p>
-  <CardProduct client:visible />
   <pre><code>{`<Card variant="elevated" interactive>
   <CardImage src="/aramid-case.jpg" alt="Black aramid fiber phone case" aspectRatio="4/3" />
   <CardBody>

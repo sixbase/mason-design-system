@@ -59,6 +59,16 @@ describe('StickyAddToCart', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
+  it('tells the page how much room it takes, and takes that back on unmount', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(93);
+    const { unmount } = setup();
+    const room = () => document.documentElement.style.getPropertyValue('--sticky-add-to-cart-size');
+    expect(room()).toBe('93px');
+    unmount();
+    expect(room()).toBe('');
+    vi.restoreAllMocks();
+  });
+
   it('stays hidden where IntersectionObserver is missing', () => {
     vi.stubGlobal('IntersectionObserver', undefined);
     setup();

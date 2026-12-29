@@ -175,10 +175,10 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
    phones): each link gets a 44px-tall zone, and a short word ("Bags", 30px)
    a 44px-wide one — links sit 24px apart, so the extra 7px a side is free.
    A long menu wraps; the row gap opens so one row's zones don't cover the
-   next (they used to overlap by 15px). */
+   next (at 24px, two rows of small text still overlapped by 2px). */
 @media (pointer: coarse) {
   .ds-header__nav {
-    row-gap: var(--spacing-6);
+    row-gap: var(--spacing-8);
   }
 
   .ds-header__nav a {

@@ -1,11 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  LayoutGridVariants,
-  LayoutGridSticky,
-  LayoutGridSections,
-  LayoutGridSpanAll,
-} from '../../components/LayoutGridGallery';
 ---
 
 <ComponentPage
@@ -57,7 +51,6 @@ import {
     Default to <strong>golden (7+5)</strong> for any two-column section — it keeps the φ
     proportional DNA. Below 768px everything stacks in one column; on tablets, thirds and quarters show two across and gutters narrow to 16px.
   </p>
-  <LayoutGridVariants client:visible />
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Primary (7 cols)</LayoutGridItem>
   <LayoutGridItem>Secondary (5 cols)</LayoutGridItem>
@@ -68,7 +61,6 @@ import {
     The product page and cart pattern: one column scrolls, the other stays in view, 24px below the sticky header.
     Sticky positioning turns off automatically when the grid stacks on mobile.
   </p>
-  <LayoutGridSticky client:visible />
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Scrollable content</LayoutGridItem>
   <LayoutGridItem sticky>Order summary</LayoutGridItem>
@@ -80,7 +72,6 @@ import {
     64px (<code>--spacing-16</code>) gap between major page blocks. Use it for page divisions
     only — component internals use the standard spacing tokens.
   </p>
-  <LayoutGridSections client:visible />
   <pre><code>{`<Section>
   <Heading as="h2">Section title</Heading>
   <Text>Content…</Text>
@@ -93,7 +84,6 @@ import {
 
   <h2>Full-width row</h2>
   <p>A single item can break out of the variant's split and take the full row.</p>
-  <LayoutGridSpanAll client:visible />
   <pre><code>{`<LayoutGrid variant="thirds">
   <LayoutGridItem spanAll>Full-width intro</LayoutGridItem>
   <LayoutGridItem>One</LayoutGridItem>

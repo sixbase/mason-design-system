@@ -5,7 +5,7 @@ import { loadStoryModule, storyLabel, storyNames } from '../lib/catalog';
 import { frameHash as frameHashOf, parseFrameHash } from '../lib/messages';
 import type { FrameParams } from '../lib/messages';
 import { SPECIMENS } from '../specimens';
-import { applyEnvironment, currentView, LOADING_ATTR, post, reportError, setStretch, whenSettled } from './environment';
+import { applyEnvironment, currentView, LOADING_ATTR, openTriggers, post, reportError, setStretch, whenSettled } from './environment';
 
 type StoryModule = NonNullable<Awaited<ReturnType<typeof loadStoryModule>>>;
 type ComposedStory = ((props?: Record<string, unknown>) => JSX.Element) & {
@@ -160,12 +160,13 @@ export function FrameApp() {
   useEffect(() => {
     let alive = true;
     void whenSettled().then(() => {
+      if (alive && params.bare) openTriggers();
       if (alive && currentView() === view) post({ type: 'wb:rendered', fid: params.fid, view });
     });
     return () => {
       alive = false;
     };
-  }, [view, params.fid]);
+  }, [view, params.fid, params.bare]);
 
   let content: ReactNode;
   if (params.kind === 'component') {

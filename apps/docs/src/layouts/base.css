@@ -145,21 +145,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.example { margin-top: var(--spacing-16); }
-.page-head + .example { margin-top: 0; }
-.example > .ds-heading { margin-bottom: var(--spacing-4); }
-.example > p {
-  max-width: var(--measure-reading);
-  margin: calc(var(--spacing-2) * -1) 0 var(--spacing-4);
-  line-height: var(--line-height-normal);
-  color: var(--color-foreground-secondary);
-}
-
 /* ─── Overview tiles ──────────────────────────────────── */
 .page-head--home .ds-heading { max-width: calc(20 * var(--measure-character)); text-wrap: balance; }
 .gallery { margin-top: var(--spacing-16); }
 .gallery > .ds-heading { margin-bottom: var(--spacing-5); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-16) * 3.5), 1fr)); gap: var(--spacing-8) var(--spacing-5); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-24) * 2), 1fr)); gap: var(--spacing-8) var(--spacing-5); }
 .tile { position: relative; min-width: 0; }
 
 .tile__stage {
@@ -280,12 +270,20 @@ kbd { font-family: var(--font-family-code); font-size: var(--font-size-tight-xs)
 @media (max-width: 767px) {
   .content { padding: var(--spacing-8) var(--spacing-4) var(--spacing-12); }
   .page-head { margin-bottom: var(--spacing-8); }
-  .example, .gallery { margin-top: var(--spacing-12); }
+  .gallery { margin-top: var(--spacing-12); }
   .tiles { grid-template-columns: 1fr 1fr; gap: var(--spacing-5) var(--spacing-3); }
   .tile__stage { aspect-ratio: 1; padding: var(--spacing-3); }
   .tile__stage > * { zoom: 0.8; }
   /* One line of chips that slides, instead of a wall of them */
-  .jump { flex-wrap: nowrap; margin-inline: calc(var(--spacing-4) * -1); padding-inline: var(--spacing-4); overflow-x: auto; scrollbar-width: none; }
+  .jump {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--spacing-4) * -1);
+    padding-inline: var(--spacing-4) var(--spacing-12);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing-12)), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing-12)), transparent);
+  }
   .jump a { flex-shrink: 0; }
 }
 

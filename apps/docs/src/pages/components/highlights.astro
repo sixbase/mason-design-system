@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { HighlightsDefault } from '../../components/HighlightsGallery';
 ---
 
 <ComponentPage
@@ -32,11 +31,10 @@ import { HighlightsDefault } from '../../components/HighlightsGallery';
   ]}
 >
   <h2>Default</h2>
-  <HighlightsDefault client:visible />
   <pre><code>{`<Highlights>
   <Highlight
     title="Thoughtfully sourced materials"
-    description="Organic cotton, vegetable-tanned leather..."
+    description="Woven from aerospace-grade 1500D aramid fiber..."
     image={<img src="..." alt="" className="ds-highlights__img" />}
   />
   <Highlight title="Designed to last" description="..." image={durabilityImage} />

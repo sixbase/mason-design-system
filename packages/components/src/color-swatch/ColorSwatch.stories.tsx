@@ -10,7 +10,7 @@ const meta: Meta<typeof ColorSwatch> = {
     docs: {
       description: {
         component:
-          'Shows one colour from the design system with its name — the building block of the colour sheets.',
+          'Shows one color from the design system with its name — the building block of the color sheets.',
       },
     },
   },

@@ -7,6 +7,7 @@ const meta: Meta<typeof QuantitySelector> = {
   title: 'Components/QuantitySelector',
   component: QuantitySelector,
   parameters: {
+    layout: 'centered',
     docs: {
       description: {
         component:

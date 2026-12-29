@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } from '../../components/PopoverGallery';
 ---
 
 <ComponentPage
@@ -38,7 +37,6 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
   ]}
 >
   <h2>Default</h2>
-  <PopoverDefault client:visible />
   <pre><code>{`<Popover>
   <PopoverTrigger asChild>
     <Button variant="secondary">Size guide</Button>
@@ -50,14 +48,12 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
 </Popover>`}</code></pre>
 
   <h2>With close button</h2>
-  <PopoverWithClose client:visible />
   <pre><code>{`<PopoverContent showClose>
   <PopoverArrow />
   ...
 </PopoverContent>`}</code></pre>
 
   <h2>Your own close button</h2>
-  <PopoverComposedClose client:visible />
   <pre><code>{`<PopoverContent>
   <Text size="sm">Remove this item from your cart?</Text>
   <PopoverClose asChild>
@@ -67,7 +63,6 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
 </PopoverContent>`}</code></pre>
 
   <h2>Sides</h2>
-  <PopoverSides client:visible />
   <pre><code>{`<PopoverContent side="top">...</PopoverContent>
 <PopoverContent side="right">...</PopoverContent>
 <PopoverContent side="bottom">...</PopoverContent>   {/* default */}

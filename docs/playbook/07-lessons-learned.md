@@ -129,6 +129,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="mid-swipe"></a>**Judge scrolling half-way through a swipe, in both themes.** Resting screenshots looked right while every swipe showed a hard cut.
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
 - <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check.
+- <a id="measure-fixed-bars"></a>**A bar fixed over the page measures itself and publishes its height.** Room reserved from tokens was too small once text was enlarged, and the bar covered the last footer link. CookieConsent and StickyAddToCart both do this.
 
 ## Workbench, stories and docs
 
@@ -137,6 +138,11 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="page-level-demo-pattern"></a>**Build a page layout in the workbench before porting it to the storefront.** With only separate components to copy, the storefront invented its own collection page and nobody could say which side was right.
 - <a id="workbench-storage"></a>**Check everything read from saved browser state, field by field.** One `null` blanked the whole workbench.
 - <a id="compose-once"></a>**Call `composeStories()` once per file and keep the result.** Repeating it grew memory by about 17MB a pass.
+- <a id="one-example"></a>**Write each example once.** The docs kept 5,139 lines of examples beside the stories. They drifted into other products, wrong specs and missing states, and nobody noticed because the stories were right.
+- <a id="sample-catalogue"></a>**Sample products come from one shared list that matches the shop.** Mugs, dresses and tote bags made it impossible to judge a phone-case shop.
+- <a id="overlay-specimens"></a>**Show an overlay open, on a whole screen.** A page of buttons that open things looks like a page of identical buttons.
+- <a id="embedded-frames"></a>**Keep an embedded frame `inert` until someone points at it.** Otherwise whatever opens inside takes focus and scrolls the page. Radix menus also close when their window loses focus, which an embedded one always has.
+- <a id="percent-max-width"></a>**In a grid, `max-width: 100%` needs a `minmax(0, 1fr)` column.** An `auto` column grows to the content first, so 100% is already too wide.
 - <a id="iframe-flash"></a>**Keep a new iframe hidden until it has loaded.** Dark frames flashed white.
 - <a id="fixed-toolbar-rows"></a>**A toolbar above a preview keeps a fixed height.** Wrapping moved every frame by 46px.
 

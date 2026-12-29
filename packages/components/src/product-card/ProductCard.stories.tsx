@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { productImage } from '../story-fixtures';
+import { PHOTOS, PRODUCTS } from '../story-fixtures';
 import { ProductCard } from './ProductCard';
 import { Badge } from '../badge/Badge';
 import { Button } from '../button/Button';
@@ -26,13 +26,15 @@ export default meta;
 
 type Story = StoryObj<typeof ProductCard>;
 
+const { pro, air, folio, pebble, clear } = PRODUCTS;
+
 export const Default: Story = {
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
-      imageAlt="White crew-neck T-shirt on a hanger"
+      name={pro.name}
+      price={pro.price}
+      image={pro.image}
+      imageAlt={pro.imageAlt}
     />
   ),
 };
@@ -42,9 +44,9 @@ export const Large: Story = {
   render: () => (
     <ProductCard
       size="lg"
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
+      name={pro.name}
+      price={pro.price}
+      image={pro.image}
     />
   ),
 };
@@ -52,9 +54,9 @@ export const Large: Story = {
 export const WithBadge: Story = {
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
+      name={folio.name}
+      price={folio.price}
+      image={folio.image}
       badge={<Badge variant="destructive" size="sm">Sale</Badge>}
     />
   ),
@@ -64,14 +66,14 @@ export const WithRenderPrice: Story = {
   name: 'Sale price (custom price area)',
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={2400}
-      image={productImage('Cotton T-shirt', 0)}
+      name={folio.name}
+      price={folio.price}
+      image={folio.image}
       badge={<Badge variant="destructive" size="sm">Sale</Badge>}
       // The sale price composes PriceDisplay — the same component the sale
       // page and cart use — rather than a hand-built <s>/<strong> pair.
       renderPrice={(price, currency) => (
-        <PriceDisplay size="sm" price={money(price, currency)} comparePrice={money(3200, currency)} />
+        <PriceDisplay size="sm" price={money(price, currency)} comparePrice={money(folio.compareAtPrice ?? folio.price, currency)} />
       )}
     />
   ),
@@ -82,10 +84,10 @@ export const WithHoverImage: Story = {
   name: 'Second photo on hover',
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
-      hoverImage={productImage('Back', 1)}
+      name={pro.name}
+      price={pro.price}
+      image={pro.image}
+      hoverImage={PHOTOS[3]!.src}
     />
   ),
 };
@@ -94,9 +96,9 @@ export const WithActionSlot: Story = {
   name: 'With a wishlist button',
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
+      name={pro.name}
+      price={pro.price}
+      image={pro.image}
       actionSlot={
         // Name the product: a grid of cards otherwise reads "Add to wishlist"
         // twelve times with nothing to tell them apart.
@@ -104,7 +106,7 @@ export const WithActionSlot: Story = {
           variant="secondary"
           size="sm"
           iconOnly
-          aria-label="Add Classic Cotton T-Shirt to wishlist"
+          aria-label={`Add ${pro.name} to wishlist`}
         >
           <Heart size="sm" />
         </Button>
@@ -117,12 +119,12 @@ export const WithFooterSlot: Story = {
   name: 'With a quick-add button',
   render: () => (
     <ProductCard
-      name="Classic Cotton T-Shirt"
-      price={3200}
-      image={productImage('Cotton T-shirt', 0)}
+      name={pro.name}
+      price={pro.price}
+      image={pro.image}
       footerSlot={
         // Visible words first (label in name), then the product
-        <Button variant="secondary" size="sm" fullWidth aria-label="Quick add Classic Cotton T-Shirt">
+        <Button variant="secondary" size="sm" fullWidth aria-label={`Quick add ${pro.name}`}>
           Quick add
         </Button>
       }
@@ -132,27 +134,27 @@ export const WithFooterSlot: Story = {
 
 /**
  * `currency` + `locale` format the price the local way — the same card in
- * Germany (32,00 €) and Japan (￥4,800).
+ * Germany (69,99 €) and Japan (￥10,500).
  */
 export const OtherCurrencies: Story = {
   name: 'Prices in euros and yen',
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-4)', alignItems: 'flex-start' }}>
       <ProductCard
-        name="Klassisches Baumwoll-T-Shirt"
-        price={3200}
+        name="Aramidfaser-Hülle für iPhone 18 Pro"
+        price={pro.price}
         currency="EUR"
         locale="de-DE"
-        image={productImage('Cotton T-shirt', 0)}
-        imageAlt="Weißes T-Shirt mit Rundhalsausschnitt auf einem Bügel"
+        image={pro.image}
+        imageAlt="Mattschwarze gewebte Hülle, von hinten gesehen"
       />
       <ProductCard
-        name="クラシックコットンTシャツ"
-        price={480000}
+        name="アラミド繊維 iPhone 18 Pro ケース"
+        price={1050000}
         currency="JPY"
         locale="ja-JP"
-        image={productImage('Cotton T-shirt', 0)}
-        imageAlt="ハンガーに掛けた白いクルーネックTシャツ"
+        image={pro.image}
+        imageAlt="背面から見たマットブラックの織り目ケース"
       />
     </div>
   ),
@@ -160,7 +162,7 @@ export const OtherCurrencies: Story = {
 
 export const NoImage: Story = {
   render: () => (
-    <ProductCard name="Waxed Canvas Apron" price={6400} image="" />
+    <ProductCard name={pebble.name} price={pebble.price} image="" />
   ),
 };
 
@@ -168,10 +170,10 @@ export const PhotoFailsToLoad: Story = {
   name: 'Photo fails to load',
   render: () => (
     <ProductCard
-      name="Waxed Canvas Apron"
-      price={6400}
+      name={pebble.name}
+      price={pebble.price}
       image="data:image/png;base64,broken"
-      imageAlt="Olive waxed canvas apron"
+      imageAlt={pebble.imageAlt}
     />
   ),
 };
@@ -190,24 +192,24 @@ export const ContainerAdaptive: Story = {
       <div style={{ width: 'var(--spacing-phi-89)', maxWidth: '100%' }}>
         <ProductCard
           name="Narrow Cell (178px)"
-          price={3200}
-          image={productImage('Cotton T-shirt', 0)}
+          price={pro.price}
+          image={pro.image}
           fluid
         />
       </div>
       <div style={{ width: 'calc(var(--spacing-phi-55) * 2)', maxWidth: '100%' }}>
         <ProductCard
           name="Reference Cell (220px)"
-          price={3200}
-          image={productImage('Watch', 1)}
+          price={pro.price}
+          image={air.image}
           fluid
         />
       </div>
       <div style={{ width: 'calc(var(--spacing-phi-89) * 2)', maxWidth: '100%' }}>
         <ProductCard
           name="Wide Cell (356px)"
-          price={3200}
-          image={productImage('Backpack', 2)}
+          price={pro.price}
+          image={clear.image}
           fluid
         />
       </div>
@@ -231,28 +233,28 @@ export const Grid: Story = {
     >
       <ProductCard
         fluid
-        name="Classic Cotton T-Shirt"
-        price={3200}
-        image={productImage('Cotton T-shirt', 0)}
+        name={pro.name}
+        price={pro.price}
+        image={pro.image}
       />
       <ProductCard
         fluid
-        name="Minimalist Watch"
-        price={28500}
-        image={productImage('Watch', 1)}
+        name={air.name}
+        price={air.price}
+        image={air.image}
       />
       <ProductCard
         fluid
-        name="Leather Weekender"
-        price={12800}
-        image={productImage('Backpack', 2)}
+        name={clear.name}
+        price={clear.price}
+        image={clear.image}
         badge={<Badge variant="success" size="sm">New</Badge>}
       />
       <ProductCard
         fluid
-        name="Polarized Sunglasses"
-        price={9500}
-        image={productImage('Sunglasses', 3)}
+        name={pebble.name}
+        price={pebble.price}
+        image={pebble.image}
       />
     </div>
   ),

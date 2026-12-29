@@ -7,6 +7,7 @@ const meta: Meta<typeof AnnouncementBar> = {
   title: 'Components/AnnouncementBar',
   component: AnnouncementBar,
   parameters: {
+    layout: 'fullscreen',
     docs: {
       description: {
         component:
@@ -31,7 +32,7 @@ export const Default: Story = {
 export const WithLink: Story = {
   args: {
     href: '/collections/sale',
-    children: 'Summer sale — 20% off everything. Shop now.',
+    children: 'Overstock sale: up to 75% off past models.',
   },
 };
 
@@ -50,7 +51,7 @@ export const Dismissible: Story = {
 
       return (
         <AnnouncementBar dismissible onDismiss={() => setVisible(false)}>
-          Free returns within 30 days of purchase.
+          Return or exchange within 30 days of delivery.
         </AnnouncementBar>
       );
     }

@@ -13,7 +13,7 @@ import type { AddToCartStatus } from '@ds/components';
 import { enter, flyToCart, useFlip, useReveal } from '@ds/motion/react';
 import { motion } from '@ds/tokens';
 import type { MotionEasing } from '@ds/tokens';
-import { PRODUCTS } from './data/products';
+import { MATERIALS, PRODUCTS } from './data/products';
 import './MotionDemo.css';
 
 // ─── Easing curves ──────────────────────────────────────────
@@ -143,7 +143,7 @@ function PatternSample({ kind }: { kind: RevealKind }) {
   if (kind === 'stagger') {
     return (
       <ul className="motion-demo__chips" data-motion-sample="">
-        {['Canvas', 'Linen', 'Stoneware', 'Leather', 'Wool'].map((m) => (
+        {['Aramid', 'Leather', 'Super Thin', 'Folio', 'Pebble'].map((m) => (
           <li key={m} className="motion-demo__chip">
             {m}
           </li>
@@ -154,7 +154,7 @@ function PatternSample({ kind }: { kind: RevealKind }) {
   if (kind === 'split') {
     return (
       <Heading as="h3" size="xl" className="motion-demo__split" data-motion-sample="">
-        Fewer things, made better — built to outlast the trend cycle.
+        Strength you can actually feel, in a case that disappears.
       </Heading>
     );
   }
@@ -164,7 +164,7 @@ function PatternSample({ kind }: { kind: RevealKind }) {
         <img
           className="motion-demo__media"
           src={PRODUCTS[0]?.image}
-          alt="Minimal canvas tote on a plain backdrop"
+          alt={PRODUCTS[0]?.imageAlt}
           width={800}
           height={1000}
           data-motion-sample=""
@@ -178,7 +178,7 @@ function PatternSample({ kind }: { kind: RevealKind }) {
         Made to last
       </Heading>
       <Text size="sm" muted>
-        Organic cotton canvas, reinforced handles, and a lifetime repair promise.
+        Aerospace-grade aramid fiber, a raised camera lip and magnets built in.
       </Text>
     </div>
   );
@@ -252,7 +252,7 @@ export function ScrollRevealGallery() {
 
 // ─── FLIP — filter + sort ───────────────────────────────────
 
-const FILTERS = ['all', 'home', 'accessories', 'clothing'] as const;
+const FILTERS = ['all', 'aramid', 'leather', 'super-thin'] as const;
 type Filter = (typeof FILTERS)[number];
 type Sort = 'featured' | 'low' | 'high';
 
@@ -262,14 +262,14 @@ export function FlipGallery() {
   const { ref, capture } = useFlip<HTMLUListElement>();
 
   const items = PRODUCTS.slice(0, 8)
-    .filter((p) => filter === 'all' || p.category === filter)
+    .filter((p) => filter === 'all' || p.material === filter)
     .sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0));
 
   return (
     <div className="motion-demo">
       <div className="motion-demo__controls">
         <SegmentedControl
-          aria-label="Category"
+          aria-label="Material"
           size="sm"
           value={filter}
           onValueChange={(v) => {
@@ -279,7 +279,7 @@ export function FlipGallery() {
         >
           {FILTERS.map((f) => (
             <SegmentedControlItem key={f} value={f}>
-              {f === 'all' ? 'All' : f[0]!.toUpperCase() + f.slice(1)}
+              {f === 'all' ? 'All' : MATERIALS[f]}
             </SegmentedControlItem>
           ))}
         </SegmentedControl>

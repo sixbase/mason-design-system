@@ -1,15 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import {
-  TableDefault,
-  TableStriped,
-  TableSmall,
-  TableStickyHeader,
-  TableResponsiveStack,
-  TableSortable,
-  TableSorted,
-  TableEmpty,
-} from '../../components/TableGallery';
 ---
 
 <ComponentPage
@@ -69,7 +59,6 @@ import {
 >
   <h2>Default</h2>
   <p>Subtle row borders for clean data display. Ideal for product specifications.</p>
-  <TableDefault client:visible />
   <pre><code>{`<Table aria-label="Product specifications">
   <Table.Header>
     <Table.Row>
@@ -80,40 +69,35 @@ import {
   <Table.Body>
     <Table.Row>
       <Table.Cell>Material</Table.Cell>
-      <Table.Cell>100% Organic Cotton</Table.Cell>
+      <Table.Cell>1500D aramid fiber</Table.Cell>
     </Table.Row>
   </Table.Body>
 </Table>`}</code></pre>
 
   <h2>Striped</h2>
   <p>Alternating row backgrounds for dense data like size charts.</p>
-  <TableStriped client:visible />
   <pre><code>{`<Table variant="striped" aria-label="Size chart">
   ...
 </Table>`}</code></pre>
 
   <h2>Small size</h2>
   <p>Compact padding for dense data or sidebar tables.</p>
-  <TableSmall client:visible />
   <pre><code>{`<Table size="sm">...</Table>`}</code></pre>
 
   <h2>Header that stays put</h2>
   <p>Scroll the table: the header row stays in view.</p>
-  <TableStickyHeader client:visible />
   <pre><code>{`<Table stickyHeader maxHeight="var(--spacing-phi-89)" aria-label="Size chart">
   ...
 </Table>`}</code></pre>
 
   <h2>Stacked on phones</h2>
   <p>With <code>responsive="stack"</code>, rows render as cards below 640px and each cell shows its column header as a label (injected automatically as <code>data-label</code>). The markup stays a semantic table. Narrow the browser window to see the stacked layout.</p>
-  <TableResponsiveStack client:visible />
   <pre><code>{`<Table responsive="stack" variant="striped" aria-label="Size chart">
   ...same sub-components as any table
 </Table>`}</code></pre>
 
   <h2>Click to sort</h2>
   <p>Pass <code>onSort</code> (or <code>sortable</code>) and the header content renders inside a real button with <code>aria-sort</code>. Sorting logic stays in your data layer — the component only reports the click.</p>
-  <TableSortable client:visible />
   <pre><code>{`<Table.Head
   sorted={sortKey === 'size' && direction}
   onSort={() => handleSort('size')}
@@ -123,11 +107,9 @@ import {
 
   <h2>Showing the sort order</h2>
   <p>An arrow marks the sorted column when shoppers can't change the order themselves.</p>
-  <TableSorted client:visible />
   <pre><code>{`<Table.Head sorted="asc">Chest (cm)</Table.Head>`}</code></pre>
 
   <h2>Empty state</h2>
   <p>A single row with your own message.</p>
-  <TableEmpty client:visible />
   <pre><code>{`<Table.Empty colSpan={3} message="No products match your filters" />`}</code></pre>
 </ComponentPage>

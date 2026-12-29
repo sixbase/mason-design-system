@@ -16,9 +16,9 @@ interface CartItem {
 // ─── Initial cart (pre-populated for demo) ────────────────
 
 const INITIAL_CART: CartItem[] = [
-  { product: PRODUCTS[0]!, quantity: 1 }, // Canvas Tote
-  { product: PRODUCTS[2]!, quantity: 2 }, // Linen Shirt
-  { product: PRODUCTS[5]!, quantity: 1 }, // Leather Wallet
+  { product: PRODUCTS[0]!, quantity: 1 }, // iPhone 18 Pro
+  { product: PRODUCTS[2]!, quantity: 1 }, // Folio wallet
+  { product: PRODUCTS[5]!, quantity: 2 }, // Super thin
 ];
 
 const FREE_SHIPPING_THRESHOLD = 5000; // $50.00

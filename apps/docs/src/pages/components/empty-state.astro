@@ -1,6 +1,5 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { EmptyStateDefault, EmptyStateEcommerce, EmptyStateInformational, EmptyStateCompact } from '../../components/EmptyStateGallery';
 ---
 
 <ComponentPage
@@ -30,7 +29,6 @@ import { EmptyStateDefault, EmptyStateEcommerce, EmptyStateInformational, EmptyS
 >
   <h2>Default</h2>
   <p>Icon, heading, description, and one or two action buttons. The standard empty state for most contexts.</p>
-  <EmptyStateDefault client:visible />
   <pre><code>{`<EmptyState
   icon={<ShoppingBag />}
   heading="Your bag is empty"
@@ -39,13 +37,8 @@ import { EmptyStateDefault, EmptyStateEcommerce, EmptyStateInformational, EmptyS
   secondaryAction={{ label: 'Continue shopping', href: '/' }}
 />`}</code></pre>
 
-  <h2>In a store</h2>
-  <p>Empty states for cart, search, orders, and wishlist — each with contextual icon and action.</p>
-  <EmptyStateEcommerce client:visible />
-
   <h2>Text only</h2>
   <p>Omit <code>icon</code> and <code>action</code> for a minimal text-only empty state, such as filter results.</p>
-  <EmptyStateInformational client:visible />
   <pre><code>{`<EmptyState
   heading="No items match your filters"
   description="Try removing some filters to see more results."
@@ -53,7 +46,6 @@ import { EmptyStateDefault, EmptyStateEcommerce, EmptyStateInformational, EmptyS
 
   <h2>Compact</h2>
   <p>Use <code>compact</code> in constrained contexts like a Cart Drawer. Reduces padding and heading size.</p>
-  <EmptyStateCompact client:visible />
   <pre><code>{`<EmptyState
   icon={<ShoppingBag />}
   heading="Your bag is empty"

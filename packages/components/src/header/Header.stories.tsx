@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { WIDE } from '../story-fixtures';
+import logoSrc from '../story-logo.svg?url';
 import { Header } from './Header';
 
 const meta: Meta<typeof Header> = {
@@ -18,20 +20,17 @@ export default meta;
 
 type Story = StoryObj<typeof Header>;
 
-const logoSrc =
-  'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="24" viewBox="0 0 140 24"><text x="0" y="18" font-family="Georgia, serif" font-size="18" fill="%23342F2A">Mason Supply</text></svg>';
-
 const navItems = [
-  { label: 'Kitchen', href: '/collections/kitchen' },
-  { label: 'Hardware', href: '/collections/hardware' },
-  { label: 'Workshop', href: '/collections/workshop' },
-  { label: 'Journal', href: '/blogs/journal' },
+  { label: 'iPhone 18', href: '/collections/iphone-18' },
+  { label: 'Aramid', href: '/collections/aramid' },
+  { label: 'Leather', href: '/collections/leather' },
+  { label: 'Super Thin', href: '/collections/super-thin' },
 ];
 
 export const Default: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems,
   },
 };
@@ -39,7 +38,7 @@ export const Default: Story = {
 export const WithCartItems: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems,
     cartCount: 3,
   },
@@ -48,7 +47,7 @@ export const WithCartItems: Story = {
 export const WithoutThemeToggle: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems,
     showThemeToggle: false,
   },
@@ -57,7 +56,7 @@ export const WithoutThemeToggle: Story = {
 export const LogoOnly: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     showThemeToggle: false,
   },
 };
@@ -65,7 +64,7 @@ export const LogoOnly: Story = {
 export const CurrentPage: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems: navItems.map((item) => ({ ...item, current: item.label === 'Hardware' })),
     cartCount: 1,
   },
@@ -76,12 +75,12 @@ export const CurrentPage: Story = {
 export const ManyLinks: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems: [
       ...navItems,
-      { label: 'Outdoor', href: '/collections/outdoor' },
-      { label: 'Lighting', href: '/collections/lighting' },
-      { label: 'Textiles', href: '/collections/textiles' },
+      { label: 'Folio Wallets', href: '/collections/folio' },
+      { label: 'Overstock', href: '/collections/overstock' },
+      { label: 'Journal', href: '/blogs/journal' },
       { label: 'Gift Cards', href: '/products/gift-card' },
       { label: 'Sale', href: '/collections/sale' },
     ],
@@ -92,14 +91,16 @@ export const ManyLinks: Story = {
 export const Sticky: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems,
     sticky: true,
     cartCount: 2,
   },
+  parameters: { docs: { story: { inline: false, iframeHeight: 300 } } },
   render: (args) => (
-    <div style={{ height: 'var(--size-content-lg)' }}>
+    <div>
       <Header {...args} />
+      <img src={WIDE.pair.src} alt="" style={{ display: 'block', width: '100%' }} />
     </div>
   ),
 };
@@ -107,7 +108,7 @@ export const Sticky: Story = {
 export const MobileMenu: Story = {
   args: {
     logoSrc,
-    logoAlt: 'Mason Supply home',
+    logoAlt: 'Mason Supply Co. home',
     navItems,
     cartCount: 3,
   },
