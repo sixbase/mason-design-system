@@ -266,6 +266,12 @@
   background-attachment: local, local, scroll, scroll;
 }
 
+/* Large text on a small phone: the pinned header and footer squeezed a form
+   down to a sliver. Keep one whole field in view and let the panel scroll. */
+.ds-modal__body:has(input, textarea, [role="combobox"]) {
+  min-height: calc(var(--size-control-md) + var(--spacing-6));
+}
+
 /* A body that overflows is a tab stop (ModalBody) so keyboard users can
    scroll it. Inset outline, not the inset box-shadow token: the shadow
    paints beneath the text and the scroll-edge covers. */
@@ -319,16 +325,6 @@
   color: var(--color-foreground-secondary);
   margin: var(--spacing-1) 0 0;
   overflow-wrap: anywhere;
-}
-
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-modal__close {
-    transform: translateY(0.05em);
-  }
-  .ds-modal__close:active {
-    transform: translateY(0.05em) scale(var(--scale-press));
-  }
 }
 
 /* ─── Reduced motion ──────────────────────────────────────── */

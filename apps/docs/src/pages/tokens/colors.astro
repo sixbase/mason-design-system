@@ -1,38 +1,86 @@
 ---
-import { Heading } from '@ds/components';
 import tokens from '../../../../../packages/tokens/src/tokens.json';
 import Foundation from '../../components/Foundation.astro';
-import '../../styles/foundations.css';
+import Part from '../../components/Part.astro';
+import { contrast } from '../../lib/contrast';
 
-const roles: [string, [string, string][]][] = [
-  ['Surfaces', [['background', 'Page'], ['background-subtle', 'Quiet areas'], ['background-surface', 'Cards and fields'], ['background-raised', 'Menus and pop-ups']]],
-  ['Text', [['foreground', 'Main text'], ['foreground-secondary', 'Supporting text'], ['foreground-subtle', 'Icons'], ['foreground-muted', 'Switched off']]],
-  ['Actions', [['primary', 'Main button'], ['primary-hover', 'Main, hovered'], ['secondary', 'Second button'], ['destructive', 'Delete and errors']]],
-  ['Status', [['success', 'Good news'], ['warning', 'Take care'], ['info', 'For your information'], ['destructive', 'Something is wrong']]],
-];
+const text = [['foreground', 'Main text'], ['foreground-secondary', 'Supporting text'], ['foreground-subtle', 'Icons and large text'], ['foreground-muted', 'Switched off']];
+const actions = [['primary', 'Main button'], ['secondary', 'Second button'], ['destructive', 'Delete']];
+const status = [['success', 'Good news', 'success-foreground'], ['warning', 'Take care', 'warning-foreground'], ['info', 'Good to know', 'info-foreground'], ['destructive', 'Something is wrong', 'destructive']];
+const lines = [['border-subtle', 'Dividers'], ['border', 'Cards'], ['border-strong', 'Hovered'], ['border-control', 'Fields']];
 const ramps = Object.entries(tokens.primitive.color);
+const names: Record<string, string> = { stone: 'Stone, for almost everything', brick: 'Brick, for errors', sage: 'Sage, for success', amber: 'Amber, for warnings', slate: 'Slate, for information' };
 ---
 
 <Foundation id="colors">
-  {roles.map(([name, colors]) => (
-    <section class="example">
-      <Heading as="h2" size="xl">{name}</Heading>
-      <ul class="swatches">
-        {colors.map(([token, use]) => (
-          <li><i style={`background: var(--color-${token})`} /><b>{use}</b><code>{token}</code></li>
-        ))}
-      </ul>
-    </section>
-  ))}
-  <section class="example">
-    <Heading as="h2" size="xl">Full palette</Heading>
+  <Part title="Surfaces" note="Each layer sits one step above the last. In dark mode, higher means lighter." bare>
+    <div class="layers">
+      <span>Page</span>
+      <div style="background: var(--color-background-subtle)">
+        <span>Quiet area</span>
+        <div style="background: var(--color-background-surface)">
+          <span>Card</span>
+          <div style="background: var(--color-background-raised); box-shadow: var(--elevation-dropdown)"><span>Menu or pop-up</span></div>
+        </div>
+      </div>
+    </div>
+  </Part>
+
+  <Part title="Text" note="The number is the contrast against the page. 4.5 and up is easy to read at any size." bare>
+    <ul class="ink">
+      {text.map(([token, use]) => (
+        <li style={`color: var(--color-${token})`}>
+          <b>{use}</b>
+          <span class="only-light">{contrast('light', token!, 'background')}</span><span class="only-dark">{contrast('dark', token!, 'background')}</span>
+        </li>
+      ))}
+    </ul>
+  </Part>
+
+  <Part title="Buttons" bare>
+    <ul class="fills fills--actions">
+      {actions.map(([token, use]) => <li style={`background: var(--color-${token}); color: var(--color-${token}-foreground)`}>{use}</li>)}
+    </ul>
+  </Part>
+
+  <Part title="Messages" bare>
+    <ul class="fills fills--status">
+      {status.map(([token, use, ink]) => (
+        <li style={`background: var(--color-${token}-subtle); border-color: var(--color-${token}-border); color: var(--color-${ink})`}><i style={`background: var(--color-${token})`} />{use}</li>
+      ))}
+    </ul>
+  </Part>
+
+  <Part title="Lines" bare>
+    <ul class="fills fills--lines">{lines.map(([token, use]) => <li style={`border-color: var(--color-${token})`}>{use}</li>)}</ul>
+  </Part>
+
+  <Part title="Full palette" note="Tap a color to copy its code." bare>
     <div class="ramps">
       {ramps.map(([name, steps]) => (
-        <div class="ramp">
-          <b>{name}</b>
-          <div>{Object.entries(steps).map(([step, hex]) => <i style={`background: ${hex}`} title={`${name} ${step} · ${hex}`} />)}</div>
+        <div>
+          <b>{names[name] ?? name}</b>
+          <ul class="ramp">
+            {Object.entries(steps).map(([step, hex]) => <li><button type="button" data-copy={hex} aria-label={`Copy ${name} ${step}, ${hex}`} style={`background: ${hex}`} /><small>{step}</small></li>)}
+          </ul>
         </div>
       ))}
     </div>
-  </section>
+    <p class="copied" id="copied" role="status"></p>
+  </Part>
 </Foundation>
+
+<script>
+  const note = document.getElementById('copied')!;
+  let timer = 0;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) =>
+    button.addEventListener('click', async () => {
+      const code = button.dataset.copy!;
+      const copied = await navigator.clipboard?.writeText(code).then(() => true, () => false);
+      note.textContent = copied ? `Copied ${code}` : code;
+      note.classList.add('copied--on');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => note.classList.remove('copied--on'), 2000);
+    }),
+  );
+</script>

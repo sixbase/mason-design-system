@@ -52,14 +52,14 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <p>Each heading size maps to one display token:</p>
   <table>
     <thead>
-      <tr><th>size</th><th>Normal token</th><th>Display token</th><th>Desktop size</th></tr>
+      <tr><th>size</th><th>Normal token</th><th>Display token</th><th>Phone → desktop</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>lg</code></td><td><code>--font-size-lg</code></td><td><code>--font-size-display-md</code></td><td>fluid → 26px</td></tr>
-      <tr><td><code>xl</code></td><td><code>--font-size-xl</code></td><td><code>--font-size-display-md</code></td><td>fluid → 26px</td></tr>
-      <tr><td><code>2xl</code></td><td><code>--font-size-2xl</code></td><td><code>--font-size-display-lg</code></td><td>fluid → 42px</td></tr>
-      <tr><td><code>3xl</code></td><td><code>--font-size-3xl</code></td><td><code>--font-size-display-xl</code></td><td>fluid → 68px</td></tr>
-      <tr><td><code>4xl</code></td><td><code>--font-size-4xl</code></td><td><code>--font-size-display-2xl</code></td><td>fluid → 110px</td></tr>
+      <tr><td><code>lg</code></td><td><code>--font-size-lg</code></td><td><code>--font-size-display-md</code></td><td>22 → 26px</td></tr>
+      <tr><td><code>xl</code></td><td><code>--font-size-xl</code></td><td><code>--font-size-display-md</code></td><td>22 → 26px</td></tr>
+      <tr><td><code>2xl</code></td><td><code>--font-size-2xl</code></td><td><code>--font-size-display-lg</code></td><td>28 → 42px</td></tr>
+      <tr><td><code>3xl</code></td><td><code>--font-size-3xl</code></td><td><code>--font-size-display-xl</code></td><td>36 → 68px</td></tr>
+      <tr><td><code>4xl</code></td><td><code>--font-size-4xl</code></td><td><code>--font-size-display-2xl</code></td><td>46 → 110px</td></tr>
     </tbody>
   </table>
   <pre><code>{`<Heading as="h1" display>Hero headline</Heading>       {/* display-2xl */}

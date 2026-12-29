@@ -11,9 +11,15 @@
   font-family: var(--font-family-body);
   font-weight: var(--badge-font-weight);
   letter-spacing: var(--letter-spacing-wide);
-  white-space: nowrap;
+  /* As wide as its label, never squeezed or stretched by a row or table; a
+     label longer than the whole row wraps instead of leaving it. */
+  width: max-content;
+  max-width: 100%;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
   border: var(--border-width-sm) solid transparent;
-  line-height: var(--line-height-none);
+  line-height: var(--line-height-tight);
   transition: background-color var(--transition-fast), color var(--transition-fast);
 
   /*
@@ -26,15 +32,28 @@
 }
 
 /* ─── Size variants ──────────────────────────────────────── */
+/* Heights are set, not left over from the text: the same in every browser
+   and the same as Tag. They still grow with a shopper's text size. */
 .ds-badge--sm {
-  padding: var(--spacing-1) var(--spacing-2);
+  min-height: var(--spacing-5);
+  padding: var(--spacing-phi-1) var(--spacing-2);
   font-size: var(--font-size-xs);
 }
 
 .ds-badge--md {
-  padding: var(--spacing-2) var(--spacing-3);
+  min-height: var(--spacing-phi-13);
+  padding: var(--spacing-1) var(--spacing-3);
   font-size: var(--font-size-xs);
 }
+
+/* ─── Count: a circle for one digit, a pill for more ─────── */
+.ds-badge--count {
+  padding-inline: var(--spacing-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-normal);
+}
+.ds-badge--count.ds-badge--sm { min-width: var(--spacing-5); }
+.ds-badge--count.ds-badge--md { min-width: var(--spacing-phi-13); }
 
 /* ─── Variant: default (primary) ─────────────────────────── */
 /* stone.0 on stone.800 → 13.24:1 ✅ AAA */
@@ -142,13 +161,6 @@
   outline: var(--border-width-lg) solid transparent;
   outline-offset: var(--border-width-lg);
   box-shadow: var(--focus-ring);
-}
-
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-badge {
-    transform: translateY(0.05em);
-  }
 }
 
 /* ─── Print ─────────────────────────────────────────────── */

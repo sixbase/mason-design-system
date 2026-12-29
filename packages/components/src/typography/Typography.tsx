@@ -33,7 +33,7 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
    * | `4xl` | `--font-size-4xl`  | `--font-size-display-2xl`   |
    *
    * A display `h1` (size 4xl) therefore renders at the full hero scale
-   * (fluid 79 → 110px).
+   * (46px on a phone, 110px on a computer).
    */
   display?: boolean;
 }

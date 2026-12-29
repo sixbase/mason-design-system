@@ -4,7 +4,6 @@ html {
   font-family: var(--font-family-body);
   color: var(--color-foreground);
   background-color: var(--color-background);
-  -webkit-font-smoothing: antialiased;
   overflow-x: clip; /* never scroll the page sideways; clip keeps sticky working */
   scroll-padding-top: var(--spacing-16);
 }
@@ -195,7 +194,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground-secondary);
   cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
 }
+.code summary::-webkit-details-marker { display: none; }
+.code summary::after { content: '+'; font-size: var(--font-size-lg); font-weight: var(--font-weight-normal); line-height: var(--line-height-none); }
+.code[open] summary::after { content: '−'; }
 .code__body { padding-bottom: var(--spacing-8); font-size: var(--font-size-tight-sm); line-height: var(--line-height-normal); color: var(--color-foreground-secondary); }
 .code__body > p, .code__body > ul { max-width: var(--measure-reading); }
 .code__body ul { padding-left: var(--spacing-5); list-style: disc; }
@@ -232,6 +237,8 @@ kbd { font-family: var(--font-family-code); font-size: var(--font-size-tight-xs)
     align-items: center;
     justify-content: space-between;
     padding: var(--spacing-2);
+    padding-top: max(var(--spacing-2), var(--safe-area-top));
+    padding-inline: max(var(--spacing-2), var(--safe-area-left)) max(var(--spacing-2), var(--safe-area-right));
     background: var(--color-background);
     border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
   }
@@ -242,6 +249,7 @@ kbd { font-family: var(--font-family-code); font-size: var(--font-size-tight-xs)
     z-index: var(--z-index-overlay);
     width: min(calc(var(--spacing-20) * 4), 85vw);
     padding-top: var(--safe-area-top);
+    padding-left: var(--safe-area-left);
     visibility: hidden;
     transform: translateX(-100%);
     transition: transform var(--transition-slow), visibility 0s var(--transition-duration-slow);
@@ -262,7 +270,8 @@ kbd { font-family: var(--font-family-code); font-size: var(--font-size-tight-xs)
   .nav-open .backdrop { opacity: 1; visibility: visible; transition: opacity var(--transition-slow); }
   .nav-open { overflow: hidden; }
 
-  .content { margin-inline: auto; padding: var(--spacing-12) var(--spacing-8); }
+  /* A phone on its side has a camera cut-out along one edge */
+  .content { margin-inline: auto; padding: var(--spacing-12) max(var(--spacing-8), var(--safe-area-right)) var(--spacing-12) max(var(--spacing-8), var(--safe-area-left)); }
   .jump a { min-height: var(--size-hit-area); }
 }
 

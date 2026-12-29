@@ -12,25 +12,35 @@
 
 /* ─── Circle — same visual language as .ds-button__spinner ── */
 .ds-spinner__circle {
-  border: var(--spinner-border-width) solid currentColor;
-  border-right-color: transparent;
+  position: relative;
+  border: var(--spinner-border-width) solid transparent;
+  border-top-color: currentColor;
   border-radius: var(--radius-full);
   animation: ds-spinner-spin var(--transition-duration-slowest) linear infinite;
   flex-shrink: 0;
+}
+
+/* The faint full ring the arc runs around */
+.ds-spinner__circle::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--spinner-border-width));
+  border: var(--spinner-border-width) solid currentColor;
+  border-radius: inherit;
+  opacity: var(--opacity-low);
 }
 
 @keyframes ds-spinner-spin {
   to { transform: rotate(360deg); }
 }
 
-/* Forced colors paints transparent borders in the text colour, closing the
-   gap — a full ring spinning reads as a static circle. System colours are
-   kept, so draw the gap in the canvas colour. (Reduced motion, below, still
-   swaps to its full-ring pulse.) */
+/* Forced colors paints transparent borders in the text colour, so the arc
+   became a full ring that doesn't visibly turn. System colours are kept.
+   (Reduced motion, below, still swaps to its full-ring pulse.) */
 @media (forced-colors: active) {
   .ds-spinner__circle {
-    border-color: CanvasText;
-    border-right-color: Canvas;
+    border-color: Canvas;
+    border-top-color: CanvasText;
   }
 }
 
@@ -61,13 +71,6 @@
   text-box-edge: cap alphabetic;
 }
 
-/* Optical centering fallback for browsers without text-box-trim */
-@supports not (text-box-trim: trim-both) {
-  .ds-spinner__label {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Screen-reader only ──────────────────────────────────── */
 .ds-spinner__sr-only {
   position: absolute;
@@ -84,17 +87,17 @@
 /* ─── Reduced motion — replace spin with a slow opacity pulse ── */
 /* The circle carries .ds-motion-safe, so the global reset leaves this pulse
    running; it must therefore cover data-motion="off" as well as the OS
-   setting. The ring closes (no gap) — a pulsing full ring reads as "busy". */
+   setting. The arc closes into a ring: a pulsing full ring reads as "busy". */
 @media (prefers-reduced-motion: reduce) {
   .ds-spinner__circle {
-    border-right-color: currentColor;
+    border-color: currentColor;
     animation: ds-spinner-pulse calc(var(--transition-duration-slowest) * 2)
       var(--transition-easing-in-out) infinite alternate;
   }
 }
 
 :root[data-motion="off"] .ds-spinner__circle {
-  border-right-color: currentColor;
+  border-color: currentColor;
   animation: ds-spinner-pulse calc(var(--transition-duration-slowest) * 2)
     var(--transition-easing-in-out) infinite alternate;
 }

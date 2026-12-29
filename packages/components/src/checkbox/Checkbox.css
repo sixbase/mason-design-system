@@ -243,13 +243,6 @@
   cursor: not-allowed;
 }
 
-/* Optical centering fallback for browsers without text-box-trim */
-@supports not (text-box-trim: trim-both) {
-  .ds-checkbox-label {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Hint / error ───────────────────────────────────────── */
 .ds-checkbox-hint {
   font-size: var(--font-size-xs);

@@ -177,7 +177,7 @@ Structure: component tokens → base styles → variants → states → reduced 
 - [ ] Hit area ≥24px, 44px on touch (pseudo-element, outward)
 - [ ] Timing from tokens (`--transition-*`, `--motion-*`)
 - [ ] Reduced motion and forced colors checked (see `13`, `14`)
-- [ ] Fixed-height control: Button's optical-centering block and fallback (see `04`)
+- [ ] Fixed-height control: Button's optical-centering block (see `04`)
 - [ ] If component uses Radix Portal, explicit `font-family` on portalled elements
 - [ ] `pnpm --filter @ds/components lint` passes (runs `check-css`)
 

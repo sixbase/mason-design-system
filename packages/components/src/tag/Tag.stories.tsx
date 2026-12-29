@@ -26,29 +26,27 @@ type Story = StoryObj<typeof Tag>;
 
 /* ─── Individual variants ──────────────────────────────────────── */
 
-export const Default: Story = { args: { children: 'Blue' } };
-export const Outline: Story = { args: { variant: 'outline', children: 'iPhone 18 Pro' } };
-export const Small: Story = { args: { size: 'sm', children: 'Blue' } };
-
-export const WithIcon: Story = {
-  args: { icon: <Check />, children: 'In stock' },
-};
-
-export const Dismissible: Story = {
-  args: { children: 'Under $50', onDismiss: () => {} },
-};
-
-/* ─── All variants ─────────────────────────────────────────────── */
+const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-2)' } as const;
 
 export const AllVariants: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-      <Tag variant="default">Blue</Tag>
+    <div style={row}>
+      <Tag>Aramid</Tag>
       <Tag variant="outline">iPhone 18 Pro</Tag>
-      <Tag variant="default" size="sm">Aramid</Tag>
-      <Tag variant="outline" size="sm">Under $50</Tag>
-      <Tag variant="default" onDismiss={() => {}}>Leather</Tag>
-      <Tag variant="outline" onDismiss={() => {}}>In stock</Tag>
+      <Tag icon={<Check />}>In stock</Tag>
+      <Tag onDismiss={() => {}}>Leather</Tag>
+      <Tag variant="outline" onDismiss={() => {}}>Under $50</Tag>
+    </div>
+  ),
+};
+
+export const Small: Story = {
+  render: () => (
+    <div style={row}>
+      <Tag size="sm">Aramid</Tag>
+      <Tag size="sm" variant="outline">iPhone 18 Pro</Tag>
+      <Tag size="sm" icon={<Check />}>In stock</Tag>
+      <Tag size="sm" onDismiss={() => {}}>Leather</Tag>
     </div>
   ),
 };
@@ -73,4 +71,13 @@ function ActiveFiltersDemo() {
 
 export const ActiveFilters: Story = {
   render: () => <ActiveFiltersDemo />,
+};
+
+/** A label longer than its row is cut short; the button beside it still reads it out in full. */
+export const LongLabel: Story = {
+  render: () => (
+    <div style={{ width: 'var(--spacing-phi-89)' }}>
+      <Tag onDismiss={() => {}}>“thin aramid case for iPhone 18 Pro Max”</Tag>
+    </div>
+  ),
 };

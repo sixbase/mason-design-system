@@ -3,7 +3,7 @@
 .examples > * { min-width: 0; }
 .example--wide { grid-column: 1 / -1; }
 /* Headings and stages share rows, so neighbours line up even when only one has a note */
-.example { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: var(--spacing-4); }
+.example { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 2; grid-template-rows: subgrid; gap: var(--spacing-4); }
 .example__head { display: grid; gap: var(--spacing-1); align-content: end; }
 .example__head > .ds-text { max-width: var(--measure-reading); }
 
@@ -76,7 +76,7 @@
 
 @media (max-width: 767px) {
   .examples { gap: var(--spacing-12); }
-  .stage { padding: var(--spacing-8) var(--spacing-4); }
+  .stage { min-height: var(--spacing-24); padding: var(--spacing-8) var(--spacing-4); }
   .stage--fullscreen { padding: 0; }
   /* On a phone, the phone version is the one that matters */
   .screens { grid-template-columns: 1fr; }

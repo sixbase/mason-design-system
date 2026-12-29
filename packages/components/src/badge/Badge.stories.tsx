@@ -24,54 +24,50 @@ export default meta;
 
 type Story = StoryObj<typeof Badge>;
 
-export const Default: Story = { args: { children: 'New' } };
-
-export const Secondary: Story = { args: { variant: 'secondary', children: 'Sale' } };
-
-export const Success: Story = { args: { variant: 'success', children: 'In stock' } };
-
-export const Warning: Story = { args: { variant: 'warning', children: 'Low stock' } };
-
-export const Destructive: Story = { args: { variant: 'destructive', children: 'Out of stock' } };
-
-export const Outline: Story = { args: { variant: 'outline', children: 'Archive' } };
+const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-2)' } as const;
 
 export const AllVariants: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-      <Badge variant="default">New</Badge>
-      <Badge variant="secondary">Sale</Badge>
+    <div style={row}>
+      <Badge>New</Badge>
+      <Badge variant="secondary">Bestseller</Badge>
       <Badge variant="success">In stock</Badge>
       <Badge variant="warning">Low stock</Badge>
-      <Badge variant="destructive">Out of stock</Badge>
-      <Badge variant="outline">Archive</Badge>
+      <Badge variant="destructive">Sold out</Badge>
+      <Badge variant="outline">Preorder</Badge>
     </div>
   ),
 };
 
-export const Small: Story = { args: { size: 'sm', children: 'New' } };
-
-export const WithDot: Story = {
-  args: { variant: 'success', dot: true, children: 'In stock' },
+export const Sizes: Story = {
+  render: () => (
+    <div style={row}>
+      <Badge size="sm">Small</Badge>
+      <Badge>Medium</Badge>
+    </div>
+  ),
 };
 
 export const StatusDots: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-      <Badge variant="success" dot>In stock</Badge>
-      <Badge variant="warning" dot>Low stock</Badge>
-      <Badge variant="destructive" dot>Out of stock</Badge>
-      <Badge variant="outline" dot>Discontinued</Badge>
+    <div style={row}>
+      <Badge variant="success" dot>Delivered</Badge>
+      <Badge variant="warning" dot>Delayed</Badge>
+      <Badge variant="destructive" dot>Canceled</Badge>
+      <Badge variant="outline" dot>Returned</Badge>
     </div>
   ),
 };
 
+/** Above 99 it reads “99+”; screen readers still hear the real number. */
 export const NotificationCount: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--spacing-2)', alignItems: 'center' }}>
       <Badge count={3} />
       <Badge count={1} variant="destructive" />
-      <Badge count={99} variant="secondary" />
+      <Badge count={42} variant="secondary" />
+      <Badge count={128} />
+      <Badge count={3} size="sm" />
     </div>
   ),
 };
@@ -104,15 +100,11 @@ export const LiveStatus: Story = {
   },
 };
 
-export const EcommerceContext: Story = {
-  name: 'In the store (product labels)',
+/** A label longer than its row wraps. */
+export const LongLabel: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-      <Badge variant="default" size="sm">New arrival</Badge>
-      <Badge variant="secondary" size="sm">50% off</Badge>
-      <Badge variant="success" size="sm">Free shipping</Badge>
-      <Badge variant="destructive" size="sm">Final sale</Badge>
-      <Badge variant="warning" size="sm">2 left</Badge>
+    <div style={{ maxWidth: 'var(--spacing-phi-89)' }}>
+      <Badge variant="warning">Ships after January 12, one per customer</Badge>
     </div>
   ),
 };

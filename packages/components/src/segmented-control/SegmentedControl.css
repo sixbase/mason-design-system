@@ -172,13 +172,6 @@
   }
 }
 
-/* ─── Optical centering fallback ───────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-segmented-control__item {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Forced colors (Windows High Contrast) ────────────── */
 /* Forced colors repaint the pill to the canvas colour and drop its
    shadow, and every label turns the same text colour — the selection

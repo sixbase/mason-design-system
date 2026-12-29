@@ -36,24 +36,23 @@
      below the trimmed box are never cut off. The full text stays
      available to assistive tech via the remove button's label. */
   min-width: 0;
-  overflow-x: clip;
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip visible;
   text-overflow: ellipsis;
 }
 
-@supports not (text-box: trim-both cap alphabetic) {
-  .ds-tag__label {
-    transform: translateY(0.05em);
-  }
-}
-
 /* ─── Size variants (aligned with Badge) ─────────────────── */
+/* Set heights: the label alone measured 26px in new browsers and 30px in
+   Safari before 18.2. */
 .ds-tag--sm {
-  padding: var(--spacing-1) var(--spacing-2);
+  min-height: var(--spacing-5);
+  padding: var(--spacing-phi-1) var(--spacing-2);
   font-size: var(--font-size-xs);
 }
 
 .ds-tag--md {
-  padding: var(--spacing-2) var(--spacing-3);
+  min-height: var(--spacing-phi-13);
+  padding: var(--spacing-1) var(--spacing-3);
   font-size: var(--font-size-xs);
 }
 
@@ -69,29 +68,19 @@
   padding-inline-end: var(--spacing-1);
 }
 
-/* Same height with or without the remove button. The button is
-   taller than the trimmed label, so a negative block margin equal to
-   the pill's block padding cancels its extra height (it still fits
-   inside the pill's inner box). Without this a dismissible md tag
-   was 42px next to a 26px plain one. */
-.ds-tag--md .ds-tag__remove {
-  margin-block: calc(var(--spacing-2) * -1);
+/* Same height with or without an icon or remove button: both are taller than
+   the label, so a negative block margin equal to the pill's block padding
+   cancels the difference. They still fit inside the pill. */
+.ds-tag--md :is(.ds-tag__remove, .ds-tag__icon) {
+  margin-block: calc(var(--spacing-1) * -1);
+}
+
+.ds-tag--sm :is(.ds-tag__remove, .ds-tag__icon) {
+  margin-block: calc(var(--spacing-phi-1) * -1);
 }
 
 .ds-tag--sm .ds-tag__remove {
   padding: 0;
-  margin-block: calc(var(--spacing-1) * -1);
-}
-
-/* Same trick for the leading icon: a 16px icon is taller than the trimmed
-   label, so an icon tag measured 34px beside 26px plain ones in the same
-   row. The icon still fits inside the pill's padding box. */
-.ds-tag--md .ds-tag__icon {
-  margin-block: calc(var(--spacing-2) * -1);
-}
-
-.ds-tag--sm .ds-tag__icon {
-  margin-block: calc(var(--spacing-1) * -1);
 }
 
 /* ─── Variant: default (secondary surface) ───────────────── */

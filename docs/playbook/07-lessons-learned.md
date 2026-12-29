@@ -114,7 +114,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="hit-area-selection"></a>**Pick the tap-area method by what is next to the control.** Alone: a centred `::after` of `max(100%, var(--size-hit-area))`. Beside others: the same, only for touch, with wider gaps. Full-width rows: `min-height: var(--size-hit-area)`. Links inside text: grow the height only.
 - <a id="hit-test"></a>**Two tap areas must meet, not overlap: `gap = hit area − visible size`.** Where they overlap, the later control wins and the earlier one shrinks. Check with `elementFromPoint`, not by reading CSS.
 - <a id="field-hit-area"></a>**Text fields need a real `min-height` of 44px on touch.** An `<input>` has no `::after`. Controls beside it must grow with it.
-- <a id="ios-zoom-fluid-base"></a>**Form controls pin their text to 16px on touch.** iOS zooms the page when a focused field is smaller, and the fluid base size is smaller on phones.
+- <a id="ios-zoom-fluid-base"></a>**Form controls pin their text to 16px on touch.** iOS zooms the page when a focused field is smaller.
 
 ## Testing and review
 
@@ -130,6 +130,10 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
 - <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check.
 - <a id="measure-fixed-bars"></a>**A bar fixed over the page measures itself and publishes its height.** Room reserved from tokens was too small once text was enlarged, and the bar covered the last footer link. CookieConsent and StickyAddToCart both do this.
+
+- <a id="webkit-here"></a>**Check Safari's engine without a Mac:** `apt-get install webkit2gtk-driver xvfb`, then drive `WebKitWebDriver` over HTTP. It is the current Safari engine, not an iPhone: no touch, no toolbar, and it rounds letter widths, so compare layout, not single pixels.
+- <a id="measure-the-fallback"></a>**Test a fallback in a browser that needs it.** Strip the modern property from the built CSS and take the same pictures. The centering fallback had made older browsers worse since the day it was added.
+- <a id="mobile-emulation-overflow"></a>**In phone emulation, compare the page's `scrollWidth` with the width you asked for, not `innerWidth`.** Chromium widens `innerWidth` to fit an overflowing page, so the check always passed.
 
 ## Workbench, stories and docs
 

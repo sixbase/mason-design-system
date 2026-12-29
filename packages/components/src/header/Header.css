@@ -228,8 +228,7 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   transition: background-color var(--transition-fast);
   padding: 0;
   /* No text-box trim: these are icon-only controls (the cart count is an
-     absolutely positioned badge), so there is no text to centre optically —
-     and the translateY fallback nudged every icon 0.05em off true centre. */
+     absolutely positioned badge), so there is no text to centre optically. */
 }
 
 /* 44px hit area, expanded beyond the 36px visual footprint.

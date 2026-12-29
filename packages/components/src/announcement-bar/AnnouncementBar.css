@@ -59,14 +59,6 @@
   /* Optical y-centring via cap-height trim (correct `text-box` shorthand;
      the longhand value `both` is invalid and no-ops). */
   text-box: trim-both cap alphabetic;
-  /* Cancel the inherited .ds-text 0.05em nudge so only the trim positions it. */
-  transform: none;
-}
-
-@supports not (text-box: trim-both cap alphabetic) {
-  .ds-announcement-bar__message {
-    transform: translateY(0.05em);
-  }
 }
 
 /* Mobile: step the announcement text down one size (sm -> xs). */

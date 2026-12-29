@@ -63,9 +63,33 @@ function resolveValue(name, raw) {
   }
 }
 
+/**
+ * color-mix() is worked out here and shipped as a plain colour. Safari below
+ * 16.2 can't read it, and an unreadable custom property doesn't fall back to
+ * the previous line: every hairline turned into a solid black border and every
+ * backdrop vanished. Write "A 38.2%, B" or "A 38.2%, transparent", in srgb.
+ */
+const rgbOf = (value, mode) => {
+  const ref = value.match(/^var\(--color-([a-z0-9-]+)\)$/);
+  if (!ref) return [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+  const shade = ref[1].match(/^([a-z]+)-(\d+)$/);
+  const raw = shade ? p.color[shade[1]][shade[2]] : resolveValue(ref[1], tokens.semantic.color[mode][ref[1]].$value);
+  return rgbOf(raw, mode);
+};
+function flatten(value, mode) {
+  if (!value.includes('color-mix(')) return value;
+  const mix = value.match(/^color-mix\(in srgb, (var\(--color-[a-z0-9-]+\)) ([\d.]+)%, (var\(--color-[a-z0-9-]+\)|transparent)\)$/);
+  if (!mix) throw new Error(`Can't work out "${value}"; see flatten() in build-css.mjs`);
+  const [, a, percent, b] = mix;
+  const part = percent / 100;
+  if (b === 'transparent') return `rgb(${rgbOf(a, mode).join(' ')} / ${+part.toFixed(4)})`;
+  const under = rgbOf(b, mode);
+  return '#' + rgbOf(a, mode).map((n, i) => Math.round(n * part + under[i] * (1 - part)).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 function semanticBlock(mode) {
   return Object.entries(tokens.semantic.color[mode]).map(
-    ([name, { $value }]) => `  --color-${name}: ${resolveValue(name, $value)};`
+    ([name, { $value }]) => `  --color-${name}: ${flatten(resolveValue(name, $value), mode)};`
   );
 }
 
@@ -91,7 +115,7 @@ function compositeBlock(mode) {
   const ringOuter = `calc(${ring} * 2)`;
   return [
     `  /* composites — see compositeBlock() in build-css.mjs */`,
-    `  --color-overlay: color-mix(in srgb, var(--color-stone-950) ${mode === 'dark' ? '61.8%' : '38.2%'}, transparent);`,
+    `  --color-overlay: ${flatten(`color-mix(in srgb, var(--color-stone-950) ${mode === 'dark' ? '61.8%' : '38.2%'}, transparent)`, mode)};`,
     `  --focus-ring-color: var(--color-focus-ring);`,
     `  --focus-ring: 0 0 0 ${ring} var(--color-background), 0 0 0 ${ringOuter} var(--color-focus-ring);`,
     `  --focus-ring-inset: inset 0 0 0 ${ring} var(--color-focus-ring);`,
@@ -374,6 +398,13 @@ const globals = lines(
   `  -webkit-text-size-adjust: 100%;`,
   `  text-size-adjust: 100%;`,
   `  -webkit-tap-highlight-color: transparent;`,
+  `}`,
+  ``,
+  `/* ─── Text at its drawn weight ──────────────────────── */`,
+  `/* macOS thickens letters by default, most of all light text on dark. */`,
+  `html {`,
+  `  -webkit-font-smoothing: antialiased;`,
+  `  -moz-osx-font-smoothing: grayscale;`,
   `}`,
   ``,
   `/* ─── No double-tap zoom on controls ────────────────── */`,

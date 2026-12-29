@@ -17,6 +17,12 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
    */
   count?: number;
   /**
+   * Highest count shown in full; above it reads "99+". Screen readers still
+   * hear the real number.
+   * @default 99
+   */
+  max?: number;
+  /**
    * Show a small status dot before the label. The dot inherits the
    * variant's text color, so the label always names the state the dot
    * signals (color is never the only indicator — WCAG 1.4.1).
@@ -48,13 +54,14 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
  * <Badge count={3} />
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { variant = 'default', size = 'md', count, dot = false, className, children, role, ...props },
+  { variant = 'default', size = 'md', count, max = 99, dot = false, className, children, role, ...props },
   ref,
 ) {
   const classes = [
     'ds-badge',
     `ds-badge--${variant}`,
     `ds-badge--${size}`,
+    count != null && 'ds-badge--count',
     dot && 'ds-badge--dot',
     className,
   ]
@@ -69,7 +76,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     props['aria-label'] ??
     (count != null ? `${count} notification${count !== 1 ? 's' : ''}` : undefined);
 
-  const content = count != null ? count : children;
+  const content = count == null ? children : count > max ? `${max}+` : count;
 
   return (
     <span

@@ -82,8 +82,8 @@
    wraps instead of dragging the whole page sideways. The button still refuses
    to be squeezed in a row, so ordinary labels stay on one line. fit-content,
    not auto: an auto height would stretch to fill a row. */
-/* @breakpoint-sm = 640px */
-@media (max-width: 639px) {
+/* @breakpoint-sm = 640px; 480px tall = a phone on its side */
+@media (max-width: 639px), (max-height: 480px) {
   :where(.ds-button) {
     flex-shrink: 0;
   }
@@ -92,6 +92,7 @@
     max-width: 100%;
     white-space: normal;
     text-align: center;
+    text-wrap: balance;
   }
 
   .ds-button--sm:not(.ds-button--icon-only) {
@@ -103,13 +104,13 @@
   .ds-button--md:not(.ds-button--icon-only) {
     height: fit-content;
     min-height: var(--size-control-md);
-    padding-block: var(--spacing-1);
+    padding-block: var(--spacing-2);
   }
 
   .ds-button--lg:not(.ds-button--icon-only) {
     height: fit-content;
     min-height: var(--size-control-lg);
-    padding-block: var(--spacing-1);
+    padding-block: var(--spacing-2);
   }
 }
 
@@ -235,11 +236,21 @@
 .ds-button__spinner {
   width: 1em;
   height: 1em;
-  border: var(--border-width-lg) solid currentColor;
-  border-right-color: transparent;
+  position: relative;
+  border: var(--border-width-lg) solid transparent;
+  border-top-color: currentColor;
   border-radius: var(--radius-full);
   animation: ds-button-spin var(--transition-duration-slowest) linear infinite;
   flex-shrink: 0;
+}
+
+.ds-button__spinner::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--border-width-lg));
+  border: var(--border-width-lg) solid currentColor;
+  border-radius: inherit;
+  opacity: var(--opacity-low);
 }
 
 @keyframes ds-button-spin {
@@ -250,13 +261,13 @@
   to { opacity: var(--opacity-low); }
 }
 
-/* Forced colors paints the transparent gap in the text colour, so the
+/* Forced colors paints the transparent sides in the text colour, so the
    spinner became a closed ring that doesn't visibly turn. Button system
-   colours are kept: ring in ButtonText, gap in ButtonFace. */
+   colours are kept: arc in ButtonText, the rest in ButtonFace. */
 @media (forced-colors: active) {
   .ds-button__spinner {
-    border-color: ButtonText;
-    border-right-color: ButtonFace;
+    border-color: ButtonFace;
+    border-top-color: ButtonText;
   }
 }
 
@@ -301,36 +312,15 @@
   }
 }
 
-/* ─── Optical centering fallback ─────────────────────────── */
-@supports not (text-box-trim: trim-both) {
-  .ds-button {
-    transform: translateY(0.05em);
-  }
-  .ds-button:active:not(:disabled):not([aria-disabled='true']) {
-    transform: translateY(0.05em) scale(var(--button-press-scale));
-  }
-}
-
 /* ─── Reduced motion ───────────────────────────────────── */
-/* Placed last so cascade order wins over @supports fallback
-   at equal specificity. No !important needed. */
 @media (prefers-reduced-motion: reduce) {
   .ds-button__spinner {
-    border-right-color: currentColor;
+    border-color: currentColor;
     animation: ds-button-pulse calc(var(--transition-duration-slowest) * 2)
       var(--transition-easing-in-out) infinite alternate;
   }
   .ds-button:active:not(:disabled):not([aria-disabled='true']) {
     transform: none;
-  }
-
-  /* Keep the fallback nudge while pressed — `transform: none`
-     above would drop it and the whole button would jump 0.05em
-     on every press. Condition mirrors the fallback block above. */
-  @supports not (text-box-trim: trim-both) {
-    .ds-button:active:not(:disabled):not([aria-disabled='true']) {
-      transform: translateY(0.05em);
-    }
   }
 }
 
@@ -348,7 +338,7 @@
 /* Same as Spinner: a still ring reads as stuck, so it pulses instead of
    spinning. .ds-motion-safe keeps the global reset from stopping it. */
 :root[data-motion="off"] .ds-button__spinner {
-  border-right-color: currentColor;
+  border-color: currentColor;
   animation: ds-button-pulse calc(var(--transition-duration-slowest) * 2)
     var(--transition-easing-in-out) infinite alternate;
 }

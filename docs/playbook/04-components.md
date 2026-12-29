@@ -297,11 +297,9 @@ Text in fixed-height controls (buttons, badges, tags, select triggers, tabs) loo
   text-box-trim: trim-both;          /* not `both`: that is invalid and silently ignored */
   text-box-edge: cap alphabetic;
 }
-@supports not (text-box-trim: trim-both) {
-  .ds-x__label { transform: translateY(0.05em); }
-}
 ```
 
+- **No fallback nudge.** Older browsers land within half a pixel of this without one; the old `translateY(0.05em)` made them worse ([decision](./06-decisions-log.md#no-nudge-for-browsers-without-text-box-trim)).
 - **Never on native inputs** (it clips the tails off y, p and g) **or table cells** (rows lose height). Not on body text.
 - It has no effect on a flex container's own box; put it on the text.
 - `check-css` rejects `both`, and any trim on an input.
@@ -399,13 +397,13 @@ Sizes are the desktop maximum; `base` and up shrink with the screen (`03` → Ty
 
 | Element | Size | Weight | Line Height | Letter Spacing |
 |---------|------|--------|-------------|----------------|
-| Heading h1 (4xl) | 54px | semibold | tight (1.15) | normal |
-| Heading h2 (3xl) | 42px | semibold | tight | normal |
+| Heading h1 (4xl) | 54px | semibold | tight (1.15) | tight |
+| Heading h2 (3xl) | 42px | semibold | tight | tight |
 | Heading h3 (2xl) | 33px | semibold | tight | normal |
 | Heading h4 (xl) | 26px | semibold | tight | normal |
 | Text xl | 26px | normal | snug (1.382) | normal |
 | Text lg | 20px | normal | snug (1.382) | normal |
-| Text base | 16px | normal | snug (1.382) | normal |
+| Text base | 16px | normal | normal (1.5) | normal |
 | Text sm | 14px | normal | normal (1.5) | normal |
 | Caption | 12px | normal | normal (1.5) | normal |
 | Code | 0.9em | normal | inherited | normal |

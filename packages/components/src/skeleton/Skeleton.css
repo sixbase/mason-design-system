@@ -1,9 +1,8 @@
 /* ─── Skeleton component tokens ─────────────────────────── */
 .ds-skeleton {
-  /* Light: the old pair (subtle base, white highlight) swept a band that
-     was LIGHTER than the stone.50 page, so shapes lost their edges mid-
-     shimmer (a circle looked half-cut). Base one step darker, highlight
-     back to subtle — the sweep now stays darker than the page. */
+  /* Both shades stay on the same side of every surface a placeholder can sit
+     on (page, card, pop-up): darker in light mode, lighter in dark. If the
+     sweep crosses the surface colour, the shape vanishes as it passes. */
   --skeleton-color: var(--color-secondary);
   --skeleton-highlight: var(--color-background-subtle);
   --skeleton-radius: var(--radius-sm);
@@ -19,15 +18,13 @@
    thread every frame for as long as a page is loading — the moment the
    main thread is busiest. Measured on a 12-card grid at 4× CPU slowdown:
    16ms/s of style + paint work → 1.6ms/s.
-   Same travel as before: background-position −200% → 200% on a 200%-wide
-   image moves it from +2 to −2 skeleton widths, which is translateX(100%)
-   → translateX(−100%) of the 200%-wide band. */
+   It travels in reading direction: left to right, mirrored in RTL. */
 @keyframes ds-skeleton-shimmer {
   from {
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   to {
-    transform: translateX(-100%);
+    transform: translateX(100%);
   }
 }
 
@@ -56,7 +53,12 @@
     var(--skeleton-highlight) 40%,
     var(--skeleton-color) 80%
   );
+  opacity: var(--opacity-high); /* holds the highlight clear of the surface behind */
   animation: ds-skeleton-shimmer var(--skeleton-duration) var(--transition-easing-in-out) infinite;
+}
+
+[dir='rtl'] .ds-skeleton::after {
+  animation-direction: reverse;
 }
 
 /* ─── Variant: text ─────────────────────────────────────── */
@@ -90,11 +92,10 @@
   width: 100%;
 }
 
-/* ─── Dark mode: keeps its own pair (secondary = border here,
-   which would leave no sweep) ─────────────────────────────── */
+/* ─── Dark mode ─────────────────────────────────────────── */
 :is(.dark, [data-theme="dark"]) .ds-skeleton {
-  --skeleton-color: var(--color-background-subtle);
-  --skeleton-highlight: var(--color-border);
+  --skeleton-color: var(--color-border);
+  --skeleton-highlight: var(--color-border-strong);
 }
 
 /* ─── Static (no animation) ─────────────────────────────── */

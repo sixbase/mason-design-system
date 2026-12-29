@@ -58,6 +58,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Playbook: How-To Chapters State Today's Rules; Logs Are History; One Open List](#playbook-how-to-chapters-state-todays-rules-logs-are-history-one-open-list) *(changed)*
 - [Checks Split, and Not Repeated After a Merge](#checks-split-and-not-repeated-after-a-merge)
 - [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
+- [Foundations and Basics Pass](#foundations-and-basics-pass)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
 - [Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)
 - [Storybook Removed — Workbench Is the Only App](#storybook-removed--workbench-is-the-only-app) *(changed)*
@@ -110,7 +111,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Font-Family Token Rename: Classification → Role-Based](#font-family-token-rename-classification--role-based)
 - [Global Form Element Font Inheritance Reset](#global-form-element-font-inheritance-reset)
 - [Body Text Line-Height: `relaxed` (1.618) → `snug` (1.375)](#body-text-line-height-relaxed-1618--snug-1375) *(changed)*
-- [Heading Letter-Spacing: `tighter` (-0.05em) → `normal` (0em)](#heading-letter-spacing-tighter--005em--normal-0em)
+- [Heading Letter-Spacing: `tighter` (-0.05em) → `normal` (0em)](#heading-letter-spacing-tighter--005em--normal-0em) *(changed)*
 - [Line Height φ Audit: `snug` Adjusted, `tight` and `normal` Kept](#line-height-φ-audit-snug-adjusted-tight-and-normal-kept)
 - [Type Scale Context Mapping: Explicit Boundaries for Tight, Default, and Display](#type-scale-context-mapping-explicit-boundaries-for-tight-default-and-display)
 - [Dedicated `numeric` Font Family (JetBrains Mono) for Numerals](#dedicated-numeric-font-family-jetbrains-mono-for-numerals)
@@ -120,7 +121,9 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
-- [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables)
+- [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
+- [One Type Scale Range, and 16px Body Text on Phones](#one-type-scale-range-and-16px-body-text-on-phones)
+- [No Nudge for Browsers Without `text-box-trim`](#no-nudge-for-browsers-without-text-box-trim)
 
 ### Colour, theme and focus
 
@@ -1135,7 +1138,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Keep `--line-height-relaxed` — preserve the golden ratio connection
 **Decision:** Option 2 — `snug` (1.375) for both `lg` and `base` sizes. `sm` text retains `--line-height-normal` (1.5) because small text benefits from more leading.
 **Rationale:** Tested with realistic paragraph content (3+ sentences of product copy). `relaxed` was noticeably airy — each line felt isolated. `snug` creates cohesive paragraphs while remaining comfortable for extended reading. The golden ratio still lives in the token system for use cases where generous leading is desired (pull quotes, hero text), but it's not the right default for body copy.
-**Status:** Active — `snug` itself was later set to 1.382 (1 + 1/φ²); see "Line Height φ Audit".
+**Status:** Changed 2026-12-29 — base text is `normal` (1.5); lg and xl stay `snug`. — `snug` itself was later set to 1.382 (1 + 1/φ²); see "Line Height φ Audit".
 
 ---
 
@@ -1149,7 +1152,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Create a new font-specific token — over-engineering
 **Decision:** Option 2. Removed all negative letter-spacing from headings in both `Typography.css` (component) and `base.css` (docs prose styles). Also scoped prose heading styles to direct children (`.prose > h1`) to prevent leaking into component preview boxes.
 **Rationale:** Ancizar Serif's natural spacing works well at all heading sizes without any negative tracking. Serif typefaces have built-in optical spacing from their stroke terminals — forcing them tighter fights the type designer's intent. This is a key lesson: always start with `normal` letter-spacing for serif fonts and only tighten if needed.
-**Status:** Active
+**Status:** Changed 2026-12-29 — sizes 3xl and up, and display lg and up, use `tight` (a sans looks loose when large). Smaller headings stay `normal`.
 
 ---
 
@@ -2624,7 +2627,7 @@ These stay on `--color-border`:
 **Options considered:** delete it all; fix it everywhere; fix it where it helps.
 **Decision:** `trim-both` in the declaration and in the `@supports not` test, so modern browsers get no nudge. Not used on native inputs (it clips the tails off y, p and g) or table cells (rows lose about 10px). `check-css` rejects the invalid value, and any trim on an input.
 **Rationale:** edges now land on whole pixels (Button, Badge and Input checked pixel by pixel). It has no effect on flex containers, so badge height did not change.
-**Status:** Active
+**Status:** Active, except the fallback, which is gone ([No Nudge for Browsers Without `text-box-trim`](#no-nudge-for-browsers-without-text-box-trim), 2026-12-29)
 
 ---
 
@@ -2731,3 +2734,46 @@ These stay on `--color-border`:
 **Rationale:** A state is written once and appears in the workbench, the docs and the phone audit. The pictures are drawings: this repo is public, and putting real shop photos in it is the owner's call.
 **Cost:** the docs need the workbench beside them for whole screens (they are published together).
 **Status:** Active
+
+---
+
+### One Type Scale Range, and 16px Body Text on Phones
+
+**Date/Phase:** 2026-12-29 — Foundations and basics audit
+**Context:** Body text was 14px on a phone, the same as small text. Each heading reached full size at a different screen width (911 to 1401px). The largest headline was 79px on a phone, so one word filled the line.
+**Options considered:** (a) raise body text only; (b) one range for everything, with new phone sizes.
+**Decision:** (b). Body is a fixed 16px. Headings and display sizes all grow between 375 and 1200px. Phone sizes are 19 / 22 / 26 / 30 / 36 / 42 for lg to 5xl, and 22 / 28 / 36 / 46 for display. Desktop sizes did not change.
+**Rationale:** 16px is what phones, and Safari's own defaults, are tuned for. The phone headings reuse the tight scale's steps. Store pages were compared before and after: nothing wrapped badly or overflowed.
+**Status:** Active. The storefront still has the old sizes.
+
+---
+
+### No Nudge for Browsers Without `text-box-trim`
+
+**Date/Phase:** 2026-12-29 — Foundations and basics audit
+**Context:** 19 components moved text down 0.05em, by transform, in browsers without `text-box-trim` (Safari before 18.2, Firefox). Nobody had measured it since the font changed.
+**Options considered:** (a) retune the number; (b) put it in a token; (c) remove it.
+**Decision:** (c).
+**Rationale:** Measured on screenshots, old and new browsers agree within half a pixel without it (1px on the large avatar). With it, text sat 0.5 to 2px too low, and where it moved the whole control, the edges blurred.
+**Status:** Active. Departs from `CLAUDE.md`, which still asks for the fallback; listed in `12` → CLAUDE.md corrections.
+
+---
+
+### Foundations and Basics Pass
+
+**Date/Phase:** 2026-12-29 — Foundations and basics audit
+**Context:** The four foundation pages and nine basic components were checked in Chromium and in Safari's engine (current, and with its newer features removed to stand in for older Safari), on phone and desktop widths, light and dark.
+**Options considered:** For each: leave, fix in the page, or fix in the token or component. Always the last.
+**Decision:**
+- **Colors:** mixed colors are worked out at build time, so Safari before 16.2 gets them too.
+- **Badge and Tag:** set heights (20 and 26px) instead of whatever the text left over; a one-digit count is a circle; counts stop at `99+` (`max`), while screen readers hear the real number. A long badge wraps; a long tag is cut short, because its remove button has to stay in reach.
+- **Button:** long labels also wrap on a phone held sideways.
+- **Spinner:** an arc on a faint full ring, so it reads as a spinner in any single frame.
+- **Avatar:** a hairline inner edge, so a pale photo keeps its shape; initials scale with the disc, not the reader's text size.
+- **Skeleton:** visible in dark mode; the shimmer follows reading direction.
+- **Divider:** a long label wraps between its lines; a vertical one has a minimum height.
+- **Text:** no lone last word; cut-off lines keep the tails of g and y; long code and links break.
+- **Modal:** a form keeps one whole field in view on a small phone with large text.
+- **Font smoothing** moves into the token stylesheet, so every site using the system looks the same on a Mac.
+**Rationale:** Each was visible in a side-by-side picture.
+**Status:** Active. Not tried on a real iPhone.

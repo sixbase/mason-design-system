@@ -1,31 +1,55 @@
 ---
-import { Heading } from '@ds/components';
+import tokens from '../../../../../packages/tokens/src/tokens.json';
+import { Text } from '@ds/components';
 import Foundation from '../../components/Foundation.astro';
-import '../../styles/foundations.css';
+import Part from '../../components/Part.astro';
 
-const sizes = [['4xl', 'Page title'], ['3xl', 'Section title'], ['2xl', 'Large heading'], ['xl', 'Heading'], ['lg', 'Lead paragraph'], ['base', 'Body text'], ['sm', 'Labels and details'], ['xs', 'Fine print']];
+const headings = [['4xl', 'Page title'], ['3xl', 'Section title'], ['2xl', 'Large heading'], ['xl', 'Heading']];
+const reading = [['lg', 'Introduction'], ['base', 'Body text'], ['sm', 'Labels and details'], ['xs', 'Fine print']];
+const display = [['display-2xl', 'Barely there'], ['display-xl', 'Thinner than a dime'], ['display-lg', 'Woven, not molded']];
 const weights = [['light', 'Light'], ['normal', 'Regular'], ['medium', 'Medium'], ['semibold', 'Semibold'], ['bold', 'Bold']];
+
+const range = (name: string) => {
+  const px = [...(tokens.primitive.font.size as Record<string, string>)[name]!.matchAll(/([\d.]+)rem/g)].map((m) => Math.round(+m[1]! * 16));
+  const [phone, computer] = [px[0]!, px.at(-1)!];
+  return phone === computer ? `${phone} px` : `${phone} px on a phone, ${computer} px on a computer`;
+};
 ---
 
 <Foundation id="typography">
-  <section class="example">
-    <Heading as="h2" size="xl">IBM Plex Sans</Heading>
-    <div class="ds-preview type-hero"><b>Aa</b><span>ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 $&amp;?!</span></div>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Sizes</Heading>
+  <Part title="IBM Plex Sans">
+    <div class="type-hero"><b aria-hidden="true">Aa</b><span>ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz 0123456789 $&amp;?!</span></div>
+  </Part>
+
+  <Part title="Headings" note="They grow with the screen, so nothing is too big for a phone." bare>
+    <ul class="type-scale type-scale--headings">
+      {headings.map(([size, use]) => <li><span style={`font-size: var(--font-size-${size})`}>{use}</span><small>{range(size!)}</small></li>)}
+    </ul>
+  </Part>
+
+  <Part title="Reading" note="Body text is a full 16 px on every screen, phones included." bare>
     <ul class="type-scale">
-      {sizes.map(([size, use]) => <li><span style={`font-size: var(--font-size-${size})`}>Thinner than a dime</span><small>{use}<code>{size}</code></small></li>)}
+      {reading.map(([size, use]) => <li><span style={`font-size: var(--font-size-${size})`}>{use}</span><small>{range(size!)}</small></li>)}
     </ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Weights</Heading>
+  </Part>
+
+  <Part title="Big headlines" note="For the one line at the top of a page." bare>
+    <ul class="type-scale type-scale--headings">
+      {display.map(([size, words]) => <li><span style={`font-size: var(--font-size-${size})`}>{words}</span><small>{range(size!)}</small></li>)}
+    </ul>
+  </Part>
+
+  <Part title="Weights">
     <ul class="type-weights">
-      {weights.map(([weight, name]) => <li><b style={`font-weight: var(--font-weight-${weight})`}>Aa</b><small>{name}</small></li>)}
+      {weights.map(([weight, name]) => <li><b style={`font-weight: var(--font-weight-${weight})`} aria-hidden="true">Aa</b><small>{name}</small></li>)}
     </ul>
-  </section>
-  <section class="example">
-    <Heading as="h2" size="xl">Numbers and code</Heading>
-    <div class="ds-preview type-mono">$69.99 · 0.90 mm · 22 g</div>
-  </section>
+  </Part>
+
+  <Part title="Line length" note="Paragraphs stop at about 65 characters, so your eye finds the next line easily.">
+    <Text>Our phone cases are made from aramid fiber, the same material used in aerospace and body armor, precision-cut for your exact device model, with openings for every port and button.</Text>
+  </Part>
+
+  <Part title="Numbers and code" note="JetBrains Mono keeps digits in line.">
+    <ul class="type-mono"><li>$69.99</li><li>0.90 mm</li><li>22 g</li></ul>
+  </Part>
 </Foundation>

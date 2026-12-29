@@ -221,7 +221,6 @@ Owner decisions on these are tracked in `12-audit-2026-09-25.md` → "Still open
 | Gap | Where it bites | Recommendation |
 |-----|---------------|----------------|
 | No ambient durations above 686ms | Skeleton, StockIndicator, ProgressBar and Spinner each multiply `--transition-duration-slowest` by hand | `--transition-duration-ambient: 1110ms` (686 × φ), `ambient-slow: 1796ms` |
-| No optical nudge token | The `translateY(0.05em)` text-box-trim fallback is repeated across the components | `--optical-nudge-y: 0.05em` |
 | No compact measures | Popover 42, Tooltip 36, Tabs 22 characters (each `calc(n * var(--measure-character))`) | `--measure-compact`: 40 characters (65/φ), `--measure-label`: 25 (65/φ²) |
 | `-foreground` means two things | "text on the solid fill" for destructive, "text on the tint" for success/warning/info | Rename in a major version: `*-on-solid` / `*-text` |
 
@@ -313,18 +312,20 @@ lg   = 20px (1.25rem)    xl   = 26px (1.625rem)    2xl  = 33px (2.0625rem)
 ```
 Note: xs and sm anchored at 12px/14px (not strict φ values 10px/13px) for accessibility at small sizes.
 
-**Fluid sizing (clamp).** `base` through `5xl` are *fluid*, not fixed: each token
-is a `clamp(min, preferred + Nvw, max)` where the px listed above is the **max**
-(the desktop cap). They scale down smoothly on narrower viewports to a floor and
-grow back up with the screen — so type resizes continuously with viewport width,
-with **no breakpoints**. `xs` and `sm` stay fixed (legibility at small sizes).
+**Body text is 16px on every screen.** `xs`, `sm` and `base` are fixed. `lg` to `5xl` are *fluid*: the
+sizes above are what a 1200px screen gets, and they shrink smoothly, with no breakpoints, to these on a 375px phone:
 
-Example — `--font-size-4xl: clamp(1.9433rem, 1.2083rem + 3.76vw, 3.375rem)` renders
-~33px on a 375px phone and caps at 54px on desktop. Because heading classes
-(`.ds-heading--4xl` etc.) and body classes (`.ds-text--lg` etc.) consume these
-tokens directly, every consumer inherits the fluid behavior automatically —
-avoid re-declaring `font-size` at breakpoints unless a specific design step-down
-is intended (e.g. the hero headline drops one scale on mobile on purpose).
+| Token | Phone | Desktop | Emitted value |
+|-------|-------|---------|---------------|
+| `--font-size-lg` | 19px | 20px | `clamp(1.1875rem, 1.1591rem + 0.12vw, 1.25rem)` |
+| `--font-size-xl` | 22px | 26px | `clamp(1.375rem, 1.2614rem + 0.48vw, 1.625rem)` |
+| `--font-size-2xl` | 26px | 33px | `clamp(1.625rem, 1.4261rem + 0.85vw, 2.0625rem)` |
+| `--font-size-3xl` | 30px | 42px | `clamp(1.875rem, 1.5341rem + 1.45vw, 2.625rem)` |
+| `--font-size-4xl` | 36px | 54px | `clamp(2.25rem, 1.7386rem + 2.18vw, 3.375rem)` |
+| `--font-size-5xl` | 42px | 68px | `clamp(2.625rem, 1.8864rem + 3.15vw, 4.25rem)` |
+
+The phone sizes are the tight scale's own steps (19, 22, 26, 30, 36), so a phone reads as one family of
+sizes. Components consume these tokens, so do not re-declare `font-size` at breakpoints.
 
 **Tight scale** (base 16px, φ^(1/3) step):
 ```
@@ -338,19 +339,17 @@ display-xs = 10px    display-sm = 16px
 display-md = 26px    display-lg = 42px   display-xl = 68px   display-2xl = 110px
 ```
 
-**Display scale is fluid too.** `display-md` through `display-2xl` use the
-same `clamp()` technique as `base`–`5xl`: min = desktop value × 0.72 at a 375px viewport,
-max = the φ-scale value above, linear interpolation between 375px and 1200px.
-`display-xs` and `display-sm` stay fixed (legibility at small sizes — same reasoning as `xs`/`sm`).
+**Display scale is fluid too**, over the same 375–1200px range. `display-xs` and `display-sm` stay fixed.
+A phone gets a gentler step between sizes than a computer: a headline has to fit two or three words on a line.
 
-| Token | 375px floor | Desktop max | Emitted value |
-|-------|------------|-------------|---------------|
-| `--font-size-display-md` | 18.72px | 26px | `clamp(1.17rem, 0.9632rem + 0.88vw, 1.625rem)` |
-| `--font-size-display-lg` | 30.24px | 42px | `clamp(1.89rem, 1.5559rem + 1.43vw, 2.625rem)` |
-| `--font-size-display-xl` | 48.96px | 68px | `clamp(3.06rem, 2.5191rem + 2.31vw, 4.25rem)` |
-| `--font-size-display-2xl` | 79.2px | 110px | `clamp(4.95rem, 4.075rem + 3.73vw, 6.875rem)` |
+| Token | Phone | Desktop | Emitted value |
+|-------|-------|---------|---------------|
+| `--font-size-display-md` | 22px | 26px | `clamp(1.375rem, 1.2614rem + 0.48vw, 1.625rem)` |
+| `--font-size-display-lg` | 28px | 42px | `clamp(1.75rem, 1.3523rem + 1.70vw, 2.625rem)` |
+| `--font-size-display-xl` | 36px | 68px | `clamp(2.25rem, 1.3409rem + 3.88vw, 4.25rem)` |
+| `--font-size-display-2xl` | 46px | 110px | `clamp(2.875rem, 1.0568rem + 7.76vw, 6.875rem)` |
 
-Clamp math (display type and fluid spacing; `base`–`5xl` were set earlier and reach full size at different widths, an open item in `12`): `slope = (max − min) / (1200 − 375)`,
+Clamp math, for every fluid type and spacing token: `slope = (max − min) / (1200 − 375)`,
 vw coefficient = slope × 100, intercept = min − slope × 375, both converted to rem (÷16).
 
 ### Type Scale Context Mapping
@@ -729,7 +728,7 @@ Mixing two opaque tokens is fine for contrast work — `--color-border-control` 
 
 **For dark mode `color-mix`:** Mix against `var(--color-background-subtle)` (opaque), not `transparent`. Both sides opaque = predictable result.
 
-`color-mix()` browser support: Chrome 111+, Firefox 113+, Safari 16.2+.
+**Tokens never ship a `color-mix()`.** It needs Chrome 111+, Firefox 113+ or Safari 16.2+, and an older browser drops the whole color. `build-css.mjs` works the mix out and writes a plain color, per mode. In component CSS, put a `color-mix()` inside `@supports`, with a token as the fallback (Alert and Toast chips).
 
 ---
 

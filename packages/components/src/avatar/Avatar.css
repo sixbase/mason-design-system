@@ -26,23 +26,35 @@
   --avatar-radius: var(--radius-md);
 }
 
+/* A hairline inside the edge, so a pale photo or tint still has a shape */
+.ds-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-sm) solid var(--color-border-subtle);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* ─── Sizes (Fibonacci control heights) ──────────────────── */
+/* Initials are 1/φ² of the disc, so they fill it the same at every size and
+   can't outgrow it when someone doubles their text size. */
 .ds-avatar--sm {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
-  font-size: var(--font-size-tight-xs);
+  font-size: calc(var(--size-control-sm) * 0.382);
 }
 
 .ds-avatar--md {
   width: var(--size-control-md);
   height: var(--size-control-md);
-  font-size: var(--font-size-tight-sm);
+  font-size: calc(var(--size-control-md) * 0.382);
 }
 
 .ds-avatar--lg {
   width: var(--size-control-lg);
   height: var(--size-control-lg);
-  font-size: var(--font-size-tight-base);
+  font-size: calc(var(--size-control-lg) * 0.382);
 }
 
 /* ─── Image ──────────────────────────────────────────────── */
@@ -62,12 +74,6 @@
  */
 .ds-avatar__initials {
   text-box: trim-both cap alphabetic;
-}
-
-@supports not (text-box: trim-both cap alphabetic) {
-  .ds-avatar__initials {
-    transform: translateY(0.05em);
-  }
 }
 
 /* ─── Fallback tones ─────────────────────────────────────── */
@@ -117,4 +123,3 @@
     outline-offset: calc(-1 * var(--border-width-sm));
   }
 }
-

@@ -3,6 +3,7 @@ import { Heading, Text } from '@ds/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pager from './Pager.astro';
 import { FOUNDATIONS } from '../lib/site';
+import '../styles/foundations.css';
 
 const { id } = Astro.props as { id: string };
 const page = FOUNDATIONS.find((p) => p.id === id)!;
@@ -14,6 +15,6 @@ const page = FOUNDATIONS.find((p) => p.id === id)!;
     <Heading as="h1" size="4xl">{page.label}</Heading>
     <Text size="lg" muted className="page-head__about">{page.about}</Text>
   </header>
-  <slot />
+  <div class="examples"><slot /></div>
   <Pager page={page} />
 </BaseLayout>
