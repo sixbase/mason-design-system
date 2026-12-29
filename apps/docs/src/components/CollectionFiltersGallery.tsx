@@ -174,7 +174,7 @@ export function CollectionFiltersMobile() {
   return (
     <div>
       <Text size="sm" muted>
-        Resize your browser below 768px to see the mobile drawer, or click the button below.
+        Below 768px wide, a Filters button replaces the sidebar. Narrow your browser to see it.
       </Text>
       <div style={{ marginTop: 'var(--spacing-3)' }}>
         <CollectionFilters {...state} resultsCount={64} />

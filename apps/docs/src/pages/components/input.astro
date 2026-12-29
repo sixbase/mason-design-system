@@ -1,6 +1,6 @@
 ---
 import ComponentPage from '../../layouts/ComponentPage.astro';
-import { InputStates } from '../../components/InputGallery';
+import { InputStates, InputSizes, InputIcons } from '../../components/InputGallery';
 ---
 
 <ComponentPage
@@ -14,11 +14,12 @@ import { InputStates } from '../../components/InputGallery';
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label above the field'],
         ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below the field'],
         ['<code>error</code>', '<code>string</code>', '—', 'Error message — turns border red, hides hint'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Field height: 34 / 42 / 55px (at least 44px on touch screens)'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Grays out the field, blocks typing'],
         ['<code>readOnly</code>', '<code>boolean</code>', '<code>false</code>', 'Subtle background; value is selectable and focusable but not editable (native attribute)'],
         ['<code>required</code>', '<code>boolean</code>', '<code>false</code>', 'Adds * to label, marks field as required'],
-        ['<code>leadingAdornment</code>', '<code>ReactNode</code>', '—', 'Icon or element before the text'],
-        ['<code>trailingAdornment</code>', '<code>ReactNode</code>', '—', 'Icon or element after the text'],
+        ['<code>leadingAdornment</code>', '<code>ReactNode</code>', '—', 'Icon before the text (decorative, hidden from screen readers)'],
+        ['<code>trailingAdornment</code>', '<code>ReactNode</code>', '—', 'Icon or unit after the text (decorative, hidden from screen readers)'],
       ],
     },
   ]}
@@ -30,7 +31,7 @@ import { InputStates } from '../../components/InputGallery';
   ]}
 >
   <h2>All states</h2>
-  <InputStates client:load />
+  <InputStates client:visible />
 
   <h2>Default</h2>
   <pre><code>{`<Input label="Email address" type="email" placeholder="you@example.com" />`}</code></pre>
@@ -53,9 +54,17 @@ import { InputStates } from '../../components/InputGallery';
   <p>Use <code>readOnly</code> for values the user can copy but not change — order numbers, prefilled emails. The field keeps focus behavior so the value stays selectable.</p>
   <pre><code>{`<Input label="Order number" defaultValue="MS-1042" readOnly />`}</code></pre>
 
-  <h2>With icon</h2>
+  <h2>Sizes</h2>
+  <InputSizes client:visible />
+  <pre><code>{`<Input label="Small" size="sm" />
+<Input label="Medium" />   {/* default */}
+<Input label="Large" size="lg" />`}</code></pre>
+
+  <h2>With an icon</h2>
+  <InputIcons client:visible />
   <pre><code>{`<Input
-  placeholder="Search..."
-  leadingAdornment={<SearchIcon />}
+  label="Search products"
+  placeholder="Search…"
+  leadingAdornment={<Search size="sm" />}
 />`}</code></pre>
 </ComponentPage>

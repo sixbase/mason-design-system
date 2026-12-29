@@ -160,7 +160,7 @@ describe('VariantSelector', () => {
       );
       // VariantSelector.css draws the diagonal slash via this attribute selector
       expect(
-        container.querySelector('.ds-color-picker__btn[aria-label$="(out of stock)"]'),
+        container.querySelector('.ds-color-picker__btn--unavailable'),
       ).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: 'White (out of stock)' })).toBeInTheDocument();
     });

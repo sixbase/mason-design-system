@@ -44,6 +44,24 @@
   padding-inline-end: calc(var(--spacing-2) + var(--size-control-sm) + var(--spacing-2));
 }
 
+/* The arrow sticks out of the panel, so an inner body scrolls instead */
+.ds-popover--has-arrow {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  padding: 0;
+}
+
+.ds-popover__body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--popover-padding);
+}
+
+.ds-popover--has-close .ds-popover__body {
+  padding-inline-end: calc(var(--spacing-2) + var(--size-control-sm) + var(--spacing-2));
+}
+
 /* Opens from the side it's anchored to: a few pixels of drift toward
    the content plus a slight grow, then leaves faster than it came. */
 .ds-popover[data-side='top']    { --popover-drift-y: var(--motion-distance-sm); }
@@ -90,7 +108,7 @@
 
 .ds-popover__arrow-edge {
   fill: none;
-  stroke: var(--color-border);
+  stroke: var(--color-border-raised);
   stroke-width: var(--border-width-sm);
   stroke-linejoin: round;
   /* Keep the edge 1px when a consumer passes a non-default width/height */

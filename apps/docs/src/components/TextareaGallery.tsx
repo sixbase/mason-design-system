@@ -6,7 +6,7 @@ export function TextareaStates() {
     <Preview stack>
       <Textarea label="Order notes" placeholder="Delivery instructions, gate codes, etc." />
       <Textarea label="Message" required placeholder="How can we help?" />
-      <Textarea label="Archived note" defaultValue="This order shipped on March 3." disabled />
+      <Textarea label="Archived note" defaultValue="This order has shipped." disabled />
     </Preview>
   );
 }

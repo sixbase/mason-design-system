@@ -20,10 +20,9 @@ These are the configuration mistakes that have cost the most time. Check this be
 |------|--------|-------------|-----|
 | tsup | Assumes `.cjs` output for CJS | "Module not found" — file doesn't exist | CJS is `.js`, ESM is `.mjs` |
 | package.json | `import` before `types` in exports | TypeScript can't find declarations | Always put `types` first |
-| Chromatic (if re-enabled) | `fetch-depth: 1` in GitHub Actions | Every run treated as first build | Must use `fetch-depth: 0` |
 | Tokens | `dev` runs `build-css.mjs` once, then only `tsup --watch` | Later `tokens.json` edits don't reach `tokens.css` | Re-run `pnpm --filter @ds/tokens build` |
 | tsup | `splitting` without `clean: true` | Old hashed chunks pile up in `dist` and get published | Keep `clean: true` |
-| ESLint | `eslint-plugin-react-hooks` v4 on ESLint 9 | Crashes | v5 (workbench has no ESLint config yet — open item) |
+| Vite 8 | Its default CSS minifier (Lightning CSS) rewrites the scroll fade | Carousel slides vanish in the built site only | `build.cssMinify: false` (see "Docs site" below) |
 
 ---
 
@@ -96,21 +95,26 @@ pnpm install --frozen-lockfile  # CI — fail if lockfile is stale
 
 **Why tsup over Rollup / esbuild directly / tsc:**
 - **Dual ESM + CJS output** — one config, both formats, correct extensions
-- **CSS bundling** — concatenates all CSS imports into a single `dist/index.css`
-- **Source maps + declarations** — enabled by default
+- **CSS bundling** — all component CSS in `dist/index.css`, plus one file per component
+- **Source maps + declarations** — one setting each
 - **esbuild under the hood** — fast
 
 **Rejected alternatives:** Rollup (more config), esbuild directly (no declaration generation), tsc (slow, no CSS bundling), Vite library mode (adds Vite plugin dependency).
 
-### Per-component entries (2026-09-25)
+### Per-component entries
 
-`@ds/components` builds with `entry: ['src/index.ts', 'src/*/index.ts']` and `splitting: true`. `dist/index.mjs` is now a ~6KB re-export of per-component chunks instead of one ~200KB module. Why it matters: Rollup/Vite chunk by *module*, so a single-module library lands whole in every page that imports anything from it. Measured on the docs site: average JS per interactive page **123KB → 57KB gz**; a Button-only page no longer ships the Carousel and Table. `dts` stays single-entry (`src/index.ts`) because the package exports only `.`. CSS ships two ways: `@ds/components/styles` (everything, ≈22KB gz) or `@ds/components/styles/<component>.css`, each self-contained (a Button-only page: 1.1KB gz; a 7-component product page: 6.1KB gz). The dist JS never imports CSS, which keeps plain-Node server rendering safe. tsup needs `clean: true` with `splitting`, or old hashed chunks pile up in `dist` and get published (10MB → 5.6MB when fixed). `types` is nested per condition (`.d.mts` for import, `.d.ts` for require) so node16 ESM consumers get ESM types.
+`@ds/components` builds with `entry: ['src/index.ts', 'src/*/index.ts']` and `splitting: true`, so `dist/index.mjs` is a ~7KB re-export of per-component chunks. Bundlers split by *module*: a single-module library lands whole in every page that imports anything from it. When this shipped, average JS per interactive page fell from 123KB to 57KB gzipped.
+
+- **Types** stay single-entry (`src/index.ts`) because the package exports only `.`.
+- **CSS ships two ways:** `@ds/components/styles` (everything, ≈27KB gzipped) or `@ds/components/styles/<component>.css`, each self-contained (Button: 1.4KB gzipped).
+- **The dist JS never imports CSS**, so plain-Node server rendering is safe.
+- **`clean: true` is required** with `splitting`, or old hashed chunks pile up in `dist` and get published.
 
 **Guards that run in `lint` / `typecheck`:**
-- `packages/components/scripts/check-css.mjs` (in `@ds/components` lint, ~0.2s, no dependencies): undefined `var()`, component tokens nothing reads, raw values, `!important` outside the reduced-motion reset, non-token breakpoints, and `:hover` outside `@media (hover: hover)`. Its header lists every allowed exception and why.
+- `packages/components/scripts/check-css.mjs` (in `@ds/components` lint, ~0.2s, no dependencies): undefined `var()`, component tokens nothing reads, raw values, `!important` outside the reduced-motion reset, non-token breakpoints, `:hover` outside `@media (hover: hover)`, and invalid or input-clipping `text-box-trim`. Its header lists every allowed exception and why.
 - `apps/workbench/tsconfig.stories.json` (in the workbench `typecheck`): type-checks every `*.stories.tsx`. Stories import `@storybook/react`, which only the workbench installs, so the workbench — the stories' consumer — checks them.
 
-### `@ds/motion` and GSAP (2026-09-25)
+### `@ds/motion` and GSAP
 
 `gsap` is a dependency of `@ds/motion` only, and marked `external` in its tsup config so the *consumer's* bundler turns each `import('gsap/…')` into its own lazy chunk. Never bundle GSAP into a package dist — it would land on the critical path of every page. GSAP is free including all plugins since 3.13; its license excludes only competing visual site builders.
 
@@ -125,29 +129,7 @@ pnpm install --frozen-lockfile  # CI — fail if lockfile is stale
 
 ### ⚠️ Critical: package.json exports ordering
 
-`types` MUST be the first condition. TypeScript resolves conditions in order.
-
-```json
-// ✅ Correct — types first
-"exports": {
-  ".": {
-    "types":   "./dist/index.d.ts",
-    "import":  "./dist/index.mjs",
-    "require": "./dist/index.js"
-  }
-}
-
-// ❌ Broken — TypeScript finds .mjs, can't read it as declarations
-"exports": {
-  ".": {
-    "import":  "./dist/index.mjs",
-    "require": "./dist/index.js",
-    "types":   "./dist/index.d.ts"
-  }
-}
-```
-
-**Current form (2026-09-26): `types` nested per condition.** Every package now points `import` at `.d.mts` and `require` at `.d.ts`, so node16/ESM consumers get ESM types:
+`types` MUST be the first condition: TypeScript resolves conditions in order, and if it meets the `.mjs` first it finds no declarations. Every package nests `types` inside each condition, so ESM consumers get ESM types:
 
 ```json
 "exports": {
@@ -159,7 +141,7 @@ pnpm install --frozen-lockfile  # CI — fail if lockfile is stale
 }
 ```
 
-`types` is still first inside each condition. Extra subpaths: `@ds/tokens/css`, `@ds/tokens/json`; `@ds/components/styles` and `@ds/components/styles/*.css`; `@ds/motion/react`, `@ds/motion/css`. CSS subpaths are listed in `sideEffects` so bundlers don't drop them.
+Extra subpaths: `@ds/tokens/css`, `@ds/tokens/fonts.css`, `@ds/tokens/fonts/*`, `@ds/tokens/json`; `@ds/components/styles` and `@ds/components/styles/*.css`; `@ds/motion/react`, `@ds/motion/css`. CSS files are listed in `sideEffects` so bundlers don't drop them.
 
 **This applies to every package.** Check all four (`@ds/tokens`, `@ds/primitives`, `@ds/components`, `@ds/motion`).
 
@@ -226,7 +208,7 @@ export const react = [
 
 **`eslint-plugin-jsx-a11y` is the first line of defense.** It catches missing `alt` attributes, incorrect ARIA roles, and label association errors at lint time — before runtime a11y testing. Do not remove or disable it.
 
-Packages lint `src` only (tests and stories are ignored by ESLint; stories are type-checked instead — see "Guards" above). `apps/workbench` has no lint script yet.
+Packages lint `src` only (tests and stories are ignored by ESLint; stories are type-checked instead — see "Guards" above). `apps/workbench` and `apps/docs` have no lint script.
 
 ---
 
@@ -234,7 +216,7 @@ Packages lint `src` only (tests and stories are ignored by ESLint; stories are t
 
 **Why Radix over writing primitives from scratch:**
 - Keyboard navigation implemented correctly and tested
-- WAI-ARIA patterns correct by default (focus management, live regions, escape key)
+- WAI-ARIA patterns correct by default (focus management, roles, Escape key)
 - Completely unstyled — our token system drives all visual design
 - Used by shadcn/ui — battle-tested at scale
 
@@ -258,57 +240,48 @@ Packages lint `src` only (tests and stories are ignored by ESLint; stories are t
 
 ### ⚠️ Radix Portal gotcha
 
-Select dropdown, Modal content, and any Radix `<Portal>` elements render at `document.body` level — **outside the component's DOM tree**. This means they don't inherit `font-family` from the component root.
+Everything Radix renders through a `<Portal>` (Select, Modal, Drawer, Popover, Tooltip, DropdownMenu) lands at `document.body` level — **outside the component's DOM tree**. This means they don't inherit `font-family` from the component root.
 
 **Fix:** Explicitly declare `font-family: var(--font-family-body)` on portalled content elements. See `04-components.md` CSS `font-family` inheritance section.
 
-### The Slot / asChild pattern
-
-```tsx
-import { Slot } from '@radix-ui/react-slot'
-
-const Comp = asChild ? Slot : 'button'
-return <Comp className={classes} {...props}>{children}</Comp>
-```
-
-When `asChild` is true, `Slot` merges the component's props (className, ref, aria attributes) onto whatever child element is provided:
-
-```tsx
-// The <a> gets all Button styles and aria attributes
-<Button asChild>
-  <a href="/checkout">Proceed to checkout</a>
-</Button>
-```
-
-**This is the correct way to build polymorphic components.** Do not use `as={Link}` prop patterns — they break type safety.
+The `asChild` pattern is in `04-components.md`.
 
 ---
 
-## Storybook — removed (2026-09-27)
+## Stories without Storybook
 
-`apps/storybook` was deleted with its config (`.storybook/main.ts`, `preview.ts`, `preview-head.html`) and dependencies (`@storybook/react-vite`, `addon-essentials`, `addon-interactions`, `addon-a11y`, `addon-docs`, `@storybook/test`, `@chromatic-com/storybook`). Stories are still Component Story Format: `apps/workbench` keeps `@storybook/react` (for `composeStories` and the `Meta`/`StoryObj` types) and its peer `storybook` as library dependencies — no Storybook server or UI. To restore the app, start from git history (`git log -- apps/storybook`). See `06-decisions-log.md` → "Storybook Removed — Workbench Is the Only App".
+The Storybook app was removed on 2026-09-27 (`06-decisions-log.md` → "Storybook Removed — Workbench Is the Only App"). Stories are still Component Story Format: `apps/workbench` keeps `@storybook/react` (for `composeStories` and the `Meta`/`StoryObj` types) and its peer `storybook` as library dependencies. There is no Storybook server or UI.
 
 ---
 
-## Docs site (Astro) — restored 2026-12-28
+## Docs site (Astro)
 
-- `apps/docs` builds to static pages with the base `/mason-design-system/docs`; the deploy workflow copies them into the workbench's output, so one Pages site serves both.
-- It reads the built packages, so run `pnpm build` before `pnpm --filter @ds/docs dev`.
-- `build.cssMinify` is off on purpose. See `07-lessons-learned.md` → "Lightning CSS turns a scroll animation's automatic duration into `0s`".
-- `tooling/vitest` pins Vite 6: without it, Astro's Vite 8 is picked up by Vitest, which our React plugin does not support.
+**Role:** Shows what each component is. One page per component (`src/pages/components/<name>.astro`) with live examples from `src/components/<Name>Gallery.tsx`.
 
-## Workbench (Vite + React) — 2026-09-25
+- **One template.** `src/layouts/ComponentPage.astro` puts the live examples on a wide stage and moves snippets, props and accessibility notes into a closed "For developers" section.
+- **The sidebar builds itself** (`src/lib/site.ts`): groups from `apps/component-groups.json`, one-line descriptions from each component's stories. A component with no page is left out without an error.
+- **The overview thumbnails** are the `THUMBS` list in `src/components/Thumbs.tsx`.
+- **It reads the built packages**, so run `pnpm build` before `pnpm --filter @ds/docs dev` (`:4322`), and rebuild after a component change.
+- **Base path** is `/mason-design-system/docs`; it is published inside the workbench's output, so one Pages site serves both.
+- **`build.cssMinify` is off on purpose.** See `07-lessons-learned.md` → "Lightning CSS turns a scroll animation's automatic duration into `0s`".
+- **Vite versions differ:** Astro 7 brings Vite 8, which our React plugin for Vitest does not support. `tooling/vitest` pins Vite 6 for the tests.
 
-**Role:** Private visual test bench. Every component story at real device widths, light/dark, with stress modes and review notes.
+---
+
+## Workbench (Vite + React)
+
+**Role:** Visual test bench. Every component story at real device widths, light/dark, with stress modes and review notes.
 
 **How it works:**
 - Two documents (Vite multi-page): `index.html` is the shell (sidebar, toolbar, review bar); `frame.html` renders one component's stories inside each device iframe. Frames are real iframes at 375 / 768 / 1280px, so media and container queries fire as on the device; they are CSS-scaled when the screen is too narrow.
 - Stories are loaded with `import.meta.glob('…/*.stories.tsx')` and rendered with Storybook's `composeStories` (`@storybook/react`) — no Storybook server involved. Story order comes from the source text (`?raw`), because module namespaces sort exports alphabetically.
-- `@ds/components` and `@ds/motion` are aliased to **source** in `vite.config.ts`, so component edits hot-reload instantly (the old docs site read the built `dist/`).
+- `@ds/components` and `@ds/motion` are aliased to **source** in `vite.config.ts`, so component edits hot-reload instantly. Tokens come from `dist`: rebuild them to see a change.
 - Shell ↔ frame talk over `postMessage` (`src/lib/messages.ts`): linked scrolling, error reports, axe results, keyboard shortcuts typed inside a frame, store-page link navigation.
 - `base` is `/mason-design-system/` for `vite build` and `vite preview` (GitHub Pages path), `/` for `vite dev`.
 
-**Rejected alternatives:** keeping the Astro docs (a documentation site nobody reads was costing parity work on every component); Storybook alone (dense developer UI, no side-by-side devices/themes, no review tracking).
+**Rejected alternative:** Storybook alone (dense developer UI, no side-by-side devices/themes, no review tracking).
+
+**Phone audit:** `pnpm --filter @ds/workbench audit:mobile` drives a running workbench with Playwright at phone sizes and measures every story: sideways overflow, tap targets, text size and more. `--only=button,modal` limits it, `--text=200` doubles the text size, `--url=` points it at another host.
 
 ### ⚠️ Gotchas
 - **Install frame-level listeners outside React.** StrictMode mounts effects twice; listeners registered in an effect without cleanup doubled every message (axe ran twice and threw "Axe is already running").
@@ -322,7 +295,7 @@ When `asChild` is true, `Slot` merges the component's props (className, ref, ari
 
 **Why Vitest over Jest:** Vite-native (same transform pipeline as dev server), same API as Jest, faster in watch mode.
 
-**Config is inlined per package** (`packages/components/vitest.config.ts`, `packages/motion/vitest.config.ts`) — jsdom, globals, `src/**/*.test.{ts,tsx}`. A shared factory exists at `tooling/vitest/index.ts` but nothing imports it: under Node 20 it was loaded as raw TypeScript through the CommonJS path and broke CI, so the config was inlined (commit `325bcf2`). Delete it or make it loadable.
+**Config is inlined per package** (`packages/components/vitest.config.ts`, `packages/motion/vitest.config.ts`) — jsdom and `src/**/*.test.{ts,tsx}`. The factory in `tooling/vitest/index.ts` is unused, but keep the package: its `package.json` pins the Vite version the tests run on.
 
 `packages/components/vitest.setup.ts` registers `jest-axe` (`toHaveNoViolations`, `region` rule off), replaces Node 22+'s broken global `localStorage` with an in-memory one, and stubs what Radix popper components call but jsdom lacks (`ResizeObserver`, `scrollIntoView`, pointer capture).
 
@@ -334,27 +307,9 @@ pnpm --filter @ds/components test:watch   # Watch mode during development
 
 ---
 
-## Chromatic — not wired
+## Visual regression — not automated
 
-**Status (2026-09-27):** there is no Chromatic workflow — `chromatic.yml` was removed as unconfigured (commit `325bcf2`) — and `@chromatic-com/storybook` was removed with the Storybook app. Visual review happens in the workbench. Chromatic screenshots Storybook, so enabling it would first require restoring Storybook (see "Storybook — removed" above), then: create a Chromatic project, add `CHROMATIC_PROJECT_TOKEN` as a repo secret, and restore the workflow from git history (`git show 325bcf2^:.github/workflows/chromatic.yml`).
-
-**Role when enabled:** Visual regression testing. Screenshots every Storybook story on every PR, shows diffs.
-
-### ⚠️ Critical: GitHub Actions checkout depth
-
-```yaml
-- uses: actions/checkout@v4
-  with:
-    fetch-depth: 0  # ← MUST be 0 — Chromatic needs full git history
-```
-
-Without `fetch-depth: 0`, Chromatic can't find the baseline commit and treats every run as a first build. No diffs, no regression detection.
-
-**How it works:**
-1. PR opens → Chromatic builds Storybook and uploads screenshots
-2. If any story looks different → PR gets "changes detected" status
-3. Engineer reviews diff in Chromatic UI → accept or reject
-4. `autoAcceptChanges: main` — merges to main auto-accept
+Visual review happens in the workbench. A Chromatic workflow existed at the start and was removed as unconfigured (commit `325bcf2`); it screenshots Storybook, so bringing it back means restoring Storybook first.
 
 ---
 
@@ -367,8 +322,6 @@ Without `fetch-depth: 0`, Chromatic can't find the baseline commit and treats ev
 - **PR-based workflow** — changeset file added alongside code, not after
 - **Human-readable changelogs** — the changeset description becomes the changelog entry
 
-**Used by:** Radix UI, shadcn/ui, many other design systems.
-
 **Status:** configured (`.changeset/config.json`), but there is no release workflow — `release.yml` was removed as unconfigured (commit `325bcf2`), and nothing is published to npm. To start publishing: add an `NPM_TOKEN` secret and restore the workflow from git history (`git show 325bcf2^:.github/workflows/release.yml`).
 
 **Day-to-day workflow:**
@@ -378,10 +331,7 @@ git add .changeset/*.md     # Commit the changeset file alongside your code
 git commit -m "feat: add Badge component"
 ```
 
-**What would happen on merge to main (once a release workflow exists):**
-1. GitHub Actions sees `.changeset/*.md`
-2. Creates a "Version Packages" PR that bumps versions
-3. When that PR merges → publishes to npm with `pnpm release`
+Once a release workflow exists, merging to `main` would open a "Version Packages" PR, and merging that PR would publish to npm with `pnpm release`.
 
 **Configuration:**
 ```json
@@ -389,14 +339,14 @@ git commit -m "feat: add Badge component"
 {
   "access": "public",
   "baseBranch": "main",
-  "ignore": ["@ds/workbench"],
+  "ignore": ["@ds/workbench", "@ds/docs"],
   "updateInternalDependencies": "patch"
 }
 ```
 
 **`access: "public"` is required** for scoped packages (`@ds/*`) to be publicly installable on npm.
 
-**`ignore` excludes the app** — `@ds/workbench` is never published.
+**`ignore` excludes the two apps** — they are never published.
 
 ---
 
@@ -426,13 +376,16 @@ Single quotes and trailing commas match the style of most large React codebases 
 | TypeScript base config | `tooling/typescript/base.json` |
 | TypeScript React config | `tooling/typescript/react.json` |
 | ESLint config | `tooling/eslint/index.js` |
-| Vitest config | `packages/{components,motion}/vitest.config.ts` (the `tooling/vitest` factory is unused) |
+| Vitest config | `packages/{components,motion}/vitest.config.ts` |
 | Vitest setup (axe, jsdom shims) | `packages/components/vitest.setup.ts` |
 | CSS lint guard | `packages/components/scripts/check-css.mjs` |
 | Story typecheck | `apps/workbench/tsconfig.stories.json` |
-| CI | `.github/workflows/ci.yml`, `.github/workflows/deploy-docs.yml` (workbench → Pages) |
+| Phone audit | `apps/workbench/scripts/mobile-audit.mjs` |
+| Checks and deploy | `.github/workflows/` |
 | Prettier config | `.prettierrc` |
 | Changesets config | `.changeset/config.json` |
 | Workbench config | `apps/workbench/vite.config.ts` |
+| Docs config | `apps/docs/astro.config.mjs` |
+| Component groups (workbench + docs) | `apps/component-groups.json` |
 | Token source | `packages/tokens/src/tokens.json` |
 | Token CSS build script | `packages/tokens/scripts/build-css.mjs` |

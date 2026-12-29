@@ -126,6 +126,8 @@
 }
 
 .ds-cart-line-item__options {
+  max-width: 100%;
+  overflow-wrap: anywhere; /* an unbroken engraving or SKU */
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--spacing-2);
@@ -155,7 +157,7 @@
 /* ─── Price ──────────────────────────────────────────────── */
 .ds-cart-line-item__price {
   display: none;
-  text-align: right;
+  text-align: end;
   min-width: var(--spacing-16);
 }
 

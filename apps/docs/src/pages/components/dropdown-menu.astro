@@ -27,12 +27,28 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
       ],
     },
     {
-      name: 'DropdownMenuCheckboxItem / DropdownMenuRadioItem',
+      name: 'DropdownMenuCheckboxItem',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>checked</code>', '<code>boolean</code>', '—', 'Checkbox item checked state'],
-        ['<code>onCheckedChange</code>', '<code>(checked: boolean) =&gt; void</code>', '—', 'Checkbox change handler'],
-        ['<code>value</code>', '<code>string</code>', '—', 'Radio item value (within <code>DropdownMenuRadioGroup</code>)'],
+        ['<code>checked</code>', "<code>boolean | 'indeterminate'</code>", '—', 'Checked state'],
+        ['<code>onCheckedChange</code>', '<code>(checked: boolean) =&gt; void</code>', '—', 'Change handler'],
+        ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Prevent selection'],
+      ],
+    },
+    {
+      name: 'DropdownMenuRadioGroup',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>value</code>', '<code>string</code>', '—', 'Selected item'],
+        ['<code>onValueChange</code>', '<code>(value: string) =&gt; void</code>', '—', 'Change handler'],
+      ],
+    },
+    {
+      name: 'DropdownMenuRadioItem',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>value</code>', '<code>string</code>', '—', 'Value of this item (required)'],
+        ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Prevent selection'],
       ],
     },
   ]}
@@ -44,7 +60,7 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
   ]}
 >
   <h2>Default</h2>
-  <DropdownMenuDefault client:load />
+  <DropdownMenuDefault client:visible />
   <pre><code>{`<DropdownMenu>
   <DropdownMenuTrigger asChild>
     <Button variant="secondary">Account</Button>
@@ -57,8 +73,8 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
   </DropdownMenuContent>
 </DropdownMenu>`}</code></pre>
 
-  <h2>Label and destructive item</h2>
-  <DropdownMenuDestructive client:load />
+  <h2>With a heading and a risky action</h2>
+  <DropdownMenuDestructive client:visible />
   <pre><code>{`<DropdownMenuContent>
   <DropdownMenuLabel>Order actions</DropdownMenuLabel>
   <DropdownMenuItem>View details</DropdownMenuItem>
@@ -66,8 +82,8 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
   <DropdownMenuItem variant="destructive">Cancel order</DropdownMenuItem>
 </DropdownMenuContent>`}</code></pre>
 
-  <h2>Checkbox and radio items</h2>
-  <DropdownMenuSelection client:load />
+  <h2>Choices that stay selected</h2>
+  <DropdownMenuSelection client:visible />
   <pre><code>{`{/* Checkbox items */}
 <DropdownMenuCheckboxItem checked={inStock} onCheckedChange={setInStock}>
   In stock only
@@ -80,6 +96,6 @@ import { DropdownMenuDefault, DropdownMenuDestructive, DropdownMenuSelection, Dr
 </DropdownMenuRadioGroup>`}</code></pre>
 
   <h2>Disabled items</h2>
-  <DropdownMenuDisabled client:load />
+  <DropdownMenuDisabled client:visible />
   <pre><code>{`<DropdownMenuItem disabled>Return items (window closed)</DropdownMenuItem>`}</code></pre>
 </ComponentPage>

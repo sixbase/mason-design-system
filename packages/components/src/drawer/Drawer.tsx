@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { X } from '../icon';
 import { dialogOpener, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
+import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useOverflowTabStop } from '../internal/use-overflow-tab-stop';
 import './Drawer.css';
 
@@ -88,6 +89,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
             // No aria-describedby override: Radix (≥1.1.23) only sets it
             // while a Dialog.Description is mounted, which is exactly when
             // `description` is given.
+            onInteractOutside={keepOpenForToast}
             // Fires before focus moves in, so activeElement is still the opener
             onOpenAutoFocus={() => {
               returnFocusRef.current = dialogOpener();

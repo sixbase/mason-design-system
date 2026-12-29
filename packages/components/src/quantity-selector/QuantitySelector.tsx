@@ -44,7 +44,7 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
       onChange,
       onZero,
       min = 1,
-      max = 99,
+      max: maxProp,
       step = 1,
       size = 'md',
       disabled = false,
@@ -54,8 +54,13 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
     },
     ref,
   ) {
+    // 99 is a default, not a rule: a wholesale line of 150 must not drop to 99
+    const max = maxProp ?? Math.max(99, Number.isFinite(value) ? value : 0);
+
     // Draft holds in-progress typed text; null means "display the value prop".
     const [draft, setDraft] = useState<string | null>(null);
+
+    const [limitNote, setLimitNote] = useState('');
 
     // Non-finite input (a NaN quantity from bad cart data) lands on min:
     // Math.max(min, NaN) is NaN, so "+" used to send onChange(NaN).
@@ -94,11 +99,13 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
       } else if (!Number.isNaN(parsed)) {
         const next = clamp(parsed);
         if (next !== value) onChange(next);
+        if (next !== parsed) setLimitNote(next < parsed ? `Maximum is ${next}` : `Minimum is ${next}`);
       }
       setDraft(null);
     }, [draft, clamp, value, onChange, onZero, min]);
 
     const handleInputChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+      setLimitNote('');
       // Digits only — quantities are positive integers. A decimal or exponent
       // part is cut first: stripping alone turned a pasted "2.5" into 25 and
       // "1e9" into 19.
@@ -189,6 +196,10 @@ export const QuantitySelector = forwardRef<HTMLDivElement, QuantitySelectorProps
         >
           <Plus size="sm" />
         </button>
+        {/* Typing 50 with 12 in stock silently became 12 */}
+        <span className="ds-quantity-selector__sr-only" role="status">
+          {limitNote}
+        </span>
       </div>
     );
   },

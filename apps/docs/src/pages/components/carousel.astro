@@ -33,15 +33,15 @@ import { CarouselDefault, CarouselSizes, CarouselWithControls } from '../../comp
   accessibility={[
     'Root renders as a <code>role="region"</code> with <code>aria-roledescription="carousel"</code> — always pass <code>label</code>',
     'Each slide is a <code>role="group"</code> with <code>aria-roledescription="slide"</code> and an automatic "N of M" label',
-    'The scroll track is keyboard focusable; <kbd>←</kbd> / <kbd>→</kbd> scroll by one slide',
-    'Prev/next buttons and indicator dots have ≥44px touch targets and disable at the ends unless <code>loop</code> is set',
+    'The scroll track is keyboard focusable; <kbd>←</kbd> / <kbd>→</kbd> scroll by one slide, following the reading direction',
+    'At the ends, prev/next are marked <code>aria-disabled</code> but stay focusable, unless <code>loop</code> is set','Prev/next buttons are 44px; dots have a 24px target with a mouse and 44px on touch screens',
     'Programmatic scrolling switches to instant (non-smooth) under <code>prefers-reduced-motion</code>',
     'Scroll-snap ensures slides align cleanly on release',
     'Content inside slides should include appropriate <code>alt</code> text for images',
   ]}
 >
   <h2>Default</h2>
-  <CarouselDefault client:load />
+  <CarouselDefault client:visible />
   <pre><code>{`<Carousel label="Featured products">
   <CarouselSlide>
     <img src="..." alt="Slide 1" />
@@ -60,15 +60,15 @@ import { CarouselDefault, CarouselSizes, CarouselWithControls } from '../../comp
     unless <code>loop</code> is set; dots track the scroll position and jump
     to a slide on click.
   </p>
-  <CarouselWithControls client:load />
+  <CarouselWithControls client:visible />
   <pre><code>{`<Carousel controls indicators label="Featured products">
   <CarouselSlide>...</CarouselSlide>
 </Carousel>`}</code></pre>
 
   <h2>Slide sizes</h2>
   <p>Control how many slides are visible at once with the <code>size</code> prop on each slide. Widths are exposed as <code>--carousel-slide-*</code> component tokens.</p>
-  <CarouselSizes client:load />
-  <pre><code>{`<CarouselSlide size="sm">...</CarouselSlide>  {/* 70% → 45% → 33% */}
-<CarouselSlide size="md">...</CarouselSlide>  {/* 85% → 65% → 50% (default) */}
-<CarouselSlide size="lg">...</CarouselSlide>  {/* 95% → 80% → 66% */}`}</code></pre>
+  <CarouselSizes client:visible />
+  <pre><code>{`<CarouselSlide size="sm">...</CarouselSlide>  {/* 70% → 45% → 3 across */}
+<CarouselSlide size="md">...</CarouselSlide>  {/* 85% → 65% → 2 across (default) */}
+<CarouselSlide size="lg">...</CarouselSlide>  {/* 95% → 80% → two thirds */}`}</code></pre>
 </ComponentPage>

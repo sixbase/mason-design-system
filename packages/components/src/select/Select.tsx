@@ -77,6 +77,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   ref,
 ) {
   const baseId = useId();
+  const triggerId = `${baseId}-trigger`;
   const labelId = `${baseId}-label`;
   const hintId = `${baseId}-hint`;
   const errorId = `${baseId}-error`;
@@ -106,7 +107,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   return (
     <div className={['ds-select-root', fullWidth && 'ds-select-root--full-width'].filter(Boolean).join(' ')}>
       {label && (
-        <label id={labelId} className="ds-select-label">
+        <label id={labelId} htmlFor={triggerId} className="ds-select-label">
           {label}
         </label>
       )}
@@ -114,6 +115,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <RadixSelect.Root disabled={disabled} {...rootProps}>
         <RadixSelect.Trigger
           ref={ref}
+          id={triggerId}
           className={triggerClasses}
           aria-invalid={error ? true : undefined}
           aria-label={ariaLabel}

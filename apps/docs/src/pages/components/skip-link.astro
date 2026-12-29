@@ -25,15 +25,15 @@ import { SkipLinkDefault, SkipLinkCustom } from '../../components/SkipLinkGaller
   ]}
 >
   <h2>Default</h2>
-  <SkipLinkDefault client:load />
+  <SkipLinkDefault client:visible />
   <pre><code>{`<SkipLink />   {/* "Skip to content" → #main-content */}
 
-<main id="main-content" tabindex="-1">
+<main id="main-content" tabIndex={-1}>
   ...
 </main>`}</code></pre>
 
   <h2>Custom target and label</h2>
-  <SkipLinkCustom client:load />
+  <SkipLinkCustom client:visible />
   <pre><code>{`<SkipLink href="#product-list">Skip to products</SkipLink>`}</code></pre>
 
   <h2>Placement</h2>
@@ -44,9 +44,9 @@ import { SkipLinkDefault, SkipLinkCustom } from '../../components/SkipLinkGaller
   </p>
   <pre><code>{`<body>
   <SkipLink />              {/* first focusable element */}
-  <AnnouncementBar ... />
-  <Header ... />
-  <main id="main-content" tabindex="-1">
+  <AnnouncementBar>…</AnnouncementBar>
+  <Header {...headerProps} />
+  <main id="main-content" tabIndex={-1}>
     ...
   </main>
 </body>`}</code></pre>

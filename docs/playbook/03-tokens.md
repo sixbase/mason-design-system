@@ -116,6 +116,8 @@ Raw values named by **scale**, not intent.
   "600": "#675F56",
   "700": "#4E473F",
   "800": "#342F2A",   // primary button (light mode)
+  "850": "#2C2823",   // dark mode: menus, popovers, toasts
+  "875": "#25211D",   // dark mode: cards, panels, dialogs
   "900": "#1F1C18",
   "950": "#131010"    // near-black
 }
@@ -133,7 +135,7 @@ Raw values named by **scale**, not intent.
 
 **Why named palettes instead of `gray`?** Personality (stone = warm, gray = nothing), avoids Tailwind naming collisions, easier to find the right value.
 
-**Ramp structure (2026-07-01, generator: `packages/tokens/scripts/generate-ramps.mjs`):** All five palettes carry the identical 12-step index set: `0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950`. The accent ramps' original 6 anchors (50, 100, 400, 500, 600, 700) are the brand values and are unchanged; the other 6 steps per accent were derived in OKLCH against stone's lightness curve as the tonal spine, so any accent step sits at the same perceived depth as the same stone step. Hue is held constant within each ramp; chroma tapers toward both ends so ramps converge on the stone backgrounds — step 0 is a barely-tinted wash one breath off white, and the 900/950 steps are quiet tinted near-blacks that sit beside `stone.950` in dark mode. The generator is `scripts/generate-ramps.mjs` (also quoted in the decisions log entry "Accent Ramps Extended to 12 Steps"). Guaranteed properties: monotonic lightness per ramp; `600` on white ≥ 4.5:1; `300` on `stone.950` ≥ 9:1 (dark-mode text headroom).
+**Ramp structure:** All five palettes carry the same 12 steps: `0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950`. Stone has two more, `850` and `875`, for raised surfaces in dark mode. The accent ramps' original 6 anchors (50, 100, 400, 500, 600, 700) are the brand values and are unchanged; the other 6 steps per accent were derived in OKLCH against stone's lightness curve as the tonal spine, so any accent step sits at the same perceived depth as the same stone step. Hue is held constant within each ramp; chroma tapers toward both ends so ramps converge on the stone backgrounds — step 0 is a barely-tinted wash one breath off white, and the 900/950 steps are quiet tinted near-blacks that sit beside `stone.950` in dark mode. The generator is `packages/tokens/scripts/generate-ramps.mjs`. Guaranteed properties: monotonic lightness per ramp; `600` on white ≥ 4.5:1; `300` on `stone.950` ≥ 9:1 (dark-mode text headroom).
 
 ### Tier 2: Semantic Tokens
 
@@ -153,7 +155,7 @@ Map primitives to **purpose**. Components use this layer. Dark mode swaps this l
 
 Both sides of the contrast pair are defined together — illegible text is impossible if you follow this pattern.
 
-**Complete semantic color set** (defined per mode in `tokens.json` under `semantic.color.light` / `semantic.color.dark` — 34 tokens each. The build fails if the two modes list different names, or if a `color-mix()` names a `--color-*` token that doesn't exist — always add both):
+**Complete semantic color set** (defined per mode in `tokens.json` under `semantic.color.light` / `semantic.color.dark` — 40 tokens each. The build fails if the two modes list different names, or if a `color-mix()` names a `--color-*` token that doesn't exist — always add both):
 ```
 --color-background           --color-background-subtle      --color-background-surface     --color-background-raised
 --color-foreground           --color-foreground-secondary   --color-foreground-subtle    --color-foreground-muted
@@ -166,29 +168,32 @@ Both sides of the contrast pair are defined together — illegible text is impos
 --color-warning              --color-warning-subtle         --color-warning-foreground
 --color-info                 --color-info-subtle            --color-info-foreground
 --color-focus-ring
---color-overlay              (composite, not in the 33: stone-950 at 38.2% light / 61.8% dark)
+--color-overlay              (composite, not in the 40: stone-950 at 38.2% light / 61.8% dark)
 ```
 
 **Text tone roles — the contrast contract (light mode, on stone.50):**
 
 | Token | Value | Contrast | Permitted use |
 |-------|-------|----------|---------------|
-| `--color-foreground` | stone.950 | 17.9:1 | Primary text |
+| `--color-foreground` | stone.950 | 17.99:1 | Primary text |
 | `--color-foreground-secondary` | stone.600 | 5.96:1 | **The floor for any normal-size readable text** — hints, captions, placeholders, meta, supporting copy |
 | `--color-foreground-subtle` | stone.500 | 3.87:1 | Large text (≥24px, or ≥18.7px bold) and non-text UI glyphs (chevrons, separators) only — passes 3:1, fails 4.5:1 |
 | `--color-foreground-muted` | stone.400 | 2.52:1 | Disabled and decorative elements only (WCAG-exempt) — never readable text, never state-bearing glyphs |
 
-Dark mode (on stone.950): foreground stone.50 (17.99:1) · secondary stone.300 (10.70:1) · subtle stone.500 (4.65:1; 4.17 on surface) · muted stone.600 (3.02:1). Subtle and muted were tightened on 2026-09-25 so each step sits at the same relative strength as in light mode.
+Dark mode (on stone.950): foreground stone.50 (17.99:1) · secondary stone.300 (10.70:1) · subtle stone.500 (4.65:1; 3.93 on surface, 3.60 on raised) · muted stone.600 (3.02:1).
+
+**Surface roles:** `--color-background` is the page, `-subtle` a tinted area, `-surface` cards, panels and dialogs, `-raised` menus, popovers and toasts. In light mode surface and raised are both white and shadows separate them; in dark mode each is a step lighter (stone.950 → 875 → 850), because a shadow can't show on a near-black page.
 
 **Boundary roles — the non-text contract (WCAG 1.4.11 needs 3:1):**
 
 | Token | Light | Dark | Permitted use |
 |-------|-------|------|---------------|
-| `--color-border-subtle` (2026-09-27) | stone.950 at 5.57% (φ⁻⁶), translucent — 1.12:1 on bg, subtle and surface alike | stone.50 at 5.57% — 1.13:1 on bg, 1.16 on surface | Dividers — rules *between* content: the Divider component, list rows, header/footer and section rules, table rows, menu separators, the tabs baseline. Translucent so one line keeps the same weight on every background. Decorative only |
+| `--color-border-subtle` | stone.950 at 5.57% (φ⁻⁶), translucent — 1.12:1 on bg, subtle and surface alike | stone.50 at 5.57% — 1.13:1 on bg, 1.17 on surface | Dividers — rules *between* content: the Divider component, list rows, header/footer and section rules, table rows, menu separators, the tabs baseline. Translucent so one line keeps the same weight on every background. Decorative only |
 | `--color-border` | stone.200 (1.3:1) | stone.800 | Decorative edges of boxes — cards, popovers, menu and select panels, modals, drawers, pills, swatches — tracks, and scroll edges (a pinned footer that content scrolls beneath). Rules between content use `--color-border-subtle`. **Never the only boundary of a form control** |
 | `--color-border-strong` | stone.300 (1.7:1) | stone.700 | Emphasis dividers, hover borders |
 | `--color-border-raised` | stone.200 | stone.700 | Edge of menus, popovers, toasts |
-| `--color-border-control` (2026-09-25) | 38.2% stone.400 + 61.8% stone.500 = `#918A80` (3.24:1 on bg, 3.00 on subtle, 3.41 on surface) | 61.8% stone.500 + 38.2% stone.600 (≥3.4:1) | The resting boundary of Input, Textarea, Select, Checkbox, Radio, Switch-off track — anything a user must find to operate |
+| `--color-border-control` | 38.2% stone.400 + 61.8% stone.500 = `#918A80` (3.24:1 on bg, 3.00 on subtle, 3.41 on surface) | 61.8% stone.500 + 38.2% stone.600 (3.98:1 on bg, 3.36 on surface, 3.08 on raised) | The resting boundary of Input, Textarea, Select, Checkbox, Radio, Switch-off track — anything a user must find to operate |
+| `--color-{status}-border` | the 200 step (1.3–1.5:1) | the 800 step | The pale edge of a status badge or tint. Decorative: the label carries the meaning |
 
 ### Tier 3: Component Tokens
 
@@ -211,22 +216,12 @@ Scoped to the component's root class. Lets consumers override without touching g
 
 ## Known Semantic Token Gaps
 
-Both previously-listed gaps are **resolved** (2026-07-01 audit):
-
-| Former gap | Resolution |
-|-----------|-----------|
-| No "moderate foreground" | `--color-foreground-secondary` (stone.600 light / stone.300 dark) fills this role — see the text tone roles table above |
-| No variant-specific `*-foreground` | `--color-{success,warning,info,destructive}-foreground` and `*-subtle` all exist in both modes, defined in `tokens.json` |
-
-**Open gaps (2026-09-25 audit):**
-
-Still open — the owner's decisions are tracked in `12-audit-2026-09-25.md` → "Open after five rounds".
+Owner decisions on these are tracked in `12-audit-2026-09-25.md` → "Still open".
 
 | Gap | Where it bites | Recommendation |
 |-----|---------------|----------------|
-| ~~No `--z-index-popover`~~ **Resolved 2026-09-25** | Popover/DropdownMenu/Select opened inside a Modal rendered behind it | `--z-index-popover: 250` added; all three use it |
-| No ambient durations above 686ms | Skeleton `1.5s`, StockIndicator `2s`, Spinner `calc(slowest * 2)` | `--transition-duration-ambient: 1110ms` (686 × φ), `ambient-slow: 1796ms` |
-| No optical nudge token | `translateY(0.05em)` text-box-trim fallback repeated ~29× | `--optical-nudge-y: 0.05em` |
+| No ambient durations above 686ms | Skeleton, StockIndicator, ProgressBar and Spinner each multiply `--transition-duration-slowest` by hand | `--transition-duration-ambient: 1110ms` (686 × φ), `ambient-slow: 1796ms` |
+| No optical nudge token | The `translateY(0.05em)` text-box-trim fallback is repeated across the components | `--optical-nudge-y: 0.05em` |
 | No compact measures | Popover 42, Tooltip 36, Tabs 22 characters (each `calc(n * var(--measure-character))`) | `--measure-compact`: 40 characters (65/φ), `--measure-label`: 25 (65/φ²) |
 | `-foreground` means two things | "text on the solid fill" for destructive, "text on the tint" for success/warning/info | Rename in a major version: `*-on-solid` / `*-text` |
 
@@ -258,15 +253,15 @@ Implemented by overriding semantic tokens under `.dark` on `<html>`:
 
 **In the workbench:** the toolbar's Theme control sets it per frame.
 
-**Two more automatic modes (2026-09-25):** `@media print` forces the light tokens on every theme; `@media (prefers-contrast: more)` raises `--color-border` and `--color-border-subtle` to the control border and moves subtle/muted text one step stronger. Components need no changes.
+**Two more automatic modes:** `@media print` forces the light tokens on every theme; `@media (prefers-contrast: more)` strengthens every decorative border (status borders take the full status colour) and moves subtle and muted text up, one step in light and two in dark. Components need no changes.
 
 **Dark mode + `color-mix`:** Mixing against `transparent` produces unpredictable results in dark mode. Mixing against `var(--color-background-subtle)` (an opaque dark color) works because both sides are opaque. The one deliberate exception is `--color-border-subtle`: a decorative hairline whose translucency is the point — it has to read the same over every surface.
 
-**Composite tokens are emitted per mode (2026-09-25).** `--focus-ring*` and `--color-overlay` are built from semantic colors, so `build-css.mjs` (`compositeBlock()`) writes them inside *both* the light and dark blocks. A custom property's `var()` references resolve where it is declared — declared once on `:root`, a nested `.dark` region (a dark promo band, a workbench frame) inherited the light ring. Each mode block also sets `color-scheme`, so native scrollbars and form widgets match the theme.
+**Composite tokens are emitted per mode.** `--focus-ring*` and `--color-overlay` are built from semantic colors, so `build-css.mjs` (`compositeBlock()`) writes them inside *both* the light and dark blocks. A custom property's `var()` references resolve where it is declared — declared once on `:root`, a nested `.dark` region (a dark promo band, a workbench frame) inherited the light ring. Each mode block also sets `color-scheme`, so native scrollbars and form widgets match the theme.
 
-**Focus ring (2026-09-25):** solid 2px `--color-focus-ring` outside a 2px gap in `--color-background` (8.7:1 light, 7.1:1 dark). The previous 3px ring at 20% alpha measured 1.4:1 — invisible to many keyboard users. Components pair `box-shadow: var(--focus-ring)` with `outline: var(--border-width-lg) solid transparent` so Windows High Contrast still paints a ring. Full focus rules: `14-accessibility.md`.
+**Focus ring:** solid 2px `--color-focus-ring` outside a 2px gap in `--color-background` (8.7:1 light, 7.1:1 dark). Components pair `box-shadow: var(--focus-ring)` with `outline: var(--border-width-lg) solid transparent` so Windows High Contrast still paints a ring. Full focus rules: `14-accessibility.md`.
 
-**Overlay (2026-09-25):** `--color-overlay` always darkens (stone-950 at 38.2% light / 61.8% dark). It was previously a mix of `--color-foreground`, which is near-white in dark mode, so dark-mode dialogs *lightened* the page.
+**Overlay:** `--color-overlay` always darkens (stone-950 at 38.2% light / 61.8% dark). Don't build it from `--color-foreground`: that is near-white in dark mode and *lightens* the page behind a dialog.
 
 ---
 
@@ -325,7 +320,7 @@ grow back up with the screen — so type resizes continuously with viewport widt
 with **no breakpoints**. `xs` and `sm` stay fixed (legibility at small sizes).
 
 Example — `--font-size-4xl: clamp(1.9433rem, 1.2083rem + 3.76vw, 3.375rem)` renders
-~31px on a 375px phone and caps at 54px on desktop. Because heading classes
+~33px on a 375px phone and caps at 54px on desktop. Because heading classes
 (`.ds-heading--4xl` etc.) and body classes (`.ds-text--lg` etc.) consume these
 tokens directly, every consumer inherits the fluid behavior automatically —
 avoid re-declaring `font-size` at breakpoints unless a specific design step-down
@@ -343,7 +338,7 @@ display-xs = 10px    display-sm = 16px
 display-md = 26px    display-lg = 42px   display-xl = 68px   display-2xl = 110px
 ```
 
-**Display scale is fluid too (2026-07-06).** `display-md` through `display-2xl` use the
+**Display scale is fluid too.** `display-md` through `display-2xl` use the
 same `clamp()` technique as `base`–`5xl`: min = desktop value × 0.72 at a 375px viewport,
 max = the φ-scale value above, linear interpolation between 375px and 1200px.
 `display-xs` and `display-sm` stay fixed (legibility at small sizes — same reasoning as `xs`/`sm`).
@@ -355,7 +350,7 @@ max = the φ-scale value above, linear interpolation between 375px and 1200px.
 | `--font-size-display-xl` | 48.96px | 68px | `clamp(3.06rem, 2.5191rem + 2.31vw, 4.25rem)` |
 | `--font-size-display-2xl` | 79.2px | 110px | `clamp(4.95rem, 4.075rem + 3.73vw, 6.875rem)` |
 
-Clamp math (same for every fluid token): `slope = (max − min) / (1200 − 375)`,
+Clamp math (display type and fluid spacing; `base`–`5xl` were set earlier and reach full size at different widths, an open item in `12`): `slope = (max − min) / (1200 − 375)`,
 vw coefficient = slope × 100, intercept = min − slope × 375, both converted to rem (÷16).
 
 ### Type Scale Context Mapping
@@ -390,6 +385,16 @@ Line heights:    none (1) → tight (1.15) → snug (1.382) → normal (1.5) →
 Letter spacing:  tighter → tight → normal → wide → wider
 ```
 
+Nothing readable goes below 12px on a phone; the phone audit fails on it.
+
+### Fonts
+
+`@ds/tokens/fonts.css` declares IBM Plex Sans (roman and italic) and JetBrains Mono as self-hosted variable woff2 files, from `packages/tokens/fonts/`. It is separate from `tokens.css` so a consumer that already serves the fonts (the storefront) doesn't load them twice. The browser downloads italics and the latin-ext files only when a page uses them.
+
+### Border Width
+
+`--border-width-sm` (1px) → `md` (1.5px) → `lg` (2px, focus rings) → `xl` (3px)
+
 ### Spacing
 
 **Two scales — different scopes. Never mix within the same component.**
@@ -411,7 +416,7 @@ phi-1=2px  phi-2=4px  phi-3=6px  phi-5=10px  phi-8=16px  phi-13=26px  phi-21=42p
 
 **Layout grid section rhythm:** `--spacing-16` (64px) for gaps between major page sections. See `09-layout-grid.md`.
 
-### Fluid Spacing (2026-07-06)
+### Fluid Spacing
 
 Four clamp-based steps for **section/layout rhythm** that scales continuously with the
 viewport — no breakpoints. Each step interpolates between two adjacent phi-scale values
@@ -466,7 +471,7 @@ Fibonacci sequence: `none` (0) → `xs` (1px) → `sm` (2px) → `md` (5px) → 
 
 ### Shadows
 
-Fibonacci blur progression with warm alpha values:
+Fibonacci offsets and blurs, layered: a tight contact shadow plus wide soft ones.
 
 | Token | Contact layer | Soft layers (offset / blur) |
 |---|---|---|
@@ -476,9 +481,7 @@ Fibonacci blur progression with warm alpha values:
 | `--shadow-xl` | 2 / 5px | 8 / 21px, 21 / 55px |
 | `--shadow-2xl` | 2 / 5px | 8 / 21px, 13 / 34px |
 
-Tinted with stone-950, not black: black reads grey and dirty on the warm page.
-
-Warm shadows use lower alpha (`rgb(0 0 0 / 0.05–0.18)`) than typical cold-grey systems to match the palette.
+Tinted with stone-950 at 5–18%, not black: black reads grey and dirty on the warm page.
 
 ### Opacity
 
@@ -503,9 +506,9 @@ Two further duration steps exist for animation loops (no shorthand — pair with
 --transition-duration-slower:  424ms    ← 262 × φ
 --transition-duration-slowest: 686ms    ← 424 × φ  (e.g. Button spinner rotation)
 ```
-Ambient rhythms slower than this scale (e.g. StockIndicator's 2s pulse) are declared as component tokens with an inline rationale — they are status breathing, not interaction feedback.
+Ambient loops slower than this scale (Skeleton and StockIndicator, ≈1.8s) multiply `--transition-duration-slowest` by φ in a component token — they are status breathing, not interaction feedback.
 
-**Easing (2026-09-25).** The original four curves are Material-standard. Four expressive curves were added, with control points taken from φ powers (0.146 = φ⁻⁴, 0.382 = φ⁻², 0.618 = φ⁻¹, 1.618 = φ):
+**Easing.** `default`, `in`, `out` and `in-out` are the Material-standard curves. Four expressive curves take their control points from φ powers (0.146 = φ⁻⁴, 0.382 = φ⁻², 0.618 = φ⁻¹, 1.618 = φ):
 
 | Token | Value | Role |
 |-------|-------|------|
@@ -514,7 +517,7 @@ Ambient rhythms slower than this scale (e.g. StockIndicator's 2s pulse) are decl
 | `--transition-easing-glide` | `cubic-bezier(0.618, 0, 0.382, 1)` | Moves between two resting places — FLIP, sliding indicators |
 | `--transition-easing-spring` | `cubic-bezier(0.382, 1.618, 0.618, 1)` | Small confirmations — overshoots ~10%, then settles. ≤44px UI only, never on large surfaces |
 
-**Motion primitives (2026-09-25).** Stagger continues the ×φ duration series downward; distance reuses the φ spacing steps:
+**Motion primitives.** Stagger continues the ×φ duration series downward; distance reuses the φ spacing steps:
 ```
 --motion-stagger-tight:  38ms   ← 100 ÷ φ²
 --motion-stagger-normal: 62ms   ← 100 ÷ φ
@@ -533,8 +536,6 @@ transition: background-color 100ms cubic-bezier(0.4, 0, 0.2, 1);
 ```
 
 ### Size: Control Heights
-
-φ/Fibonacci-derived. Zero magic numbers in component CSS.
 
 | Token | Value | Derivation | Used By |
 |-------|-------|-----------|---------|
@@ -558,17 +559,19 @@ Note: 34→42→55 approximates √φ step ratio (42/34=1.235, 55/42=1.310, avg�
 | `--size-content-md` | 768px | Medium content areas, form containers, settings panels |
 | `--size-content-lg` | 960px | Wide content areas, feature sections |
 | `--size-content-xl` | 1280px | Container component `xl` size |
-| `--size-container` | 1200px | THE page container in the DS/docs — `.ds-page-container`, Header/Footer inner width |
+| `--size-container` | 1200px | THE page container in the design system — `.ds-page-container`, Header/Footer inner width |
 | `--size-container-wide` | 1396px | Wide-screen page frame: the STOREFRONT's page container, header, footer, and announcement bar (1300px visible + 48px padding each side). The DS AnnouncementBar also uses it — unlike Header/Footer; open item in `12` |
+| `--size-container-ultra` | 1680px | Storefront only: its frame from 1600px up (see `09`) |
+| `--size-modal-sm` / `md` / `lg` | 400 / 520 / 680px | Modal and Drawer widths |
 
-**⚠️ Page content max-width: always use `.ds-page-container` (which references `--size-container`, 1200px).** The 1200px value was chosen for cleaner 12-column grid math (see `09-layout-grid.md`). As of the 2026-07-01 audit, Header, Footer, and the layout grid all reference `--size-container` — the value is defined exactly once.
+**⚠️ Page content max-width: always use `.ds-page-container` (which references `--size-container`, 1200px).** The 1200px value was chosen for cleaner 12-column grid math (see `09-layout-grid.md`). Header, Footer and the layout grid all reference `--size-container`.
 
 **Storefront exception:** the Shopify storefront runs its whole page frame at `--size-container-wide` (1300px visible) on wide screens — a deliberate storefront-side decision that must NOT be ported back into the DS. See `09-layout-grid.md` → "Storefront divergence" and the decisions log.
 
 ### Aspect Ratios
 
-Tokenized as of 2026-07-06 (`--aspect-*`). Two φ ratios plus the practical media
-ratios components already use — always `aspect-ratio: var(--aspect-*)`, never a raw ratio:
+`--aspect-*`: two φ ratios plus the practical media
+ratios components use — always `aspect-ratio: var(--aspect-*)`, never a raw ratio:
 
 | Token | Value | Use Case |
 |-------|-------|----------|
@@ -585,20 +588,24 @@ editorial moments.
 
 ### Elevation (Semantic Shadow Layer)
 
-Semantic aliases over the Fibonacci shadow scale, added 2026-07-06. Components say what
+Semantic aliases over the shadow scale. Components say what
 the surface *is*; the shadow scale decides how it looks. Emitted as **references**
 (`var(--shadow-*)`), not copied values — retuning a shadow flows through every elevation.
 
 | Token | Maps To | Used For |
 |-------|---------|----------|
 | `--elevation-card` | `var(--shadow-md)` | Resting cards, tiles |
-| `--elevation-dropdown` | `var(--shadow-lg)` | Select menus, popovers, tooltips |
-| `--elevation-sticky` | `var(--shadow-md)` | Sticky headers/bars once scrolled |
-| `--elevation-modal` | `var(--shadow-xl)` | Modal dialogs |
+| `--elevation-dropdown` | `var(--shadow-lg)` | Select and dropdown menus, popovers, search results |
+| `--elevation-sticky` | `var(--shadow-md)` | Sticky Header |
+| `--elevation-modal` | `var(--shadow-xl)` | Modal, CookieConsent, StickyAddToCart |
 | `--elevation-toast` | `var(--shadow-2xl)` | Toasts, drawers — topmost transient surfaces |
 
 Rule: components reference `--elevation-*` (intent), not `--shadow-*` (scale), the same
-way color works — semantic over primitive.
+way color works — semantic over primitive. The exception is `--shadow-sm`, the slight lift
+on buttons, the slider thumb and flat cards, which has no elevation name.
+
+**Dark mode** adds a hairline of light along the top edge of card, dropdown, modal and
+toast elevations, because the shadow itself barely shows.
 
 ### Safe Area
 
@@ -620,12 +627,12 @@ meta to take effect on notched devices.
 
 | Token | Value | Purpose |
 |-------|-------|---------|
-| `--scale-press` | 0.98 | Pressed-state `transform: scale(var(--scale-press))` — previously a magic number in Button, Checkbox, Modal, Drawer, VariantSelector |
-| `--scale-enter` | 0.96 | Starting scale for surfaces that grow in — Modal, Popover, DropdownMenu, Tooltip (replaced a 0.96/0.97 mix) |
+| `--scale-press` | 0.98 | Pressed-state `transform: scale(var(--scale-press))` |
+| `--scale-enter` | 0.96 | Starting scale for surfaces that grow in — Modal, Popover, DropdownMenu, Select, Tooltip |
 | `--scale-zoom` | 1.03 | Hover zoom of a photo inside its frame (Card image). Hover-gated (`@media (hover: hover)`) |
-| `--scale-pop` | 0.382 (1/φ²) | Starting scale for small glyphs that spring in — the AddToCart check. Pair with `--transition-easing-spring`; never on large surfaces |
-| `--size-hit-area` | 44px | Minimum touch **hit zone** (invisible) — Apple HIG/WCAG 2.5.8 floor. Distinct from `--size-touch-target` (36px), which is the *visual* icon-button size; extend the hit area with padding or a pseudo-element, not by growing the visual |
-| `--size-swipe-threshold` | 50px | Minimum drag distance to register a swipe (carousels, drawers) — JS-consumable via the tokens JSON export |
+| `--scale-pop` | 0.382 (1/φ²) | Starting scale for small glyphs that spring in — the AddToCart check, the radio dot. Pair with `--transition-easing-spring`; never on large surfaces |
+| `--size-hit-area` | 44px | Minimum touch **hit zone** (invisible) — the Apple HIG size (WCAG 2.5.8 itself asks for 24px). Distinct from `--size-touch-target` (36px), which is the *visual* icon-button size; extend the hit area with padding or a pseudo-element, not by growing the visual |
+| `--size-swipe-threshold` | 50px | Minimum drag distance to register a swipe (ImageGallery, Toast) |
 
 Note: `--size-touch-target-lg` (44px) predates `--size-hit-area` and shares its value;
 `hit-area` is the semantic name for "invisible minimum hit zone" — prefer it in new code.
@@ -639,9 +646,9 @@ Note: `--size-touch-target-lg` (44px) predates `--size-hit-area` and shares its 
 
 `--measure-reading` is the value behind the "reading width" rule; components reference the
 token. Any other character count is `calc(n * var(--measure-character))` (Tabs' 22-character
-label cap, Tooltip's 36, Popover's 42, VariantSelector's 12 and 16).
+label cap, Tooltip's 36, Popover's 42, VariantSelector's 12 and 16, Footer's 16).
 
-**Never `ch`** (since 2026-10-07; `check-css` rejects it). `1ch` is the width of "0" in
+**Never `ch`** (`check-css` rejects it). `1ch` is the width of "0" in
 whichever font is *showing*. Before the web font arrives that is the stand-in font, whose
 "0" is a different width, so every `ch`-sized box changed width when IBM Plex Sans landed
 and the text inside re-wrapped. Plex's "0" is exactly 0.6em at every weight (measured,
@@ -699,7 +706,7 @@ Always `var(--z-index-*)`. Never hardcode z-index numbers.
 
 ## Transparent Color Variants
 
-For semi-transparent versions of CSS variables — today only decorative composites such as `--color-overlay` (the modal backdrop). The focus ring used to be one; it is solid now.
+For semi-transparent versions of CSS variables — only decorative ones, such as `--color-overlay` (the modal backdrop).
 
 ```css
 /* ✅ Works in dark mode — the variable resolves to the current mode's value first */
@@ -732,13 +739,13 @@ Mixing two opaque tokens is fine for contrast work — `--color-border-control` 
 
 ```bash
 pnpm --filter @ds/tokens build
-# Step 1: node scripts/build-css.mjs → dist/tokens.css (CSS variables) + src/motion.json (JS motion subset)
+# Step 1: node scripts/build-css.mjs → dist/tokens.css (CSS variables), dist/fonts.css + dist/fonts/, src/motion.json (JS motion subset)
 # Step 2: tsup → dist/index.mjs + dist/index.js (the `motion` JS export)
 ```
 
 `build-css.mjs` resolves every `{primitive.*}` reference in `tokens.json` and **throws** on one that doesn't exist — a bad reference fails the build instead of shipping `undefined` (`07` → `#token-build-fails-silently`).
 
-**`build-css.mjs` generates:**
+**What `tokens.css` holds:**
 
 | Output | Selector | What |
 |--------|----------|------|
@@ -746,10 +753,11 @@ pnpm --filter @ds/tokens build
 | Semantic tokens (light) | `:root, [data-theme="light"]` | `--color-primary`, etc. |
 | Semantic tokens (dark) | `.dark, [data-theme="dark"]` | Same names, different primitives |
 | Transition shorthands | `:root` | `--transition-fast/normal/slow` |
-| Composite tokens | inside **each** mode block | `--color-overlay`, `--focus-ring*` |
+| Composite tokens | inside **each** mode block | `--color-overlay`, `--focus-ring*`; dark also re-emits four elevations |
+| Stand-in fonts | `@font-face` | See "Stand-in Fonts" above |
 | Print | `@media print` | Light tokens on every theme |
-| More contrast | `@media (prefers-contrast: more)` | Stronger borders and subtle/muted text |
-| Page globals | `*`, `html`, form elements | Thin token-coloured scrollbars, `.ds-scroll-hidden`, iOS text-size and tap-flash, `font-family: inherit` on form controls |
+| More contrast | `@media (prefers-contrast: more)` | Stronger borders and subtle/muted text (before Print, so printing still wins) |
+| Page globals | `*`, `html`, form elements | Thin token-coloured scrollbars, `.ds-scroll-hidden`, `.ds-scroll-fade`, iOS text-size and tap-flash, no double-tap zoom on controls, text-selection and accent colours, `font-family: inherit` on form controls |
 | Global focus-visible | `*:focus-visible` | Safety net for non-library elements |
 | Reduced motion | `@media (prefers-reduced-motion: reduce)` and `:root[data-motion="off"]` | Cuts animations/transitions/delays to ~0 with `!important` (the only sanctioned `!important`); `.ds-motion-safe` opts out — see `13-motion.md` |
 
@@ -766,10 +774,12 @@ pnpm --filter @ds/tokens build
 ## How to Add a New Token
 
 1. Add the value to `packages/tokens/src/tokens.json` in the correct tier
-2. If it's a composite token (like `--color-overlay`), add it to `build-css.mjs`
+2. If it's a composite token (like `--color-overlay`), add it to `compositeBlock()` in `packages/tokens/scripts/build-css.mjs`, so it is emitted in every mode block
 3. Run `pnpm --filter @ds/tokens build` to regenerate `dist/tokens.css`
 4. The new CSS variable is now available everywhere that imports `@ds/tokens/css` (the workbench picks it up on reload; rebuild `@ds/components` only for its `dist`)
-5. Update this document's reference table
+5. Update this document's reference table, and the matching workbench Foundations sheet if it is a new category
+
+A semantic colour needs a light **and** a dark value, in the same order; the build fails otherwise.
 
 ## How to Rename a Token
 
@@ -777,8 +787,9 @@ pnpm --filter @ds/tokens build
 2. Update the name in `tokens.json` (and `build-css.mjs` if applicable)
 3. Update every reference found in step 1
 4. Run `pnpm --filter @ds/tokens build`
-5. `grep -r "old-token-name" .` again — verify zero results
-6. Rebuild and test: `pnpm build && pnpm test`
+5. `grep -r "old-token-name" .` again — verify zero results. The storefront repo copies `tokens.css`, so search there too
+6. Check: `pnpm lint && pnpm build && pnpm test`
+7. Update this document, and add a decisions log entry
 
 **CSS variables fail silently.** There is no build error when a variable doesn't exist. `pnpm lint` (`check-css`) flags undefined `var()` in component CSS; everywhere else (workbench, storefront) only a search finds them.
 
@@ -793,9 +804,11 @@ When adding a new step to an existing scale (e.g., a new font size):
 5. Update this document's reference table
 6. Add a decisions log entry in `06-decisions-log.md`
 
-### Scroll fade utility
+---
+
+## Scroll Fade Utility
 
 `.ds-scroll-fade` (in `tokens.css`) dissolves the edge of anything that scrolls sideways, on whichever side has more to show. Add the class to the element with `overflow-x: auto`; set `--scroll-fade-size` to a spacing token to change its reach (default `--spacing-16`). It follows RTL. A mask also clips an outer focus ring: turn it off on `:focus-visible` if the element takes one (see Table).
 
 - **Rows of cards or photos:** add `.ds-scroll-fade-item` to each child as well. Every item then dissolves as it crosses either edge, and the one being looked at is never dimmed. Left-to-right only; RTL rows use the whole-row fade.
-- **Browsers without scroll-driven animation:** call `useScrollFade(ref)` (`components/src/internal`). It sets `data-scroll-fade`, which the same CSS reads.
+- **Browsers without scroll-driven animation:** call `useScrollFade(ref)` (`packages/components/src/internal/use-scroll-fade.ts`). It sets `data-scroll-fade`, which the same CSS reads.

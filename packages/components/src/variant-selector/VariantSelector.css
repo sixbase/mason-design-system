@@ -202,38 +202,6 @@
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
   }
-
-  /* Swatches get theirs from ColorPicker (its ::after) — except an
-     unavailable one, whose ::after is the slash below. It takes ::before. */
-  .ds-variant-selector .ds-color-picker__btn[aria-label$="(out of stock)"]::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: max(100%, var(--size-hit-area));
-    height: max(100%, var(--size-hit-area));
-  }
-}
-
-/* ─── Unavailable color swatches — diagonal strikethrough ── */
-/* ColorPicker API gap: it has no `unavailable` option flag, and this
-   component encodes unavailability only in the aria-label suffix it writes
-   itself in ColorOptionGroup ("(out of stock)"). Until ColorPicker grows a
-   proper prop, match on that attribute here — both halves of the contract
-   live in this component. The slash makes unavailability visible without
-   relying on opacity alone. */
-.ds-variant-selector .ds-color-picker__btn[aria-label$="(out of stock)"]::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100%;
-  height: var(--spacing-phi-1); /* 2px */
-  border-radius: var(--radius-full);
-  background-color: var(--color-border-strong);
-  transform: translate(-50%, -50%) rotate(-45deg);
-  pointer-events: none;
 }
 
 /* ─── Forced colors (Windows High Contrast) ──────────────── */

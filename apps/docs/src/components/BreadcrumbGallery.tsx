@@ -23,7 +23,7 @@ export function BreadcrumbCustomSeparator() {
         items={[
           { label: 'Home', href: '#' },
           { label: 'Collections', href: '#' },
-          { label: 'Summer 2025' },
+          { label: 'Summer Collection' },
         ]}
         separator="/"
       />

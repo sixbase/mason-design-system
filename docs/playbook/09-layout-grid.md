@@ -76,7 +76,7 @@ Is one side clearly the "main" content?
 
 Applied to `<main>` — in the workbench by `PageChrome` (`apps/workbench/src/specimens/pages/PageChrome.tsx`).
 
-**Why 1200px instead of `--size-content-xl` (1280px)?** 1200px divides more cleanly into 12 columns and provides slightly more generous margins at large viewports. Header and Footer inner widths also use `--size-container` (since 2026-07-01); `--size-content-xl` (1280px) is now only the Container component's `xl` size. **For page content max-width, always use `.ds-page-container` (which references `--size-container`, 1200px), never `--size-content-xl`.** See `06-decisions-log.md` "Layout Grid System" and "Container Width Clarification."
+**Why 1200px instead of `--size-content-xl` (1280px)?** 1200px divides more cleanly into 12 columns and provides slightly more generous margins at large viewports. Header and Footer inner widths also use `--size-container`; `--size-content-xl` (1280px) is now only the Container component's `xl` size. **For page content max-width, always use `.ds-page-container` (which references `--size-container`, 1200px), never `--size-content-xl`.** See `06-decisions-log.md` → "Layout Grid System" and "Container Width Clarification".
 
 ### Storefront divergence: 1300px visible on wide screens
 
@@ -86,7 +86,7 @@ The Shopify storefront (`sixbase/mason-storefront`) deliberately runs a **wider 
 - The storefront's 1300px frame is **storefront-side and stays there** — do not port it back into the design system.
 - The design system's own container (`--size-container`, 1200px) governs the React library and the workbench. (The DS AnnouncementBar is the one exception — it uses the wide frame; open item in `12`.)
 - Both widths are tokens, so neither side hardcodes a number. If either value changes, update this section and the decisions log.
-- **Large-desktop tier (≥1600px):** the storefront widens the frame again to `--size-container-ultra` (1680px) with a 64px gutter (`assets/layout.css`), because the 1396px frame left 200px+ of dead margin. Copy sections cap their own measure, so the extra width goes to media and grids, never to longer lines of text. The token was first hand-added in the theme; it now lives in `tokens.json` (2026-09-27) so a token resync keeps it.
+- **Large-desktop tier (≥1600px):** the storefront widens the frame again to `--size-container-ultra` (1680px) with a 64px gutter (`assets/layout.css`), because the 1396px frame left 200px+ of dead margin. Copy sections cap their own measure, so the extra width goes to media and grids, never to longer lines of text. The token lives in `tokens.json`, so a token resync keeps it.
 
 ---
 
@@ -170,7 +170,7 @@ Wide + Narrow (8 + 4):
 |----------|-------|-------|
 | Section gap | 64px | `--spacing-16` |
 
-**Why 64px?** Upper end of the standard 4px-grid scale (…48, **64**, 80, 96). Creates clear visual chapter breaks. The previous ad-hoc spacing used `--spacing-phi-34` (68px) — close but from the phi scale. Standardizing on 64px keeps the grid system on one consistent scale.
+**Why 64px?** Upper end of the standard 4px-grid scale (…48, **64**, 80, 96). Creates clear visual chapter breaks. It keeps the grid on one scale; don't swap in `--spacing-phi-34` (68px), which is close but from the other one.
 
 **Use `.ds-section` for major page divisions only.** Not for internal component spacing — that uses the standard `--spacing-*` tokens directly.
 
@@ -221,15 +221,21 @@ Use the decision tree above. Default to Golden (7+5) for any two-column layout.
 
 ### Step 2: Write the markup
 
-In React, use the components that output these classes — `PageContainer`, `Section`, `LayoutGrid variant="golden" section`, `LayoutGridItem sticky | spanAll` (from `@ds/components`). Raw classes work the same in Liquid or plain HTML.
+In React, use the components that output these classes — `PageContainer`, `Section`, `LayoutGrid variant="golden" section`, `LayoutGridItem sticky | spanAll` (from `@ds/components`):
+
+```tsx
+<PageContainer>
+  <LayoutGrid variant="golden" section>
+    <LayoutGridItem spanAll><Heading as="h2">Section title</Heading></LayoutGridItem>
+    <LayoutGridItem>Primary content (7 columns)</LayoutGridItem>
+    <LayoutGridItem sticky>Sticky sidebar (5 columns)</LayoutGridItem>
+  </LayoutGrid>
+</PageContainer>
+```
+
+Raw classes work the same in Liquid or plain HTML:
 
 ```html
-<!-- Single column section -->
-<section class="ds-section">
-  <Heading as="h2">Section Title</Heading>
-  <Text>Content here...</Text>
-</section>
-
 <!-- Two-column with golden split -->
 <div class="ds-layout ds-layout--golden ds-section">
   <div>Primary content (7 columns)</div>
@@ -269,7 +275,7 @@ Workbench store pages. Home, Product and Cart use the layout grid; Collection, S
 |------|-------------|----------------|--------|
 | Homepage | Full (single-column sections) | `.ds-section` on the major sections | No |
 | Product Detail | Golden (7+5) for gallery+details, Full for lifestyle/features | `.ds-section` on each major area | Yes — details column |
-| Cart | Golden (7+5) for items+summary | `.ds-section` on header | Yes — order summary |
+| Cart | Golden (7+5) for items+summary, Full for the empty cart | None — one area | Yes — order summary |
 
 ---
 

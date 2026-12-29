@@ -1,4 +1,4 @@
-import { Badge, Button, Grid, PriceDisplay, ProductCard } from '@ds/components';
+import { Badge, Button, Grid, Heart, PriceDisplay, ProductCard } from '@ds/components';
 import { Preview } from './Preview';
 import { makePlaceholder } from '../lib/placeholder';
 
@@ -74,7 +74,7 @@ export function ProductCardWithRenderPrice() {
         price={6800}
         image={placeholder}
         badge={<Badge variant="destructive" size="sm">20% Off</Badge>}
-        renderPrice={(price, currency) => (
+        renderPrice={(price) => (
           <PriceDisplay
             price={`$${(price / 100).toFixed(2)}`}
             comparePrice="$85.00"
@@ -99,6 +99,14 @@ export function ProductCardWithHoverImage() {
   );
 }
 
+export function ProductCardNoImage() {
+  return (
+    <Preview>
+      <ProductCard name="Gift Card" price={5000} image="" />
+    </Preview>
+  );
+}
+
 export function ProductCardWithActionSlot() {
   return (
     <Preview>
@@ -108,7 +116,7 @@ export function ProductCardWithActionSlot() {
         image={placeholder}
         actionSlot={
           <Button variant="secondary" size="sm" iconOnly aria-label="Add to wishlist">
-            ♡
+            <Heart size="sm" />
           </Button>
         }
       />

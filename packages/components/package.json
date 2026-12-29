@@ -1,6 +1,7 @@
 {
   "name": "@ds/components",
   "version": "0.1.0",
+  "private": true,
   "description": "Styled, token-driven React components",
   "exports": {
     ".": {

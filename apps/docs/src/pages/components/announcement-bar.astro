@@ -19,7 +19,7 @@ import {
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Announcement message content'],
         ['<code>href</code>', '<code>string</code>', '—', 'Optional link URL — wraps the message in an anchor'],
         ['<code>dismissible</code>', '<code>boolean</code>', '<code>false</code>', 'Whether the bar can be dismissed'],
-        ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called when the dismiss button is clicked'],
+        ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called when the dismiss button is clicked. The bar hides itself; save the choice if it should stay hidden on the next visit'],
       ],
     },
   ]}
@@ -34,26 +34,26 @@ import {
 >
   <h2>Default</h2>
   <p>Plain text announcement with no link or dismiss.</p>
-  <AnnouncementBarDefault client:load />
+  <AnnouncementBarDefault client:visible />
   <pre><code>{`<AnnouncementBar>Free shipping on orders over $50.</AnnouncementBar>`}</code></pre>
 
   <h2>With link</h2>
   <p>Pass <code>href</code> to wrap the message in an anchor. The entire message area becomes clickable.</p>
-  <AnnouncementBarWithLink client:load />
+  <AnnouncementBarWithLink client:visible />
   <pre><code>{`<AnnouncementBar href="/collections/sale">
-  Summer sale — 20% off everything. Shop now.
+  Summer sale — see everything at 20% off.
 </AnnouncementBar>`}</code></pre>
 
   <h2>Dismissible</h2>
   <p>Pass <code>dismissible</code> and <code>onDismiss</code> to show a close button. The component unmounts itself on dismiss — persist the dismissed state via cookie or local storage in your application.</p>
-  <AnnouncementBarDismissible client:load />
+  <AnnouncementBarDismissible client:visible />
   <pre><code>{`<AnnouncementBar dismissible onDismiss={() => setVisible(false)}>
   Free returns within 30 days of purchase.
 </AnnouncementBar>`}</code></pre>
 
   <h2>Dismissible with link</h2>
   <p>Link and dismiss combined. The dismiss button sits outside the link hit area.</p>
-  <AnnouncementBarDismissibleWithLink client:load />
+  <AnnouncementBarDismissibleWithLink client:visible />
   <pre><code>{`<AnnouncementBar href="/collections/new-arrivals" dismissible onDismiss={() => setVisible(false)}>
   New arrivals just dropped — explore the collection.
 </AnnouncementBar>`}</code></pre>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnnouncementBar } from '@ds/components';
+import { AnnouncementBar, Button } from '@ds/components';
 import { Preview } from './Preview';
 
 export function AnnouncementBarDefault() {
@@ -14,7 +14,7 @@ export function AnnouncementBarWithLink() {
   return (
     <Preview stack flush>
       <AnnouncementBar href="#">
-        Summer sale — 20% off everything. Shop now.
+        Summer sale — see everything at 20% off.
       </AnnouncementBar>
     </Preview>
   );
@@ -30,13 +30,9 @@ export function AnnouncementBarDismissible() {
           Free returns within 30 days of purchase.
         </AnnouncementBar>
       ) : (
-        <button
-          type="button"
-          onClick={() => setVisible(true)}
-          style={{ fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)', padding: 'var(--spacing-3)' }}
-        >
+        <Button variant="secondary" size="sm" onClick={() => setVisible(true)}>
           Show announcement again
-        </button>
+        </Button>
       )}
     </Preview>
   );
@@ -56,13 +52,9 @@ export function AnnouncementBarDismissibleWithLink() {
           New arrivals just dropped — explore the collection.
         </AnnouncementBar>
       ) : (
-        <button
-          type="button"
-          onClick={() => setVisible(true)}
-          style={{ fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)', padding: 'var(--spacing-3)' }}
-        >
+        <Button variant="secondary" size="sm" onClick={() => setVisible(true)}>
           Show announcement again
-        </button>
+        </Button>
       )}
     </Preview>
   );

@@ -9,50 +9,43 @@
 1. **Follow the new component checklist exactly.** Steps are ordered for a reason. Skipping ahead (e.g., stories before tests) creates gaps that compound.
 2. **Build order is tokens → primitives → components.** Always. Turborepo handles this with `pnpm build`, but if building manually, respect the order.
 3. **Every component ships with all its files in the same session.** No "I'll add tests later."
-4. **Workbench review before marking any component done.** Phone and Desktop, Light and Dark, Long text and RTL, keyboard, Check accessibility. Stories are the specimens — there is no separate docs page to keep in parity.
+4. **Workbench review before marking any component done.** Phone and Desktop, Light and Dark, Long text and RTL, keyboard, Check accessibility. Stories are the specimens.
 5. **CSS variables fail silently.** After renaming or removing any token, `grep -r "old-name" .` is mandatory. `check-css` catches undefined `var()` in component CSS only.
-6. **`pnpm lint`, `pnpm typecheck` and `pnpm test` pass** before you call it done — the same three CI runs.
+6. **`pnpm lint`, `pnpm typecheck` and `pnpm test` pass** before you call it done. The same checks, plus a phone audit, run on every pull request.
 
 ---
 
 ## Running the Dev Environment
 
-One server — the workbench:
+From the monorepo root:
 
 ```bash
-pnpm dev    # Workbench → http://localhost:4321, plus package watchers, from monorepo root
+pnpm build                        # Once after cloning: the docs read the built packages
+pnpm dev                          # Workbench :4321, docs :4322, plus package watchers
 ```
 
-Or on its own:
+Or one app on its own:
 
 ```bash
-pnpm --filter @ds/workbench dev   # Workbench   → http://localhost:4321
+pnpm --filter @ds/workbench dev   # http://localhost:4321
+pnpm --filter @ds/docs dev        # http://localhost:4322/mason-design-system/docs/
 ```
 
 ### Where to look for which task
 
 | Task | Where |
 |------|--------|
-| Building a new component | Workbench (`:4321`) |
-| Checking every state side by side | Workbench (`:4321`) |
-| Quick a11y check while building | Workbench → *Check accessibility* (`:4321`) |
-| Reviewing a component at phone/tablet/desktop, light/dark | Workbench (`:4321`) |
-| Checking token colors, typography, spacing, motion | Workbench → Foundations (`:4321`) |
-| Checking consistency across components | Workbench → Consistency line-ups (`:4321`) |
-| Reviewing store pages (Home, Product, Cart…) | Workbench → Store pages (`:4321`) |
-| Visual regression | Workbench review (Chromatic is not wired — see `02`) |
+| Building or reviewing a component: every state, phone/tablet/desktop, light/dark | Workbench |
+| Quick accessibility check | Workbench → *Check accessibility* |
+| Token colors, typography, spacing, motion | Workbench → Foundations |
+| Consistency across components | Workbench → Consistency line-ups |
+| Store pages (Home, Product, Cart…) | Workbench → Store pages |
+| How a component is presented to other people | Docs |
+| Phone problems across every story | `pnpm --filter @ds/workbench audit:mobile` (with the workbench running) |
 
 ### Claude Code preview configuration
 
-```json
-// .claude/launch.json
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "workbench", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@ds/workbench", "dev"], "port": 4321 }
-  ]
-}
-```
+`.claude/launch.json` defines `workbench` (the dev server, `:4321`) and `workbench-preview` (the built site, `:4173`).
 
 ---
 
@@ -139,7 +132,7 @@ Structure: component tokens → base styles → variants → states → reduced 
   border-radius: var(--component-radius);
   font-weight: var(--component-font-weight);
   font-family: var(--font-family-body);
-  transition: var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
 /* 3. Variants */
@@ -184,13 +177,13 @@ Structure: component tokens → base styles → variants → states → reduced 
 - [ ] Hit area ≥24px, 44px on touch (pseudo-element, outward)
 - [ ] Timing from tokens (`--transition-*`, `--motion-*`)
 - [ ] Reduced motion and forced colors checked (see `13`, `14`)
-- [ ] Fixed-height control: copy Button's optical-centering block as-is (open decision — see `04`)
+- [ ] Fixed-height control: Button's optical-centering block and fallback (see `04`)
 - [ ] If component uses Radix Portal, explicit `font-family` on portalled elements
 - [ ] `pnpm --filter @ds/components lint` passes (runs `check-css`)
 
 ### Step 4 — Write `{Component}.test.tsx`
 
-Minimum 6 test cases. See `04-components.md` for the full template.
+See `04-components.md` → "Testing Every Component" for the full list.
 
 - [ ] Renders without crashing
 - [ ] Correct HTML element rendered
@@ -253,9 +246,11 @@ Add to `packages/components/src/index.ts`:
 export * from './component-name'
 ```
 
-### Step 8 — Place it in the workbench
+### Step 8 — Place it in the workbench and the docs
 
-Nothing to write: the workbench renders the component's stories. Add its folder name to the right group in `apps/component-groups.json` (otherwise it appears under "Other"). If a story opens an overlay on mount, add the id to `SOLO`.
+1. Add its folder name to the right group in `apps/component-groups.json`. Both sidebars read this file. Without it, the workbench lists the component under "Other" and the docs leave it out.
+2. **Workbench:** nothing else to write; it renders the stories. If a story opens an overlay on mount, add the id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
+3. **Docs:** copy a small pair such as `apps/docs/src/pages/components/badge.astro` and `apps/docs/src/components/BadgeGallery.tsx`, named after the new component. Add a small specimen to `THUMBS` in `apps/docs/src/components/Thumbs.tsx` for the overview. The sidebar link and one-line description appear by themselves.
 
 ### Step 9 — Build and verify
 
@@ -264,7 +259,7 @@ pnpm --filter @ds/components build
 # dist/ gets index.mjs/.js/.css/.d.ts/.d.mts plus {component}/index.mjs/.js/.css
 ```
 
-Only needed before publishing or testing the package from outside. The workbench renders component source, so the component appears there from its stories with no build.
+The workbench renders component source and needs no build; the docs site does. Check the new page with `pnpm --filter @ds/docs build`.
 
 ### Step 10 — Workbench review (mandatory)
 
@@ -289,55 +284,25 @@ Open the component in the workbench (`:4321`). Check every state at Phone and De
 - [ ] Tests with axe pass; regression test for every bug fixed
 - [ ] Stories: one per meaningful state, type-check clean
 - [ ] Workbench review done (Phone/Desktop, Light/Dark, Long text, RTL, Check accessibility) and marked *Looks good*
+- [ ] Phone audit passes (`audit:mobile --only=<name>`)
+- [ ] Docs page added, and the component is in `apps/component-groups.json`
 - [ ] Playbook updated
 
 ---
 
-## Adding a New Token
+## Adding, Renaming or Extending a Token
 
-1. Add the value to `packages/tokens/src/tokens.json` in the correct tier (primitive, semantic, or both — semantic colors need a light **and** a dark value — the build does not check this, and a missing dark value silently shows the light one)
-2. If it's a composite token (like `--color-overlay`), add it to `compositeBlock()` in `packages/tokens/scripts/build-css.mjs` so it's emitted in every mode block
-3. Rebuild tokens: `pnpm --filter @ds/tokens build`
-4. The new CSS variable is now available everywhere that imports `@ds/tokens/css`
-5. Update `03-tokens.md` reference tables and, if it's a new category, the workbench Foundations sheet
-
-## Renaming a Token
-
-⚠️ **CSS variables fail silently. This is the single most dangerous operation in the token system.**
-
-1. `grep -r "var(--old-name)" .` — find every usage
-2. Update the name in `tokens.json` (and `build-css.mjs` if applicable)
-3. Update every reference found in step 1
-4. `pnpm --filter @ds/tokens build`
-5. `grep -r "var(--old-name)" .` — verify zero results (and in the storefront repo, which copies `tokens.css`)
-6. `pnpm lint && pnpm build && pnpm test` — `check-css` flags any component CSS still reading the old name
-7. Update `03-tokens.md` reference tables
-8. Add decisions log entry in `06-decisions-log.md`
+Step by step in `03-tokens.md` ("How to Add a New Token", "How to Rename a Token", "How to Extend a Scale"). The one to remember: ⚠️ **CSS variables fail silently.** After a rename, search the whole repo and the storefront for the old name.
 
 ---
 
-## CI/CD Pipeline
+## Checks and Publishing
 
-### On every PR and push to `main`
-
-| Step | Command | What It Checks |
-|------|---------|---------------|
-| 1 | `pnpm install --frozen-lockfile` | Lockfile is current |
-| 2 | `pnpm turbo build --filter='./packages/*'` | All packages build |
-| 3 | `pnpm turbo lint` | ESLint (including jsx-a11y) |
-| 4 | `pnpm turbo typecheck` | TypeScript `--noEmit` |
-| 5 | `pnpm turbo test` | Vitest (unit + axe a11y) |
-| 6 | Upload coverage artifact | — |
-
-Step 3 includes `check-css`; step 4 includes the workbench's story typecheck. Step 6 uploads nothing today (no coverage is generated) — removing it is an open tooling item in `12`.
+Every pull request installs with a frozen lockfile, then builds, lints (ESLint + `check-css`), type-checks (including every story), tests (unit + axe) and runs the phone audit. The workbench and docs deploy from `main` to GitHub Pages. The workflows are in `.github/workflows/`.
 
 ### Branch protection on `main`
 
-Recorded in the decisions log: direct pushes blocked; PRs must pass CI and get 1 approving review; stale reviews dismissed. These are GitHub settings — not visible in the repo and not re-checked since.
-
-### On push to `main`
-
-`deploy-docs.yml` builds the packages and the workbench and deploys it to GitHub Pages.
+Off (checked 2026-12-29): anyone with write access can push straight to `main`. The deploy workflow still runs every check on a direct push and publishes only if they pass. Turning protection on is a GitHub setting for the owner.
 
 There is **no release workflow** (it was removed as unconfigured — see `02` → Changesets), so nothing is versioned or published automatically.
 
@@ -345,31 +310,20 @@ There is **no release workflow** (it was removed as unconfigured — see `02` �
 
 ## Release Process (Changesets)
 
-### When making a change
-
 ```bash
 pnpm changeset              # Interactive: which packages? major/minor/patch? describe.
 git add .changeset/*.md     # Commit changeset alongside code
 git commit -m "feat: add Badge component"
 ```
 
-### What would happen on merge (once a release workflow exists)
-
-1. GitHub Actions sees `.changeset/*.md`
-2. Creates a "Version Packages" PR that bumps version numbers
-3. Merging that PR publishes to npm
-
-### Important
-
-- `"access": "public"` is required for `@ds/*` scoped packages on npm
-- The app (`@ds/workbench`) is in the `ignore` list — never published
+Configuration, and what is missing before anything can be published, is in `02` → Changesets.
 
 ---
 
 ## Adding a Workbench Sheet (foundation, line-up, or store page)
 
 1. Write the sheet as a React component in `apps/workbench/src/specimens/` (store pages in `specimens/pages/`, wrapped by `PageChrome`).
-2. Register it in `apps/workbench/src/specimens/index.ts` under `foundation/<id>` or `page/<id>`.
+2. Register it in `apps/workbench/src/specimens/index.ts` under `foundation/<id>` or `page/<id>` (a store page also goes in `PAGE_SPECIMENS` in `specimens/pages/index.tsx`).
 3. Add an entry to `FOUNDATIONS` or `PAGES` in `apps/workbench/src/lib/catalog.ts` (and a one-line description in `STATIC_DESCRIPTIONS` in `shell/App.tsx`).
 
 ---
@@ -382,11 +336,12 @@ git commit -m "feat: add Badge component"
 | TypeScript can't find declarations | `types` not first in package.json exports | Move `types` above `import` |
 | Token change didn't take effect | `pnpm dev` only built `tokens.css` once | Run `pnpm --filter @ds/tokens build` |
 | Renamed token, component now invisible/broken | CSS variable resolves to `initial` silently | `pnpm lint` (component CSS) + `grep -r "var(--old-name)" .` everywhere else |
+| Component change missing from the docs site | Docs read the built packages | `pnpm --filter @ds/components build` |
+| New component missing from the docs sidebar | No page, or not in `apps/component-groups.json` | See Step 8 |
 | `check-css` fails on a value you need | Raw value, or a knob nothing reads | Use or add a token; genuine one-offs go in its `FILE_ALLOW` with a reason |
 | Workbench typecheck fails in a story | Stories are type-checked through `apps/workbench/tsconfig.stories.json` | Fix the story's props — a wrong prop there is a wrong prop for consumers too |
 | Menu/popover inside a Modal can't be clicked, Escape closes both | Two versions of a Radix internal | `pnpm update -r "@radix-ui/*"`, check the lockfile |
 | Hover colour stuck after tapping on a phone | `:hover` not gated | Wrap in `@media (hover: hover)` |
 | Focus lands on `<body>` after closing an overlay (Safari) | Opener read from `document.activeElement` | Use `internal/dialog-opener.ts` |
-| Chromatic treats every run as first build (if re-enabled) | `fetch-depth: 1` in GitHub Actions checkout | Set `fetch-depth: 0` |
 | Dark mode colors wrong | Using hardcoded hex or primitive directly | Use semantic token; add one if it doesn't exist |
 | Font wrong in Select dropdown / Modal | Radix Portal renders outside DOM tree | Add explicit `font-family: var(--font-family-body)` |

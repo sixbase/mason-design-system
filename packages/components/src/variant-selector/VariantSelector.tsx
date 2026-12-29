@@ -143,9 +143,10 @@ function ColorOptionGroup({ option, selectedValue, onChange, size }: ColorOption
   const colorOptions: ColorOption[] = option.values
     .filter((v) => !v.disabled)
     .map((v) => ({
-      color: v.colorHex ?? '#000000',
-      label: v.available === false ? `${v.label} (out of stock)` : v.label,
+      color: v.colorHex ?? 'transparent',
+      label: v.label,
       value: v.value,
+      unavailable: v.available === false,
     }));
 
   return (

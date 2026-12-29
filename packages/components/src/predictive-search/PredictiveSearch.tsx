@@ -62,6 +62,10 @@ export interface PredictiveSearchProps
   locale?: string;
   /** Accessible label for the search input (visually hidden) */
   label?: string;
+  /** Field name sent when the search sits in a `<form>` (default `'q'`, Shopify's) */
+  name?: string;
+  /** Text already in the field, e.g. on the results page */
+  defaultQuery?: string;
   /** Size of the input */
   size?: PredictiveSearchSize;
 }
@@ -149,6 +153,8 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
       currency = 'USD',
       locale,
       label = 'Search',
+      name = 'q',
+      defaultQuery = '',
       size = 'md',
       className,
       ...props
@@ -159,7 +165,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
     // fresh closure per render costs nothing; the Intl instance is cached
     // (internal/format-money) — it runs 2–3× per result on every keystroke.
     const formatPrice = formatPriceProp ?? ((cents: number) => formatMoney(cents, currency, locale));
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(defaultQuery);
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [announcement, setAnnouncement] = useState('');
@@ -339,6 +345,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
       // the composition — Enter commits the text, it must not select.
       // keyCode 229 covers Safari, which reports isComposing=false there.
       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+      keyMoved.current = ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key);
 
       if (!showDropdown) {
         if (e.key === 'ArrowDown' && query.length >= minChars) {
@@ -409,6 +416,16 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
       }
     }
 
+    // Focus stays in the input, so the browser never scrolls to the option the
+    // arrow keys reach. Pointer moves skip this: the option is under the cursor.
+    const keyMoved = useRef(false);
+    useEffect(() => {
+      if (!keyMoved.current) return;
+      keyMoved.current = false;
+      if (currentIndex < 0) return;
+      document.getElementById(`${baseId}-option-${currentIndex}`)?.scrollIntoView?.({ block: 'nearest' });
+    }, [currentIndex, baseId]);
+
     // ─── Class assembly ───────────────────────────────────
     const rootClasses = ['ds-predictive-search', className].filter(Boolean).join(' ');
 
@@ -444,6 +461,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
           <input
             ref={setInputRef}
             id={inputId}
+            name={name}
             type="search"
             role="combobox"
             className={inputClasses}
@@ -543,11 +561,15 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
 
                         // Full text for assistive tech — the visible title is
                         // truncated with an ellipsis on narrow widths
+                        const wasPrice =
+                          item.compareAtPrice != null && item.price != null && item.compareAtPrice > item.price
+                            ? item.compareAtPrice
+                            : null;
                         const ariaLabel =
                           item.type === 'product' && item.price != null
                             ? `${item.title}, ${formatPrice(item.price)}${
-                                item.compareAtPrice != null
-                                  ? `, was ${formatPrice(item.compareAtPrice)}`
+                                wasPrice != null
+                                  ? `, was ${formatPrice(wasPrice)}`
                                   : ''
                               }`
                             : item.title;
@@ -585,7 +607,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
                                 <div
                                   className={[
                                     'ds-predictive-search__result-price',
-                                    item.compareAtPrice != null &&
+                                    wasPrice != null &&
                                       'ds-predictive-search__result-price--sale',
                                   ]
                                     .filter(Boolean)
@@ -598,13 +620,13 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
                                   >
                                     {formatPrice(item.price)}
                                   </Text>
-                                  {item.compareAtPrice != null && (
+                                  {wasPrice != null && (
                                     <Text
                                       size="sm"
                                       muted
                                       className="ds-predictive-search__result-compare"
                                     >
-                                      {formatPrice(item.compareAtPrice)}
+                                      {formatPrice(wasPrice)}
                                     </Text>
                                   )}
                                 </div>

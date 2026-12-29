@@ -16,6 +16,7 @@
 
 .ds-countdown__display {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--countdown-segment-gap);
 }

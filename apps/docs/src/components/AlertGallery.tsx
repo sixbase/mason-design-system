@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from '@ds/components';
+import { Alert, Button } from '@ds/components';
 
 export function AlertVariants() {
   return (
@@ -34,13 +34,9 @@ export function AlertDismissible() {
 
   if (!visible) {
     return (
-      <button
-        type="button"
-        onClick={() => setVisible(true)}
-        style={{ fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)' }}
-      >
+      <Button variant="secondary" size="sm" onClick={() => setVisible(true)}>
         Show alert again
-      </button>
+      </Button>
     );
   }
 

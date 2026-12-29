@@ -18,39 +18,50 @@ const { toast } = useToast();
 toast({ description: 'Item added to cart', variant: 'success' });`}
   props={[
     {
+      name: 'ToastProvider',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>position</code>', "<code>'top-right' | 'bottom-right' | 'bottom-center' | 'top-center'</code>", "<code>'bottom-right'</code>", 'Where toasts appear on screen (ToastProvider)'],
-        ['<code>maxToasts</code>', '<code>number</code>', '<code>3</code>', 'Maximum visible toasts (ToastProvider)'],
+        ['<code>position</code>', "<code>'top-right' | 'bottom-right' | 'bottom-center' | 'top-center'</code>", "<code>'bottom-right'</code>", 'Where toasts appear on screen'],
+        ['<code>maxToasts</code>', '<code>number</code>', '<code>3</code>', 'Maximum visible toasts'],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'Your app'],
       ],
     },
     {
+      name: 'useToast()',
+      headers: ['Returns', 'Type', 'Description'],
+      rows: [
+        ['<code>toast</code>', '<code>(options) =&gt; string</code>', 'Show a toast; returns its id'],
+        ['<code>dismiss</code>', '<code>(id: string) =&gt; void</code>', 'Close one toast'],
+        ['<code>dismissAll</code>', '<code>() =&gt; void</code>', 'Close every toast'],
+      ],
+    },
+    {
+      name: 'toast() options',
       headers: ['Option', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>description</code>', '<code>string</code>', '—', 'Toast message (required)'],
         ['<code>title</code>', '<code>string</code>', '—', 'Optional heading above description'],
         ['<code>variant</code>', "<code>'default' | 'success' | 'error' | 'warning'</code>", "<code>'default'</code>", 'Visual style and icon'],
         ['<code>duration</code>', '<code>number</code>', '<code>5000</code>', 'Auto-dismiss delay in ms (0 to disable)'],
-        ['<code>action</code>', '<code>{ label: string; onClick: () => void }</code>', '—', 'Optional action button (e.g., Undo)'],
-        ['<code>onDismiss</code>', '<code>() => void</code>', '—', 'Called when toast is dismissed'],
+        ['<code>action</code>', '<code>{ label: string; onClick: () =&gt; void }</code>', '—', 'Optional action button (e.g., Undo)'],
+        ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called when the toast closes for any reason, including timing out'],
       ],
     },
   ]}
   accessibility={[
-    'Error toasts use <code>role="alert"</code> with <code>aria-live="assertive"</code>',
-    'All other variants use <code>role="status"</code> with <code>aria-live="polite"</code>',
+    'Errors interrupt screen readers (assertive); every other variant waits its turn (polite). Both use live regions that are always on the page',
     'Dismiss button includes <code>aria-label="Dismiss notification"</code>',
     'Auto-dismiss pauses on hover, focus, and while a swipe is in progress',
     'Swipe-to-dismiss on touch: drag a toast past 50px toward its nearest screen edge (right positions swipe right, top-center up, bottom-center down)',
     '<code>prefers-reduced-motion</code>: animations disabled, toasts appear/disappear instantly — swiping still works but positions snap instead of animating',
-    'Viewport positions respect device safe areas (notches, home indicators) via <code>max(spacing, safe-area inset)</code>',
+    'Viewport positions clear notches and home indicators',
     'Dismiss and action buttons get invisible ≥44px hit areas on touch devices',
     'Action button is fully keyboard accessible',
   ]}
 >
   <h2>Variants</h2>
-  <p>Four semantic variants with distinct colors and icons for status communication.</p>
-  <ToastVariants client:load />
+  <p>Four kinds of message, each with its own color and icon.</p>
+  <ToastVariants client:visible />
   <pre><code>{`const { toast } = useToast();
 
 toast({ description: 'Notification message.', variant: 'default' });
@@ -60,7 +71,7 @@ toast({ description: 'Session expiring soon.', variant: 'warning' });`}</code></
 
   <h2>With title</h2>
   <p>Add a bold title above the description for more prominent notifications.</p>
-  <ToastWithTitle client:load />
+  <ToastWithTitle client:visible />
   <pre><code>{`toast({
   title: 'Changes Saved',
   description: 'Your preferences have been updated successfully.',
@@ -69,7 +80,7 @@ toast({ description: 'Session expiring soon.', variant: 'warning' });`}</code></
 
   <h2>With action</h2>
   <p>Include an action button for reversible operations like undo.</p>
-  <ToastWithAction client:load />
+  <ToastWithAction client:visible />
   <pre><code>{`toast({
   title: 'Item Removed',
   description: 'The item was removed from your cart.',
@@ -79,19 +90,19 @@ toast({ description: 'Session expiring soon.', variant: 'warning' });`}</code></
 
   <h2>Stacking</h2>
   <p>Multiple toasts stack with a gap. Oldest toasts are removed when <code>maxToasts</code> is exceeded.</p>
-  <ToastStacking client:load />
+  <ToastStacking client:visible />
   <pre><code>{`<ToastProvider maxToasts={3}>
-  {/* toasts stack up to 3, oldest removed */}
+  <App />   {/* up to 3 toasts show; the oldest is removed */}
 </ToastProvider>`}</code></pre>
 
   <h2>Positions</h2>
-  <p>Four viewport positions, each inset by <code>max(spacing, safe-area)</code> so toasts clear notches and home indicators. On touch, swipe a toast toward its nearest screen edge to dismiss it.</p>
-  <ToastPositions client:load />
+  <p>Four viewport positions, each clear of notches and home indicators. On touch, swipe a toast toward its nearest screen edge to dismiss it.</p>
+  <ToastPositions client:visible />
   <pre><code>{`<ToastProvider position="top-center">
   <App />
 </ToastProvider>`}</code></pre>
 
-  <h2>Ecommerce context</h2>
-  <p>Common Shopify use cases: cart feedback, wishlist, stock alerts, discount codes.</p>
-  <ToastEcommerce client:load />
+  <h2>In a store</h2>
+  <p>Cart, wishlist, stock, and discount messages.</p>
+  <ToastEcommerce client:visible />
 </ComponentPage>

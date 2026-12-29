@@ -15,6 +15,7 @@ import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Trigger element — must accept a ref'],
         ['<code>side</code>', "<code>'top' | 'right' | 'bottom' | 'left'</code>", "<code>'top'</code>", 'Preferred side — flips on collision'],
         ['<code>align</code>', "<code>'start' | 'center' | 'end'</code>", "<code>'center'</code>", 'Alignment along the trigger edge'],
+        ['<code>sideOffset</code>', '<code>number</code>', '<code>4</code>', 'Gap from trigger (= <code>--spacing-1</code>)'],
         ['<code>delayDuration</code>', '<code>number</code>', '<code>262</code>', 'Open delay in ms (= <code>--transition-duration-slow</code>)'],
         ['<code>open</code>', '<code>boolean</code>', '—', 'Controlled open state'],
         ['<code>defaultOpen</code>', '<code>boolean</code>', '<code>false</code>', 'Initial open state (uncontrolled)'],
@@ -30,7 +31,7 @@ import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from
   ]}
 >
   <h2>Default</h2>
-  <TooltipDefault client:load />
+  <TooltipDefault client:visible />
   <pre><code>{`<Tooltip content="Add to wishlist">
   <Button variant="secondary" iconOnly aria-label="Add to wishlist">
     <Heart size="sm" />
@@ -38,21 +39,21 @@ import { TooltipDefault, TooltipSides, TooltipLongContent, TooltipInstant } from
 </Tooltip>`}</code></pre>
 
   <h2>Sides</h2>
-  <TooltipSides client:load />
+  <TooltipSides client:visible />
   <pre><code>{`<Tooltip content="Tooltip on top" side="top">...</Tooltip>
 <Tooltip content="Tooltip on right" side="right">...</Tooltip>
 <Tooltip content="Tooltip on bottom" side="bottom">...</Tooltip>
 <Tooltip content="Tooltip on left" side="left">...</Tooltip>`}</code></pre>
 
   <h2>Long content</h2>
-  <TooltipLongContent client:load />
-  <pre><code>{`{/* Wraps at a readable max-width (36ch) */}
+  <TooltipLongContent client:visible />
+  <pre><code>{`{/* Wraps at about 36 characters */}
 <Tooltip content="Free standard shipping applies to orders over $75...">
   <Button variant="secondary">Shipping details</Button>
 </Tooltip>`}</code></pre>
 
   <h2>Custom delay</h2>
-  <TooltipInstant client:load />
+  <TooltipInstant client:visible />
   <pre><code>{`{/* Default delay is 262ms (--transition-duration-slow) */}
 <Tooltip content="No delay on this one" delayDuration={0}>
   <Button variant="secondary">Hover me</Button>

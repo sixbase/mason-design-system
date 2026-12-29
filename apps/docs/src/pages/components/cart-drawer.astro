@@ -8,10 +8,45 @@ import { CartDrawerDefault, CartDrawerEmpty, CartDrawerManyItems, CartDrawerWith
   description="Slide-out cart panel from the right edge showing current cart contents. Composes Drawer, CartLineItem, Button, and typography primitives. Appears on add-to-cart without full page navigation."
   installCode={`import { CartDrawer } from '@ds/components';
 import type { CartDrawerItemData } from '@ds/components';`}
+  props={[
+    {
+      name: 'CartDrawer',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>open</code>', '<code>boolean</code>', '—', 'Whether the drawer is open'],
+        ['<code>onOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the drawer asks to open or close'],
+        ['<code>items</code>', '<code>CartDrawerItemData[]</code>', '—', 'Items in the cart'],
+        ['<code>subtotal</code>', '<code>number</code>', '—', 'Subtotal in cents'],
+        ['<code>currency</code>', '<code>string</code>', "<code>'USD'</code>", 'Currency code for prices'],
+        ['<code>locale</code>', '<code>string</code>', "<code>'en-US'</code>", 'Locale for price formatting'],
+        ['<code>onUpdateQuantity</code>', '<code>(id: string, quantity: number) =&gt; void</code>', '—', 'Called when an item quantity changes'],
+        ['<code>onRemoveItem</code>', '<code>(id: string) =&gt; void</code>', '—', 'Called when an item is removed'],
+        ['<code>checkoutUrl</code>', '<code>string</code>', "<code>'/checkout'</code>", 'Checkout link'],
+        ['<code>emptyMessage</code>', '<code>string</code>', "<code>'Your bag is empty'</code>", 'Shown when there are no items'],
+        ['<code>labels</code>', '<code>Partial&lt;CartDrawerLabels&gt;</code>', '—', "Replaces the drawer's own words: <code>name</code>, <code>title</code>, <code>subtotal</code>, <code>checkout</code>, <code>continueShopping</code>"],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'Extra content above the subtotal'],
+      ],
+    },
+    {
+      name: 'CartDrawerItemData',
+      headers: ['Property', 'Type', 'Description'],
+      rows: [
+        ['<code>id</code>', '<code>string</code>', 'Unique identifier'],
+        ['<code>name</code>', '<code>string</code>', 'Product name'],
+        ['<code>price</code>', '<code>number</code>', 'Unit price in cents'],
+        ['<code>compareAtPrice</code>', '<code>number</code>', 'Optional original price in cents'],
+        ['<code>quantity</code>', '<code>number</code>', 'Current quantity'],
+        ['<code>maxQuantity</code>', '<code>number</code>', 'Optional quantity limit'],
+        ['<code>image</code> / <code>imageAlt</code>', '<code>string</code>', 'Optional product image and its alt text'],
+        ['<code>options</code>', '<code>CartLineItemOption[]</code>', 'Optional choices, e.g. size and color'],
+        ['<code>href</code>', '<code>string</code>', 'Optional product page link'],
+      ],
+    },
+  ]}
   accessibility={[
-    'Inherits Drawer accessibility: <code>role="dialog"</code>, <code>aria-modal="true"</code>, focus trap, Escape to close',
+    'Inherits Drawer accessibility: <code>role="dialog"</code>, focus trap, Escape to close, rest of the page hidden from screen readers',
     '<code>aria-label="Shopping cart"</code> on the dialog',
-    'Item count announced via <code>aria-live="polite"</code> region when the drawer opens',
+    'Item count announced via <code>aria-live="polite"</code> region when it changes while the drawer is open',
     'Each line item has <code>role="group"</code> with product name as label',
     'Remove buttons include <code>aria-label="Remove {product name} from cart"</code>',
     'Quantity selectors have <code>aria-label="Quantity for {product name}"</code>',
@@ -22,7 +57,7 @@ import type { CartDrawerItemData } from '@ds/components';`}
 >
   <h2>Default</h2>
   <p>A cart drawer with items. Quantity can be adjusted and items removed. The footer shows the subtotal, checkout link, and continue shopping button.</p>
-  <CartDrawerDefault client:load />
+  <CartDrawerDefault client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 const [items, setItems] = useState(cartItems);
 const subtotal = computeSubtotal(items);
@@ -38,7 +73,7 @@ const subtotal = computeSubtotal(items);
 
   <h2>Empty state</h2>
   <p>When the cart has no items, a centered message and continue shopping button are shown. Customize the message with <code>emptyMessage</code>.</p>
-  <CartDrawerEmpty client:load />
+  <CartDrawerEmpty client:visible />
   <pre><code>{`<CartDrawer
   open={open}
   onOpenChange={setOpen}
@@ -49,13 +84,13 @@ const subtotal = computeSubtotal(items);
   emptyMessage="Your bag is empty"  // default
 />`}</code></pre>
 
-  <h2>Many items (scrollable)</h2>
-  <p>With many items, the drawer body scrolls while the footer stays sticky at the bottom. The checkout button remains accessible regardless of item count.</p>
-  <CartDrawerManyItems client:load />
+  <h2>Many items</h2>
+  <p>With many items, the list scrolls while the total and checkout button stay at the bottom. On very short screens (480px tall or less) everything scrolls together.</p>
+  <CartDrawerManyItems client:visible />
 
-  <h2>Footer content slot</h2>
+  <h2>With a note above the total</h2>
   <p>Pass children to render content in the footer area above the subtotal. Useful for shipping thresholds, promo codes, or trust badges.</p>
-  <CartDrawerWithFooter client:load />
+  <CartDrawerWithFooter client:visible />
   <pre><code>{`<CartDrawer
   open={open}
   onOpenChange={setOpen}

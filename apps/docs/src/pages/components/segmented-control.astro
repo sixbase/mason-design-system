@@ -38,23 +38,23 @@ import {
   ]}
   accessibility={[
     '<strong>Radiogroup, not tabs</strong> — implemented as <code>role="radiogroup"</code> with <code>role="radio"</code> buttons. Tabs (<code>role="tablist"</code>) navigate between panels of content; a segmented control selects a <em>value</em>. Radio semantics tell assistive technology exactly that: one choice among a small set',
-    'Roving tabindex — only the selected segment is in the tab order; with no selection, the first segment takes the tab stop',
+    'Roving tabindex — only the selected segment is in the tab order; with no selection, the first enabled segment takes the tab stop',
     'Arrow keys (all four directions) move focus and selection together, wrapping at the ends — matching native radio group behavior. <code>Home</code> / <code>End</code> jump to the first / last segment. Disabled segments are skipped',
     'Pass <code>aria-label</code> (or <code>aria-labelledby</code>) on the group; icon-only segments require an <code>aria-label</code> of their own',
     'The sliding pill is <code>aria-hidden</code> and purely decorative; its slide is instant under <code>prefers-reduced-motion</code>',
-    'Segments are adjacent, so invisible hit-area extenders would overlap. On coarse pointers the whole track grows to the 44px <code>--size-hit-area</code> minimum instead',
+    'Segments are adjacent, so invisible hit-area extenders would overlap. On touch screens each segment grows to at least 44px (<code>--size-hit-area</code>) instead',
   ]}
 >
   <h2>Default</h2>
-  <SegmentedControlDefault client:load />
+  <SegmentedControlDefault client:visible />
   <pre><code>{`<SegmentedControl aria-label="View" defaultValue="grid">
   <SegmentedControlItem value="grid">Grid</SegmentedControlItem>
   <SegmentedControlItem value="list">List</SegmentedControlItem>
 </SegmentedControl>`}</code></pre>
 
   <h2>Three segments</h2>
-  <p>Segments are always equal width — the sliding indicator depends on it. Two to five segments are supported.</p>
-  <SegmentedControlThreeSegments client:load />
+  <p>Segments are always equal in width. Use two to five.</p>
+  <SegmentedControlThreeSegments client:visible />
   <pre><code>{`<SegmentedControl aria-label="Sort by" defaultValue="newest">
   <SegmentedControlItem value="newest">Newest</SegmentedControlItem>
   <SegmentedControlItem value="price">Price</SegmentedControlItem>
@@ -63,7 +63,7 @@ import {
 
   <h2>Icons</h2>
   <p>Icon-only segments must carry an <code>aria-label</code>. Icons can also sit next to a text label.</p>
-  <SegmentedControlIcons client:load />
+  <SegmentedControlIcons client:visible />
   <pre><code>{`<SegmentedControl aria-label="View" defaultValue="grid">
   <SegmentedControlItem value="grid" aria-label="Grid view">
     <Icon size="sm">…</Icon>
@@ -74,20 +74,20 @@ import {
 </SegmentedControl>`}</code></pre>
 
   <h2>Sizes</h2>
-  <SegmentedControlSizes client:load />
+  <SegmentedControlSizes client:visible />
   <pre><code>{`<SegmentedControl aria-label="View" defaultValue="grid" size="md">…</SegmentedControl>
 <SegmentedControl aria-label="View" defaultValue="grid" size="sm">…</SegmentedControl>`}</code></pre>
 
   <h2>Disabled segment</h2>
-  <SegmentedControlDisabled client:load />
+  <SegmentedControlDisabled client:visible />
   <pre><code>{`<SegmentedControl aria-label="Availability" defaultValue="all">
   <SegmentedControlItem value="all">All</SegmentedControlItem>
   <SegmentedControlItem value="in-stock">In stock</SegmentedControlItem>
   <SegmentedControlItem value="preorder" disabled>Preorder</SegmentedControlItem>
 </SegmentedControl>`}</code></pre>
 
-  <h2>Controlled</h2>
-  <SegmentedControlControlled client:load />
+  <h2>Showing the choice</h2>
+  <SegmentedControlControlled client:visible />
   <pre><code>{`const [view, setView] = useState('grid');
 
 <SegmentedControl aria-label="View" value={view} onValueChange={setView}>

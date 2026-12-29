@@ -45,7 +45,7 @@ export function AddToCartButtonCustomLabels() {
   return (
     <Preview stack>
       <AddToCartButton status="idle" labels={{ idle: 'Add to Cart' }} />
-      <AddToCartButton status="sold-out" labels={{ soldOut: 'Notify Me' }} />
+      <AddToCartButton status="sold-out" labels={{ soldOut: 'Out of Stock' }} />
       <AddToCartButton status="pre-order" labels={{ preOrder: 'Reserve Now' }} />
     </Preview>
   );

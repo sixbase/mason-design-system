@@ -9,7 +9,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   variant?: SkeletonVariant;
   /**
    * CSS width — accepts token references (`"var(--spacing-20)"`),
-   * any CSS length (`"75%"`, `"12ch"`), or a number (px). Defaults to 100%.
+   * any CSS length (`"75%"`), or a number (px). Defaults to 100%.
    * Prefer tokens so placeholder dimensions match the content they mimic.
    */
   width?: string | number;
@@ -27,7 +27,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * Skeleton
  *
- * A pulsing placeholder that indicates content is loading.
+ * A shimmering placeholder that indicates content is loading.
  * Matches the shape of what it replaces — text lines, avatars,
  * images, cards, or any async content area.
  *

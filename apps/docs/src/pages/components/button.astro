@@ -13,10 +13,11 @@ import { ButtonVariants, ButtonSizes, ButtonStates, ButtonWithIcons } from '../.
       rows: [
         ['<code>variant</code>', "<code>'primary' | 'secondary' | 'ghost' | 'destructive'</code>", "<code>'primary'</code>", 'Visual style'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size'],
-        ['<code>loading</code>', '<code>boolean</code>', '<code>false</code>', 'Show spinner, disable'],
+        ['<code>loading</code>', '<code>boolean</code>', '<code>false</code>', 'Show a spinner and ignore clicks; the button stays focusable'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable interaction'],
         ['<code>asChild</code>', '<code>boolean</code>', '<code>false</code>', 'Render as child element'],
         ['<code>fullWidth</code>', '<code>boolean</code>', '<code>false</code>', '100% width'],
+        ['<code>iconOnly</code>', '<code>boolean</code>', '<code>false</code>', 'Square button for a single icon — requires <code>aria-label</code>'],
         ['<code>leadingIcon</code>', '<code>ReactNode</code>', '—', 'Icon before label'],
         ['<code>trailingIcon</code>', '<code>ReactNode</code>', '—', 'Icon after label'],
       ],
@@ -24,41 +25,43 @@ import { ButtonVariants, ButtonSizes, ButtonStates, ButtonWithIcons } from '../.
   ]}
   accessibility={[
     'Keyboard: <kbd>Enter</kbd> and <kbd>Space</kbd> activate',
-    'Loading state sets <code>aria-busy="true"</code>',
+    'Loading state sets <code>aria-busy="true"</code> and <code>aria-disabled="true"</code>, and keeps keyboard focus',
     'Disabled state sets <code>aria-disabled="true"</code>',
     'Focus ring is visible for keyboard navigation, hidden for mouse',
     'Icon-only buttons require <code>aria-label</code>',
-    'Touch targets: on coarse pointers, <code>sm</code> and <code>md</code> buttons expand their tap zone to <code>--size-hit-area</code> (44px) via an invisible pseudo-element — visual size is unchanged',
+    'Touch targets: on touch screens <code>md</code> grows to 44px tall (<code>--size-hit-area</code>); <code>sm</code> keeps its size and gains an invisible 44px tap zone',
   ]}
 >
   <h2>Variants</h2>
   <p>Four variants to match the weight of the action.</p>
-  <ButtonVariants client:load />
+  <ButtonVariants client:visible />
   <pre><code>{`<Button variant="primary">Primary</Button>
 <Button variant="secondary">Secondary</Button>
 <Button variant="ghost">Ghost</Button>
 <Button variant="destructive">Destructive</Button>`}</code></pre>
 
   <h2>Sizes</h2>
-  <ButtonSizes client:load />
+  <ButtonSizes client:visible />
   <pre><code>{`<Button size="sm">Small</Button>
 <Button size="md">Medium</Button>   {/* default */}
 <Button size="lg">Large</Button>`}</code></pre>
 
   <h2>States</h2>
-  <ButtonStates client:load />
+  <ButtonStates client:visible />
   <pre><code>{`<Button loading>Saving…</Button>
 <Button disabled>Disabled</Button>
 <Button fullWidth>Full width</Button>`}</code></pre>
 
   <h2>With icons</h2>
-  <ButtonWithIcons client:load />
-  <pre><code>{`<Button leadingIcon={<PlusIcon />}>New item</Button>
-<Button variant="secondary" trailingIcon={<ArrowRightIcon />}>Continue</Button>
-<Button variant="ghost" leadingIcon={<DownloadIcon />}>Export</Button>
-<Button variant="destructive" leadingIcon={<TrashIcon />}>Delete</Button>`}</code></pre>
+  <ButtonWithIcons client:visible />
+  <pre><code>{`<Button leadingIcon={<Plus size="sm" />}>New item</Button>
+<Button variant="secondary" trailingIcon={<ChevronRight size="sm" />}>Continue</Button>
+<Button variant="ghost" leadingIcon={<Search size="sm" />}>Search</Button>
+<Button variant="secondary" iconOnly aria-label="Add to wishlist">
+  <Heart size="sm" />
+</Button>`}</code></pre>
 
-  <h2>Polymorphic (asChild)</h2>
+  <h2>As a link (asChild)</h2>
   <p>
     Use <code>asChild</code> to render as a different element while keeping all button styles.
     Uses Radix UI's Slot primitive under the hood.

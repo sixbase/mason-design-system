@@ -4,6 +4,7 @@ import {
   TableDefault,
   TableStriped,
   TableSmall,
+  TableStickyHeader,
   TableResponsiveStack,
   TableSortable,
   TableSorted,
@@ -13,25 +14,45 @@ import {
 
 <ComponentPage
   title="Table"
-  description="Data display for size charts, product specs, and comparison tables. Responsive with a keyboard-accessible horizontal scroll region (CSS-only scroll shadows) or an opt-in stacked card layout on mobile."
+  description="Data display for size charts, product specs, and comparison tables. On phones it scrolls sideways, fading at the edge where more columns wait, or stacks each row as a card."
   installCode="import { Table } from '@ds/components';"
   props={[
     {
+      name: 'Table',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>variant</code>', "<code>'default' | 'striped'</code>", "<code>'default'</code>", 'Row style — borders or alternating backgrounds'],
         ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Cell padding density'],
-        ['<code>stickyHeader</code>', '<code>boolean</code>', '<code>false</code>', 'Sticky header on vertical scroll'],
+        ['<code>stickyHeader</code>', '<code>boolean</code>', '<code>false</code>', 'Keep the header in view while the body scrolls. Needs <code>maxHeight</code>'],
+        ['<code>maxHeight</code>', '<code>string</code>', '—', 'Maximum height before the table scrolls, as a CSS length'],
         ['<code>responsive</code>', "<code>'scroll' | 'stack'</code>", "<code>'scroll'</code>", 'Mobile strategy — horizontal scroll region, or rows stacked as labelled cards below 640px'],
       ],
     },
     {
+      name: 'Table.Head',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>sorted</code>', "<code>'asc' | 'desc' | false</code>", '<code>false</code>', 'Show the sort direction'],
+        ['<code>sortable</code>', '<code>boolean</code>', '<code>false</code>', 'Render the heading as a button'],
+        ['<code>onSort</code>', '<code>() =&gt; void</code>', '—', 'Called when the heading is clicked; also makes it a button'],
+      ],
+    },
+    {
+      name: 'Table.Empty',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>colSpan</code>', '<code>number</code>', '—', 'Number of columns to span (required)'],
+        ['<code>message</code>', '<code>string</code>', "<code>'No data available'</code>", 'Text to show'],
+      ],
+    },
+    {
+      name: 'Parts',
       headers: ['Sub-component', 'Element', 'Description'],
       rows: [
         ['<code>Table.Header</code>', '<code>&lt;thead&gt;</code>', 'Table header section'],
         ['<code>Table.Body</code>', '<code>&lt;tbody&gt;</code>', 'Table body section'],
         ['<code>Table.Row</code>', '<code>&lt;tr&gt;</code>', 'Table row'],
-        ['<code>Table.Head</code>', '<code>&lt;th&gt;</code>', 'Header cell — auto-applies <code>scope="col"</code>. Accepts <code>sorted</code>, <code>sortable</code>, and <code>onSort</code> for sortable columns'],
+        ['<code>Table.Head</code>', '<code>&lt;th&gt;</code>', 'Header cell — sets <code>scope</code> to column in the header and row in the body'],
         ['<code>Table.Cell</code>', '<code>&lt;td&gt;</code>', 'Body cell — receives <code>data-label</code> automatically in stack mode'],
         ['<code>Table.Empty</code>', '<code>&lt;tr&gt;</code>', 'Empty state row — requires <code>colSpan</code>'],
       ],
@@ -39,7 +60,7 @@ import {
   ]}
   accessibility={[
     'Semantic <code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;th scope="col"&gt;</code>, <code>&lt;td&gt;</code>',
-    'Scroll wrapper has <code>role="region"</code> with <code>aria-label</code> and <code>tabindex="0"</code> for keyboard scrolling',
+    'The scroll wrapper is keyboard focusable, and a named region when the table has <code>aria-label</code>, <code>aria-labelledby</code> or a <code>&lt;caption&gt;</code> — always give one',
     'Sortable headers render a real <code>&lt;button type="button"&gt;</code> inside the <code>&lt;th&gt;</code> with <code>aria-sort</code> — keyboard operable, with a ≥44px hit area on touch devices',
     'Stack mode keeps semantic table markup — explicit ARIA roles preserve row/cell semantics under the CSS display overrides, and the header row stays available to screen readers (visually hidden, not <code>display: none</code>)',
     'Meets WCAG 1.4.3 AA — all text has minimum 4.5:1 contrast',
@@ -48,7 +69,7 @@ import {
 >
   <h2>Default</h2>
   <p>Subtle row borders for clean data display. Ideal for product specifications.</p>
-  <TableDefault client:load />
+  <TableDefault client:visible />
   <pre><code>{`<Table aria-label="Product specifications">
   <Table.Header>
     <Table.Row>
@@ -66,26 +87,33 @@ import {
 
   <h2>Striped</h2>
   <p>Alternating row backgrounds for dense data like size charts.</p>
-  <TableStriped client:load />
+  <TableStriped client:visible />
   <pre><code>{`<Table variant="striped" aria-label="Size chart">
   ...
 </Table>`}</code></pre>
 
   <h2>Small size</h2>
   <p>Compact padding for dense data or sidebar tables.</p>
-  <TableSmall client:load />
+  <TableSmall client:visible />
   <pre><code>{`<Table size="sm">...</Table>`}</code></pre>
 
-  <h2>Responsive stack</h2>
+  <h2>Header that stays put</h2>
+  <p>Scroll the table: the header row stays in view.</p>
+  <TableStickyHeader client:visible />
+  <pre><code>{`<Table stickyHeader maxHeight="var(--spacing-phi-89)" aria-label="Size chart">
+  ...
+</Table>`}</code></pre>
+
+  <h2>Stacked on phones</h2>
   <p>With <code>responsive="stack"</code>, rows render as cards below 640px and each cell shows its column header as a label (injected automatically as <code>data-label</code>). The markup stays a semantic table. Narrow the browser window to see the stacked layout.</p>
-  <TableResponsiveStack client:load />
+  <TableResponsiveStack client:visible />
   <pre><code>{`<Table responsive="stack" variant="striped" aria-label="Size chart">
   ...same sub-components as any table
 </Table>`}</code></pre>
 
-  <h2>Sortable headers</h2>
+  <h2>Click to sort</h2>
   <p>Pass <code>onSort</code> (or <code>sortable</code>) and the header content renders inside a real button with <code>aria-sort</code>. Sorting logic stays in your data layer — the component only reports the click.</p>
-  <TableSortable client:load />
+  <TableSortable client:visible />
   <pre><code>{`<Table.Head
   sorted={sortKey === 'size' && direction}
   onSort={() => handleSort('size')}
@@ -93,14 +121,13 @@ import {
   Size
 </Table.Head>`}</code></pre>
 
-  <h2>Sort indicators</h2>
-  <p>Visual sort direction on header cells without the button — for read-only indicators. Sort logic is handled externally.</p>
-  <TableSorted client:load />
-  <pre><code>{`<Table.Head sorted="asc">Size</Table.Head>
-<Table.Head sorted="desc">Waist</Table.Head>`}</code></pre>
+  <h2>Showing the sort order</h2>
+  <p>An arrow marks the sorted column when shoppers can't change the order themselves.</p>
+  <TableSorted client:visible />
+  <pre><code>{`<Table.Head sorted="asc">Chest (cm)</Table.Head>`}</code></pre>
 
   <h2>Empty state</h2>
-  <p>Built-in empty row with customizable message.</p>
-  <TableEmpty client:load />
+  <p>A single row with your own message.</p>
+  <TableEmpty client:visible />
   <pre><code>{`<Table.Empty colSpan={3} message="No products match your filters" />`}</code></pre>
 </ComponentPage>

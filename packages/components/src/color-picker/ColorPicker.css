@@ -64,6 +64,17 @@
     height: max(100%, var(--size-hit-area));
   }
 
+  /* An unavailable swatch's ::after is its slash, so ::before takes over */
+  .ds-color-picker__btn--unavailable::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, var(--size-hit-area));
+    height: max(100%, var(--size-hit-area));
+  }
+
   /* Open both gaps so neighbouring 44px zones meet instead of overlapping:
      with 8px between 32px swatches each zone lost 4px to the next one, and
      a tap near the edge picked the wrong colour. */
@@ -105,6 +116,21 @@
     inset 0 0 0 var(--border-width-sm) var(--color-picker-edge),
     0 0 0 var(--color-picker-border-width) var(--color-background),
     0 0 0 calc(var(--color-picker-border-width) * 2 + var(--border-width-lg)) var(--color-focus-ring);
+}
+
+/* ─── Unavailable ───────────────────────────────────────── */
+/* Two classes, to beat the coarse-pointer ::after above wherever it sits */
+.ds-color-picker__btn.ds-color-picker__btn--unavailable::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: var(--spacing-phi-1);
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
 }
 
 /* ─── Forced colors (Windows High Contrast) ─────────────── */

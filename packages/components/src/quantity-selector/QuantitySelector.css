@@ -55,7 +55,7 @@
   border-end-start-radius: calc(var(--quantity-selector-radius) - var(--border-width-sm));
 }
 
-.ds-quantity-selector__btn:last-child {
+.ds-quantity-selector__btn:last-of-type {
   border-start-end-radius: calc(var(--quantity-selector-radius) - var(--border-width-sm));
   border-end-end-radius: calc(var(--quantity-selector-radius) - var(--border-width-sm));
 }
@@ -99,7 +99,7 @@
     inset-inline-end: 0;
   }
 
-  .ds-quantity-selector__btn:last-child::after {
+  .ds-quantity-selector__btn:last-of-type::after {
     inset-inline-start: 0;
   }
 
@@ -200,3 +200,16 @@
 /* ─── Optical centering ──────────────────────────────────── */
 /* None here on purpose: text-box-trim shrinks a native input's inner box to
    cap height and the browser clips to it, cutting the tails off "y" and "p". */
+
+/* ─── Screen-reader announcement ─────────────────────────── */
+.ds-quantity-selector__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}

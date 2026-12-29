@@ -13,16 +13,16 @@ import {
 
 <ComponentPage
   title="Pagination"
-  description="Navigation for multi-page content. SPA mode uses buttons with <code>onPageChange</code>. SSR/Shopify mode renders crawlable <code>&lt;a&gt;</code> tags with <code>baseUrl</code>. Automatically hides when there is only one page."
+  description="Navigation for multi-page content. Pass <code>onPageChange</code> for buttons, or <code>baseUrl</code> for real links that search engines can follow. Hides itself when there is only one page."
   installCode="import { Pagination } from '@ds/components';"
   props={[
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>currentPage</code>', '<code>number</code>', '—', 'Current active page (1-indexed)'],
+        ['<code>currentPage</code>', '<code>number</code>', '—', 'Current page, starting at 1. Out-of-range values are clamped'],
         ['<code>totalPages</code>', '<code>number</code>', '—', 'Total number of pages'],
-        ['<code>onPageChange</code>', '<code>(page: number) =&gt; void</code>', '—', 'SPA mode — callback when page changes'],
-        ['<code>baseUrl</code>', '<code>string</code>', '—', 'SSR mode — renders anchor tags with <code>?page=N</code>'],
+        ['<code>onPageChange</code>', '<code>(page: number) =&gt; void</code>', '—', 'Called with the new page; renders buttons'],
+        ['<code>baseUrl</code>', '<code>string</code>', '—', 'Renders links with <code>?page=N</code> added (<code>&amp;page=N</code> if the URL already has a query)'],
         ['<code>siblingCount</code>', '<code>number</code>', '<code>1</code>', 'Pages shown around current page'],
         ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Size of pagination controls'],
       ],
@@ -33,15 +33,15 @@ import {
     'Current page has <code>aria-current="page"</code> and is not clickable',
     'Previous/Next buttons have <code>aria-label="Go to previous/next page"</code>',
     'Previous disabled on first page, Next disabled on last page',
-    'All page buttons have <code>aria-label="Go to page N"</code>',
-    'Mobile layout shows "Page X of Y" text for context',
+    'Other pages have <code>aria-label="Go to page N"</code>; the current one reads "Page N"',
+    'Below 768px the numbers are replaced by "Page X of Y"',
     'Ellipsis markers are <code>aria-hidden="true"</code>',
-    'On touch devices every page button and Previous/Next gets an invisible ≥44px hit area (visual sizes stay compact)',
+    'On touch screens <code>md</code> controls grow to 44px; <code>sm</code> keeps its size and gains an invisible 44px tap area',
   ]}
 >
   <h2>Default</h2>
-  <p>Interactive pagination with truncation. Click through to see ellipsis behavior.</p>
-  <PaginationDefault client:load />
+  <p>Click through the pages: long lists shorten to an ellipsis.</p>
+  <PaginationDefault client:visible />
   <pre><code>{`<Pagination
   currentPage={page}
   totalPages={20}
@@ -49,35 +49,35 @@ import {
 />`}</code></pre>
 
   <h2>Few pages</h2>
-  <p>7 or fewer pages show all numbers without ellipsis.</p>
-  <PaginationFewPages client:load />
+  <p>With 7 pages or fewer, every number shows.</p>
+  <PaginationFewPages client:visible />
   <pre><code>{`<Pagination currentPage={1} totalPages={5} onPageChange={setPage} />`}</code></pre>
 
   <h2>Many pages</h2>
-  <p>100+ pages with correct truncation.</p>
-  <PaginationManyPages client:load />
+  <p>The first, last, and nearby pages always show.</p>
+  <PaginationManyPages client:visible />
   <pre><code>{`<Pagination currentPage={50} totalPages={100} onPageChange={setPage} />`}</code></pre>
 
   <h2>Sizes</h2>
-  <PaginationSizes client:load />
-  <pre><code>{`<Pagination size="sm" ... />
-<Pagination size="md" ... />  {/* default */}`}</code></pre>
+  <PaginationSizes client:visible />
+  <pre><code>{`<Pagination size="sm" currentPage={page} totalPages={10} onPageChange={setPage} />
+<Pagination size="md" currentPage={page} totalPages={10} onPageChange={setPage} />  {/* default */}`}</code></pre>
 
-  <h2>SSR / Shopify mode</h2>
+  <h2>As links</h2>
   <p>Pass <code>baseUrl</code> to render anchor tags instead of buttons. Page 1 links to the bare URL; subsequent pages append <code>?page=N</code>.</p>
-  <PaginationSSR client:load />
+  <PaginationSSR client:visible />
   <pre><code>{`<Pagination
   currentPage={3}
   totalPages={10}
   baseUrl="/collections/all"
 />`}</code></pre>
 
-  <h2>Edge cases</h2>
-  <p>Disabled states on first/last page, and minimal two-page pagination.</p>
-  <PaginationEdgeCases client:load />
+  <h2>First, last, and two pages</h2>
+  <p>Previous is off on the first page, and Next on the last.</p>
+  <PaginationEdgeCases client:visible />
 
-  <h2>Wider sibling count</h2>
+  <h2>More page numbers</h2>
   <p>Increase <code>siblingCount</code> to show more pages around the current page.</p>
-  <PaginationWiderSiblings client:load />
+  <PaginationWiderSiblings client:visible />
   <pre><code>{`<Pagination siblingCount={2} currentPage={10} totalPages={20} onPageChange={setPage} />`}</code></pre>
 </ComponentPage>

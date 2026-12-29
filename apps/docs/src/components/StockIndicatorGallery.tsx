@@ -24,7 +24,7 @@ export function StockIndicatorCustomLabel() {
     <Preview>
       <StockIndicator status="in-stock" label="Ships in 1–2 days" />
       <StockIndicator status="low-stock" label="Only 3 left" />
-      <StockIndicator status="out-of-stock" label="Back in stock March 20" />
+      <StockIndicator status="out-of-stock" label="Back in stock in 2 weeks" />
     </Preview>
   );
 }

@@ -61,7 +61,7 @@ export function PaginationSSR() {
       <Pagination
         currentPage={3}
         totalPages={10}
-        baseUrl="/collections/all"
+        baseUrl="#"
       />
     </Preview>
   );

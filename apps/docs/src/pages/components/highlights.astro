@@ -20,7 +20,7 @@ import { HighlightsDefault } from '../../components/HighlightsGallery';
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>image</code>', '<code>ReactNode</code>', '—', 'Image for the 4:5 card; omit for an empty light placeholder'],
-        ['<code>title</code>', '<code>string</code>', '—', 'Lead phrase — heavier, with a trailing period'],
+        ['<code>title</code>', '<code>string</code>', '—', 'Lead phrase — heavier. A period is added unless it already ends in punctuation'],
         ['<code>description</code>', '<code>string</code>', '—', 'Supporting copy — lighter and muted, inline after the title'],
       ],
     },
@@ -28,18 +28,18 @@ import { HighlightsDefault } from '../../components/HighlightsGallery';
   accessibility={[
     'Image content should include appropriate <code>alt</code> text (empty <code>alt</code> for decorative images)',
     'Title and description render as inline spans within a single <code>&lt;p&gt;</code>, read as one continuous sentence',
-    'The trailing period is decorative (CSS <code>::after</code>) and excluded from the accessible text',
+    'The period added after the title is real text, so screen readers pause between title and description',
   ]}
 >
   <h2>Default</h2>
-  <HighlightsDefault client:load />
+  <HighlightsDefault client:visible />
   <pre><code>{`<Highlights>
   <Highlight
     title="Thoughtfully sourced materials"
     description="Organic cotton, vegetable-tanned leather..."
     image={<img src="..." alt="" className="ds-highlights__img" />}
   />
-  <Highlight title="Designed to last" description="..." image={/* ... */} />
-  <Highlight title="Small-batch, zero waste" description="..." image={/* ... */} />
+  <Highlight title="Designed to last" description="..." image={durabilityImage} />
+  <Highlight title="Small-batch, zero waste" description="..." image={packagingImage} />
 </Highlights>`}</code></pre>
 </ComponentPage>

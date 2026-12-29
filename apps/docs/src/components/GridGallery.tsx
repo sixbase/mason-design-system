@@ -6,7 +6,7 @@ function Cell({ label, tall = false }: { label: string; tall?: boolean }) {
     <div
       style={{
         background: 'var(--color-background-subtle)',
-        border: '1px solid var(--color-border)',
+        border: 'var(--border-width-sm) solid var(--color-border)',
         borderRadius: 'var(--radius-md)',
         padding: tall ? 'var(--spacing-16) var(--spacing-4)' : 'var(--spacing-4)',
         textAlign: 'center',
@@ -49,7 +49,7 @@ export function GridAlignment() {
       <div style={{ width: '100%' }}>
         <Grid colsMd={3} colsLg={3} alignItems="center">
           <Cell label="Tall" tall />
-          <Cell label="Centered on the block axis" />
+          <Cell label="Centered between its neighbors" />
           <Cell label="Tall" tall />
         </Grid>
       </div>
@@ -61,9 +61,7 @@ export function GridAutoFit() {
   return (
     <Preview>
       <div style={{ width: '100%' }}>
-        {/* Token gap: no small width token exists for card minimums yet —
-            using a ch measure until one lands. */}
-        <Grid minChildWidth="18ch">{cells(8)}</Grid>
+        <Grid minChildWidth="calc(18 * var(--measure-character))">{cells(8)}</Grid>
       </div>
     </Preview>
   );

@@ -1,6 +1,7 @@
 {
   "name": "@ds/primitives",
   "version": "0.1.0",
+  "private": true,
   "description": "Unstyled, accessible primitive components built on Radix UI",
   "exports": {
     ".": {

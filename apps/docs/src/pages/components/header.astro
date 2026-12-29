@@ -17,10 +17,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         ['<code>logoHref</code>', '<code>string</code>', "<code>'/'</code>", 'Logo link destination'],
         ['<code>navItems</code>', '<code>HeaderNavItem[]</code>', '<code>[]</code>', 'Main navigation links'],
         ['<code>cartHref</code>', '<code>string</code>', "<code>'/cart'</code>", 'Cart icon link destination'],
-        ['<code>cartCount</code>', '<code>number</code>', '<code>0</code>', 'Number of items in cart — shows a visual badge on the cart icon when above zero'],
+        ['<code>cartCount</code>', '<code>number</code>', '<code>0</code>', 'Number of items in cart — shows a badge on the cart icon when above zero, "99+" past 99'],
         ['<code>showThemeToggle</code>', '<code>boolean</code>', '<code>true</code>', 'Show dark/light theme toggle'],
         ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Stick the header to the top of the viewport with an elevation shadow'],
-        ['<code>skipHref</code>', '<code>string</code>', "<code>'#main-content'</code>", 'Skip-to-content link target'],
+        ['<code>skipHref</code>', '<code>string | false</code>', "<code>'#main-content'</code>", 'Skip-to-content link target; <code>false</code> removes the link when the page already has one'],
         ['<code>menuOpen</code>', '<code>boolean</code>', '—', 'Controlled open state for the mobile nav drawer (uncontrolled when omitted)'],
         ['<code>onMenuOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the mobile nav drawer open state changes'],
       ],
@@ -31,28 +31,29 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       rows: [
         ['<code>label</code>', '<code>string</code>', 'Link text'],
         ['<code>href</code>', '<code>string</code>', 'Link destination'],
+        ['<code>current</code>', '<code>boolean</code>', 'Marks the page being viewed (<code>aria-current="page"</code>)'],
       ],
     },
   ]}
   accessibility={[
     'A visually hidden skip-to-content link is the first focusable element and appears on keyboard focus',
     'Navigation uses <code>&lt;nav aria-label="Main"&gt;</code> for landmark identification (desktop and drawer)',
-    'The mobile menu button exposes <code>aria-expanded</code> and <code>aria-controls</code>, with a 44px hit area',
+    'The mobile menu button exposes <code>aria-expanded</code> (and <code>aria-controls</code> while open), with a 44px hit area',
     'Logo link has an <code>aria-label</code> for screen readers',
     'Cart icon includes item count in its <code>aria-label</code> (e.g. "Shopping bag (3 items)"); the visual badge is <code>aria-hidden</code>',
-    'Theme toggle button has <code>aria-label="Toggle dark mode"</code>',
+    'Theme toggle button has <code>aria-label="Toggle dark mode"</code> and <code>aria-pressed</code>',
     'All icon buttons meet the 44px touch target size on coarse pointers',
     'All interactive elements have visible focus indicators',
     'Transitions respect <code>prefers-reduced-motion: reduce</code>',
   ]}
 >
   <h2>Default</h2>
-  <HeaderDefault client:load basePath={base} />
+  <HeaderDefault client:visible basePath={base} />
   <pre><code>{`<Header
   logoSrc="/logo.svg"
   logoAlt="Brand Name"
   navItems={[
-    { label: 'Shop', href: '/shop' },
+    { label: 'Shop', href: '/shop', current: true },
     { label: 'Collections', href: '/collections' },
     { label: 'About', href: '/about' },
   ]}
@@ -76,7 +77,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <h2>Sticky</h2>
   <p>Pass <code>sticky</code> to pin the header to the top of the viewport with <code>--elevation-sticky</code>.</p>
-  <HeaderSticky client:load basePath={base} />
+  <HeaderSticky client:visible basePath={base} />
   <pre><code>{`<Header
   logoSrc="/logo.svg"
   logoAlt="Brand Name"
@@ -86,7 +87,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <h2>Minimal</h2>
   <p>Logo and cart only, no nav links or theme toggle.</p>
-  <HeaderMinimal client:load basePath={base} />
+  <HeaderMinimal client:visible basePath={base} />
   <pre><code>{`<Header
   logoSrc="/logo.svg"
   logoAlt="Brand Name"

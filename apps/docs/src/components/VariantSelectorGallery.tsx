@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { VariantSelector, Heading, Text } from '@ds/components';
+import { VariantSelector } from '@ds/components';
 import type { VariantOption } from '@ds/components';
+import { Preview } from './Preview';
 
 const colorOption: VariantOption = {
   name: 'Color',
@@ -71,86 +72,92 @@ function InteractiveDemo({
   );
 }
 
-export function VariantSelectorGallery() {
+export function VariantSelectorDefault() {
   return (
-    <div className="demo-stack">
-      <section className="demo-section">
-        <Heading as="h2">Default</Heading>
-        <Text>Color swatches and size buttons — the most common PDP combination.</Text>
-        <div className="demo-preview" style={{ maxWidth: '360px' }}>
-          <InteractiveDemo
-            options={[colorOption, sizeOption]}
-            initialValues={{ Color: 'carbon-black', Size: 'm' }}
-          />
-        </div>
-      </section>
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[colorOption, sizeOption]}
+          initialValues={{ Color: 'carbon-black', Size: 'm' }}
+        />
+      </div>
+    </Preview>
+  );
+}
 
-      <section className="demo-section">
-        <Heading as="h2">Multiple Option Groups</Heading>
-        <Text>Three option types: color, size, and material.</Text>
-        <div className="demo-preview" style={{ maxWidth: '360px' }}>
-          <InteractiveDemo
-            options={[colorOption, sizeOption, materialOption]}
-            initialValues={{ Color: 'bone-white', Size: 's', Material: 'linen' }}
-          />
-        </div>
-      </section>
+export function VariantSelectorThreeOptions() {
+  return (
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[colorOption, sizeOption, materialOption]}
+          initialValues={{ Color: 'bone-white', Size: 's', Material: 'linen' }}
+        />
+      </div>
+    </Preview>
+  );
+}
 
-      <section className="demo-section">
-        <Heading as="h2">Small Size</Heading>
-        <Text>Compact variant for tighter layouts.</Text>
-        <div className="demo-preview" style={{ maxWidth: '320px' }}>
-          <InteractiveDemo
-            options={[colorOption, sizeOption]}
-            initialValues={{ Color: 'navy-blue', Size: 'l' }}
-            size="sm"
-          />
-        </div>
-      </section>
+export function VariantSelectorSmall() {
+  return (
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[colorOption, sizeOption]}
+          initialValues={{ Color: 'navy-blue', Size: 'l' }}
+          size="sm"
+        />
+      </div>
+    </Preview>
+  );
+}
 
-      <section className="demo-section">
-        <Heading as="h2">With Unavailable Options</Heading>
-        <Text>Out-of-stock sizes shown with reduced opacity and strikethrough. Still clickable per Shopify convention.</Text>
-        <div className="demo-preview" style={{ maxWidth: '360px' }}>
-          <InteractiveDemo
-            options={[colorOption, sizeWithStock]}
-            initialValues={{ Color: 'carbon-black', Size: 'm' }}
-          />
-        </div>
-      </section>
+export function VariantSelectorSoldOut() {
+  return (
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[colorOption, sizeWithStock]}
+          initialValues={{ Color: 'carbon-black', Size: 'm' }}
+        />
+      </div>
+    </Preview>
+  );
+}
 
-      <section className="demo-section">
-        <Heading as="h2">With Unavailable Colors</Heading>
-        <Text>Out-of-stock color swatches get a diagonal strikethrough — unavailability is never communicated by opacity alone. Still clickable per Shopify convention.</Text>
-        <div className="demo-preview" style={{ maxWidth: '360px' }}>
-          <InteractiveDemo
-            options={[
-              {
-                name: 'Color',
-                type: 'color',
-                values: [
-                  { label: 'Carbon Black', value: 'carbon-black', colorHex: '#1A1A1A' },
-                  { label: 'Bone White', value: 'bone-white', colorHex: '#F5F0E8', available: false },
-                  { label: 'Navy Blue', value: 'navy-blue', colorHex: '#1B2A4A' },
-                  { label: 'Forest Green', value: 'forest-green', colorHex: '#2D4A2D', available: false },
-                ],
-              },
-            ]}
-            initialValues={{ Color: 'carbon-black' }}
-          />
-        </div>
-      </section>
+export function VariantSelectorSoldOutColors() {
+  return (
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[
+            {
+              name: 'Color',
+              type: 'color',
+              values: [
+                { label: 'Carbon Black', value: 'carbon-black', colorHex: '#1A1A1A' },
+                { label: 'Bone White', value: 'bone-white', colorHex: '#F5F0E8', available: false },
+                { label: 'Navy Blue', value: 'navy-blue', colorHex: '#1B2A4A' },
+                { label: 'Forest Green', value: 'forest-green', colorHex: '#2D4A2D', available: false },
+              ],
+            },
+          ]}
+          initialValues={{ Color: 'carbon-black' }}
+        />
+      </div>
+    </Preview>
+  );
+}
 
-      <section className="demo-section">
-        <Heading as="h2">Button-Only Options</Heading>
-        <Text>When there are no color options — just text-based selectors.</Text>
-        <div className="demo-preview" style={{ maxWidth: '360px' }}>
-          <InteractiveDemo
-            options={[sizeOption, materialOption]}
-            initialValues={{ Size: 'l', Material: 'cotton' }}
-          />
-        </div>
-      </section>
-    </div>
+export function VariantSelectorTextOnly() {
+  return (
+    <Preview>
+      <div className="ds-gallery-constrained">
+        <InteractiveDemo
+          options={[sizeOption, materialOption]}
+          initialValues={{ Size: 'l', Material: 'cotton' }}
+        />
+      </div>
+    </Preview>
   );
 }

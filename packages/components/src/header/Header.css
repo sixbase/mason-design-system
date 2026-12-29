@@ -424,11 +424,11 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   display: none;
 }
 
-.dark .ds-header__theme-icon--sun {
+:is(.dark, [data-theme="dark"]) .ds-header__theme-icon--sun {
   display: none;
 }
 
-.dark .ds-header__theme-icon--moon {
+:is(.dark, [data-theme="dark"]) .ds-header__theme-icon--moon {
   display: block;
 }
 

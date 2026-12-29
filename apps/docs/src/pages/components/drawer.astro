@@ -5,8 +5,23 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
 <ComponentPage
   title="Drawer"
-  description="A slide-out panel anchored to the left or right edge of the viewport. Built on Radix UI Dialog for focus trapping, scroll locking, and keyboard navigation. Used as a primitive for cart drawers, mobile menus, and filter sidebars."
+  description="A slide-out panel anchored to the left, right, or bottom edge of the screen. Built on Radix UI Dialog for focus trapping, scroll locking, and keyboard navigation. Used as a primitive for cart drawers, mobile menus, and filter sidebars."
   installCode={`import { Drawer } from '@ds/components';`}
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>open</code>', '<code>boolean</code>', '—', 'Whether the drawer is open'],
+        ['<code>onOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the drawer asks to open or close'],
+        ['<code>title</code>', '<code>string</code>', '—', 'Name read by screen readers (not shown)'],
+        ['<code>description</code>', '<code>string</code>', '—', 'Optional extra text read when the drawer opens'],
+        ['<code>side</code>', "<code>'left' | 'right' | 'bottom'</code>", "<code>'right'</code>", 'Edge the drawer slides in from'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", '—', 'Preset width: 400 / 520 / 680px'],
+        ['<code>width</code>', '<code>string</code>', '—', 'Any CSS width; overrides <code>size</code>'],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'Drawer content'],
+      ],
+    },
+  ]}
   accessibility={[
     'Focus is trapped inside the drawer while open',
     'Focus returns to the trigger element when the drawer closes',
@@ -14,7 +29,7 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
     'Background content is hidden from screen readers via <code>aria-hidden</code>',
     'Title is rendered as a visually hidden <code>Dialog.Title</code> and exposed via <code>aria-label</code>',
     'Optional <code>description</code> prop is announced on open via <code>aria-describedby</code>; omitted entirely when not provided (no redundant text)',
-    'The panel has <code>role="dialog"</code> and <code>aria-modal="true"</code>',
+    'The panel has <code>role="dialog"</code>',
     'Body scroll is locked while the drawer is open',
     'Close button has a 44px minimum touch target',
     'Slide animations are disabled under <code>prefers-reduced-motion</code>',
@@ -22,30 +37,30 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 >
   <h2>Default</h2>
   <p>Slides in from the right by default. Width defaults to <code>var(--size-content-sm)</code> (640px) on desktop, full-width on mobile.</p>
-  <DrawerDefault client:load />
+  <DrawerDefault client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <Button onClick={() => setOpen(true)}>Open drawer</Button>
 <Drawer open={open} onOpenChange={setOpen} title="Default drawer">
-  <Heading level={3} size="md">Drawer content</Heading>
+  <Heading as="h3" size="xl">Drawer content</Heading>
   <Text>Panel content goes here.</Text>
 </Drawer>`}</code></pre>
 
   <h2>Left side</h2>
   <p>Use <code>side="left"</code> for navigation menus and filter sidebars.</p>
-  <DrawerLeftSide client:load />
+  <DrawerLeftSide client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
   side="left"
   title="Navigation menu"
 >
-  <nav>...</nav>
+  <nav>{links}</nav>
 </Drawer>`}</code></pre>
 
   <h2>Bottom sheet</h2>
   <p>Use <code>side="bottom"</code> for mobile-first actions like filter/sort panels. The sheet slides up, caps at 85dvh, shows a drag-handle affordance, and pads its bottom edge for the device safe area. It is always full-width — <code>size</code> and <code>width</code> are ignored.</p>
-  <DrawerBottomSheet client:load />
+  <DrawerBottomSheet client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -56,16 +71,16 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
   ...
 </Drawer>`}</code></pre>
 
-  <h2>Size presets</h2>
+  <h2>Sizes</h2>
   <p>For left/right drawers, <code>size</code> maps to the shared modal width tokens: <code>sm</code> (400px), <code>md</code> (520px), <code>lg</code> (680px). Without a <code>size</code>, the drawer keeps its default <code>var(--size-content-sm)</code> width.</p>
-  <DrawerSizes client:load />
-  <pre><code>{`<Drawer size="sm" ... />  {/* --size-modal-sm, 400px */}
-<Drawer size="md" ... />  {/* --size-modal-md, 520px */}
-<Drawer size="lg" ... />  {/* --size-modal-lg, 680px */}`}</code></pre>
+  <DrawerSizes client:visible />
+  <pre><code>{`<Drawer {...props} size="sm">…</Drawer>  {/* --size-modal-sm, 400px */}
+<Drawer {...props} size="md">…</Drawer>  {/* --size-modal-md, 520px */}
+<Drawer {...props} size="lg">…</Drawer>  {/* --size-modal-lg, 680px */}`}</code></pre>
 
   <h2>Custom width</h2>
   <p>Pass any CSS value to <code>width</code>. On mobile (&lt;768px), the drawer always becomes full-width regardless of the width prop.</p>
-  <DrawerCustomWidth client:load />
+  <DrawerCustomWidth client:visible />
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -77,7 +92,7 @@ import { DrawerDefault, DrawerLeftSide, DrawerBottomSheet, DrawerSizes, DrawerCu
 
   <h2>Scrollable content</h2>
   <p>Content taller than the viewport scrolls inside the drawer body. The close button stays fixed.</p>
-  <DrawerScrollable client:load />
+  <DrawerScrollable client:visible />
   <pre><code>{`<Drawer open={open} onOpenChange={setOpen} title="Filter products">
   {/* Long content scrolls automatically */}
   {items.map(item => <FilterOption key={item.id} {...item} />)}

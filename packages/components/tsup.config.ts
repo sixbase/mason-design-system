@@ -18,6 +18,8 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   external: ['react', 'react-dom'],
+  // Lets a Next.js server component import from here
+  banner: { js: "'use client';" },
   // CSS is extracted, never imported from the JS: dist/index.css holds every
   // component (`@ds/components/styles`), and each entry also gets its own
   // dist/<component>/index.css with the CSS of everything it renders

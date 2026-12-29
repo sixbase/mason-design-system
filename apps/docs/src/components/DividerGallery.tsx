@@ -11,18 +11,6 @@ export function DividerDefault() {
   );
 }
 
-export function DividerVariants() {
-  return (
-    <Preview stack>
-      <Text>Default variant</Text>
-      <Divider />
-      <Text>Subtle variant</Text>
-      <Divider variant="subtle" />
-      <Text>End</Text>
-    </Preview>
-  );
-}
-
 export function DividerSpacings() {
   return (
     <Preview stack>
@@ -52,10 +40,10 @@ export function DividerLabeled() {
 export function DividerVertical() {
   return (
     <Preview>
-      <div style={{ display: 'flex', alignItems: 'center', height: '48px' }}>
-        <span>Left</span>
+      <div style={{ display: 'flex', alignItems: 'center', height: 'var(--spacing-12)' }}>
+        <Text as="span">Left</Text>
         <Divider orientation="vertical" />
-        <span>Right</span>
+        <Text as="span">Right</Text>
       </div>
     </Preview>
   );

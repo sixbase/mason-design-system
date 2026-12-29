@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { CartLineItem } from '@ds/components';
 import { Preview } from './Preview';
+import { makePlaceholder } from '../lib/placeholder';
+
+const photo = (label: string) =>
+  makePlaceholder(label, '#D6D0C7', '#4E473D', { width: 400, height: 400, fontSize: 48 });
 
 export function CartLineItemDefault() {
   const [quantity, setQuantity] = useState(1);
@@ -12,7 +16,7 @@ export function CartLineItemDefault() {
           name="Canvas Tote Bag"
           price={4800}
           quantity={quantity}
-          image="/mason-design-system/docs/products/aramid-case.jpg"
+          image={photo('Tote')}
           imageAlt="Canvas tote bag"
           onQuantityChange={setQuantity}
           onRemove={() => setQuantity(1)}
@@ -32,7 +36,7 @@ export function CartLineItemWithOptions() {
           name="Linen Button-Down Shirt"
           price={8900}
           quantity={quantity}
-          image="/mason-design-system/docs/products/aramid-case.jpg"
+          image={photo('Shirt')}
           options={[
             { name: 'Size', value: 'XL' },
             { name: 'Color', value: 'Stone' },
@@ -56,7 +60,7 @@ export function CartLineItemOnSale() {
           price={12800}
           compareAtPrice={16500}
           quantity={quantity}
-          image="/mason-design-system/docs/products/aramid-case.jpg"
+          image={photo('Bag')}
           onQuantityChange={setQuantity}
           onRemove={() => setQuantity(1)}
         />
@@ -76,7 +80,7 @@ export function CartLineItemWithLink() {
           price={3200}
           quantity={quantity}
           href="/products/beanie"
-          image="/mason-design-system/docs/products/aramid-case.jpg"
+          image={photo('Beanie')}
           onQuantityChange={setQuantity}
           onRemove={() => setQuantity(1)}
         />
@@ -105,9 +109,9 @@ export function CartLineItemNoImage() {
 
 export function CartLineItemMultiple() {
   const [items, setItems] = useState([
-    { id: '1', name: 'Canvas Tote Bag', price: 4800, quantity: 1, image: '/mason-design-system/docs/products/aramid-case.jpg' },
-    { id: '2', name: 'Linen Shirt', price: 8900, quantity: 2, image: '/mason-design-system/docs/products/aramid-case.jpg', options: [{ name: 'Size', value: 'M' }] as Array<{ name: string; value: string }> },
-    { id: '3', name: 'Leather Wallet', price: 6500, quantity: 1, compareAtPrice: 8500, image: '/mason-design-system/docs/products/aramid-case.jpg' },
+    { id: '1', name: 'Canvas Tote Bag', price: 4800, quantity: 1, image: photo('Tote') },
+    { id: '2', name: 'Linen Shirt', price: 8900, quantity: 2, image: photo('Shirt'), options: [{ name: 'Size', value: 'M' }] as Array<{ name: string; value: string }> },
+    { id: '3', name: 'Leather Wallet', price: 6500, quantity: 1, compareAtPrice: 8500, image: photo('Wallet') },
   ]);
 
   return (

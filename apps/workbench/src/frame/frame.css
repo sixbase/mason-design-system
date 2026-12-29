@@ -33,6 +33,7 @@ body {
   font-size: var(--font-size-tight-xs);
   letter-spacing: var(--letter-spacing-wide);
   color: var(--color-foreground-secondary);
+  overflow-wrap: anywhere;
 }
 
 .wb-story__canvas--padded {

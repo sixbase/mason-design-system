@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { productImage } from '../story-fixtures';
 import { ProductCard } from './ProductCard';
 import { Badge } from '../badge/Badge';
 import { Button } from '../button/Button';
@@ -30,7 +31,7 @@ export const Default: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
       imageAlt="White crew-neck T-shirt on a hanger"
     />
   ),
@@ -43,7 +44,7 @@ export const Large: Story = {
       size="lg"
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
     />
   ),
 };
@@ -53,7 +54,7 @@ export const WithBadge: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
       badge={<Badge variant="destructive" size="sm">Sale</Badge>}
     />
   ),
@@ -65,7 +66,7 @@ export const WithRenderPrice: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={2400}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
       badge={<Badge variant="destructive" size="sm">Sale</Badge>}
       // The sale price composes PriceDisplay — the same component the sale
       // page and cart use — rather than a hand-built <s>/<strong> pair.
@@ -83,8 +84,8 @@ export const WithHoverImage: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
-      hoverImage="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
+      hoverImage={productImage('Back', 1)}
     />
   ),
 };
@@ -95,7 +96,7 @@ export const WithActionSlot: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
       actionSlot={
         // Name the product: a grid of cards otherwise reads "Add to wishlist"
         // twelve times with nothing to tell them apart.
@@ -118,7 +119,7 @@ export const WithFooterSlot: Story = {
     <ProductCard
       name="Classic Cotton T-Shirt"
       price={3200}
-      image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+      image={productImage('Cotton T-shirt', 0)}
       footerSlot={
         // Visible words first (label in name), then the product
         <Button variant="secondary" size="sm" fullWidth aria-label="Quick add Classic Cotton T-Shirt">
@@ -142,7 +143,7 @@ export const OtherCurrencies: Story = {
         price={3200}
         currency="EUR"
         locale="de-DE"
-        image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+        image={productImage('Cotton T-shirt', 0)}
         imageAlt="Weißes T-Shirt mit Rundhalsausschnitt auf einem Bügel"
       />
       <ProductCard
@@ -150,7 +151,7 @@ export const OtherCurrencies: Story = {
         price={480000}
         currency="JPY"
         locale="ja-JP"
-        image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+        image={productImage('Cotton T-shirt', 0)}
         imageAlt="ハンガーに掛けた白いクルーネックTシャツ"
       />
     </div>
@@ -190,7 +191,7 @@ export const ContainerAdaptive: Story = {
         <ProductCard
           name="Narrow Cell (178px)"
           price={3200}
-          image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+          image={productImage('Cotton T-shirt', 0)}
           fluid
         />
       </div>
@@ -198,7 +199,7 @@ export const ContainerAdaptive: Story = {
         <ProductCard
           name="Reference Cell (220px)"
           price={3200}
-          image="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=500&fit=crop"
+          image={productImage('Watch', 1)}
           fluid
         />
       </div>
@@ -206,7 +207,7 @@ export const ContainerAdaptive: Story = {
         <ProductCard
           name="Wide Cell (356px)"
           price={3200}
-          image="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=500&fit=crop"
+          image={productImage('Backpack', 2)}
           fluid
         />
       </div>
@@ -232,26 +233,26 @@ export const Grid: Story = {
         fluid
         name="Classic Cotton T-Shirt"
         price={3200}
-        image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop"
+        image={productImage('Cotton T-shirt', 0)}
       />
       <ProductCard
         fluid
         name="Minimalist Watch"
         price={28500}
-        image="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=500&fit=crop"
+        image={productImage('Watch', 1)}
       />
       <ProductCard
         fluid
         name="Leather Weekender"
         price={12800}
-        image="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=500&fit=crop"
+        image={productImage('Backpack', 2)}
         badge={<Badge variant="success" size="sm">New</Badge>}
       />
       <ProductCard
         fluid
         name="Polarized Sunglasses"
         price={9500}
-        image="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=500&fit=crop"
+        image={productImage('Sunglasses', 3)}
       />
     </div>
   ),

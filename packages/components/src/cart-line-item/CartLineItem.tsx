@@ -75,7 +75,7 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
       price,
       compareAtPrice,
       quantity,
-      maxQuantity = 99,
+      maxQuantity,
       options,
       onQuantityChange,
       onRemove,

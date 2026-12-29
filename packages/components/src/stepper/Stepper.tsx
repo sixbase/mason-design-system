@@ -1,4 +1,4 @@
-import { Children, cloneElement, forwardRef, isValidElement } from 'react';
+import { Children, cloneElement, forwardRef, isValidElement, useCallback, useEffect, useRef } from 'react';
 import type { HTMLAttributes, LiHTMLAttributes, ReactElement } from 'react';
 import './Stepper.css';
 
@@ -62,8 +62,29 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(
 
   const steps = Children.toArray(children).filter(isValidElement) as ReactElement<StepProps>[];
 
+  // The pressed step becomes the current one and stops being a button, which
+  // dropped keyboard focus to <body>. Hand it to the step's new label.
+  const navRef = useRef<HTMLElement | null>(null);
+  const pressed = useRef(false);
+  const setNavRef = useCallback(
+    (node: HTMLElement | null) => {
+      navRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  useEffect(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    navRef.current
+      ?.querySelector<HTMLElement>('[aria-current="step"] .ds-stepper__content')
+      ?.focus({ preventScroll: true });
+  }, [activeStep]);
+
   return (
-    <nav ref={ref} aria-label={label} className={classes} {...props}>
+    <nav ref={setNavRef} aria-label={label} className={classes} {...props}>
       <ol className="ds-stepper__list">
         {steps.map((child, index) => {
           const state: StepState =
@@ -74,7 +95,12 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(
             state,
             stepNumber: index + 1,
             onStepClick:
-              state === 'completed' && onStepClick ? () => onStepClick(index) : undefined,
+              state === 'completed' && onStepClick
+                ? () => {
+                    pressed.current = true;
+                    onStepClick(index);
+                  }
+                : undefined,
           });
         })}
       </ol>
@@ -132,7 +158,9 @@ export const Step = forwardRef<HTMLLIElement, StepProps>(function Step(
           {content}
         </button>
       ) : (
-        <span className="ds-stepper__content">{content}</span>
+        <span className="ds-stepper__content" tabIndex={state === 'active' ? -1 : undefined}>
+          {content}
+        </span>
       )}
     </li>
   );

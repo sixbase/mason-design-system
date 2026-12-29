@@ -11,6 +11,26 @@ import { ModalDefault, ModalSizes, ModalConfirmation, ModalFullScreenMobile, Mod
   ModalHeader, ModalTitle, ModalDescription,
   ModalBody, ModalFooter, ModalClose,
 } from '@ds/components';`}
+  props={[
+    {
+      name: 'Modal',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>open</code>', '<code>boolean</code>', '—', 'Controlled open state'],
+        ['<code>defaultOpen</code>', '<code>boolean</code>', '<code>false</code>', 'Initial open state (uncontrolled)'],
+        ['<code>onOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Open state change handler'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Maximum width: 400 / 520 / 680px'],
+      ],
+    },
+    {
+      name: 'ModalContent',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", 'from <code>Modal</code>', 'Override the size'],
+        ['<code>fullScreenOnMobile</code>', '<code>boolean</code>', '<code>false</code>', 'Fill the screen below 640px'],
+      ],
+    },
+  ]}
   accessibility={[
     'Focus is trapped inside the modal while open',
     'Focus returns to the trigger element when the modal closes',
@@ -24,7 +44,7 @@ import { ModalDefault, ModalSizes, ModalConfirmation, ModalFullScreenMobile, Mod
   ]}
 >
   <h2>Default</h2>
-  <ModalDefault client:load />
+  <ModalDefault client:visible />
   <pre><code>{`<Modal>
   <ModalTrigger asChild>
     <Button>Edit profile</Button>
@@ -48,14 +68,14 @@ import { ModalDefault, ModalSizes, ModalConfirmation, ModalFullScreenMobile, Mod
 
   <h2>Sizes</h2>
   <p>Three size presets control the max-width: <code>sm</code> (400px), <code>md</code> (520px, default), <code>lg</code> (680px).</p>
-  <ModalSizes client:load />
+  <ModalSizes client:visible />
   <pre><code>{`<ModalContent size="sm">...</ModalContent>  {/* 400px — confirmations */}
 <ModalContent size="md">...</ModalContent>  {/* 520px — forms, default */}
 <ModalContent size="lg">...</ModalContent>  {/* 680px — detail views */}`}</code></pre>
 
   <h2>Confirmation dialog</h2>
   <p>For destructive actions, use a small modal with a clear title and destructive button.</p>
-  <ModalConfirmation client:load />
+  <ModalConfirmation client:visible />
   <pre><code>{`<Modal>
   <ModalTrigger asChild>
     <Button variant="destructive">Remove from cart</Button>
@@ -76,16 +96,16 @@ import { ModalDefault, ModalSizes, ModalConfirmation, ModalFullScreenMobile, Mod
   </ModalContent>
 </Modal>`}</code></pre>
 
-  <h2>Full-screen on mobile</h2>
+  <h2>Full screen on phones</h2>
   <p>Pass <code>fullScreenOnMobile</code> to <code>ModalContent</code> for content-heavy dialogs (size guides, filters). Below 640px the modal fills the viewport (100dvh, no radius) and its padding respects device safe areas. Above 640px it behaves like a normal modal.</p>
-  <ModalFullScreenMobile client:load />
+  <ModalFullScreenMobile client:visible />
   <pre><code>{`<ModalContent fullScreenOnMobile>
   ...
 </ModalContent>`}</code></pre>
 
-  <h2>Controlled</h2>
+  <h2>Opened from anywhere</h2>
   <p>Pass <code>open</code> and <code>onOpenChange</code> to manage the modal state externally.</p>
-  <ModalControlled client:load />
+  <ModalControlled client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <Button onClick={() => setOpen(true)}>Open</Button>

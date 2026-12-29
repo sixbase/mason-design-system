@@ -52,7 +52,7 @@ export function CountdownCompletion() {
     <Preview stack>
       <Countdown target={target} hideZeroUnits onComplete={() => setCompleted(true)} />
       <Text size="sm" muted>
-        {completed ? 'onComplete fired — sale ended.' : 'Ends in a few seconds…'}
+        {completed ? 'The sale has ended.' : 'Ends in a few seconds…'}
       </Text>
     </Preview>
   );

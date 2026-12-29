@@ -84,6 +84,7 @@ html:has(.ds-cookie-consent) body {
      header and actions stay put. */
   max-height: calc(100vh - var(--safe-area-top));
   max-height: calc(100dvh - var(--safe-area-top));
+  overflow-y: auto; /* last resort: doubled text on a small phone */
 }
 
 /* ─── Header ───────────────────────────────────────────────── */

@@ -164,7 +164,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       if (!nav || !lost) return;
       // Desktop marker or the mobile "Page X of Y" — whichever is displayed
       const markers = Array.from(nav.querySelectorAll<HTMLElement>('[data-pagination-current]'));
-      (markers.find((el) => el.getClientRects().length > 0) ?? markers[0])?.focus();
+      (markers.find((el) => el.getClientRects().length > 0) ?? markers[0])?.focus({
+        // The page may be scrolling back to the top of the list; don't undo it
+        preventScroll: true,
+      });
     }, [currentPage]);
 
     // Hide when only 1 page or invalid. NaN (a count divided by a missing

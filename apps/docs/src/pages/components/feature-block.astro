@@ -14,18 +14,19 @@ import { FeatureBlockDefault, FeatureBlockReverse } from '../../components/Featu
         ['<code>title</code>', '<code>string</code>', '—', 'Heading text'],
         ['<code>description</code>', '<code>string</code>', '—', 'Body text'],
         ['<code>image</code>', '<code>ReactNode</code>', '—', 'Image element or custom node'],
+        ['<code>headingLevel</code>', "<code>'h2' | 'h3' | 'h4'</code>", "<code>'h2'</code>", 'Heading level of the title'],
         ['<code>reverse</code>', '<code>boolean</code>', '<code>false</code>', 'Swap image/text positions on tablet+'],
       ],
     },
   ]}
   accessibility={[
-    'Title renders as an <code>&lt;h2&gt;</code> — adjust heading level via CSS if needed in context',
+    'Title renders as an <code>&lt;h2&gt;</code> by default; change it with <code>headingLevel</code> to fit the page outline',
     'Image content should include appropriate <code>alt</code> text',
     'Content order in the DOM remains image → text regardless of <code>reverse</code>, preserving reading order',
   ]}
 >
   <h2>Default</h2>
-  <FeatureBlockDefault client:load />
+  <FeatureBlockDefault client:visible />
   <pre><code>{`<FeatureBlock
   title="Engineered for Everyday Protection"
   description="Woven from 600D aramid fiber..."
@@ -33,8 +34,8 @@ import { FeatureBlockDefault, FeatureBlockReverse } from '../../components/Featu
 />`}</code></pre>
 
   <h2>Reversed</h2>
-  <p>Swap image and text positions on tablet+ to create alternating layouts.</p>
-  <FeatureBlockReverse client:load />
+  <p>Swaps the image and text on tablets and wider, for alternating rows.</p>
+  <FeatureBlockReverse client:visible />
   <pre><code>{`<FeatureBlock
   reverse
   title="Seamless MagSafe Integration"
