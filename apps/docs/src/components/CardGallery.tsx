@@ -27,13 +27,13 @@ export function CardProduct() {
   return (
     <Preview>
       <Card variant="elevated" interactive className="ds-gallery-card--wide">
-        <CardImage src="/mason-design-system/docs/products/aramid-case.jpg" alt="Premium watch" aspectRatio="4/3" />
+        <CardImage src="/mason-design-system/docs/products/aramid-case.jpg" alt="Black aramid fiber phone case" aspectRatio="4/3" />
         <CardBody>
           <div className="ds-gallery-product-meta">
-            <Text size="sm" weight="semibold">Minimalist Watch</Text>
+            <Text size="sm" weight="semibold">Aramid Fiber Case</Text>
             <Badge variant="default" size="sm">New</Badge>
           </div>
-          <Text size="xs" muted>$249</Text>
+          <Text size="xs" muted>$85</Text>
         </CardBody>
         <CardFooter>
           <Button size="sm" fullWidth>Add to Cart</Button>

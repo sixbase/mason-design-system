@@ -14,7 +14,7 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
         ['<code>images</code>', '<code>GalleryImage[]</code>', '—', 'Array of images to display'],
         ['<code>aspectRatio</code>', "<code>'1/1' | '4/5' | '3/4' | '4/3' | '16/9'</code>", "<code>'4/5'</code>", 'Main image aspect ratio'],
         ['<code>defaultIndex</code>', '<code>number</code>', '<code>0</code>', 'Initially selected image'],
-        ['<code>thumbnailPosition</code>', "<code>'bottom' | 'left'</code>", "<code>'bottom'</code>", 'Thumbnail strip placement'],
+        ['<code>thumbnailPosition</code>', "<code>'bottom' | 'left'</code>", "<code>'bottom'</code>", 'Thumbnail placement. <code>left</code> applies from 1024px; narrower screens keep them below. Hidden for a single image'],
         ['<code>loading</code>', "<code>'eager' | 'lazy'</code>", "<code>'eager'</code>", 'Native loading for the main image — keep eager above the fold, pass lazy below it. Thumbnails always lazy-load.'],
       ],
     },
@@ -29,7 +29,7 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
     },
   ]}
   accessibility={[
-    'Thumbnails use <code>role="tablist"</code> and <code>role="tab"</code> pattern',
+    'Thumbnails are a <code>role="tablist"</code>; the main image is the matching <code>role="tabpanel"</code>',
     'Arrow keys navigate between thumbnails',
     '<kbd>Home</kbd> / <kbd>End</kbd> jump to first/last image',
     'Active thumbnail has <code>aria-selected="true"</code>',
@@ -38,7 +38,7 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
 >
   <h2>Default</h2>
   <p>Bottom thumbnails with 4:5 aspect ratio. Swipe to navigate on touch devices.</p>
-  <ImageGalleryDefault client:load />
+  <ImageGalleryDefault client:visible />
   <pre><code>{`<ImageGallery
   images={[
     { src: '/product-1.jpg', alt: 'Front view' },
@@ -49,13 +49,13 @@ import { ImageGalleryDefault, ImageGalleryAspectRatios, ImageGalleryThumbsLeft }
 />`}</code></pre>
 
   <h2>Aspect ratios</h2>
-  <p>Square format works well for product detail pages.</p>
-  <ImageGalleryAspectRatios client:load />
+  <p>A square frame. Five shapes are available, from tall to wide.</p>
+  <ImageGalleryAspectRatios client:visible />
   <pre><code>{`<ImageGallery images={images} aspectRatio="1/1" />
 {/* Also supports: '4/5' (default), '3/4', '4/3', '16/9' */}`}</code></pre>
 
   <h2>Thumbnails on left</h2>
-  <p>Vertical thumbnail strip for wider layouts.</p>
-  <ImageGalleryThumbsLeft client:load />
+  <p>On desktop the thumbnails sit beside the image; on smaller screens they stay below.</p>
+  <ImageGalleryThumbsLeft client:visible />
   <pre><code>{`<ImageGallery images={images} thumbnailPosition="left" />`}</code></pre>
 </ComponentPage>

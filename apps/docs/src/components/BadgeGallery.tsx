@@ -34,6 +34,15 @@ export function BadgeSizes() {
   );
 }
 
+export function BadgeCount() {
+  return (
+    <Preview>
+      <Badge count={3} />
+      <Badge count={1} variant="destructive" />
+    </Preview>
+  );
+}
+
 export function BadgeEcommerce() {
   return (
     <Preview>

@@ -31,6 +31,10 @@
    Button's own font-family token rather than its font-family property. */
 .ds-pagination__pages .ds-button {
   --button-font-family: var(--font-family-numeric);
+  /* "100" outgrows the square once text is enlarged */
+  width: auto;
+  min-width: var(--size-control-sm);
+  padding-inline: var(--spacing-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -80,15 +84,21 @@
 
 /* Current page sizes — match button icon-only dimensions */
 .ds-pagination__page--sm {
-  width: var(--size-control-sm);
+  padding-inline: var(--spacing-1);
+  min-width: var(--size-control-sm);
   height: var(--size-control-sm);
   font-size: var(--font-size-sm);
 }
 
 .ds-pagination__page--md {
-  width: var(--size-control-md);
+  padding-inline: var(--spacing-1);
+  min-width: var(--size-control-md);
   height: var(--size-control-md);
   font-size: var(--font-size-sm);
+}
+
+.ds-pagination--md .ds-pagination__pages .ds-button {
+  min-width: var(--size-control-md);
 }
 
 /* ─── Ellipsis ───────────────────────────────────────────── */
@@ -119,7 +129,11 @@
   text-align: center;
   text-wrap: balance;
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
+}
+
+.ds-pagination__mobile > .ds-button:last-child {
+  margin-inline-start: auto;
 }
 
 .ds-pagination__mobile > .ds-button {
@@ -129,6 +143,7 @@
 /* ─── Mobile layout ──────────────────────────────────────── */
 .ds-pagination__mobile {
   display: none;
+  flex-wrap: wrap; /* enlarged text: Next drops a line instead of off-screen */
   align-items: center;
   gap: var(--spacing-2);
   width: 100%;

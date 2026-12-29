@@ -1,5 +1,16 @@
 import * as RadixPopover from '@radix-ui/react-popover';
-import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useState } from 'react';
+import {
+  Children,
+  createContext,
+  forwardRef,
+  isValidElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from 'react';
 import type { ComponentPropsWithoutRef, ElementRef } from 'react';
 import { X } from '../icon';
 import { devWarning } from '../internal/dev-warning';
@@ -177,11 +188,17 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     const labelledBy = ariaLabelledBy ?? (ariaLabel ? undefined : triggerId);
     const unnamed = !ariaLabel && !labelledBy;
 
+    // The panel scrolls when it is taller than the screen, and a scrolling box
+    // clips whatever sticks out of it, the arrow included. With an arrow, an
+    // inner body scrolls instead.
+    const parts = Children.toArray(children);
+    const arrow = parts.find((part) => isValidElement(part) && part.type === PopoverArrow);
+
     return (
       <RadixPopover.Portal>
         <RadixPopover.Content
           ref={ref}
-          className={classes}
+          className={arrow ? `${classes} ds-popover--has-arrow` : classes}
           side={side}
           align={align}
           sideOffset={sideOffset}
@@ -190,7 +207,12 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           {...props}
         >
           {unnamed && <UnnamedPopoverWarning />}
-          {children}
+          {arrow ? (
+            <div className="ds-popover__body">{parts.filter((part) => part !== arrow)}</div>
+          ) : (
+            children
+          )}
+          {arrow}
           {showClose && (
             <RadixPopover.Close type="button" className="ds-popover__close" aria-label="Close">
               <X size="sm" />

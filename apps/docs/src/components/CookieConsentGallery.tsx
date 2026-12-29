@@ -38,7 +38,7 @@ function BannerContainer({ children, tall }: { children: React.ReactNode; tall?:
         overflow: 'hidden',
         background: 'var(--color-background)',
         borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--color-border)',
+        border: 'var(--border-width-sm) solid var(--color-border)',
       }}
     >
       <div style={{ padding: 'var(--spacing-4)', color: 'var(--color-foreground-secondary)', fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)' }}>

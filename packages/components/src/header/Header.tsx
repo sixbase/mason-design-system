@@ -43,6 +43,9 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   onMenuOpenChange?: (open: boolean) => void;
 }
 
+/** The tokens accept either switch: a `dark` class or `data-theme="dark"`. */
+const pageIsDark = () => document.documentElement.matches('.dark, [data-theme="dark"]');
+
 export const Header = forwardRef<HTMLElement, HeaderProps>(
   (
     {
@@ -84,7 +87,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
     );
 
     useEffect(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
+      setIsDark(pageIsDark());
     }, []);
 
     // The drawer is a mobile-only pattern (the menu button is hidden at
@@ -107,9 +110,11 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
     const toggleTheme = useCallback(() => {
       // Read the live class rather than local state: another toggle on the
       // page (docs sidebar, theme editor) may have changed it since mount.
-      const next = !document.documentElement.classList.contains('dark');
+      const root = document.documentElement;
+      const next = !pageIsDark();
       setIsDark(next);
-      document.documentElement.classList.toggle('dark', next);
+      root.classList.toggle('dark', next);
+      if (root.hasAttribute('data-theme')) root.setAttribute('data-theme', next ? 'dark' : 'light');
       try {
         localStorage.setItem('ds-theme', next ? 'dark' : 'light');
       } catch {

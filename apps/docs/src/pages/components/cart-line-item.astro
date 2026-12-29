@@ -25,10 +25,12 @@ import {
         ['<code>price</code>', '<code>number</code>', '—', 'Unit price in cents (e.g. 4800 = $48.00)'],
         ['<code>compareAtPrice</code>', '<code>number</code>', '—', 'Original price in cents, shown with strikethrough when on sale'],
         ['<code>quantity</code>', '<code>number</code>', '—', 'Current quantity'],
-        ['<code>maxQuantity</code>', '<code>number</code>', '<code>99</code>', 'Maximum allowed quantity'],
-        ['<code>options</code>', '<code>Array&lt;{ name: string; value: string }&gt;</code>', '—', 'Product options (e.g. Size, Color)'],
+        ['<code>maxQuantity</code>', '<code>number</code>', '<code>99</code>', 'Maximum allowed quantity. The default rises to the current quantity when that is higher'],
+        ['<code>options</code>', '<code>CartLineItemOption[]</code>', '—', 'Product options, each with a <code>name</code> and <code>value</code> (e.g. Size, XL)'],
         ['<code>onQuantityChange</code>', '<code>(quantity: number) =&gt; void</code>', '—', 'Called when quantity changes'],
-        ['<code>onRemove</code>', '<code>() =&gt; void</code>', '—', 'Called when item is removed'],
+        ['<code>currency</code>', '<code>string</code>', "<code>'USD'</code>", 'Currency code for prices'],
+        ['<code>locale</code>', '<code>string</code>', "<code>'en-US'</code>", 'Locale for price formatting'],
+        ['<code>onRemove</code>', '<code>() =&gt; void</code>', '—', 'Called when the item is removed — by the remove button, or by minus when the quantity is 1'],
         ['<code>href</code>', '<code>string</code>', '—', 'Link to product detail page'],
       ],
     },
@@ -43,7 +45,7 @@ import {
   ]}
 >
   <h2>Default</h2>
-  <CartLineItemDefault client:load />
+  <CartLineItemDefault client:visible />
   <pre><code>{`<CartLineItem
   id="1"
   name="Canvas Tote Bag"
@@ -56,9 +58,9 @@ import {
 
   <h2>With options</h2>
   <p>Display product variant options like size and color.</p>
-  <CartLineItemWithOptions client:load />
+  <CartLineItemWithOptions client:visible />
   <pre><code>{`<CartLineItem
-  ...
+  {...item}
   options={[
     { name: 'Size', value: 'XL' },
     { name: 'Color', value: 'Stone' },
@@ -67,23 +69,23 @@ import {
 
   <h2>On sale</h2>
   <p>When <code>compareAtPrice</code> is provided and greater than <code>price</code>, a sale badge and strikethrough price are shown via <code>PriceDisplay</code>.</p>
-  <CartLineItemOnSale client:load />
+  <CartLineItemOnSale client:visible />
   <pre><code>{`<CartLineItem
-  ...
+  {...item}
   price={12800}
   compareAtPrice={16500}
 />`}</code></pre>
 
   <h2>With product link</h2>
   <p>The product name becomes a link to the product detail page.</p>
-  <CartLineItemWithLink client:load />
-  <pre><code>{`<CartLineItem ... href="/products/beanie" />`}</code></pre>
+  <CartLineItemWithLink client:visible />
+  <pre><code>{`<CartLineItem {...item} href="/products/beanie" />`}</code></pre>
 
-  <h2>No image (placeholder)</h2>
+  <h2>No image</h2>
   <p>When no image is provided, a placeholder icon is shown.</p>
-  <CartLineItemNoImage client:load />
+  <CartLineItemNoImage client:visible />
 
   <h2>Multiple items</h2>
-  <p>Cart line items use inner-only dividers — no border on the last item.</p>
-  <CartLineItemMultiple client:load />
+  <p>Items are separated by thin lines, with none after the last item.</p>
+  <CartLineItemMultiple client:visible />
 </ComponentPage>

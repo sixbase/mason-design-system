@@ -16,7 +16,7 @@ Read these before building or modifying any component.
 6. **`forwardRef` on everything.** Every component accepts a ref. Set `displayName`.
 7. **Accessibility passes or the component doesn't ship.** Every component passes axe with zero violations. Keyboard navigation works. Focus states are visible. Full list: `14-accessibility.md`.
 8. **Always use `<Heading>` and `<Text>`.** Never raw `<h1>`–`<h6>` or `<p>` — not in components, not in demos, not anywhere.
-9. **Disabled state uses `opacity: var(--opacity-medium)`.** Never `opacity: 0.5`. Fade the control and the label beside it (checkbox, switch, radio option) — never the field or group label above it, and never the hint, which often explains how to enable it. One fade only: never opacity plus a muted colour. A focusable `aria-disabled` control un-fades while focused, or its focus ring fades too.
+9. **Disabled state uses `opacity: var(--opacity-medium)`.** Never `opacity: 0.5`. Fade the control and the label beside it (checkbox, switch, radio option) — never the field or group label above it, and never the hint, which often explains how to enable it. One fade only: never opacity plus a muted colour. A focusable `aria-disabled` control un-fades while focused, or its focus ring fades too. A *loading* control is working, not disabled: it keeps full strength.
 10. **Hover only where a pointer hovers.** Wrap every `:hover` rule in `@media (hover: hover)`; touch screens keep `:hover` after a tap. Exception: `:not(:hover)` keyboard-highlight rules stay ungated. `check-css` enforces it.
 11. **Hit areas:** at least 24×24px for every pointer (WCAG 2.5.8), 44px on touch, grown invisibly (pseudo-element) without changing the φ control heights — and grown outward, never over a neighbouring field.
 12. **`display: none` on a child component's class = missing API.** Flag it and fix the component. Don't work around it in consumer CSS.
@@ -32,7 +32,7 @@ Read these before building or modifying any component.
 | Styling a component from the page CSS | Same component looks different across pages | Fix the component, create a variant if needed |
 | `.parent .ds-accordion__trigger { padding }` | Invisible contract — breaks if primitive refactors | Update the primitive to support the use case |
 | `display: none` on child's internal class | Fragile, invisible, breaks on refactor | Add a prop or render slot to the component |
-| Forgetting `font-family` on portalled content | Select dropdown, Modal content use wrong font | Explicitly declare `font-family: var(--font-family-body)` on Radix Portal elements |
+| Forgetting `font-family` on portalled content | Select, Modal, Popover content use the wrong font | Explicitly declare `font-family: var(--font-family-body)` on Radix Portal elements |
 | `color-mix(… 8%, transparent)` for badge bg | Fails WCAG contrast — mathematically impossible | Use solid primitive (e.g., `--color-sage-50`) |
 | Visual inline `style={{ }}` in stories or workbench sheets | Invisible to search, drifts from tokens | Layout wrappers only, with `var(--token)` values; anything visual belongs in the component |
 | Raw `<p>` or `<h2>` in stories or sheets | Doesn't use the design system's own components | Use `<Text>` and `<Heading>` |
@@ -71,6 +71,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button'
 ```
 
+`Variant` and `Size` unions shared across components live in `@ds/primitives`.
+
 | Requirement | Why |
 |------------|-----|
 | `forwardRef` with correct element type | Consumers need ref for focus, animation, 3rd-party libs |
@@ -103,7 +105,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 
 | Convention | Example | Why |
 |------------|---------|-----|
-| Default variant is `'primary'` | `variant = 'primary'` | Most common, no prop required |
+| Every variant prop has a default | `variant = 'primary'` (Button), `'default'` (Badge, Tag, Table) | Most common, no prop required |
 | Default size is `'md'` | `size = 'md'` | Middle of scale |
 | Boolean props false by default | `loading = false` | Opt-in |
 | Polymorphic via `asChild` | `asChild?: boolean` | Radix Slot — the correct way |
@@ -121,7 +123,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 The correct way to make polymorphic components. **Do not use `as={Link}` prop patterns — they break type safety.**
 
 ```tsx
-import { Slot } from '@radix-ui/react-slot'
+import { Slot } from '@ds/primitives'
 
 const Comp = asChild ? Slot : 'button'
 return <Comp className={classes} {...props}>{children}</Comp>
@@ -138,7 +140,7 @@ Used in: Button, plus the trigger/close parts that wrap Radix (Modal, Popover, T
 
 ---
 
-## Internal Helpers (`src/internal/`)
+## Internal Helpers (`packages/components/src/internal/`)
 
 Shared, not exported from the package. Use them — each exists because the hand-rolled version broke.
 
@@ -146,9 +148,14 @@ Shared, not exported from the package. Use them — each exists because the hand
 |--------|-------------|-----|
 | `format-money.ts` — `formatMoney(cents, currency, locale)`, `currencyDecimals()` | Any component shows a price | Amounts are integer hundredths for **every** currency (Shopify's convention: $48.00 = 4800, ¥4,800 = 480000); Intl shows each currency's own decimals. One cached formatter per locale + currency (constructing one costs ~160µs on a phone). Locale is always explicit, so server and browser agree (no hydration mismatch). |
 | `use-change-announcement.ts` — `useChangeAnnouncement(message)` | A count or status should be read aloud when it changes | Returns `''` on first render and the new text on change. A live region rendered with its text is skipped or read twice. |
-| `dialog-opener.ts` — `trackDialogOpeners()`, `dialogOpener()` | An overlay must return focus on close | Safari doesn't focus a clicked button, so `document.activeElement` is `<body>`; this remembers the last pressed control. |
-| `safe-url.ts` — `safeHref(href)` (added 2026-09-26) | Any `href` that comes from store data (menus, breadcrumbs, cart lines, announcement links) | React 18 renders `href="javascript:…"` as given. Returns the href unchanged when safe, `undefined` (an inert link) for `javascript:`, `vbscript:` and `data:`. |
+| `dialog-opener.ts` — `trackDialogOpeners()`, `dialogOpener()`, `returnFocus(target)` | An overlay must return focus on close | Safari doesn't focus a clicked button, so `document.activeElement` is `<body>`; this remembers the last pressed control. `returnFocus` puts focus back without scrolling the page. |
+| `safe-url.ts` — `safeHref(href)` | Any `href` that comes from store data (menus, breadcrumbs, cart lines, announcement links) | React 18 renders `href="javascript:…"` as given. Returns the href unchanged when safe, `undefined` (an inert link) for `javascript:`, `vbscript:` and `data:`. |
 | `dev-warning.ts` — `devWarning(key, message)` | A prop combination is misuse (icon-only button without a name, unnamed popover, controlled value without `onChange`) | One console warning per kind of misuse, development only — dead code in production bundles. Tests call `resetDevWarnings()`. |
+| `direction.ts` — `isRtl(el)` | Arrow keys or scroll maths depend on reading direction | One answer for every component; also works in tests. |
+| `use-scroll-fade.ts` — `useScrollFade(ref)` | A row scrolls sideways and uses `.ds-scroll-fade` | Marks which edges have more, for browsers without scroll-driven animation. |
+| `reveal-in-row.ts` — `revealInRow(row, item)` | The chosen item in a scrolling row must come into view | `scrollIntoView` would move the page too. |
+| `use-overflow-tab-stop.ts` — `useOverflowTabStop()` | A dialog body may scroll | Long plain text otherwise can't be scrolled from the keyboard. |
+| `use-stable-callback.ts` — `useStableCallback(fn)` | A handler goes to `memo` children | Inline arrows would defeat the memo. |
 
 ---
 
@@ -194,15 +201,14 @@ Each component declares tokens on its root class — the "knobs" consumers can t
 
 ### `font-family` inheritance
 
-Declare once on root. Children inherit. **Exception:** Radix Portal content (Select dropdown, Modal) renders at `document.body` — must declare `font-family` explicitly.
+Declare once on root. Children inherit. **Exception:** Radix Portal content (Select, Modal, Drawer, Popover, Tooltip, DropdownMenu) renders at `document.body` — must declare `font-family` explicitly.
 
 ```css
 /* Root — declare once */
 .ds-input-root { font-family: var(--font-family-body); }
 
 /* Portalled content — must be explicit */
-.ds-select-trigger { font-family: var(--font-family-body); }
-.ds-select-item    { font-family: var(--font-family-body); }
+.ds-select-item { font-family: var(--font-family-body); }
 ```
 
 ### Transition shorthand
@@ -243,7 +249,7 @@ Which hit-area pattern fits (isolated, adjacent, flush-stacked, inline) is in `0
 
 ### Where `check-css` draws the line
 
-`packages/components/scripts/check-css.mjs` runs in `pnpm lint` and fails on: undefined `var()`, component tokens nothing reads, raw values (colours, lengths, durations, curves, bare z-index/font-weight/opacity/line-height/scale numbers), `!important` outside reduced-motion, `@media` widths that aren't the breakpoint tokens (640/768/1024/1280, or one less for `max-width`), and ungated `:hover`. Its header lists the allowed exceptions (0, %, `fr`, `deg`, viewport units, `ch`, `1em`, the 0.05em optical nudge, the visually-hidden 1px pattern, `@container` lengths, and named per-file one-offs). Media queries can't read custom properties, so write the raw width with a comment: `/* @breakpoint-md = 768px */`.
+`packages/components/scripts/check-css.mjs` runs in `pnpm lint` and fails on: undefined `var()`, component tokens nothing reads, raw values (colours, lengths, durations, curves, bare z-index/font-weight/opacity/line-height/scale numbers), `!important` outside reduced-motion, `@media` widths that aren't the breakpoint tokens (640/768/1024/1280, or one less for `max-width`), ungated `:hover`, and `text-box-trim: both` or any trim on a native input. Its header lists the allowed exceptions (0, %, `fr`, `deg`, viewport units, `1em`/`1lh`/`1cap`, the 0.05em optical nudge, the visually-hidden 1px pattern, `@container` lengths, and named per-file one-offs). Media queries can't read custom properties, so write the raw width with a comment: `/* @breakpoint-md = 768px */`.
 
 ---
 
@@ -282,14 +288,23 @@ Any CSS in a composed component that targets a primitive's internal class:
 
 ---
 
-## Optical Text Centering — current state (open decision)
+## Optical Text Centering
 
-Fixed-height controls (buttons, badges, tags, inputs, select triggers, tabs) look slightly high because browsers centre the em box, not the visible letters.
+Text in fixed-height controls (buttons, badges, tags, select triggers, tabs) looks slightly high because browsers centre the em box, not the visible letters. The fix, on the element that owns the line of text:
 
-**What the code does:** `text-box-trim: trim-both; text-box-edge: cap alphabetic;` plus an `@supports not (text-box-trim: trim-both)` fallback of `translateY(0.05em)`. Never on native inputs (clips descenders) or table cells (rows lose height). It has no effect on a flex container; put it on the element that owns the text line.
+```css
+.ds-x {
+  text-box-trim: trim-both;          /* not `both`: that is invalid and silently ignored */
+  text-box-edge: cap alphabetic;
+}
+@supports not (text-box-trim: trim-both) {
+  .ds-x__label { transform: translateY(0.05em); }
+}
+```
 
-**Status:** active since 2026-12-23. See `06-decisions-log.md`; `check-css` guards it.
-
+- **Never on native inputs** (it clips the tails off y, p and g) **or table cells** (rows lose height). Not on body text.
+- It has no effect on a flex container's own box; put it on the text.
+- `check-css` rejects `both`, and any trim on an input.
 
 ---
 
@@ -306,7 +321,7 @@ Applies to: Accordion items, cart line items, and any vertical list with divider
 
 No `border-top` on first item. Use CSS `:last-child`, not JavaScript.
 
-**Rules vs edges (2026-09-27):** a line *between* pieces of content — list rows, header/footer and section rules, table rows, menu separators — uses `--color-border-subtle`. The edge of a box (card, popover, menu panel, modal, drawer, pill) uses `--color-border`. So does a **scroll edge** — a pinned header or footer that content scrolls beneath (CartDrawer footer, PredictiveSearch footer): on the quiet hairline, a half-hidden row reads as clipped rather than scrolled. See `03-tokens.md` → Boundary roles.
+**Rules vs edges:** a line *between* pieces of content — list rows, header/footer and section rules, table rows, menu separators — uses `--color-border-subtle`. The edge of a box (card, popover, menu panel, modal, drawer, pill) uses `--color-border`. So does a **scroll edge** — a pinned header or footer that content scrolls beneath (CartDrawer footer, PredictiveSearch footer): on the quiet hairline, a half-hidden row reads as clipped rather than scrolled. See `03-tokens.md` → Boundary roles.
 
 The `bordered` accordion variant wraps in a panel with its own border + radius — inner dividers nest cleanly inside the container border.
 
@@ -316,7 +331,7 @@ The `bordered` accordion variant wraps in a panel with its own border + radius �
 
 All body/paragraph text: `max-width: var(--measure-reading)` (65 characters). Typographic sweet spot (Bringhurst 45–75 range). `.ds-text` uses `min(100%, var(--measure-reading))` so a long word can't push a narrow column sideways.
 
-**Applied to:** `.ds-text`, `.ds-feature-block__desc`, `.ds-cookie-consent__description`, `.ds-readable-width` utility.
+**Applied to:** `.ds-text` (so every `<Text>`), the Alert body, the Footer tagline, and the `.ds-readable-width` utility for anything else.
 
 **NOT applied to:** Headings (run wider), captions, labels, buttons, badges, single-line text.
 
@@ -355,7 +370,7 @@ Use `:focus-visible` not `:focus`. Keyboard users see the ring, mouse users don'
 
 Never write the ring's shadow expression directly — always use the composite token.
 
-Global fallback in `tokens.css`: `*:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }`
+`tokens.css` also has a global `*:focus-visible` outline for elements no component styles.
 
 ---
 
@@ -363,7 +378,7 @@ Global fallback in `tokens.css`: `*:focus-visible { outline: 2px solid var(--col
 
 ### Button
 - `type="button"` by default (pass `type="submit"` explicitly for submit buttons)
-- `disabled` → native `disabled`; `loading` → `aria-disabled` + `aria-busy`, stays focusable, activation swallowed
+- `disabled` → native `disabled`; `loading` → `aria-disabled` + `aria-busy`, stays focusable, full strength (no fade), activation swallowed
 - `iconOnly` needs `aria-label` (dev warning otherwise)
 - Spinner gets `aria-hidden="true"`
 
@@ -375,10 +390,12 @@ Global fallback in `tokens.css`: `*:focus-visible { outline: 2px solid var(--col
 ### Typography
 - `Heading` renders `h1`–`h4` via `as` (default `h2`). There is **no `level` prop** — an unknown prop becomes an HTML attribute and you silently get `<h2>`.
 - **Semantic level ≠ visual size.** `as` controls the element, `size` (`xl` | `2xl` | `3xl` | `4xl`) the visual scale; `display` swaps to the display scale. `<Heading as="h1" size="2xl">` is correct for an h1 in a narrow column. There is no size below `xl` yet (open item in `12`).
-- Heading supports `weight` (normal, medium, semibold, bold; default semibold) and `muted`.
+- Heading supports `weight` (normal, medium, semibold, bold; default semibold), `muted` and `truncate`.
 - `Text`: `as` (`p` default, `span`, `div`, `label`, `strong`, `em`), `size` (`xs`–`xl`), `weight`, `muted`, `truncate`/`lineClamp`.
 
 ### Typography token mapping
+
+Sizes are the desktop maximum; `base` and up shrink with the screen (`03` → Type Scales).
 
 | Element | Size | Weight | Line Height | Letter Spacing |
 |---------|------|--------|-------------|----------------|
@@ -386,6 +403,7 @@ Global fallback in `tokens.css`: `*:focus-visible { outline: 2px solid var(--col
 | Heading h2 (3xl) | 42px | semibold | tight | normal |
 | Heading h3 (2xl) | 33px | semibold | tight | normal |
 | Heading h4 (xl) | 26px | semibold | tight | normal |
+| Text xl | 26px | normal | snug (1.382) | normal |
 | Text lg | 20px | normal | snug (1.382) | normal |
 | Text base | 16px | normal | snug (1.382) | normal |
 | Text sm | 14px | normal | normal (1.5) | normal |
@@ -435,19 +453,19 @@ it('has no accessibility violations', async () => {
 - Component Story Format, typed with `Meta`/`StoryObj` from `@storybook/react` (installed in the workbench only — no Storybook app)
 - One story per meaningful state, in the order you want to review them (the workbench reads source order)
 - Use `render` for complex layouts (multiple components side by side)
-- Inline styles in stories are layout only and use token references: `gap: 'var(--spacing-3)'`, `maxWidth: 'var(--size-content-sm)'` — not `'12px'`/`'640px'` (about 34 older wrappers still use px — open cleanup in `12`)
+- Inline styles in stories are layout only and use token references: `gap: 'var(--spacing-3)'`, `maxWidth: 'var(--size-content-sm)'` — not `'12px'`/`'640px'`
 - Stories must type-check: `pnpm --filter @ds/workbench typecheck` compiles every `*.stories.tsx`
 
 ---
 
-## Workbench Standards (replaces the docs-site gallery rules — 2026-09-25)
+## Workbench Standards
 
-`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`, restored 2026-12-28) has a page and a small gallery file per component: add both when you add a component, and link the page in `BaseLayout.astro`.
+`apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) also has a page and a small gallery file per component; see `05-workflows.md` → Step 8.
 
 - **One story per meaningful state, in reading order.** The workbench lists states in file order: default first, then variants, sizes, states (disabled, loading, error), then edge cases.
 - **Include the edge cases you'd want to eyeball** — long labels, empty, many items. The workbench's *Long text* and *RTL* modes stress every story automatically; don't write a story just to double a label.
 - **Stories that open overlays on mount** (a banner, a toast) are shown one at a time — add the component id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
-- **Give the meta a one-line description** (`parameters.docs.description.component`); the workbench shows it under the title.
+- **Give the meta a one-line description** (`parameters.docs.description.component`); the workbench shows it under the title, and the docs site uses it on the overview. Plain language: people who don't write code read it.
 - **Non-story sheets** (foundations, line-ups, store pages) live in `apps/workbench/src/specimens/`, use `<Heading>`/`<Text>`, and never restyle components.
 
 ### Review checklist (in the workbench)
@@ -462,7 +480,7 @@ The workbench's Foundations group (Colors with live contrast in the frame's them
 
 ## Component List
 
-The current list, grouped the way the workbench shows it, is in `01-planning.md` → "Components". Each component's props are documented in JSDoc in its `.tsx`, and its stories show every state. (The older tiered catalog here listed 30 of today's 59 folders with stale details and was removed on 2026-09-26.)
+The current list, grouped the way the workbench shows it, is in `01-planning.md` → "Components". Each component's props are documented in JSDoc in its `.tsx`, and its stories show every state.
 
 ---
 
@@ -472,13 +490,13 @@ The current list, grouped the way the workbench shows it, is in `01-planning.md`
 All items in DOM, CSS hides/shows at breakpoints. Better than JS: no layout shift, works without JS, animatable.
 
 ### Scroll-snap carousel
-Native CSS `scroll-snap-type: x mandatory`. 60fps, native touch physics, zero JS bundle cost. Slide widths via `flex-basis` at breakpoints.
+Native CSS `scroll-snap-type: x mandatory`. Native touch physics, no gesture library. Edges dissolve with `.ds-scroll-fade` / `.ds-scroll-fade-item` (`03` → Scroll Fade Utility).
 
 ### Primary-first button stacking (CookieConsent)
-Mobile: buttons stack vertically, primary promoted via `order: -1`. DOM order stays secondary→primary (correct for desktop left-to-right). Generalizes to any action bar.
+Mobile: buttons stack vertically, primary buttons promoted via `order: -1`. DOM order stays secondary→primary (correct for desktop left-to-right). Generalizes to any action bar.
 
 ### CSS order swap (FeatureBlock)
-Alternating layouts via `order` property. DOM stays image→text (correct reading order), only visual order changes.
+Alternating layouts via the `order` property, from 768px. DOM stays image→text, only the visual order changes.
 
 ---
 
@@ -486,13 +504,13 @@ Alternating layouts via `order` property. DOM stays image→text (correct readin
 
 **Tone:** Conversational, no legalese.
 
-**Main dialog:** "We use cookies" heading. Three buttons: Manage Preferences (secondary) · Decline All (secondary) · Accept All (primary).
+**Banner:** "We Use Cookies" heading. Three buttons: Manage Preferences (secondary) · Decline All (primary) · Accept All (primary). Declining must look as easy as accepting (`06` → "Cookie Banner: Decline and Accept Are the Same Button").
 
-**Category defaults:** Strictly Necessary (always on, disabled toggle) · Functional (on) · Performance (on) · Targeting (off).
+**Category defaults:** Strictly Necessary is always on, with a disabled toggle. Every optional category starts **off**; a pre-ticked box is not consent in the EU/UK.
 
 Each category has `learnMoreHref` for per-category privacy policy links.
 
-**Mobile:** Primary button promoted to top via `order: -1`. Desktop keeps left-secondary / right-primary.
+**Mobile:** the two primary buttons move above Manage Preferences.
 
 ---
 
@@ -500,12 +518,12 @@ Each category has `learnMoreHref` for per-category privacy policy links.
 
 The eight store pages in `apps/workbench/src/specimens/pages/` follow these rules:
 
-- **BEM classes:** today `.ds-homepage__hero`, `.ds-collection__grid` (renaming demo classes to a `wb-` prefix, so they can't be mistaken for library classes, is an open item in `12`)
+- **BEM classes:** today `.ds-homepage__hero`, `.ds-pdp__details` (renaming demo classes to a `wb-` prefix, so they can't be mistaken for library classes, is an open item in `12`)
 - **Layout grid system:** `.ds-page-container`, `.ds-layout`, `.ds-section` — see `09-layout-grid.md`
 - **Section spacing:** `--spacing-16` (64px) between major sections via `.ds-section`
 - **Component internals:** Standard 4px grid (`--spacing-1` through `--spacing-8`)
 - **Typography:** Always `<Heading>` and `<Text>`, never raw tags
-- **Icons:** the internal registry `packages/components/src/icon/icons.tsx` (Lucide-equivalent paths) — no icon library
+- **Icons:** exported from `@ds/components` (`packages/components/src/icon/icons.tsx`) — no icon library
 - **Link-buttons:** `<Button asChild><a href="...">Label</a></Button>`, not `onClick` navigation
 - **Prices in cents:** 4800 = $48.00. Pass cents to components (they format internally). The demo data's `formatPrice()` (en-US only) is for page copy, not components.
 - **Sample photos:** drawn SVG data URLs via `makeDrawing(name, backdrop, ratio)` — brand tones, nothing loaded from the network

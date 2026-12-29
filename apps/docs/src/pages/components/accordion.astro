@@ -18,6 +18,7 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
         ['<code>value</code>', '<code>string | string[]</code>', '—', 'Controlled open item(s)'],
         ['<code>onValueChange</code>', '<code>(value) =&gt; void</code>', '—', 'Called when open items change'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size variant'],
+        ['<code>headingLevel</code>', '<code>2 | 3 | 4 | 5 | 6</code>', '<code>3</code>', 'Heading level each trigger sits in — match it to the page outline'],
         ['<code>flush</code>', '<code>boolean</code>', '<code>false</code>', 'Legacy — now a no-op. Inner-only dividers are the default behavior.'],
         ['<code>bordered</code>', '<code>boolean</code>', '<code>false</code>', 'Wraps in a bordered, rounded panel'],
       ],
@@ -27,7 +28,7 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>value</code>', '<code>string</code>', '—', 'Unique identifier for this item'],
-        ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Prevent opening this item — trigger is disabled, item renders at reduced opacity with <code>aria-disabled</code>'],
+        ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Prevent opening this item — the trigger is disabled and the item is dimmed'],
       ],
     },
     {
@@ -35,9 +36,17 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>checked</code>', "<code>boolean | 'indeterminate'</code>", '—', 'Show a checkbox and control its state'],
-        ['<code>onCheckedChange</code>', '<code>(checked) =&gt; void</code>', '—', 'Called when checkbox is toggled'],
+        ['<code>onCheckedChange</code>', "<code>(checked: boolean | 'indeterminate') =&gt; void</code>", '—', 'Called when checkbox is toggled'],
         ['<code>checkboxDisabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable only the checkbox'],
-        ['<code>checkboxLabel</code>', '<code>string</code>', '—', 'Accessible label for the checkbox'],
+        ['<code>checkboxLabel</code>', '<code>string</code>', 'trigger text', 'Accessible label for the checkbox'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", 'from <code>Accordion</code>', 'Override the size for this trigger'],
+      ],
+    },
+    {
+      name: 'AccordionContent',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", 'from <code>Accordion</code>', 'Override the size for this panel'],
       ],
     },
   ]}
@@ -49,12 +58,13 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
     'Content regions have <code>role="region"</code> with <code>aria-labelledby</code>',
     'Checkbox variant: checkbox and trigger are independent — checking doesn\'t expand, expanding doesn\'t check',
     'Triggers have a guaranteed ≥44px tap zone (<code>min-height: var(--size-hit-area)</code>) at every size',
-    'Disabled items: trigger is natively <code>disabled</code>, item carries <code>aria-disabled</code> and renders at <code>--opacity-medium</code>',
+    'Disabled items: the trigger is natively <code>disabled</code> and the item renders at <code>--opacity-medium</code>',
+    'Each trigger sits inside a heading (<code>&lt;h3&gt;</code> by default, set with <code>headingLevel</code>); the optional checkbox sits beside it, not inside',
   ]}
 >
-  <h2>Single (collapsible)</h2>
+  <h2>One open at a time</h2>
   <p>Only one item open at a time. Set <code>collapsible</code> to allow closing all items.</p>
-  <AccordionDefault client:load />
+  <AccordionDefault client:visible />
   <pre><code>{`<Accordion type="single" collapsible>
   <AccordionItem value="shipping">
     <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
@@ -68,29 +78,29 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
 
   <h2>Disabled item</h2>
   <p>Pass <code>disabled</code> on an <code>AccordionItem</code> to prevent it opening — for sections that aren't available yet. Sibling items stay fully interactive.</p>
-  <AccordionDisabledItem client:load />
+  <AccordionDisabledItem client:visible />
   <pre><code>{`<AccordionItem value="preorders" disabled>
   <AccordionTrigger>Pre-orders (coming soon)</AccordionTrigger>
   <AccordionContent>…</AccordionContent>
 </AccordionItem>`}</code></pre>
 
-  <h2>Multiple</h2>
+  <h2>Several open at once</h2>
   <p>Multiple items can be open simultaneously. Use <code>defaultValue</code> to pre-expand items.</p>
-  <AccordionMultiple client:load />
+  <AccordionMultiple client:visible />
   <pre><code>{`<Accordion type="multiple" defaultValue={['features', 'specs']}>
   <AccordionItem value="features">…</AccordionItem>
   <AccordionItem value="specs">…</AccordionItem>
 </Accordion>`}</code></pre>
 
   <h2>Sizes</h2>
-  <AccordionSizes client:load />
-  <pre><code>{`<Accordion size="sm">…</Accordion>
-<Accordion size="md">…</Accordion>  {/* default */}
-<Accordion size="lg">…</Accordion>`}</code></pre>
+  <AccordionSizes client:visible />
+  <pre><code>{`<Accordion type="single" collapsible size="sm">…</Accordion>
+<Accordion type="single" collapsible size="md">…</Accordion>  {/* default */}
+<Accordion type="single" collapsible size="lg">…</Accordion>`}</code></pre>
 
   <h2>Bordered</h2>
   <p>Wraps the accordion in a bordered, rounded panel.</p>
-  <AccordionBordered client:load />
+  <AccordionBordered client:visible />
   <pre><code>{`<Accordion type="single" collapsible bordered>
   <AccordionItem value="faq-1">
     <AccordionTrigger>Question?</AccordionTrigger>
@@ -98,12 +108,12 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
   </AccordionItem>
 </Accordion>`}</code></pre>
 
-  <h2>With Checkbox</h2>
+  <h2>With checkboxes</h2>
   <p>
     Add checkboxes to accordion triggers for selection-based patterns like cookie preferences
     or notification settings. The checkbox operates independently from the expand/collapse behavior.
   </p>
-  <AccordionWithCheckbox client:load />
+  <AccordionWithCheckbox client:visible />
   <pre><code>{`<Accordion type="multiple" size="sm" bordered>
   <AccordionItem value="essential">
     <AccordionTrigger
@@ -118,7 +128,7 @@ import { AccordionDefault, AccordionDisabledItem, AccordionMultiple, AccordionSi
   <AccordionItem value="functional">
     <AccordionTrigger
       checked={checked}
-      onCheckedChange={setChecked}
+      onCheckedChange={(next) => setChecked(next === true)}
       checkboxLabel="Functional Cookies"
     >
       Functional Cookies

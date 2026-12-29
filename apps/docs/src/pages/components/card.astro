@@ -13,7 +13,8 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>variant</code>', "<code>'elevated' | 'outlined' | 'ghost'</code>", "<code>'elevated'</code>", 'Visual style'],
-        ['<code>interactive</code>', '<code>boolean</code>', '<code>false</code>', 'Hover lift + image zoom'],
+        ['<code>interactive</code>', '<code>boolean</code>', '<code>false</code>', 'Hover lift + image zoom. Visual only — add the link or click handler yourself'],
+        ['<code>noPadding</code>', '<code>boolean</code>', '<code>false</code>', 'Remove the inner padding'],
       ],
     },
     {
@@ -22,7 +23,10 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
       rows: [
         ['<code>src</code>', '<code>string</code>', '—', 'Image URL'],
         ['<code>alt</code>', '<code>string</code>', '—', 'Alt text (required)'],
-        ['<code>aspectRatio</code>', '<code>string</code>', '<code>var(--aspect-landscape)</code> (4/3)', 'CSS aspect-ratio value. When omitted, the container uses the landscape aspect token; override the <code>--card-image-ratio</code> component token to use any <code>--aspect-*</code> token.'],
+        ['<code>aspectRatio</code>', "<code>'1/1' | '4/3' | '3/2' | '16/9' | '4/5'</code>", '4/3', 'Image frame shape'],
+        ['<code>srcSet</code>', '<code>string</code>', '—', 'Responsive image sources'],
+        ['<code>sizes</code>', '<code>string</code>', '—', 'Rendered image widths, used with <code>srcSet</code>'],
+        ['<code>loading</code>', "<code>'lazy' | 'eager'</code>", "<code>'lazy'</code>", 'Use <code>eager</code> for images at the top of the page'],
       ],
     },
   ]}
@@ -33,7 +37,7 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
   ]}
 >
   <h2>Variants</h2>
-  <CardVariants client:load />
+  <CardVariants client:visible />
   <pre><code>{`<Card variant="elevated">...</Card>   {/* default — border + subtle shadow */}
 <Card variant="outlined">...</Card>   {/* border only, no shadow */}
 <Card variant="ghost">...</Card>      {/* subtle background fill */}`}</code></pre>
@@ -43,18 +47,16 @@ import { CardVariants, CardProduct } from '../../components/CardGallery';
     Add <code>interactive</code> for clickable cards. The image zooms on hover and the card
     lifts slightly. Combine with <code>Badge</code> and <code>Button</code>.
   </p>
-  <CardProduct client:load />
+  <CardProduct client:visible />
   <pre><code>{`<Card variant="elevated" interactive>
-  <CardImage src="/product.jpg" alt="Product name" aspectRatio="4/3" />
+  <CardImage src="/aramid-case.jpg" alt="Black aramid fiber phone case" aspectRatio="4/3" />
   <CardBody>
-    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-      <strong>Minimalist Watch</strong>
-      <Badge variant="default" size="sm">New</Badge>
-    </div>
-    <p>$249</p>
+    <Badge variant="default" size="sm">New</Badge>
+    <Text size="sm" weight="semibold">Aramid Fiber Case</Text>
+    <Text size="xs" muted>$85</Text>
   </CardBody>
   <CardFooter>
-    <Button size="sm" fullWidth>Add to cart</Button>
+    <Button size="sm" fullWidth>Add to Cart</Button>
   </CardFooter>
 </Card>`}</code></pre>
 </ComponentPage>

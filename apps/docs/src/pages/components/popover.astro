@@ -6,7 +6,7 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
 <ComponentPage
   title="Popover"
   description="A floating panel anchored to a trigger, for rich interactive content that doesn't warrant a modal. Built on Radix UI Popover: focus moves into the panel on open and returns to the trigger on close. Common ecommerce uses: size guides, shipping info, inline confirmations, mini forms."
-  installCode="import { Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverArrow } from '@ds/components';"
+  installCode="import { Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverArrow, PopoverAnchor } from '@ds/components';"
   props={[
     {
       name: 'Popover',
@@ -25,19 +25,20 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
         ['<code>side</code>', "<code>'top' | 'right' | 'bottom' | 'left'</code>", "<code>'bottom'</code>", 'Preferred side — flips on collision'],
         ['<code>align</code>', "<code>'start' | 'center' | 'end'</code>", "<code>'center'</code>", 'Alignment along the trigger edge'],
         ['<code>sideOffset</code>', '<code>number</code>', '<code>8</code>', 'Gap from trigger (= <code>--spacing-2</code>)'],
+        ['<code>collisionPadding</code>', '<code>number</code>', '<code>16</code>', 'Minimum gap to the screen edge (= <code>--spacing-4</code>)'],
         ['<code>showClose</code>', '<code>boolean</code>', '<code>false</code>', 'Show a dismiss button in the top-right corner'],
       ],
     },
   ]}
   accessibility={[
     'Focus moves into the panel on open and returns to the trigger on close (managed by Radix)',
-    'Keyboard: <kbd>Escape</kbd> closes, <kbd>Tab</kbd> cycles panel content',
-    'Content is exposed as a <code>dialog</code> to assistive technology',
+    'Keyboard: <kbd>Escape</kbd> closes, <kbd>Tab</kbd> moves through the panel; clicking outside also closes it',
+    'The panel is a <code>dialog</code> named by its trigger, unless you pass <code>aria-label</code> or <code>aria-labelledby</code>',
     'Positioning is collision-aware with <code>--spacing-4</code> viewport padding, so panels never clip on small screens',
   ]}
 >
   <h2>Default</h2>
-  <PopoverDefault client:load />
+  <PopoverDefault client:visible />
   <pre><code>{`<Popover>
   <PopoverTrigger asChild>
     <Button variant="secondary">Size guide</Button>
@@ -49,14 +50,14 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
 </Popover>`}</code></pre>
 
   <h2>With close button</h2>
-  <PopoverWithClose client:load />
+  <PopoverWithClose client:visible />
   <pre><code>{`<PopoverContent showClose>
   <PopoverArrow />
   ...
 </PopoverContent>`}</code></pre>
 
-  <h2>Composed close</h2>
-  <PopoverComposedClose client:load />
+  <h2>Your own close button</h2>
+  <PopoverComposedClose client:visible />
   <pre><code>{`<PopoverContent>
   <Text size="sm">Remove this item from your cart?</Text>
   <PopoverClose asChild>
@@ -66,7 +67,7 @@ import { PopoverDefault, PopoverWithClose, PopoverComposedClose, PopoverSides } 
 </PopoverContent>`}</code></pre>
 
   <h2>Sides</h2>
-  <PopoverSides client:load />
+  <PopoverSides client:visible />
   <pre><code>{`<PopoverContent side="top">...</PopoverContent>
 <PopoverContent side="right">...</PopoverContent>
 <PopoverContent side="bottom">...</PopoverContent>   {/* default */}

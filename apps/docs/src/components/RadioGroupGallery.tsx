@@ -64,12 +64,12 @@ export function RadioGroupStates() {
 export function RadioGroupLayouts() {
   return (
     <Preview stack>
-      <RadioGroup label="Sort by (size=sm)" size="sm" defaultValue="featured">
+      <RadioGroup label="Sort by (small)" size="sm" defaultValue="featured">
         <RadioGroupItem value="featured" label="Featured" />
         <RadioGroupItem value="price-asc" label="Price: low to high" />
         <RadioGroupItem value="price-desc" label="Price: high to low" />
       </RadioGroup>
-      <RadioGroup label="Condition (horizontal)" orientation="horizontal" defaultValue="new">
+      <RadioGroup label="Condition (in a row)" orientation="horizontal" defaultValue="new">
         <RadioGroupItem value="new" label="New" />
         <RadioGroupItem value="refurbished" label="Refurbished" />
         <RadioGroupItem value="used" label="Used" />

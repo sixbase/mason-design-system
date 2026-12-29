@@ -67,7 +67,7 @@ export function CartDrawerDefault() {
 
   return (
     <div className="ds-gallery-row">
-      <Button onClick={() => setOpen(true)}>Open Cart (3 items)</Button>
+      <Button onClick={() => setOpen(true)}>Open Cart</Button>
       <CartDrawer
         open={open}
         onOpenChange={setOpen}
@@ -126,7 +126,7 @@ export function CartDrawerManyItems() {
 
   return (
     <div className="ds-gallery-row">
-      <Button onClick={() => setOpen(true)}>Open Cart (8 items)</Button>
+      <Button onClick={() => setOpen(true)}>Open Full Cart</Button>
       <CartDrawer
         open={open}
         onOpenChange={setOpen}

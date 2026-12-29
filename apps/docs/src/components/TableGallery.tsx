@@ -20,6 +20,8 @@ const sizeChartData = [
   { size: 'XL', chest: '106', waist: '88', hips: '112' },
 ];
 
+const SIZE_ORDER = sizeChartData.map((row) => row.size);
+
 /* ─── Default ─────────────────────────────────────────────── */
 
 export function TableDefault() {
@@ -99,6 +101,32 @@ export function TableSmall() {
   );
 }
 
+/* ─── Sticky header ───────────────────────────────────────── */
+export function TableStickyHeader() {
+  return (
+    <Preview stack>
+      <Table stickyHeader maxHeight="var(--spacing-phi-89)" aria-label="Size chart with a fixed header">
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>Size</Table.Head>
+            <Table.Head>Chest (cm)</Table.Head>
+            <Table.Head>Waist (cm)</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {sizeChartData.map((row) => (
+            <Table.Row key={row.size}>
+              <Table.Cell>{row.size}</Table.Cell>
+              <Table.Cell>{row.chest}</Table.Cell>
+              <Table.Cell>{row.waist}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+    </Preview>
+  );
+}
+
 /* ─── Responsive stack ────────────────────────────────────── */
 
 export function TableResponsiveStack() {
@@ -147,7 +175,7 @@ export function TableSortable() {
     const rows = [...sizeChartData].sort((a, b) => {
       const compared =
         sortKey === 'size'
-          ? a.size.localeCompare(b.size)
+          ? SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size)
           : Number(a.chest) - Number(b.chest);
       return direction === 'asc' ? compared : -compared;
     });
@@ -192,12 +220,12 @@ export function TableSortable() {
 export function TableSorted() {
   return (
     <Preview stack>
-      <Table aria-label="Sortable size chart">
+      <Table aria-label="Size chart, sorted by chest">
         <Table.Header>
           <Table.Row>
-            <Table.Head sorted="asc">Size</Table.Head>
-            <Table.Head>Chest (cm)</Table.Head>
-            <Table.Head sorted="desc">Waist (cm)</Table.Head>
+            <Table.Head>Size</Table.Head>
+            <Table.Head sorted="asc">Chest (cm)</Table.Head>
+            <Table.Head>Waist (cm)</Table.Head>
             <Table.Head>Hips (cm)</Table.Head>
           </Table.Row>
         </Table.Header>

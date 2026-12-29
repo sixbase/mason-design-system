@@ -85,7 +85,8 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
               {title}
             </Text>
           )}
-          <Text as="p" size="sm" className="ds-alert__description">
+          {/* A div: the message may hold a list, which is invalid inside a <p> */}
+          <Text as="div" size="sm" className="ds-alert__description">
             {children}
           </Text>
         </div>

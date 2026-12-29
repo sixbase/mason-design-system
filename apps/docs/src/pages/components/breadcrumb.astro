@@ -13,7 +13,8 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
       rows: [
         ['<code>items</code>', '<code>BreadcrumbItem[]</code>', '—', 'Ordered list of breadcrumb items'],
         ['<code>separator</code>', '<code>ReactNode</code>', "<code>'›'</code>", 'Separator between items'],
-        ['<code>maxItems</code>', '<code>number</code>', '—', 'Max visible items. Middle items collapse to "…"'],
+        ['<code>maxItems</code>', '<code>number</code>', '—', 'Below 768px, longer trails collapse their middle items to "…". Wider screens always show the full trail'],
+        ['<code>schema</code>', '<code>boolean | string</code>', '—', 'Also output <code>BreadcrumbList</code> structured data for search engines. Pass the site origin to make relative links absolute. Leave off when the page already outputs it'],
       ],
     },
     {
@@ -21,7 +22,7 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
       headers: ['Property', 'Type', 'Description'],
       rows: [
         ['<code>label</code>', '<code>string</code>', 'Display text'],
-        ['<code>href</code>', '<code>string</code>', 'Optional link URL. Omit for the current page.'],
+        ['<code>href</code>', '<code>string</code>', 'Optional link URL. Ignored on the last item, which is the current page.'],
       ],
     },
   ]}
@@ -36,7 +37,7 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
 >
   <h2>Default</h2>
   <p>Pass an array of items. The last item renders as plain text with a chevron (›) separator.</p>
-  <BreadcrumbDefault client:load />
+  <BreadcrumbDefault client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },
@@ -46,9 +47,9 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
   ]}
 />`}</code></pre>
 
-  <h2>Truncated</h2>
-  <p>Use <code>maxItems</code> to collapse middle items into an ellipsis. Useful for deep hierarchies on mobile.</p>
-  <BreadcrumbTruncated client:load />
+  <h2>Long trails</h2>
+  <p>Use <code>maxItems</code> to collapse middle items into an ellipsis. This applies on phones only (below 768px).</p>
+  <BreadcrumbTruncated client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },
@@ -62,11 +63,11 @@ import { BreadcrumbDefault, BreadcrumbCustomSeparator, BreadcrumbTruncated, Brea
 
   <h2>Custom separator</h2>
   <p>Override the default "›" separator with any string or ReactNode.</p>
-  <BreadcrumbCustomSeparator client:load />
-  <pre><code>{`<Breadcrumb items={[...]} separator="/" />`}</code></pre>
+  <BreadcrumbCustomSeparator client:visible />
+  <pre><code>{`<Breadcrumb items={items} separator="/" />`}</code></pre>
 
   <h2>Short trail</h2>
-  <BreadcrumbShort client:load />
+  <BreadcrumbShort client:visible />
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },

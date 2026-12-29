@@ -113,7 +113,8 @@ function measure() {
     const h = reach(0, -1) + reach(0, 1) + 1;
     // The screen edge cuts the measurement, not the tap: allow it
     const edgeX = cx - w / 2 <= 1 || cx + w / 2 >= innerWidth - 1;
-    if ((w < 43 && !edgeX) || h < 43)
+    const edgeY = cy - h / 2 <= 1 || cy + h / 2 >= innerHeight - 1;
+    if ((w < 43 && !edgeX) || (h < 43 && !edgeY))
       out.push({ rule: 'tap', story: story(el), what: describe(el), value: `${w}×${h}`, min: Math.min(w, h) });
   }
 

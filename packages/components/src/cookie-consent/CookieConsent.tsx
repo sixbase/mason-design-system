@@ -361,7 +361,7 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
                           )}
                           {categoryUrl && (
                             <a href={categoryUrl} className="ds-cookie-consent__link ds-cookie-consent__category-link">
-                              Learn More
+                              {learnMoreLabel}
                             </a>
                           )}
                         </AccordionContent>

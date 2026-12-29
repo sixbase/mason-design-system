@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ToastProvider, useToast, Button } from '@ds/components';
 import type { ToastVariant } from '@ds/components';
 import { Preview } from './Preview';
@@ -70,14 +71,14 @@ function ActionButton() {
 function StackButtons() {
   const { toast } = useToast();
   const variants: ToastVariant[] = ['default', 'success', 'error', 'warning'];
-  let count = 0;
+  const countRef = useRef(0);
   return (
     <Button
       variant="secondary"
       size="sm"
       onClick={() => {
-        const v = variants[count % variants.length];
-        count++;
+        const v = variants[countRef.current % variants.length];
+        const count = ++countRef.current;
         toast({
           title: `Notification ${count}`,
           description: `This is notification number ${count}.`,
@@ -136,7 +137,7 @@ function EcommerceButtons() {
           toast({
             title: 'Discount Applied',
             description: 'Code SAVE20 applied — 20% off your order.',
-            variant: 'warning',
+            variant: 'success',
           })
         }
       >

@@ -1,6 +1,7 @@
 {
   "name": "@ds/tokens",
   "version": "0.1.0",
+  "private": true,
   "description": "Design tokens — CSS variables, TypeScript constants, and JSON source of truth",
   "exports": {
     ".": {

@@ -5,7 +5,7 @@ import { PriceDisplayDefault, PriceDisplayWithCompare, PriceDisplaySaleEmphasis,
 
 <ComponentPage
   title="Price Display"
-  description="Displays a product price with an optional compare-at / original price shown with a strikethrough. Used on product cards, PDPs, and cart line items."
+  description="Displays a product price with an optional compare-at / original price shown with a strikethrough. Used on product cards, product pages, and cart lines."
   installCode="import { PriceDisplay } from '@ds/components';"
   props={[
     {
@@ -19,32 +19,32 @@ import { PriceDisplayDefault, PriceDisplayWithCompare, PriceDisplaySaleEmphasis,
     },
   ]}
   accessibility={[
-    'Compare price includes a <code>&lt;span class="ds-sr-only"&gt;Original price:&lt;/span&gt;</code> for screen readers',
-    'Strikethrough is visual only — screen readers get the semantic context from the hidden label',
+    'With a compare price, hidden text reads "Sale price:" before the current price and "Original price:" before the old one',
+    'Strikethrough is visual only — screen readers get the context from that hidden text',
     'Sale color <code>var(--color-destructive)</code> measures ~6.4:1 against the light background (WCAG AA)',
   ]}
 >
   <h2>Default</h2>
-  <PriceDisplayDefault client:load />
+  <PriceDisplayDefault client:visible />
   <pre><code>{`<PriceDisplay price="$48.00" />`}</code></pre>
 
   <h2>With compare price</h2>
   <p>Show the original price with a strikethrough when an item is on sale.</p>
-  <PriceDisplayWithCompare client:load />
+  <PriceDisplayWithCompare client:visible />
   <pre><code>{`<PriceDisplay price="$89.00" comparePrice="$112.00" />`}</code></pre>
 
   <h2>Sale emphasis</h2>
   <p>Force the sale treatment without a compare price — e.g. when the original price renders elsewhere. With <code>emphasis="none"</code> (default), the sale color still applies automatically when <code>comparePrice</code> is present.</p>
-  <PriceDisplaySaleEmphasis client:load />
+  <PriceDisplaySaleEmphasis client:visible />
   <pre><code>{`<PriceDisplay price="$38.00" emphasis="sale" />`}</code></pre>
 
-  <h2>Narrow containers</h2>
+  <h2>In a narrow space</h2>
   <p>The row wraps instead of overflowing when the container is too narrow for both prices.</p>
-  <PriceDisplayNarrowWrap client:load />
+  <PriceDisplayNarrowWrap client:visible />
   <pre><code>{`<PriceDisplay price="$1,238.00" comparePrice="$1,560.00" />`}</code></pre>
 
   <h2>Sizes</h2>
-  <PriceDisplaySizes client:load />
+  <PriceDisplaySizes client:visible />
   <pre><code>{`<PriceDisplay price="$48.00" comparePrice="$65.00" size="sm" />
 <PriceDisplay price="$48.00" comparePrice="$65.00" size="md" />
 <PriceDisplay price="$48.00" comparePrice="$65.00" size="lg" />`}</code></pre>

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { PriceDisplay } from '../price-display';
 import { Text } from '../typography';
@@ -36,16 +36,33 @@ export const StickyAddToCart = forwardRef<HTMLDivElement, StickyAddToCartProps>(
     // Hidden until measured, so the bar never flashes over a visible button
     const [visible, setVisible] = useState(false);
 
+    // Checked after every render, not once: when the product loads later than
+    // the bar, the button to watch doesn't exist yet on the first one.
+    const watched = useRef<{ target: Element; observer: IntersectionObserver } | null>(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a ref's target isn't a dependency; it returns early unless the target changed
     useEffect(() => {
       const target = watch.current;
-      if (!target || typeof IntersectionObserver === 'undefined') return undefined;
+      if (typeof IntersectionObserver === 'undefined' || (watched.current?.target ?? null) === target) return;
+      watched.current?.observer.disconnect();
+      watched.current = null;
+      if (!target) {
+        setVisible(false);
+        return;
+      }
       const observer = new IntersectionObserver((entries) => {
         const last = entries[entries.length - 1];
         if (last) setVisible(!last.isIntersecting);
       });
       observer.observe(target);
-      return () => observer.disconnect();
-    }, [watch]);
+      watched.current = { target, observer };
+    });
+    useEffect(
+      () => () => {
+        watched.current?.observer.disconnect();
+        watched.current = null;
+      },
+      [],
+    );
 
     const classes = ['ds-sticky-add-to-cart', visible && 'ds-sticky-add-to-cart--visible', className]
       .filter(Boolean)

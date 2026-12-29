@@ -47,19 +47,19 @@ export function SelectSizes() {
   return (
     <Preview stack>
       <div className="ds-gallery-select">
-        <Select size="sm" label="Small" placeholder="Small (32px)">
+        <Select size="sm" label="Small" placeholder="Small (34px)">
           <SelectItem value="a">Option A</SelectItem>
           <SelectItem value="b">Option B</SelectItem>
         </Select>
       </div>
       <div className="ds-gallery-select">
-        <Select size="md" label="Medium" placeholder="Medium (40px)">
+        <Select size="md" label="Medium" placeholder="Medium (42px)">
           <SelectItem value="a">Option A</SelectItem>
           <SelectItem value="b">Option B</SelectItem>
         </Select>
       </div>
       <div className="ds-gallery-select">
-        <Select size="lg" label="Large" placeholder="Large (48px)">
+        <Select size="lg" label="Large" placeholder="Large (55px)">
           <SelectItem value="a">Option A</SelectItem>
           <SelectItem value="b">Option B</SelectItem>
         </Select>

@@ -115,7 +115,10 @@ export const AddToCartButton = forwardRef<HTMLButtonElement, AddToCartButtonProp
 
     const handleClick = useCallback(
       (e: React.MouseEvent<HTMLButtonElement>) => {
-        if (!isInteractive) return;
+        if (!isInteractive) {
+          e.preventDefault(); // type="submit": sold out must not submit the form
+          return;
+        }
         onClick?.(e);
       },
       [isInteractive, onClick],
@@ -139,7 +142,7 @@ export const AddToCartButton = forwardRef<HTMLButtonElement, AddToCartButtonProp
           fullWidth={fullWidth}
           loading={isLoading}
           disabled={isDisabled ? undefined : props.disabled}
-          aria-disabled={isDisabled || undefined}
+          aria-disabled={isDisabled || isLoading || undefined}
           aria-busy={isLoading || undefined}
           onClick={handleClick}
           type="button"

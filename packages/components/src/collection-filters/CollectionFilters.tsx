@@ -1,5 +1,5 @@
-import { forwardRef, memo, useEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, MutableRefObject, ReactNode } from 'react';
+import { forwardRef, memo, useEffect, useId, useRef, useState } from 'react';
+import type { HTMLAttributes, KeyboardEvent, MutableRefObject, ReactNode } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../accordion/Accordion';
 import type { AccordionHeadingLevel } from '../accordion/Accordion';
 import { Badge } from '../badge/Badge';
@@ -133,6 +133,17 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
   const [minInput, setMinInput] = useState(boundInput(filter.activeMin, decimals));
   const [maxInput, setMaxInput] = useState(boundInput(filter.activeMax, decimals));
   const [error, setError] = useState('');
+  const errorId = useId();
+
+  // Follow the applied range ("Clear all", a removed pill). Remounting on a
+  // key did this too, but threw keyboard focus off the Apply button.
+  const [applied, setApplied] = useState([filter.activeMin, filter.activeMax]);
+  if (applied[0] !== filter.activeMin || applied[1] !== filter.activeMax) {
+    setApplied([filter.activeMin, filter.activeMax]);
+    setMinInput(boundInput(filter.activeMin, decimals));
+    setMaxInput(boundInput(filter.activeMax, decimals));
+    setError('');
+  }
 
   const handleApply = () => {
     const minVal = minInput ? parseDollars(minInput) : filter.min ?? 0;
@@ -153,6 +164,13 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
     onApply(filter.id, [minVal, maxVal]);
   };
 
+  const applyOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    handleApply();
+  };
+  const errorProps = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {};
+
   return (
     <div className="ds-collection-filters__price-range">
       <div className="ds-collection-filters__price-inputs">
@@ -166,6 +184,8 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
           placeholder={formatCents(filter.min ?? 0, decimals)}
           value={minInput}
           onChange={(e) => setMinInput(e.target.value)}
+          onKeyDown={applyOnEnter}
+          {...errorProps}
           aria-label={`Minimum price for ${filter.label}`}
         />
         <span className="ds-collection-filters__price-separator" aria-hidden="true">
@@ -179,11 +199,13 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
           placeholder={filter.max != null ? formatCents(filter.max, decimals) : ''}
           value={maxInput}
           onChange={(e) => setMaxInput(e.target.value)}
+          onKeyDown={applyOnEnter}
+          {...errorProps}
           aria-label={`Maximum price for ${filter.label}`}
         />
       </div>
       {error && (
-        <Text as="span" size="sm" className="ds-collection-filters__price-error" role="alert">
+        <Text as="span" id={errorId} size="sm" className="ds-collection-filters__price-error" role="alert">
           {error}
         </Text>
       )}
@@ -485,9 +507,6 @@ const FilterSection = memo(
         <AccordionContent>
           {filter.type === 'price_range' ? (
             <PriceRangeFilter
-              // Inputs are seeded from the applied range once; re-key on
-              // it so "Clear all" / pill removal resets them.
-              key={`${filter.activeMin ?? ''}:${filter.activeMax ?? ''}`}
               filter={filter}
               onApply={(filterId, range) => onFilterChange(filterId, range, true)}
               money={{ currency, locale }}

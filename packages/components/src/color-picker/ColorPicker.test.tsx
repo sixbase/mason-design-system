@@ -223,6 +223,17 @@ describe('ColorPicker', () => {
       expect(onChange).toHaveBeenCalledWith('a');
     });
 
+    it('marks and announces an unavailable swatch but still lets it be chosen', () => {
+      const onChange = vi.fn();
+      render(
+        <ColorPicker aria-label="Color" onChange={onChange} options={[{ color: '#000', label: 'Ink', value: 'ink', unavailable: true }]} />,
+      );
+      const swatch = screen.getByRole('radio', { name: 'Ink (out of stock)' });
+      expect(swatch).toHaveClass('ds-color-picker__btn--unavailable');
+      swatch.click();
+      expect(onChange).toHaveBeenCalledWith('ink');
+    });
+
     it('swatches wrap instead of overflowing a phone-width container', () => {
       const style = document.createElement('style');
       style.textContent = readFileSync(resolve(__dirname, 'ColorPicker.css'), 'utf8');

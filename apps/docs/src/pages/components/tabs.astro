@@ -46,7 +46,7 @@ import { TabsDefault, TabsControlled, TabsDisabled, TabsWithBadges, TabsOverflow
 >
   <h2>Default</h2>
   <p>Uncontrolled tabs with a <code>defaultValue</code>. Click tabs or use arrow keys to navigate.</p>
-  <TabsDefault client:load />
+  <TabsDefault client:visible />
   <pre><code>{`<Tabs defaultValue="description">
   <TabsList>
     <TabsTrigger value="description">Description</TabsTrigger>
@@ -58,9 +58,9 @@ import { TabsDefault, TabsControlled, TabsDisabled, TabsWithBadges, TabsOverflow
   <TabsContent value="specs">...</TabsContent>
 </Tabs>`}</code></pre>
 
-  <h2>Controlled</h2>
+  <h2>Starting on another tab</h2>
   <p>Use <code>value</code> and <code>onValueChange</code> for controlled tab state.</p>
-  <TabsControlled client:load />
+  <TabsControlled client:visible />
   <pre><code>{`const [value, setValue] = useState('reviews');
 
 <Tabs value={value} onValueChange={setValue}>
@@ -72,22 +72,22 @@ import { TabsDefault, TabsControlled, TabsDisabled, TabsWithBadges, TabsOverflow
   <TabsContent value="reviews">...</TabsContent>
 </Tabs>`}</code></pre>
 
-  <h2>Disabled Tab</h2>
-  <p>Individual tabs can be disabled. They are visually muted and skipped by keyboard navigation.</p>
-  <TabsDisabled client:load />
+  <h2>Disabled tab</h2>
+  <p>A disabled tab is dimmed and can't be opened.</p>
+  <TabsDisabled client:visible />
   <pre><code>{`<TabsTrigger value="reviews" disabled>
   Reviews (Coming Soon)
 </TabsTrigger>`}</code></pre>
 
   <h2>With badges</h2>
-  <p>Pass <code>badge</code> to show a count chip after the label — review counts, question counts, cart items. Numbers and strings render in a secondary <code>Badge</code>; long labels truncate without clipping the chip.</p>
-  <TabsWithBadges client:load />
+  <p>Pass <code>badge</code> to show a count chip after the label — review counts, question counts, cart items. Numbers and strings render in a secondary <code>Badge</code>; long labels wrap onto a second line.</p>
+  <TabsWithBadges client:visible />
   <pre><code>{`<TabsTrigger value="reviews" badge={127}>Reviews</TabsTrigger>
 <TabsTrigger value="questions" badge={4}>Questions</TabsTrigger>`}</code></pre>
 
-  <h2>Overflow (Scrollable)</h2>
-  <p>When tabs overflow their container, the list scrolls horizontally with CSS-only scroll shadows that appear only while content is actually clipped in that direction. This preserves the tab pattern on mobile without collapsing to an accordion.</p>
-  <TabsOverflow client:load />
+  <h2>Many tabs</h2>
+  <p>When tabs overflow their container, the row scrolls sideways and fades at the edge where more tabs wait. The open tab is always scrolled into view.</p>
+  <TabsOverflow client:visible />
   <pre><code>{`<div style={{ maxWidth: '400px' }}>
   <Tabs defaultValue="tab-1">
     <TabsList>

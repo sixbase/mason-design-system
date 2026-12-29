@@ -19,11 +19,11 @@ import {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label for the group'],
-        ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below the group'],
+        ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below the group — hidden while an error shows'],
         ['<code>error</code>', '<code>string</code>', '—', 'Error message for the group'],
         ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Radio circle size'],
         ['<code>orientation</code>', "<code>'horizontal' | 'vertical'</code>", "<code>'vertical'</code>", 'Layout direction'],
-        ['<code>value</code>', '<code>string</code>', '—', 'Controlled selected value'],
+        ['<code>value</code>', '<code>string | null</code>', '—', 'Controlled selected value; <code>null</code> for none'],
         ['<code>defaultValue</code>', '<code>string</code>', '—', 'Uncontrolled initial value'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable the whole group'],
         ['<code>onValueChange</code>', '<code>(value: string) =&gt; void</code>', '—', 'Change handler'],
@@ -46,11 +46,11 @@ import {
     'Item descriptions are announced via <code>aria-describedby</code>',
     'Keyboard: <kbd>Tab</kbd> enters the group, arrow keys move selection (Radix roving tabindex)',
     'Error message is announced via <code>role="alert"</code>',
-    'Hit area extends to 44px even at small sizes',
+    'Hit area is at least 24px with a mouse and 44px on touch screens, at both sizes',
   ]}
 >
   <h2>Default</h2>
-  <RadioGroupDefault client:load />
+  <RadioGroupDefault client:visible />
   <pre><code>{`<RadioGroup label="Shipping method" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" />
   <RadioGroupItem value="express" label="Express" />
@@ -58,7 +58,7 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>With descriptions</h2>
-  <RadioGroupWithDescriptions client:load />
+  <RadioGroupWithDescriptions client:visible />
   <pre><code>{`<RadioGroup label="Shipping method" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" description="4–7 business days · Free" />
   <RadioGroupItem value="express" label="Express" description="1–2 business days · $12.00" />
@@ -66,7 +66,7 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>With hint and error</h2>
-  <RadioGroupWithText client:load />
+  <RadioGroupWithText client:visible />
   <pre><code>{`<RadioGroup label="Delivery frequency" hint="You can change this any time" defaultValue="monthly">
   ...
 </RadioGroup>
@@ -75,7 +75,7 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>Disabled</h2>
-  <RadioGroupStates client:load />
+  <RadioGroupStates client:visible />
   <pre><code>{`<RadioGroup label="Disabled group" disabled defaultValue="standard">...</RadioGroup>
 <RadioGroup label="Disabled item" defaultValue="standard">
   <RadioGroupItem value="standard" label="Standard" />
@@ -83,8 +83,8 @@ import {
 </RadioGroup>`}</code></pre>
 
   <h2>Sizes and orientation</h2>
-  <p>Small circles suit dense filter and sort UIs; horizontal layout suits short option sets.</p>
-  <RadioGroupLayouts client:load />
+  <p>Small circles suit filters and sorting; a row suits short sets of choices.</p>
+  <RadioGroupLayouts client:visible />
   <pre><code>{`<RadioGroup label="Sort by" size="sm" defaultValue="featured">...</RadioGroup>
 <RadioGroup label="Condition" orientation="horizontal" defaultValue="new">...</RadioGroup>`}</code></pre>
 </ComponentPage>

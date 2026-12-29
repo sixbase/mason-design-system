@@ -339,6 +339,11 @@ const scrollFade = lines(
 
 const globals = lines(
   ``,
+  `/* ─── Box sizing ────────────────────────────────────── */`,
+  `/* Every component's width math counts padding and border inside the`,
+  `   box; without this a full-width button runs off the screen. */`,
+  `*, *::before, *::after { box-sizing: border-box; }`,
+  ``,
   `/* ─── Scrollbars ────────────────────────────────────── */`,
   `/* Thin, token-colored thumb on an invisible track — recedes`,
   `   into the page instead of announcing itself, and swaps with`,

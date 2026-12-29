@@ -10,6 +10,8 @@ export interface ColorOption {
   label: string;
   /** Unique value identifier */
   value: string;
+  /** Out of stock but still choosable: struck through, and announced */
+  unavailable?: boolean;
 }
 
 /** Swatch diameter step. */
@@ -104,11 +106,12 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             className={[
               'ds-color-picker__btn',
               value === option.value && 'ds-color-picker__btn--active',
+              option.unavailable && 'ds-color-picker__btn--unavailable',
             ]
               .filter(Boolean)
               .join(' ')}
             style={{ backgroundColor: option.color }}
-            aria-label={option.label}
+            aria-label={option.unavailable ? `${option.label} (out of stock)` : option.label}
             aria-checked={value === option.value}
             role="radio"
             tabIndex={index === tabStopIndex ? 0 : -1}

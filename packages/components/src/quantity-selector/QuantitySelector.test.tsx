@@ -253,6 +253,15 @@ describe('QuantitySelector', () => {
       expect(onChange).toHaveBeenCalledWith(expected);
     });
 
+    it('says so when a typed number is over the limit', () => {
+      render(<QuantitySelector value={1} max={12} onChange={() => {}} />);
+      const input = screen.getByRole('spinbutton');
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      fireEvent.change(input, { target: { value: '50' } });
+      fireEvent.blur(input);
+      expect(screen.getByRole('status')).toHaveTextContent('Maximum is 12');
+    });
+
     // overflow: hidden clipped the buttons' 44px coarse-pointer hit areas.
     it('the frame does not clip the coarse-pointer hit areas', () => {
       const style = document.createElement('style');

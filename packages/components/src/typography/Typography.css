@@ -10,8 +10,7 @@
   overflow-wrap: break-word;
 
   /* No text-box-trim here: Typography is flowing text, and the
-     playbook reserves optical trimming for fixed-height controls
-     (see 04-components.md → "Do NOT apply to … Typography"). */
+     playbook reserves optical trimming for fixed-height controls. */
 
   /* Optimal reading width: --measure-reading (65 characters
      per line). Only applies to block-level renderings (p, div) —
@@ -60,6 +59,10 @@
 
 .ds-heading--xl {
   font-size: var(--font-size-xl);
+}
+
+.ds-heading--lg {
+  font-size: var(--font-size-lg);
 }
 
 /* ─── Display scale (editorial/hero) ──────────────────────── */

@@ -46,7 +46,7 @@ See `03-tokens.md` for the complete mathematical reference. See `06-decisions-lo
 | v4 | Source Serif 4 | Warm literary serif — replaced in the move to sans |
 | **Final** | **IBM Plex Sans** | Humanist sans — clearer at UI sizes, modern product character |
 
-IBM Plex Sans is self-hosted (`@ds/tokens/fonts.css`, variable font). Designed by IBM (Bold Monday) — open-source humanist sans (SIL OFL). We load: Light (300), Regular (400), Medium (500), Semibold (600), Bold (700) + italic variants. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves the font files itself, with a preload, since 2026-10-07 (decisions log, "Measures in em; stand-in fonts"); the workbench still loads them from Google Fonts.
+IBM Plex Sans is self-hosted (`@ds/tokens/fonts.css`). Designed by IBM (Bold Monday), open source (SIL OFL). One variable file covers every weight; the tokens use Light (300), Regular (400), Medium (500), Semibold (600) and Bold (700), with italics. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves its own copy. See `03-tokens.md` → Fonts.
 
 **Do not change the font without a decisions log entry and a full audit of every component for visual regressions.**
 
@@ -59,8 +59,8 @@ This design system was started from an empty GitHub repository with one directiv
 - A monorepo structure that scales to many teams and many packages
 - A token system that makes consistent theming and dark mode non-optional
 - Components that are accessible by default (keyboard navigation, screen reader support, WCAG contrast)
-- Full test coverage and visual regression testing from day one
-- A documentation site that consumers can actually use, not just a Storybook dump (later replaced by the visual workbench — see "Why One App" below)
+- Tests with every component from day one
+- A documentation site that consumers can actually use (see "Why Two Apps" below)
 
 The system is built for an **ecommerce context** — the color palette, typography, and component priorities all reflect that use case.
 
@@ -74,9 +74,9 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 | Package | What It Contains | Depends On |
 |---------|-----------------|------------|
-| `@ds/tokens` | `tokens.json` source of truth → CSS variables (`@ds/tokens/css`) + a JS `motion` export | Nothing |
+| `@ds/tokens` | `tokens.json` source of truth → CSS variables (`@ds/tokens/css`), web fonts (`@ds/tokens/fonts.css`) + a JS `motion` export | Nothing |
 | `@ds/primitives` | Radix UI wrappers, shared TypeScript types | Radix (label, slot, visually-hidden) |
-| `@ds/components` | Styled, accessible components; all CSS at `@ds/components/styles` or one file per component at `@ds/components/styles/<name>.css` | `@ds/tokens`, `@ds/primitives`, Radix |
+| `@ds/components` | Styled, accessible components; all CSS at `@ds/components/styles` or, for a page using a single component, `@ds/components/styles/<name>.css` | `@ds/tokens`, `@ds/primitives`, Radix |
 | `@ds/motion` | GSAP choreography layer — scroll reveals, FLIP, fly-to-cart; hero + page-transition CSS at `@ds/motion/css`. Lazy-loads GSAP; off for reduced motion / Save-Data / 2G. See `13-motion.md` | `@ds/tokens`, `gsap` (React optional) |
 
 `packages/dskit` is a separate URL-audit command-line tool (runs on Bun). It is not part of the design system and nothing depends on it.
@@ -85,7 +85,7 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 ### Components (60 folders: 59 components + LayoutGrid)
 
-Grouped as in the workbench sidebar (`apps/component-groups.json`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
+Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
 | Group | Components |
 |-------|-----------|
@@ -103,35 +103,33 @@ Removed: SidebarNav and an empty `mega-menu/` (2026-07-01, never finished — se
 
 Home, Product, Collection, Cart, Search, Sale, Account, Terms — in `apps/workbench/src/specimens/pages/`, each wrapped by `PageChrome` (real Header + `main.ds-page-container` + Footer). Specs for five of them are in `08-page-templates.md`.
 
-No components are currently deferred. Open design decisions live in `12-audit-2026-09-25.md` → "Open after five rounds".
+No components are currently deferred. Open design decisions live in `12-audit-2026-09-25.md` → "Still open".
 
 ---
 
 ## Why Two Apps (Workbench and Docs)?
 
-Both are hosted together on GitHub Pages and publish whenever `main` changes. `apps/docs` (`:4322` locally, `/docs/` hosted) explains each component on its own page. `apps/workbench` (`:4321` locally, the root hosted) shows whether it looks right. It renders the stories directly — every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
+They answer different questions, and publish together to GitHub Pages from `main`:
 
-Storybook was removed on 2026-09-27. The owner reviews everything in the workbench; Storybook's controls and a11y panel went unused, and it was one more app to install, build and type-check. Stories stay in Component Story Format, so nothing about writing them changed. The public Astro docs site (usage prose, props tables, code snippets) was retired on 2026-09-25 and restored on 2026-12-28, because the owner kept looking for it. See `06-decisions-log.md`.
+- **`apps/docs`** (`:4322` locally, `/docs/` hosted) — *what is it?* One page per component, led by live examples; code, props and accessibility notes sit in a closed "For developers" section.
+- **`apps/workbench`** (`:4321` locally, the root hosted) — *does it look right?* Renders the stories directly: every state at real device widths, light/dark, stress modes, an on-demand axe check, and review verdicts.
+
+There is no Storybook app (removed 2026-09-27); stories stay in Component Story Format. The docs site was retired in September and restored in December 2026. See `06-decisions-log.md`.
 
 ---
 
 ## Infrastructure
 
-### CI
+### Checks and publishing
 
-| Workflow | Trigger | What It Does |
-|----------|---------|--------------|
-| `ci.yml` | Every PR + push to `main` | Build packages → lint (incl. `check-css`) → typecheck (incl. every story) → tests (incl. axe) |
-| `deploy-docs.yml` | Push to `main`, manual | Builds and deploys the workbench to GitHub Pages |
-
-Chromatic and Changesets-release workflows existed at the start but were removed as unconfigured (commit `325bcf2`). Visual regression today is the workbench review, not Chromatic.
+Build, lint (incl. `check-css`), typecheck (incl. every story), tests (incl. axe) and a phone audit run on every pull request. The workbench and docs deploy from `main`. The workflows are in `.github/workflows/`. There is no release workflow, and no automated visual regression test.
 
 ### Branch protection on `main`
 
-Recorded in the decisions log ("CI/CD & Code Quality"): PRs only, CI must pass, one approving review, stale reviews dismissed. These are GitHub settings — not visible in the repo and not re-checked since.
+Off (checked 2026-12-29), although the decisions log ("CI/CD & Code Quality") chose it. See `05` → "Checks and Publishing".
 
 ### Three "from day one" disciplines
 
-1. **CI from day one** — GitHub Actions before any components.
+1. **Checks from day one** — automated checks before any components.
 2. **Testing from day one** — every component ships with its test file. If axe fails, the test fails.
 3. **Stories from day one** — every component ships with stories in the same session; the workbench renders them, so a component with stories is reviewable immediately.

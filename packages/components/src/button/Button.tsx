@@ -90,7 +90,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     ? children
     : (
       <>
-        {loading && <span className="ds-button__spinner" aria-hidden="true" />}
+        {loading && <span className="ds-button__spinner ds-motion-safe" aria-hidden="true" />}
         {!loading && leadingIcon}
         {!(loading && iconOnly) && children}
         {!loading && trailingIcon}

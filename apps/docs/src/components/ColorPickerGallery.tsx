@@ -14,7 +14,7 @@ export function ColorPickerDefault() {
   const [value, setValue] = useState('black');
   return (
     <Preview>
-      <ColorPicker options={COLORS} value={value} onChange={setValue} />
+      <ColorPicker options={COLORS} value={value} onChange={setValue} aria-label="Case color" />
     </Preview>
   );
 }
@@ -38,9 +38,9 @@ export function ColorPickerSizes() {
   const [value, setValue] = useState('black');
   return (
     <Preview stack>
-      <ColorPicker options={COLORS} value={value} onChange={setValue} size="sm" />
-      <ColorPicker options={COLORS} value={value} onChange={setValue} size="md" />
-      <ColorPicker options={COLORS} value={value} onChange={setValue} size="lg" />
+      <ColorPicker options={COLORS} value={value} onChange={setValue} size="sm" aria-label="Case color, small" />
+      <ColorPicker options={COLORS} value={value} onChange={setValue} size="md" aria-label="Case color, medium" />
+      <ColorPicker options={COLORS} value={value} onChange={setValue} size="lg" aria-label="Case color, large" />
     </Preview>
   );
 }

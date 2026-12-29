@@ -150,6 +150,9 @@ export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   live?: boolean;
 }
 
+/** 0 stays until dismissed; so does Infinity, which a browser timer reads as "now". */
+const expires = (duration: number) => duration > 0 && Number.isFinite(duration);
+
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(
   function Toast({ data, onRemove, position, live = true, className, ...props }, ref) {
     const { id, title, description, variant, duration, action, onDismiss } = data;
@@ -207,14 +210,14 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(
     }, []);
 
     const resumeTimer = useCallback(() => {
-      if (duration > 0 && !closing && !hoveredRef.current && !focusedRef.current) {
+      if (expires(duration) && !closing && !hoveredRef.current && !focusedRef.current) {
         startTimer();
       }
     }, [duration, closing, startTimer]);
 
     // Auto-dismiss timer
     useEffect(() => {
-      if (duration <= 0) return;
+      if (!expires(duration)) return;
       startTimer();
       return () => {
         if (timerRef.current) clearTimeout(timerRef.current);

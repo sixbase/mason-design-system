@@ -25,7 +25,7 @@ import {
       name: 'LayoutGridItem',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Sticky column (PDP details, cart summary). Static below 768px.'],
+        ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Sticky column (product details, cart summary). Static below 768px.'],
         ['<code>spanAll</code>', '<code>boolean</code>', '<code>false</code>', 'Span all 12 columns regardless of variant'],
       ],
     },
@@ -55,9 +55,9 @@ import {
   <p>
     Seven splits, all on the same 12-column grid with <code>--spacing-6</code> (24px) gutters.
     Default to <strong>golden (7+5)</strong> for any two-column section — it keeps the φ
-    proportional DNA. Resize the window: everything stacks below 768px.
+    proportional DNA. Below 768px everything stacks in one column; on tablets, thirds and quarters show two across and gutters narrow to 16px.
   </p>
-  <LayoutGridVariants client:load />
+  <LayoutGridVariants client:visible />
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Primary (7 cols)</LayoutGridItem>
   <LayoutGridItem>Secondary (5 cols)</LayoutGridItem>
@@ -65,10 +65,10 @@ import {
 
   <h2>Sticky sidebar</h2>
   <p>
-    The PDP/Cart pattern: one column scrolls, the other stays 24px from the viewport top.
+    The product page and cart pattern: one column scrolls, the other stays in view, 24px below the sticky header.
     Sticky positioning turns off automatically when the grid stacks on mobile.
   </p>
-  <LayoutGridSticky client:load />
+  <LayoutGridSticky client:visible />
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Scrollable content</LayoutGridItem>
   <LayoutGridItem sticky>Order summary</LayoutGridItem>
@@ -80,7 +80,7 @@ import {
     64px (<code>--spacing-16</code>) gap between major page blocks. Use it for page divisions
     only — component internals use the standard spacing tokens.
   </p>
-  <LayoutGridSections client:load />
+  <LayoutGridSections client:visible />
   <pre><code>{`<Section>
   <Heading as="h2">Section title</Heading>
   <Text>Content…</Text>
@@ -91,9 +91,9 @@ import {
   <LayoutGridItem>Right</LayoutGridItem>
 </LayoutGrid>`}</code></pre>
 
-  <h2>Span-all utility</h2>
+  <h2>Full-width row</h2>
   <p>A single item can break out of the variant's split and take the full row.</p>
-  <LayoutGridSpanAll client:load />
+  <LayoutGridSpanAll client:visible />
   <pre><code>{`<LayoutGrid variant="thirds">
   <LayoutGridItem spanAll>Full-width intro</LayoutGridItem>
   <LayoutGridItem>One</LayoutGridItem>
@@ -104,7 +104,7 @@ import {
   <h2>Page shell</h2>
   <p>
     Every page wraps its content in exactly one <code>PageContainer</code> — 1200px
-    (<code>--size-container</code>) max-width, centered, with responsive padding. Never nest
+    (<code>--size-container</code>) max-width, centered, with 16, 32, then 48px side padding. Never nest
     page containers; for non-page contexts use <code>Container</code> instead.
   </p>
   <pre><code>{`<PageContainer as="main">

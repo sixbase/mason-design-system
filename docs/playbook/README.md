@@ -4,7 +4,7 @@
 
 This playbook records every rule, decision, dead end and "oh, that's how that works" moment from this build, so the next design system takes a fraction of the time.
 
-**How it is organised:** chapters 01–05, 09, 13 and 14 are *how-to* — they state today's rules. `06-decisions-log.md` and `07-lessons-learned.md` are *history* (append-only; read them for the "why"). `12-audit-2026-09-25.md` holds the measured audit results and the **one list of open decisions**.
+**How it is organised:** chapters 01–05, 09, 13 and 14 are *how-to*: they state today's rules. `06` and `07` are *history*, for the "why". `12` holds the audit results and the **one list of open decisions**.
 
 ---
 
@@ -17,11 +17,12 @@ This playbook records every rule, decision, dead end and "oh, that's how that wo
 | You are… | Read |
 |----------|------|
 | New to the project | 01 → 02 → 03 → 04 → 05, in order (it follows the build sequence) |
-| Building or changing a component | 04, 05 (checklist), 14, and 13 if it moves |
+| Adding a component | 05 → "New Component Checklist" (every step, folder to docs page) |
+| Changing a component | 04, 14, and 13 if it moves |
 | Changing tokens | 03 |
 | Composing a page | 09, 08 |
 | Working on the Shopify storefront | 10 (the theme is a separate repo) |
-| Picking up open work | 12 → "Open after five rounds" |
+| Picking up open work | 12 → "Still open" |
 | Debugging something odd | 07 (search it) |
 
 ---
@@ -44,14 +45,14 @@ This playbook records every rule, decision, dead end and "oh, that's how that wo
 
 ```bash
 pnpm install
-pnpm dev          # workbench http://localhost:4321 (+ package watchers)
+pnpm build        # all packages, in dependency order (Turborepo) — once before the first run
+pnpm dev          # workbench :4321, docs :4322, package watchers
 pnpm lint         # ESLint + check-css (component CSS guard)
 pnpm typecheck    # every package, the workbench, and every story
 pnpm test         # Vitest + axe, all packages
-pnpm build        # all packages, in dependency order (Turborepo)
 ```
 
-CI (`.github/workflows/ci.yml`) runs build → lint → typecheck → test on every PR and push to `main`. `deploy-docs.yml` deploys the workbench to GitHub Pages on push to `main`.
+Checks run on every pull request (`.github/workflows/`). The workbench and the docs deploy from `main` to one GitHub Pages site: [workbench](https://sixbase.github.io/mason-design-system/) at the root, [docs](https://sixbase.github.io/mason-design-system/docs/) beside it.
 
 ---
 
@@ -59,17 +60,19 @@ CI (`.github/workflows/ci.yml`) runs build → lint → typecheck → test on ev
 
 ```
 packages/tokens/src/tokens.json          token source of truth
-packages/tokens/scripts/build-css.mjs    → dist/tokens.css (+ src/motion.json)
-packages/components/src/{name}/          one folder per component (59: 58 components + LayoutGrid)
-packages/components/src/internal/        shared helpers: dev-warning, dialog-opener, format-money, safe-url, use-change-announcement
+packages/tokens/scripts/build-css.mjs    → dist/tokens.css, dist/fonts.css (+ src/motion.json)
+packages/components/src/{name}/          one folder per component (60: 59 components + LayoutGrid)
+packages/components/src/internal/        shared helpers (listed in 04)
 packages/components/scripts/check-css.mjs  CSS lint guard
 packages/motion/                         @ds/motion — lazy GSAP choreography + motion.css
 packages/primitives/                     Radix wrappers, shared types
 packages/dskit/                          separate URL-audit CLI (Bun); not part of the design system
 apps/workbench/                          visual test bench (renders every story)
-apps/workbench/src/lib/catalog.ts        sidebar groups, SOLO list
+apps/workbench/src/lib/catalog.ts        foundations and store-page lists, SOLO list
 apps/workbench/src/specimens/            foundations, line-ups, store pages, mock data
-tooling/                                 shared TypeScript and ESLint configs
+apps/docs/                               docs site (Astro): one page per component
+apps/component-groups.json               component groups, shared by the workbench and the docs
+tooling/                                 shared TypeScript and ESLint configs, pinned test tools
 ```
 
 Repo: `/Users/alvinthong/Code/mason-design-system`. Storefront: `/Users/alvinthong/Code/mason-storefront` (`sixbase/mason-storefront`).
@@ -86,16 +89,17 @@ Repo: `/Users/alvinthong/Code/mason-design-system`. Storefront: `/Users/alvintho
 | Build orchestration | Turborepo | `^2.0.0` | `^build` dependency graph, content caching |
 | Bundler | tsup | `^8.0.2` | ESM + CJS, per-component entries and CSS |
 | Primitives | Radix UI | `^1.x` / `^2.x` | Accessible, unstyled; bump all `@radix-ui/*` together |
-| Visual test bench | Vite + React (`apps/workbench`) | `^5.x` | Stories at real device widths, light/dark, review notes |
+| Visual test bench | Vite + React (`apps/workbench`) | `^6.4.6` | Stories at real device widths, light/dark, review notes |
+| Docs site | Astro (`apps/docs`) | `^7.5.3` | Static pages; needs Node 22.23.4+ |
 | Stories | Component Story Format, rendered with `@storybook/react`'s `composeStories` | `^8.6.18` | Workbench dependency only — no Storybook app or server |
-| Unit tests | Vitest + Testing Library + jest-axe | `^1.6.0` | Vite-native, Jest API |
+| Unit tests | Vitest + Testing Library + jest-axe | `^4.1.12` | Vite-native, Jest API |
 | Lint | ESLint 9 flat config + jsx-a11y; `check-css` | `9.x` | A11y and token rules at lint time |
 | Format | Prettier | `^3.2.5` | |
 | Versioning | Changesets | `^2.27.1` | Configured; no release workflow yet |
 | Motion | GSAP via `@ds/motion` | `^3.15.0` | Lazy-loaded, never on the critical path |
 | Font | IBM Plex Sans (+ JetBrains Mono for numerals) | Self-hosted (`@ds/tokens/fonts.css`) | Neutral, technical warmth, SIL OFL |
 
-Visual regression (Chromatic) is **not** wired: there is no workflow, and it screenshots Storybook, which was removed (2026-09-27). See `02`.
+There is no automated visual regression test; the workbench review is the visual check.
 
 ---
 
@@ -113,7 +117,6 @@ Visual regression (Chromatic) is **not** wired: there is no workflow, and it scr
 | [08-page-templates.md](./08-page-templates.md) | Store page specs (PLP, Search, Account, Terms, Sale) | Spec |
 | [09-layout-grid.md](./09-layout-grid.md) | Container, 12-column grid, splits, responsive collapse | How-to |
 | [10-shopify-theme.md](./10-shopify-theme.md) | How the Liquid storefront consumes the system | Spec (separate repo) |
-| [11-theme-port-plan.md](./11-theme-port-plan.md) | Parallel port plan for the storefront | Operational, historical |
 | [12-audit-2026-09-25.md](./12-audit-2026-09-25.md) | Five audit rounds: measurements, fixes, **open decisions** | Record + open list |
 | [13-motion.md](./13-motion.md) | CSS vs `@ds/motion`, motion rules, off switches | How-to |
 | [14-accessibility.md](./14-accessibility.md) | Every accessibility rule in one place | How-to |
@@ -130,8 +133,8 @@ Claude keeps this playbook current without being asked:
 | New rule or convention | Put it in the how-to chapter it belongs to (03, 04, 05, 09, 13, 14) |
 | Decision made | Add an entry at the bottom of `06`; if it reverses an older one, set the old entry's **Status** to "Changed — see …" |
 | Bug or gotcha found | Add to `07` with a `Rule:` line |
-| Something left open | Add it to `12` → "Open after five rounds" (one list, no duplicates elsewhere — other chapters link to it) |
-| Component added or removed | Update the list in `01` and the workbench catalog |
+| Something left open | Add it to `12` → "Still open" (one list, no duplicates elsewhere — other chapters link to it). Storefront work goes in `15` |
+| Component added or removed | Update the list in `01`, `apps/component-groups.json` and its docs page |
 | Tool added or removed | Update `02` and the tech stack above |
 | New chapter | Add it to the table of contents |
 

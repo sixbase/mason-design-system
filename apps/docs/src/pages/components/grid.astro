@@ -20,7 +20,7 @@ import {
         ['<code>colsSm</code>', '<code>1–6</code>', '<code>2</code>', 'Columns at 640px+'],
         ['<code>colsMd</code>', '<code>1–6</code>', '<code>3</code>', 'Columns at 768px+'],
         ['<code>colsLg</code>', '<code>1–6</code>', '<code>4</code>', 'Columns at 1024px+'],
-        ['<code>gap</code>', '<code>GridGap</code> (spacing scale)', '<code>4</code> → <code>6</code> at lg', 'Both axes, e.g. <code>4</code> = <code>--spacing-4</code>'],
+        ['<code>gap</code>', '<code>GridGap</code> (spacing scale)', '<code>4</code> → <code>6</code> at lg', 'Both axes, e.g. <code>4</code> = <code>--spacing-4</code>. A value you pass applies at every width'],
         ['<code>rowGap</code>', '<code>GridGap</code> (spacing scale)', '—', 'Row axis override'],
         ['<code>columnGap</code>', '<code>GridGap</code> (spacing scale)', '—', 'Column axis override'],
         ['<code>alignItems</code>', "<code>'start' | 'center' | 'end' | 'stretch'</code>", '—', 'Block-axis item alignment'],
@@ -40,20 +40,20 @@ import {
     (<code>--spacing-4</code>, stepping to <code>--spacing-6</code> at desktop). Override any
     breakpoint with the <code>cols*</code> props.
   </p>
-  <GridResponsive client:load />
+  <GridResponsive client:visible />
   <pre><code>{`<Grid>{cards}</Grid>
 
 <Grid cols={2} colsMd={3} colsLg={4}>
   {products.map(p => <ProductCard key={p.id} fluid {...p} />)}
 </Grid>`}</code></pre>
 
-  <h2>Per-axis gaps</h2>
+  <h2>Different row and column gaps</h2>
   <p>
     <code>rowGap</code> and <code>columnGap</code> take the same spacing-token scale as
     <code>gap</code> and override it per axis — useful when cards need more breathing room
     between rows than between columns.
   </p>
-  <GridPerAxisGaps client:load />
+  <GridPerAxisGaps client:visible />
   <pre><code>{`<Grid colsLg={3} rowGap={8} columnGap={3}>
   {cards}
 </Grid>`}</code></pre>
@@ -63,21 +63,21 @@ import {
     <code>alignItems</code> and <code>justifyItems</code> align items within their cells when
     children have different intrinsic sizes.
   </p>
-  <GridAlignment client:load />
+  <GridAlignment client:visible />
   <pre><code>{`<Grid colsLg={3} alignItems="center">
   {mixedHeightItems}
 </Grid>`}</code></pre>
 
-  <h2>Auto-fit (minChildWidth)</h2>
+  <h2>Fit as many as possible</h2>
   <p>
     Pass <code>minChildWidth</code> and the grid derives its column count from the available
     space instead of fixed breakpoint counts:
     <code>repeat(auto-fill, minmax(min(100%, width), 1fr))</code>. The <code>min(100%, …)</code>
     guard prevents overflow on narrow screens. When set, all <code>cols*</code> props are ignored.
-    Prefer a token reference or a <code>ch</code> measure over raw pixels.
+    Prefer a token, such as a multiple of <code>--measure-character</code>, over raw pixels.
   </p>
-  <GridAutoFit client:load />
-  <pre><code>{`<Grid minChildWidth="18ch">
+  <GridAutoFit client:visible />
+  <pre><code>{`<Grid minChildWidth="calc(18 * var(--measure-character))">
   {cards}
 </Grid>`}</code></pre>
 </ComponentPage>

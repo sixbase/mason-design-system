@@ -6,7 +6,7 @@ function Block({ label }: { label: string }) {
     <div
       style={{
         background: 'var(--color-background-subtle)',
-        border: '1px dashed var(--color-border)',
+        border: 'var(--border-width-sm) dashed var(--color-border)',
         borderRadius: 'var(--radius-md)',
         padding: 'var(--spacing-6)',
         textAlign: 'center',

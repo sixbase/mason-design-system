@@ -26,19 +26,19 @@ import { SpinnerDefault, SpinnerSizes, SpinnerWithLabel } from '../../components
 >
   <h2>Default</h2>
   <p>Medium spinner with the default "Loading" label for screen readers.</p>
-  <SpinnerDefault client:load />
+  <SpinnerDefault client:visible />
   <pre><code>{`<Spinner />`}</code></pre>
 
   <h2>Sizes</h2>
   <p>Three sizes mapped to the icon scale: <code>sm</code> (16px), <code>md</code> (20px), <code>lg</code> (24px).</p>
-  <SpinnerSizes client:load />
+  <SpinnerSizes client:visible />
   <pre><code>{`<Spinner size="sm" label="Small spinner" />
 <Spinner size="md" label="Medium spinner" />
 <Spinner size="lg" label="Large spinner" />`}</code></pre>
 
   <h2>Visible label</h2>
   <p>Use <code>showLabel</code> to render the label as visible text beside the spinner — useful for inline states like "Checking availability".</p>
-  <SpinnerWithLabel client:load />
+  <SpinnerWithLabel client:visible />
   <pre><code>{`<Spinner size="sm" label="Checking availability" showLabel />
 <Spinner size="md" label="Updating cart" showLabel />
 <Spinner size="lg" label="Loading search results" showLabel />`}</code></pre>

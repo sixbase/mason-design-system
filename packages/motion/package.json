@@ -1,6 +1,7 @@
 {
   "name": "@ds/motion",
   "version": "0.1.0",
+  "private": true,
   "description": "GSAP choreography layer — scroll reveals, FLIP layout transitions, and commerce moments. Lazy-loaded, token-driven, off by default for reduced motion and Save-Data",
   "exports": {
     ".": {

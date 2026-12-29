@@ -78,6 +78,41 @@
   font-size: var(--font-size-base);
 }
 
+/* A label wider than the screen (long text, or a shopper's doubled text size)
+   wraps instead of dragging the whole page sideways. The button still refuses
+   to be squeezed in a row, so ordinary labels stay on one line. fit-content,
+   not auto: an auto height would stretch to fill a row. */
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  :where(.ds-button) {
+    flex-shrink: 0;
+  }
+
+  .ds-button:not(.ds-button--icon-only) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ds-button--sm:not(.ds-button--icon-only) {
+    height: fit-content;
+    min-height: var(--size-control-sm);
+    padding-block: var(--spacing-1);
+  }
+
+  .ds-button--md:not(.ds-button--icon-only) {
+    height: fit-content;
+    min-height: var(--size-control-md);
+    padding-block: var(--spacing-1);
+  }
+
+  .ds-button--lg:not(.ds-button--icon-only) {
+    height: fit-content;
+    min-height: var(--size-control-lg);
+    padding-block: var(--spacing-1);
+  }
+}
+
 /* ─── Variant: primary ──────────────────────────────────── */
 .ds-button--primary {
   background-color: var(--color-primary);
@@ -211,6 +246,10 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes ds-button-pulse {
+  to { opacity: var(--opacity-low); }
+}
+
 /* Forced colors paints the transparent gap in the text colour, so the
    spinner became a closed ring that doesn't visibly turn. Button system
    colours are kept: ring in ButtonText, gap in ButtonFace. */
@@ -277,8 +316,9 @@
    at equal specificity. No !important needed. */
 @media (prefers-reduced-motion: reduce) {
   .ds-button__spinner {
-    animation: none;
-    opacity: var(--opacity-high);
+    border-right-color: currentColor;
+    animation: ds-button-pulse calc(var(--transition-duration-slowest) * 2)
+      var(--transition-easing-in-out) infinite alternate;
   }
   .ds-button:active:not(:disabled):not([aria-disabled='true']) {
     transform: none;
@@ -303,4 +343,12 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* Same as Spinner: a still ring reads as stuck, so it pulses instead of
+   spinning. .ds-motion-safe keeps the global reset from stopping it. */
+:root[data-motion="off"] .ds-button__spinner {
+  border-right-color: currentColor;
+  animation: ds-button-pulse calc(var(--transition-duration-slowest) * 2)
+    var(--transition-easing-in-out) infinite alternate;
 }

@@ -10,6 +10,7 @@ import {
 import type { ComponentPropsWithoutRef, ElementRef, HTMLAttributes, ReactNode } from 'react';
 import { X } from '../icon';
 import { dialogOpener, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
+import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useOverflowTabStop } from '../internal/use-overflow-tab-stop';
 import './Modal.css';
 
@@ -123,6 +124,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
       children,
       onOpenAutoFocus,
       onCloseAutoFocus,
+      onInteractOutside,
       ...props
     },
     ref,
@@ -149,6 +151,10 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
           ref={ref}
           className={classes}
           {...props}
+          onInteractOutside={(event) => {
+            keepOpenForToast(event);
+            onInteractOutside?.(event);
+          }}
           // Fires before focus moves in, so activeElement is still the opener
           onOpenAutoFocus={(event) => {
             returnFocusRef.current = dialogOpener();

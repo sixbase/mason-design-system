@@ -2,7 +2,7 @@ import { Header, Text } from '@ds/components';
 import { Preview } from './Preview';
 
 const NAV_ITEMS = [
-  { label: 'Shop', href: '#' },
+  { label: 'Shop', href: '#', current: true },
   { label: 'Collections', href: '#' },
   { label: 'About', href: '#' },
 ];

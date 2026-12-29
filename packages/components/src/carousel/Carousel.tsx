@@ -200,7 +200,8 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       setActiveIndex(nearest);
       setAtStart(position <= 1);
       const overflow = track.scrollWidth - track.clientWidth;
-      setAtEnd(overflow > 0 ? position >= overflow - 1 : false);
+      // Everything already fits: nowhere to go. (Width 0 = not laid out yet.)
+      setAtEnd(track.clientWidth > 0 && position >= overflow - 1);
     }, [getSlideElements, destinationFor, setPending]);
 
     /** The user took over scrolling (drag, wheel, resize) — drop the pending target. */
@@ -245,6 +246,9 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         track?.removeEventListener('scrollend', handleScrollEnd);
       };
     }, [updateScrollState, releasePending]);
+
+    // Slides added or removed later change where the end is
+    useEffect(updateScrollState, [count, updateScrollState]);
 
     const scrollToIndex = useCallback(
       (index: number) => {

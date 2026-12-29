@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -15,49 +16,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A merged pull request whose files are identical to what CI already passed
+  # doesn't need the same checks again. Anything else (a direct push, a squash,
+  # a branch that was behind main) runs them.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=false
+          if head=$(git rev-parse --verify --quiet HEAD^2) && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$head^{tree}")" ]; then
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$head&status=success" --jq .total_count || echo 0)
+            [ "$runs" -gt 0 ] && passed=true
+          fi
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
   checks:
+    needs: verify
+    if: needs.verify.outputs.passed != 'true'
     uses: ./.github/workflows/ci.yml
 
+  # Builds alongside the checks; only the publish waits for them
   build:
-    needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build packages
-        run: pnpm turbo build --filter='./packages/*'
-
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
       - name: Build workbench
         run: pnpm --filter @ds/workbench build
-
       - name: Build docs into /docs
         run: |
           pnpm --filter @ds/docs build
           cp -r apps/docs/dist apps/workbench/dist/docs
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/workbench/dist
 
   deploy:
-    needs: build
+    needs: [verify, checks, build]
+    # Checks may be skipped, but never failed or cancelled
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.verify.result == 'success' &&
+      (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.verify.outputs.passed == 'true'))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -5,7 +5,7 @@ import './Typography.css';
 // ─── Heading ──────────────────────────────────────────────────
 
 export type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4';
-export type HeadingSize = 'xl' | '2xl' | '3xl' | '4xl';
+export type HeadingSize = 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
 export type HeadingWeight = 'normal' | 'medium' | 'semibold' | 'bold';
 
 export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
@@ -26,6 +26,7 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
    *
    * | size  | normal token       | display token               |
    * |-------|--------------------|-----------------------------|
+   * | `lg`  | `--font-size-lg`   | `--font-size-display-md`    |
    * | `xl`  | `--font-size-xl`   | `--font-size-display-md`    |
    * | `2xl` | `--font-size-2xl`  | `--font-size-display-lg`    |
    * | `3xl` | `--font-size-3xl`  | `--font-size-display-xl`    |
@@ -52,6 +53,7 @@ const defaultSizeMap: Record<HeadingLevel, HeadingSize> = {
  * display token. See the `display` prop docs for the full table.
  */
 const displaySizeMap: Record<HeadingSize, 'md' | 'lg' | 'xl' | '2xl'> = {
+  lg: 'md',
   xl: 'md',
   '2xl': 'lg',
   '3xl': 'xl',

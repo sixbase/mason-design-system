@@ -53,9 +53,11 @@ Declare reveals in markup, then wire a root once (`reveal(root)` or `useReveal()
 | `data-motion="split"` | A static headline's lines rise out of a mask |
 | `data-motion="media"` | An image frame settles in |
 | `data-motion="parallax"` | Image drifts against the scroll — fine pointer, ≥768px only |
-| `data-motion="hero"` | CSS-only first-paint entrance (needs `@ds/motion/css`) |
+| `data-motion="hero"` | CSS-only first-paint entrance of a wrapper's children (needs `@ds/motion/css`) |
+| `data-motion="hero-media"` | CSS-only: a hero image frame settles in |
+| `data-motion-persist="header"` or `"nav"` | Stays still during a page transition; use each value once per page |
 
-- **FLIP:** `const { ref, capture } = useFlip()`; call `capture()` right before the state change that reorders items.
+- **FLIP:** `const { ref, capture } = useFlip()`; call `capture()` right before the state change that reorders items. Each item needs a `data-flip-id`.
 - **Fly-to-cart:** `flyToCart(imageEl)` arcs a copy into the first on-screen `[data-motion-cart-target]` (the Header's cart button carries it).
 - **When:** IntersectionObserver decides *when*, GSAP core does *how*. ScrollTrigger is only for scrubbed (scroll-linked) effects.
 - GSAP is a dependency of `@ds/motion` only and is marked `external` in its build, so the consumer's bundler splits it into lazy chunks. Never bundle it into a package.
@@ -68,4 +70,4 @@ Declare reveals in markup, then wire a root once (`reveal(root)` or `useReveal()
 - Judge motion by sampled numbers (opacity/transform/position per frame), not screenshots — that is how the L-shaped fly-to-cart path and off-screen staggers were found (`07` → `#sample-motion`).
 - Measure cost on a throttled phone: LCP within noise, zero layout shift, no long tasks (round 4 numbers are in `12`).
 
-Open motion decisions (double cart bounce, phone fly-to-cart, Countdown announcements, sliding Tabs underline) are in `12-audit-2026-09-25.md` → "Open after five rounds".
+Open motion decisions (double cart bounce, phone fly-to-cart, sliding Tabs underline) are in `12-audit-2026-09-25.md` → "Still open".

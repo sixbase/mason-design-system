@@ -37,6 +37,24 @@ export interface CartDrawerItemData {
   href?: string;
 }
 
+export interface CartDrawerLabels {
+  /** What screen readers call the drawer */
+  name: string;
+  /** Drawer heading; the item count is added after it */
+  title: string;
+  subtotal: string;
+  checkout: string;
+  continueShopping: string;
+}
+
+const DEFAULT_LABELS: CartDrawerLabels = {
+  name: 'Shopping cart',
+  title: 'Your Bag',
+  subtotal: 'Subtotal',
+  checkout: 'Checkout',
+  continueShopping: 'Continue Shopping',
+};
+
 export interface CartDrawerProps {
   /** Whether the drawer is open */
   open: boolean;
@@ -58,6 +76,8 @@ export interface CartDrawerProps {
   checkoutUrl?: string;
   /** Message shown when cart is empty */
   emptyMessage?: string;
+  /** Replace any of the drawer's own words, e.g. for another language */
+  labels?: Partial<CartDrawerLabels>;
   /** Additional class name */
   className?: string;
   /** Content to render in the footer before the subtotal (e.g., shipping note) */
@@ -108,6 +128,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
       onRemoveItem,
       checkoutUrl = '/checkout',
       emptyMessage = 'Your bag is empty',
+      labels,
       className,
       children,
     },
@@ -118,9 +139,8 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
       [items],
     );
 
-    const drawerTitle = itemCount > 0
-      ? `Your Bag (${itemCount})`
-      : 'Your Bag';
+    const text = { ...DEFAULT_LABELS, ...labels };
+    const drawerTitle = itemCount > 0 ? `${text.title} (${itemCount})` : text.title;
 
     const isEmpty = items.length === 0;
 
@@ -180,7 +200,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
         open={open}
         onOpenChange={onOpenChange}
         side="right"
-        title="Shopping cart"
+        title={text.name}
         className={classes}
       >
         <div ref={contentRef} className="ds-cart-drawer__content">
@@ -202,7 +222,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
                 size="md"
                 onClick={() => onOpenChange(false)}
               >
-                Continue Shopping
+                {text.continueShopping}
               </Button>
             </div>
           ) : (
@@ -240,7 +260,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
                 {children}
                 <div className="ds-cart-drawer__subtotal">
                   <Text size="base" weight="medium">
-                    Subtotal
+                    {text.subtotal}
                   </Text>
                   <Text
                     size="base"
@@ -256,7 +276,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
                   fullWidth
                   asChild
                 >
-                  <a href={safeHref(checkoutUrl)}>Checkout</a>
+                  <a href={safeHref(checkoutUrl)}>{text.checkout}</a>
                 </Button>
                 <Button
                   variant="ghost"
@@ -264,7 +284,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
                   fullWidth
                   onClick={() => onOpenChange(false)}
                 >
-                  Continue Shopping
+                  {text.continueShopping}
                 </Button>
               </div>
             </>

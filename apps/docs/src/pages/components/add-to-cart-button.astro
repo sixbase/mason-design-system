@@ -13,7 +13,8 @@ import {
 <ComponentPage
   title="Add to Cart Button"
   description="A specialized shopping CTA with domain-specific states: idle, loading, success feedback, sold out, and pre-order. Composes the base Button component with ecommerce-specific behavior."
-  installCode="import { AddToCartButton } from '@ds/components';"
+  installCode={`import { AddToCartButton } from '@ds/components';
+import type { AddToCartStatus } from '@ds/components';`}
   props={[
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
@@ -22,6 +23,7 @@ import {
         ['<code>size</code>', "<code>'md' | 'lg'</code>", "<code>'lg'</code>", 'Size of the button'],
         ['<code>fullWidth</code>', '<code>boolean</code>', '<code>false</code>', 'Stretch to fill parent container width'],
         ['<code>labels</code>', '<code>AddToCartButtonLabels</code>', '—', 'Override default labels for each status'],
+        ['<code>announce</code>', '<code>boolean</code>', '<code>true</code>', 'Announce status changes to screen readers — turn off when the page already announces them (e.g. with a toast)'],
         ['<code>onClick</code>', '<code>() =&gt; void</code>', '—', 'Click handler for idle and pre-order states'],
       ],
     },
@@ -40,19 +42,19 @@ import {
   accessibility={[
     '<code>aria-busy="true"</code> during loading state',
     '<code>aria-disabled="true"</code> for sold-out state (screen readers still announce the button)',
-    'Status changes announced via <code>aria-live="polite"</code> region',
+    'Status changes are announced politely via a hidden live region; the return to idle is silent',
     'Full keyboard support inherited from Button component',
     'Respects <code>prefers-reduced-motion</code> for success transition',
   ]}
 >
   <h2>Default</h2>
   <p>Renders in idle state with the default "Add to Bag" label.</p>
-  <AddToCartButtonDefault client:load />
+  <AddToCartButtonDefault client:visible />
   <pre><code>{`<AddToCartButton />`}</code></pre>
 
   <h2>Statuses</h2>
   <p>Five domain-specific states driven by the <code>status</code> prop.</p>
-  <AddToCartButtonStatuses client:load />
+  <AddToCartButtonStatuses client:visible />
   <pre><code>{`<AddToCartButton status="idle" />
 <AddToCartButton status="loading" />
 <AddToCartButton status="success" />
@@ -61,26 +63,26 @@ import {
 
   <h2>Sizes</h2>
   <p>Two sizes: <code>md</code> for compact layouts and <code>lg</code> (default) for product detail pages.</p>
-  <AddToCartButtonSizes client:load />
+  <AddToCartButtonSizes client:visible />
   <pre><code>{`<AddToCartButton size="md" />
 <AddToCartButton size="lg" />`}</code></pre>
 
   <h2>Full width</h2>
   <p>Stretch to fill the parent container.</p>
-  <AddToCartButtonFullWidth client:load />
+  <AddToCartButtonFullWidth client:visible />
   <pre><code>{`<AddToCartButton fullWidth />`}</code></pre>
 
   <h2>Custom labels</h2>
   <p>Override default labels to match your store's voice.</p>
-  <AddToCartButtonCustomLabels client:load />
+  <AddToCartButtonCustomLabels client:visible />
   <pre><code>{`<AddToCartButton labels={{ idle: 'Add to Cart' }} />
-<AddToCartButton status="sold-out" labels={{ soldOut: 'Notify Me' }} />
+<AddToCartButton status="sold-out" labels={{ soldOut: 'Out of Stock' }} />
 <AddToCartButton status="pre-order" labels={{ preOrder: 'Reserve Now' }} />`}</code></pre>
 
-  <h2>Interactive demo</h2>
-  <p>Click to see the full idle → loading → success → idle cycle.</p>
-  <AddToCartButtonInteractive client:load />
-  <pre><code>{`const [status, setStatus] = useState('idle');
+  <h2>Try it</h2>
+  <p>Click to see the button load, confirm, and go back to normal.</p>
+  <AddToCartButtonInteractive client:visible />
+  <pre><code>{`const [status, setStatus] = useState<AddToCartStatus>('idle');
 
 const handleClick = () => {
   setStatus('loading');

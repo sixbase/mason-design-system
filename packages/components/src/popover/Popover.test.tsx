@@ -251,6 +251,14 @@ describe('Popover', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('keeps the arrow outside the scrolling body, which would clip it', async () => {
+    render(<TestPopover open />);
+    const panel = await screen.findByRole('dialog');
+    const arrow = panel.querySelector('.ds-popover__arrow');
+    expect(arrow).not.toBeNull();
+    expect(arrow!.closest('.ds-popover__body')).toBeNull();
+  });
+
   it('names its parts without renaming the shared Radix Popover parts', () => {
     expect(PopoverTrigger.displayName).toBe('PopoverTrigger');
     expect(PopoverAnchor.displayName).toBe('PopoverAnchor');

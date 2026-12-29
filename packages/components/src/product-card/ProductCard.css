@@ -175,6 +175,13 @@
   transition: opacity var(--transition-normal);
 }
 
+/* Not shown on touch, so don't download it there either */
+@media (hover: none) {
+  .ds-product-card__hover-image {
+    display: none;
+  }
+}
+
 @media (hover: hover) {
   /* Adds the opacity cross-fade; the zoom keeps Card's own timing
      (Card.css .ds-card-image__img), so both card kinds lean in alike. */

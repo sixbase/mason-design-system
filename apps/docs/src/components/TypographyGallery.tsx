@@ -108,7 +108,7 @@ export function LineClampGallery() {
 export function InlineGallery() {
   return (
     <Preview stack>
-      <Caption>Caption — Last updated March 14, 2026</Caption>
+      <Caption>Caption — Last updated 2 hours ago</Caption>
       <Text>
         Use the <Code>variant</Code> prop to change the button style.
       </Text>

@@ -9,9 +9,10 @@
 1. **Add a new entry every time** we choose between options, change a previous decision, or establish a convention. This is not optional.
 2. **Add entries at the bottom.** Chronological order. Newest last.
 3. **Use the exact format below.** Every entry needs all 6 fields. No shortcuts.
-4. **When a decision is superseded:** Change the old entry's status to `Superseded by [New Decision Name]`. Add the new entry at the bottom. Do not delete the old entry — the history of why we changed is valuable.
-5. **When a decision came from a bug:** Link to the relevant section in `07-lessons-learned.md`.
-6. **"Active" means enforced.** If Claude sees an active decision being violated in code, flag it.
+4. **When a decision is superseded:** Change the old entry's status to `Superseded by [New Decision Name], [date]`, linked, and strike it through in the index. Add the new entry at the bottom. Do not delete the old entry — the history of why we changed is valuable.
+5. **Add every new entry to the index**, under its topic.
+6. **When a decision came from a bug:** Link to the relevant section in `07-lessons-learned.md`.
+7. **"Active" means enforced.** If the code breaks an active decision, flag it.
 
 ### Entry Format
 
@@ -28,138 +29,222 @@
 
 ---
 
-## Quick Reference Index
+## Index
 
-Use this to find decisions by topic without scrolling 2,300+ lines. Statuses here mirror each entry's **Status** line (last synced 2026-09-27).
+Every entry, oldest first within each topic. No mark: still true as written. *(changed)*: partly true, read its Status line. Crossed out: replaced or retired, kept as history.
 
-### Architecture & Tooling
+### Tools and packages
 
-| Decision | Status |
-|----------|--------|
-| Framework: React over Vue/Svelte | Active |
-| Package Manager: pnpm + Turborepo | Active |
-| Token Architecture: 3-Tier | Active |
-| Package Bundler: tsup | Active |
-| Documentation: Two Apps (Storybook + Astro) | **Changed** → workbench only (2026-09-27) |
-| Primitive Components: Radix UI | Active |
-| CSS Strategy: Plain CSS + BEM + `ds-` prefix | Active |
-| package.json exports: `types` first | Active |
-| tsup output: `.mjs` ESM, `.js` CJS | Active |
+- [Framework: React over Vue / Svelte](#framework-react-over-vue--svelte)
+- [Package Manager + Monorepo: pnpm Workspaces + Turborepo](#package-manager--monorepo-pnpm-workspaces--turborepo)
+- [Package Bundler: tsup](#package-bundler-tsup)
+- [Primitive Components: Radix UI](#primitive-components-radix-ui)
+- [CSS Strategy: Plain CSS with BEM-like Naming (no CSS Modules)](#css-strategy-plain-css-with-bem-like-naming-no-css-modules)
+- [package.json Exports: `types` Must Come First](#packagejson-exports-types-must-come-first)
+- [tsup Output Extensions: `.mjs` for ESM, `.js` for CJS](#tsup-output-extensions-mjs-for-esm-js-for-cjs)
+- [Accessibility Testing: jest-axe in Every Component Test](#accessibility-testing-jest-axe-in-every-component-test)
+- [CI/CD & Code Quality: Full Pipeline + Branch Protection](#cicd--code-quality-full-pipeline--branch-protection) *(changed)*
+- [No Overrides Rule — Block Components Must Never Override Primitive CSS](#no-overrides-rule--block-components-must-never-override-primitive-css)
+- [Codebase Audit: className Pattern Standardization](#codebase-audit-classname-pattern-standardization)
+- [Codebase Audit: Dead Token TS Exports Removed](#codebase-audit-dead-token-ts-exports-removed) *(changed)*
+- [Remove !important from Reduced-Motion Overrides](#remove-important-from-reduced-motion-overrides)
+- [Full Codebase Audit — Token Integrity and Code Quality Pass](#full-codebase-audit--token-integrity-and-code-quality-pass)
+- [Refactor Audit — New Example Pages (Account, Sale, Search, Terms)](#refactor-audit--new-example-pages-account-sale-search-terms)
+- [Deleted: `mega-menu/` (empty) and `sidebar-nav/` (dead, broken import)](#deleted-mega-menu-empty-and-sidebar-nav-dead-broken-import)
+- [One Radix Internals Version (menu-inside-dialog fix)](#one-radix-internals-version-menu-inside-dialog-fix)
+- [Wrap Radix Parts — Never Rename Them](#wrap-radix-parts--never-rename-them)
+- [Development-Only Misuse Warnings](#development-only-misuse-warnings)
+- [Round 4 — Guards, Semantics, Hit Areas, Packaging](#round-4--guards-semantics-hit-areas-packaging)
+- [Playbook: How-To Chapters State Today's Rules; Logs Are History; One Open List](#playbook-how-to-chapters-state-todays-rules-logs-are-history-one-open-list) *(changed)*
+- [Checks Split, and Not Repeated After a Merge](#checks-split-and-not-repeated-after-a-merge)
+- [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
+- [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
+- [Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)
+- [Storybook Removed — Workbench Is the Only App](#storybook-removed--workbench-is-the-only-app) *(changed)*
+- [Playbook History Trimmed; Open Work Split by Repo](#playbook-history-trimmed-open-work-split-by-repo)
 
-### Design & Tokens
+### Docs site and workbench
 
-| Decision | Status |
-|----------|--------|
-| Color Palette: Named palettes (`stone`, `brick`, etc.) | Active |
-| Font: IBM Plex Sans (Inter → EB Garamond → Source Serif 4 → Ancizar → Source Serif 4 → **IBM Plex Sans**) | Active |
-| Font-Family Token Rename: `serif`/`mono` → `body`/`code` | Active |
-| Golden Ratio: φ governs all proportions | Active |
-| Semantic Color Pairs: `primary` + `primary-foreground` | Active |
-| φ-Derived Opacity Scale | Active |
-| φ-Derived Transition Timing | Active |
-| Fibonacci Border Radius | Active |
-| Fibonacci Shadow Blur | Active |
-| φ-Derived Control Heights | Active |
-| Composite `--color-overlay` token | Active |
-| Disabled State: `var(--opacity-medium)` not `0.5` | Active |
-| Section Spacing: `--spacing-16` (64px) canonical, not phi-34 | Active |
-| Container Width: `--size-content-xl` (1280px) vs `.ds-page-container` (1200px) | **Changed** — Header/Footer use `--size-container` too |
-| Phi vs Standard Spacing: standard default, phi for proportional math only | Active |
-| Line Height φ Audit: snug→1.382, tight/normal kept | Active |
-| Type Scale Context Mapping: Tight/Default/Display boundaries | Active |
+- ~~[Documentation: Two Apps (Storybook + Astro)](#documentation-two-apps-storybook--astro)~~
+- ~~[Codebase Audit: Shared Props-Table CSS in `base.css`](#codebase-audit-shared-props-table-css-in-basecss)~~
+- [Docs: Shared `ComponentPage.astro` Layout Template](#docs-shared-componentpageastro-layout-template) *(changed)*
+- ~~[Foundation Typography Docs: Visual Previews + Semantic Mapping Table](#foundation-typography-docs-visual-previews--semantic-mapping-table)~~
+- [Demo Files: Shared Utility CSS + Token-Based Inline Styles](#demo-files-shared-utility-css--token-based-inline-styles) *(changed)*
+- ~~[Token Doc Pages: Shared CSS Extraction](#token-doc-pages-shared-css-extraction)~~
+- [Layout Spec Documentation Page](#layout-spec-documentation-page) *(changed)*
+- [Shared Results Header Pattern (demo-utilities.css)](#shared-results-header-pattern-demo-utilitiescss) *(changed)*
+- [Gallery Inline Styles → CSS Classes](#gallery-inline-styles--css-classes) *(changed)*
+- ~~[ViewportIndicator — Inline Styles to CSS](#viewportindicator--inline-styles-to-css)~~
+- [Token Compliance Audit: Docs Site Inline Styles → Shared CSS Classes](#token-compliance-audit-docs-site-inline-styles--shared-css-classes) *(changed)*
+- ~~[Docs Shell: Off-Canvas Mobile Navigation Below 1024px](#docs-shell-off-canvas-mobile-navigation-below-1024px)~~
+- ~~[Docs `.prose` Styles Live in a Cascade Layer](#docs-prose-styles-live-in-a-cascade-layer)~~
+- [Docs Performance: Per-Component Library Build + `client:visible` Islands + Zero-JS Footer](#docs-performance-per-component-library-build--clientvisible-islands--zero-js-footer) *(changed)*
+- [Docs Site Retired → Visual Workbench Built on Stories](#docs-site-retired--visual-workbench-built-on-stories) *(changed)*
+- [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)
+- [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals)
 
-### Components & Patterns
+### Shopify storefront
 
-| Decision | Status |
-|----------|--------|
-| Accordion: inner-only dividers (no outer borders) | Active |
-| Accordion: `bordered` variant with panel wrapper | Active |
-| Accordion: checkbox trigger variant | Active |
-| Badge: solid primitive colors (not `color-mix` with transparent) | Active |
-| Button loading: `aria-busy` + blocked activation — `aria-disabled`, never native `disabled` (round 1) | Active |
-| CookieConsent: compound component with i18n labels | Active |
-| No Overrides Rule: block components never target primitive internals | Active |
-| Optical Text Centering: `text-box-trim` | **Revisited** — invalid syntax, open decision |
-| Optimal Reading Width: 65ch | **Amended 2026-10-07** — still 65 characters, written in em |
-| ProductCard: `renderPrice`, `badge`, `hoverImage` props | Active |
-| ProductCard: `fluid` variant for grid contexts | Active |
-| StarRating: SVG clipPath half-fill | Active |
-| Deprecated `clip` → `clip-path` in sr-only | Active |
-| Drawer: Flat API (not compound) | Active |
-| Icon: Library-agnostic SVG wrapper | Active |
-| Table: Compound API with scroll wrapper | Active |
-| Toast: Custom portal over Radix Toast | Active |
-| Info color tokens (`--color-info-subtle`, `--color-info-foreground`) | Active |
-| CartLineItem: cents in, formatted out — now via shared `format-money` | Active |
-| CartDrawer: Composition over inline rendering | Active |
-| CartDrawer: Sticky footer via `position: sticky` | Active |
-| Pagination: Dual-mode rendering (SPA vs SSR) | Active |
-| CollectionFilters: Shared panel content for desktop & mobile | Active |
-| CollectionFilters: Active filter pills as dismissible buttons | Active |
-| Alert: Variant-to-ARIA role mapping (alert vs status) | Active |
-| Alert: Solid primitive backgrounds (no color-mix) | Active |
-| PredictiveSearch: Custom combobox (no library) | Active |
-| PredictiveSearch: Data fetching architecture (`onSearch` + `results`) | Active |
-| Tabs: Radix UI primitive | Active |
-| Skeleton: Custom implementation (no library) | Active |
-| AddToCartButton: Status-driven state machine | Active |
-| VariantSelector: Compound option groups with ColorPicker | Active |
+- ~~[Shopify Theme Location: `apps/theme/` in Monorepo](#shopify-theme-location-appstheme-in-monorepo)~~
+- [Shopify Theme: Strip Dawn Aggressively](#shopify-theme-strip-dawn-aggressively)
+- [Tokens Distribution: Copy `tokens.css` into Theme Assets](#tokens-distribution-copy-tokenscss-into-theme-assets)
+- [Cart Drawer: Vanilla JS + Section Rendering API, No Radix](#cart-drawer-vanilla-js--section-rendering-api-no-radix)
+- [PDP Below-the-Fold Content: 4 Sections in `templates/product.json`](#pdp-below-the-fold-content-4-sections-in-templatesproductjson)
+- [AnnouncementBar: Backfill React Component, Theme Consumes DS](#announcementbar-backfill-react-component-theme-consumes-ds)
+- [Rename: `--size-container-max` → `--size-container-wide`](#rename---size-container-max----size-container-wide)
+- [Storefront Page Frame: 1300px Visible on Wide Screens — Documented Divergence, Not Ported Back](#storefront-page-frame-1300px-visible-on-wide-screens--documented-divergence-not-ported-back)
+- [Shopify Theme Extracted to Its Own Repo](#shopify-theme-extracted-to-its-own-repo)
 
-### Layout & Pages
+### Type and fonts
 
-| Decision | Status |
-|----------|--------|
-| Layout Grid: 12-col, 1200px, `--spacing-6` gutters, `--spacing-16` rhythm | Active |
-| PDP Grid Split: Golden (7+5) over Wide+Narrow (8+4) | Active |
-| Prose Content: Left-aligned, not centered | Active |
-| Page-Level Spacing: phi for sections, standard for internals | **Superseded** by Layout Grid System |
+- ~~[Typography: Source Serif 4 (Not EB Garamond) → Superseded by Ancizar Serif](#typography-source-serif-4-not-eb-garamond--superseded-by-ancizar-serif)~~
+- [Typography Page: Display Scale Demoted to Optional](#typography-page-display-scale-demoted-to-optional)
+- [Token Removal: `display-2xs` (0.375rem / 6px) Dropped](#token-removal-display-2xs-0375rem--6px-dropped)
+- ~~[Font: Ancizar Serif over Source Serif 4](#font-ancizar-serif-over-source-serif-4)~~
+- [Tighten `--line-height-tight` from 1.25 to 1.15](#tighten---line-height-tight-from-125-to-115)
+- ~~[Optical Text Centering: `text-box-trim` as Default Convention](#optical-text-centering-text-box-trim-as-default-convention)~~
+- [Heading: Decoupled `size` and `weight` Props](#heading-decoupled-size-and-weight-props)
+- [Optimal Reading Width Convention](#optimal-reading-width-convention) *(changed)*
+- [Codebase Audit: CSS `font-family` Consolidation Convention](#codebase-audit-css-font-family-consolidation-convention)
+- [Font-Family Token Rename: Classification → Role-Based](#font-family-token-rename-classification--role-based)
+- [Global Form Element Font Inheritance Reset](#global-form-element-font-inheritance-reset)
+- [Body Text Line-Height: `relaxed` (1.618) → `snug` (1.375)](#body-text-line-height-relaxed-1618--snug-1375) *(changed)*
+- [Heading Letter-Spacing: `tighter` (-0.05em) → `normal` (0em)](#heading-letter-spacing-tighter--005em--normal-0em)
+- [Line Height φ Audit: `snug` Adjusted, `tight` and `normal` Kept](#line-height-φ-audit-snug-adjusted-tight-and-normal-kept)
+- [Type Scale Context Mapping: Explicit Boundaries for Tight, Default, and Display](#type-scale-context-mapping-explicit-boundaries-for-tight-default-and-display)
+- [Dedicated `numeric` Font Family (JetBrains Mono) for Numerals](#dedicated-numeric-font-family-jetbrains-mono-for-numerals)
+- [Headings Balance Their Own Wrapping (`text-wrap: balance`)](#headings-balance-their-own-wrapping-text-wrap-balance)
+- ~~[Font: Back to Source Serif 4 (documentation reconciliation)](#font-back-to-source-serif-4-documentation-reconciliation)~~
+- [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot) *(changed)*
+- [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
+- [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
+- [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
+- [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables)
 
-### Code Quality & Docs
+### Colour, theme and focus
 
-| Decision | Status |
-|----------|--------|
-| Gallery Inline Styles → `demo-utilities.css` shared classes | Retired (docs site) |
-| ViewportIndicator: inline styles → CSS + semantic tokens | Retired (docs site) |
-| Shared Results Header pattern | Retired (docs site) |
-| Token Compliance Audit: docs site inline styles → CSS classes | Retired (docs site) |
-| Docs parity: every Storybook story needs live preview in docs | Retired — stories are the only specimens |
+- [Color Palette: Named Palettes Instead of Generic `gray`](#color-palette-named-palettes-instead-of-generic-gray)
+- [Design Context: Ecommerce — Warm, Premium, Earth Tones](#design-context-ecommerce--warm-premium-earth-tones) *(changed)*
+- [Global Focus Ring: In `tokens.css` as a Safety Net](#global-focus-ring-in-tokenscss-as-a-safety-net) *(changed)*
+- [Transparent Colors: `color-mix()` Instead of `rgba()`](#transparent-colors-color-mix-instead-of-rgba) *(changed)*
+- [Warm Page Background + 3-Layer Background Token System](#warm-page-background--3-layer-background-token-system)
+- ~~[Codebase Audit: Unified Focus Ring Pattern](#codebase-audit-unified-focus-ring-pattern)~~
+- [Focus Ring Consolidation: Composite Token over Inline Expressions](#focus-ring-consolidation-composite-token-over-inline-expressions) *(changed)*
+- [Modal Overlay: `--color-overlay` Composite Token](#modal-overlay---color-overlay-composite-token)
+- [Badge WCAG 2.1 AA Accessibility Remediation](#badge-wcag-21-aa-accessibility-remediation) *(changed)*
+- [Token Integrity Audit — Eliminate Primitive Color References in Components](#token-integrity-audit--eliminate-primitive-color-references-in-components) *(changed)*
+- [Info Color Tokens: --color-info-subtle and --color-info-foreground](#info-color-tokens---color-info-subtle-and---color-info-foreground) *(changed)*
+- [Semantic Tokens: tokens.json Is the Single Source, Build Fails on Bad References](#semantic-tokens-tokensjson-is-the-single-source-build-fails-on-bad-references)
+- [Text Tone Roles: Contrast Floor for Readable Text Is `foreground-secondary`](#text-tone-roles-contrast-floor-for-readable-text-is-foreground-secondary)
+- [Accent Ramps Extended to 12 Steps, Harmonized on the Stone Spine](#accent-ramps-extended-to-12-steps-harmonized-on-the-stone-spine)
+- [Focus Ring: Solid 2px Ring with Background Gap (replaces 20% alpha halo)](#focus-ring-solid-2px-ring-with-background-gap-replaces-20-alpha-halo)
+- [Composite Tokens Per Mode; Dark Overlay Always Darkens; Dark Destructive → brick-400; `--color-border-control`](#composite-tokens-per-mode-dark-overlay-always-darkens-dark-destructive--brick-400---color-border-control)
+- [Dark Mode Grey Ladder Mirrors Light](#dark-mode-grey-ladder-mirrors-light) *(changed)*
+- [Print and High-Contrast Token Modes](#print-and-high-contrast-token-modes)
+- [Look and Feel Pass](#look-and-feel-pass)
 
-### Shopify Integration
+### Scale, spacing and layout
 
-| Decision | Status |
-|----------|--------|
-| Theme location: `apps/theme/` in monorepo | **Changed** → own repo `sixbase/mason-storefront` (2026-06-25) |
-| Base theme: aggressive strip of Dawn (delete all assets/sections/snippets) | Active |
-| Tokens distribution: copy `tokens.css` into theme assets (automation open — see `12`) | Active |
+- [Token Architecture: 3-Tier Shadcn-Inspired](#token-architecture-3-tier-shadcn-inspired)
+- [Design Principle: The Golden Ratio (φ) Governs All Scale Decisions](#design-principle-the-golden-ratio-φ-governs-all-scale-decisions)
+- [Token Scales: Full φ Implementation Across All Categories](#token-scales-full-φ-implementation-across-all-categories)
+- [Size Tokens: φ-Derived Control Heights Replace Magic Numbers](#size-tokens-φ-derived-control-heights-replace-magic-numbers)
+- [Z-Index: Now Emitted as CSS Variables](#z-index-now-emitted-as-css-variables)
+- [Breakpoint Tokens: CSS Custom Properties + Raw Values in Media Queries](#breakpoint-tokens-css-custom-properties--raw-values-in-media-queries)
+- ~~[PDP Layout: Page-Specific CSS Grid, Not a Generic Component](#pdp-layout-page-specific-css-grid-not-a-generic-component)~~
+- [Content-Width Tokens for Container Max-Widths](#content-width-tokens-for-container-max-widths)
+- [Product Grid System: Unified Gaps + Fluid Cards](#product-grid-system-unified-gaps--fluid-cards)
+- [Container Max-Width Token: `size-content-xl`](#container-max-width-token-size-content-xl) *(changed)*
+- [Layout Primitives: Grid + Container Components](#layout-primitives-grid--container-components) *(changed)*
+- ~~[Page-Level Spacing Convention](#page-level-spacing-convention)~~
+- [Layout Grid System](#layout-grid-system)
+- [Prose Content Alignment: Left-Aligned, Not Centered](#prose-content-alignment-left-aligned-not-centered)
+- [PDP Grid Split: Golden (7+5) over Wide+Narrow (8+4)](#pdp-grid-split-golden-75-over-widenarrow-84)
+- [Section Spacing Consolidation: `--spacing-16` (64px) as Canonical Section Rhythm](#section-spacing-consolidation---spacing-16-64px-as-canonical-section-rhythm)
+- [Container Width Clarification: `--size-content-xl` (1280px) vs `.ds-page-container` (1200px)](#container-width-clarification---size-content-xl-1280px-vs-ds-page-container-1200px) *(changed)*
+- [Phi vs Standard Spacing: Clear Usage Boundaries](#phi-vs-standard-spacing-clear-usage-boundaries)
+- [Tokenized the Page Container Width (`--size-container`, 1200px)](#tokenized-the-page-container-width---size-container-1200px)
+- ~~[Global Scrollbar Treatment: Thin, Token-Colored, Standard Properties Only](#global-scrollbar-treatment-thin-token-colored-standard-properties-only)~~
+- [Scrollbar Treatment: Safari Keeps Native Auto-Hiding Bars (WebKit fallback reverted)](#scrollbar-treatment-safari-keeps-native-auto-hiding-bars-webkit-fallback-reverted)
+- [Layout Grid: `!important` Removed via `:where()` Specificity Flattening](#layout-grid-important-removed-via-where-specificity-flattening)
+- [Responsive Foundation Tokens (Fluid Spacing, Aspect Ratio, Elevation, Safe Area, Interaction)](#responsive-foundation-tokens-fluid-spacing-aspect-ratio-elevation-safe-area-interaction) *(changed)*
+- [Divider Hairline: `--color-border-subtle`](#divider-hairline---color-border-subtle)
+- [Scroll Edges Use `--color-border`, Not the Quiet Divider](#scroll-edges-use---color-border-not-the-quiet-divider)
+- [One Scroll Fade for Everything That Scrolls Sideways](#one-scroll-fade-for-everything-that-scrolls-sideways)
 
-### Later decisions (2026-06 → 2026-09) — highlights
+### Motion, press and touch
 
-| Decision | Status |
-|----------|--------|
-| Semantic tokens live in `tokens.json`; build throws on bad references | Active |
-| Text tone roles: `foreground-secondary` is the readable-text floor | Active |
-| `--size-container` (1200px) tokenized; storefront runs `--size-container-wide` (1300px visible) | Active |
-| Accent ramps extended to 12 steps on the stone spine | Active |
-| Responsive foundation tokens (fluid spacing, aspect, elevation, safe area, interaction) | Active |
-| Touch hit-area pattern (pseudo-element, coarse-pointer guard when adjacent) | Active |
-| Motion layer `@ds/motion`; φ easings; native view transitions | Active |
-| Focus ring: solid 2px with background gap; composites per mode; `--color-border-control` | Active |
-| Docs site retired → visual workbench on stories | Changed → docs restored beside it (2026-12-28) |
-| Docs site restored at `/docs/`, hosted with the workbench | Active |
-| One Radix internals version; wrap Radix parts, never rename | Active |
-| Dev-only misuse warnings; one money formatter (cents for every currency) | Active |
-| Print and high-contrast token modes; iOS page globals | Active |
-| Disabled fades the control, not its hint | Active |
-| Round 4: `check-css`, hover gating, `.ds-motion-safe`, live regions on change, hit areas, per-component CSS, stories type-checked | Active |
-| Shopify theme extracted to its own repo | Active |
-| Playbook: how-to chapters state today's rules; logs are history; one open list | Active |
-| Storybook removed (stories stay Component Story Format) | Active |
-| Divider hairline: `--color-border-subtle` (translucent, φ⁻⁶); Divider `subtle` variant deprecated | Active |
-| Measures in em (`--measure-character`), never `ch`; metric-matched stand-in fonts | Active |
-| Touch targets are measured on emulated phones (`audit:mobile`, in CI); fields and stacked rows are 44px on touch | Active |
-| 12px floor for readable text on phones (ProductCard price was 10px) | Active |
-| Cookie banner: Decline and Accept are the same button; optional categories start off | Active |
-| Fonts are self-hosted from `@ds/tokens/fonts.css`; no request to Google | Active |
+- [`prefers-reduced-motion`: Global Rule in `tokens.css`](#prefers-reduced-motion-global-rule-in-tokenscss) *(changed)*
+- [Active State Tokens and Interaction Pattern](#active-state-tokens-and-interaction-pattern) *(changed)*
+- [Codebase Audit: Unified Active Press Scale](#codebase-audit-unified-active-press-scale)
+- [Disabled State Opacity — Standardize to Token](#disabled-state-opacity--standardize-to-token)
+- [Extended φ Duration Chain; Retired the Last Raw Durations and Opacities in Components](#extended-φ-duration-chain-retired-the-last-raw-durations-and-opacities-in-components)
+- [Touch Hit-Area Pattern: Centered Pseudo-Element, Coarse-Pointer Guard When Adjacent](#touch-hit-area-pattern-centered-pseudo-element-coarse-pointer-guard-when-adjacent)
+- [Motion Layer: `@ds/motion` — CSS for Micro-Interactions, Lazy GSAP for Choreography](#motion-layer-dsmotion--css-for-micro-interactions-lazy-gsap-for-choreography)
+- [φ-Derived Expressive Easing + Motion Tokens (Stagger, Distance) + JS Token Export](#φ-derived-expressive-easing--motion-tokens-stagger-distance--js-token-export)
+- [Native Cross-Document View Transitions for Page Navigation](#native-cross-document-view-transitions-for-page-navigation)
+- [`@ds/motion` Never Mutates Global GSAP State](#dsmotion-never-mutates-global-gsap-state)
+- [iOS Page Globals Ship With the Tokens](#ios-page-globals-ship-with-the-tokens)
+- [Disabled Fades the Control, Not Its Hint](#disabled-fades-the-control-not-its-hint)
+- [Touch Targets Are Measured, Not Declared](#touch-targets-are-measured-not-declared)
+
+### Page templates
+
+- [Page Templates: Documented as Design System Specs, Not Shopify Templates](#page-templates-documented-as-design-system-specs-not-shopify-templates)
+- [Sale Page: Reuse PLP Composition Rather Than Separate Template](#sale-page-reuse-plp-composition-rather-than-separate-template)
+- [Account Page: Three Views as States, Not Separate Pages](#account-page-three-views-as-states-not-separate-pages) *(changed)*
+- [Terms Page: Prose Styling Class Over Component-Per-Element](#terms-page-prose-styling-class-over-component-per-element)
+- [Store Pages on a Phone](#store-pages-on-a-phone)
+
+### Components
+
+- ~~[Icons in Docs: Inline SVG (No External Package)](#icons-in-docs-inline-svg-no-external-package)~~
+- [New Component: Modal (Radix Dialog)](#new-component-modal-radix-dialog)
+- [First Composed Component: ProductCard](#first-composed-component-productcard) *(changed)*
+- [New Components: Breadcrumb, QuantitySelector, ImageGallery](#new-components-breadcrumb-quantityselector-imagegallery) *(changed)*
+- [New Component: CookieConsent (No Radix)](#new-component-cookieconsent-no-radix) *(changed)*
+- [CookieConsent: Accordion-Based Preferences Panel](#cookieconsent-accordion-based-preferences-panel) *(changed)*
+- ~~[CookieConsent: Global Heading Style Leak Fix](#cookieconsent-global-heading-style-leak-fix)~~
+- [Accordion Checkbox Variant — Native Primitive Support](#accordion-checkbox-variant--native-primitive-support)
+- [Accordion Bordered Variant](#accordion-bordered-variant)
+- [Dark Mode Toggle on PDP](#dark-mode-toggle-on-pdp) *(changed)*
+- [Cookie Consent — 3-Button Main Dialog + 2-Button Preferences](#cookie-consent--3-button-main-dialog--2-button-preferences) *(changed)*
+- [StarRating: useId() for SVG clipPath Uniqueness](#starrating-useid-for-svg-clippath-uniqueness)
+- [CookieConsent Preferences Panel: Remove Fixed max-height](#cookieconsent-preferences-panel-remove-fixed-max-height)
+- ~~[Pagination: Flagged as Component Gap, Not Yet Built](#pagination-flagged-as-component-gap-not-yet-built)~~
+- [Deprecated clip → clip-path in sr-only](#deprecated-clip--clip-path-in-sr-only)
+- [ProductCard API Refinement: renderPrice, badge, and hoverImage Props](#productcard-api-refinement-renderprice-badge-and-hoverimage-props)
+- [Drawer: Flat API vs Compound API](#drawer-flat-api-vs-compound-api)
+- [Icon: Library-Agnostic SVG Wrapper](#icon-library-agnostic-svg-wrapper) *(changed)*
+- [Table: Compound API with Scroll Wrapper](#table-compound-api-with-scroll-wrapper)
+- [Toast: Custom Portal over Radix Toast](#toast-custom-portal-over-radix-toast) *(changed)*
+- [CartLineItem: Internal `formatPrice` vs Pre-Formatted Strings](#cartlineitem-internal-formatprice-vs-pre-formatted-strings) *(changed)*
+- [CartLineItem: Composition over Inline Markup in CartDemo](#cartlineitem-composition-over-inline-markup-in-cartdemo)
+- [Cart Drawer — Composition Over Inline Rendering](#cart-drawer--composition-over-inline-rendering)
+- [Cart Drawer — Sticky Footer via position: sticky](#cart-drawer--sticky-footer-via-position-sticky)
+- [Pagination: Dual-Mode Rendering (SPA vs SSR)](#pagination-dual-mode-rendering-spa-vs-ssr)
+- [CollectionFilters: Shared Panel Content for Desktop & Mobile](#collectionfilters-shared-panel-content-for-desktop--mobile)
+- [CollectionFilters: Active Filter Pills as Dismissible Buttons](#collectionfilters-active-filter-pills-as-dismissible-buttons)
+- [Alert: Variant-to-ARIA Role Mapping](#alert-variant-to-aria-role-mapping)
+- ~~[Alert: Solid Primitive Backgrounds (No color-mix)](#alert-solid-primitive-backgrounds-no-color-mix)~~
+- [PredictiveSearch: Custom Combobox (No Library)](#predictivesearch-custom-combobox-no-library)
+- [PredictiveSearch: Data Fetching Architecture](#predictivesearch-data-fetching-architecture)
+- [EmptyState: Component vs Layout Pattern](#emptystate-component-vs-layout-pattern)
+- [Tabs: Radix UI Primitive](#tabs-radix-ui-primitive)
+- [Skeleton: Custom Implementation (No Library)](#skeleton-custom-implementation-no-library) *(changed)*
+- [AddToCartButton: Status-Driven State Machine](#addtocartbutton-status-driven-state-machine)
+- [VariantSelector: Compound Option Groups with ColorPicker](#variantselector-compound-option-groups-with-colorpicker)
+- [Internal Icon Registry over Lucide/External Library](#internal-icon-registry-over-lucideexternal-library)
+- [Alert Redesign: Neutral Card + Colored Icon Chip](#alert-redesign-neutral-card--colored-icon-chip)
+- [ProductCard Goes Container-Query — First Container-Query Component in the System](#productcard-goes-container-query--first-container-query-component-in-the-system)
+- [Unavailable Color Swatches: Diagonal Slash via aria-label Attribute Selector (ColorPicker API Gap)](#unavailable-color-swatches-diagonal-slash-via-aria-label-attribute-selector-colorpicker-api-gap)
+- [Component Library Expansion — 16 New Components (Wave 2)](#component-library-expansion--16-new-components-wave-2)
+- [Mobile Navigation: Header Composes Drawer; Skip Link Ships in Header](#mobile-navigation-header-composes-drawer-skip-link-ships-in-header)
+- [Mobile Overlay Ergonomics: Bottom Sheet Is a Drawer Variant; Modal Gets fullScreenOnMobile](#mobile-overlay-ergonomics-bottom-sheet-is-a-drawer-variant-modal-gets-fullscreenonmobile)
+- [Table Mobile Strategy: responsive="stack" Card Layout with Conditional ARIA Roles](#table-mobile-strategy-responsivestack-card-layout-with-conditional-aria-roles)
+- [One Money Formatter, Explicit Locale, Cents for Every Currency](#one-money-formatter-explicit-locale-cents-for-every-currency)
+- [Textarea `rows` Is the Minimum Height When Auto-Resizing](#textarea-rows-is-the-minimum-height-when-auto-resizing)
+- [Cookie Banner: Decline and Accept Are the Same Button](#cookie-banner-decline-and-accept-are-the-same-button)
 
 ---
 
@@ -220,7 +305,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 **Options considered:** Storybook only, Astro only, Storybook with MDX docs, separate Storybook + Astro
 **Decision:** Separate apps — Storybook for internal dev, Astro for public docs
 **Rationale:** Storybook serves engineers who are building components. The Astro docs site serves consumers who are using components. They have fundamentally different needs. Storybook as the only documentation leads to a poor consumer experience (too technical, no prose explanation). A custom docs site can be more opinionated and brand-appropriate.
-**Status:** Changed (2026-09-25) — the Astro docs site was retired; Storybook stays for engineering and `apps/workbench` renders the same stories for review. See "Docs Site Retired → Visual Workbench Built on Stories". Changed again (2026-09-27) — Storybook was removed; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
+**Status:** Superseded by [Storybook Removed — Workbench Is the Only App](#storybook-removed--workbench-is-the-only-app), 2026-09-27, and [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench), 2026-12-28. Today: the workbench for looking, the Astro docs for reading, no Storybook.
 
 ---
 
@@ -289,7 +374,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 - **Inter** was the default — too generic, no personality for a premium brand
 - **EB Garamond** was tried first — too ornate and heavy at small UI sizes (12–14px labels, input text). Looks beautiful as display type but fights readability as UI text.
 - **Source Serif 4** has an optical size (`opsz`) axis that makes it render cleanly at small sizes while remaining elegant at display sizes. Warm and literary without being heavy.
-**Status:** Changed — replaced by Ancizar Serif (see below)
+**Status:** Superseded by [Font: Ancizar Serif over Source Serif 4](#font-ancizar-serif-over-source-serif-4), and now by [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot), 2026-07-02.
 
 ---
 
@@ -300,7 +385,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 **Options considered:** N/A — defined by the project
 **Decision:** Ecommerce design system with warm, premium, editorial aesthetic
 **Rationale:** High-end ecommerce (luxury goods, considered lifestyle brands) informed every choice: warm stone palette instead of cold grey, serif typography instead of sans-serif, subdued color accents (brick, sage, amber) instead of saturated primaries.
-**Status:** Active
+**Status:** Active — except "serif": the typeface is a sans since [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot), 2026-07-02.
 
 ---
 
@@ -311,7 +396,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 **Options considered:** Each component handles its own focus (already done), global rule in tokens.css, global rule in a separate reset file
 **Decision:** Both — components have their own focus rings, PLUS a global fallback in `tokens.css`
 **Rationale:** Components that aren't part of this system (third-party, consumer-written) would have no focus ring without the global fallback. The two-level approach means every interactive element is covered without components being forced to use a specific implementation.
-**Status:** Active
+**Status:** Active — the ring itself changed to a solid 2px on 2026-09-25. See [Focus Ring: Solid 2px Ring with Background Gap (replaces 20% alpha halo)](#focus-ring-solid-2px-ring-with-background-gap-replaces-20-alpha-halo).
 
 ---
 
@@ -322,7 +407,7 @@ Use this to find decisions by topic without scrolling 2,300+ lines. Statuses her
 **Options considered:** Per-component media queries, global rule in tokens.css
 **Decision:** Global rule in `tokens.css` PLUS per-component overrides where needed
 **Rationale:** The global rule (`animation-duration: 0.01ms`) covers the entire app at once. Components with animations (e.g. the button spinner) add a component-specific rule for finer control (spinner becomes static rather than invisible). Belt and suspenders approach.
-**Status:** Active
+**Status:** Active — essential loading motion now opts out with `.ds-motion-safe`. See [Round 4 — Guards, Semantics, Hit Areas, Packaging](#round-4--guards-semantics-hit-areas-packaging), 2026-09-26.
 
 ---
 
@@ -476,7 +561,7 @@ All three duration values are now φ-derived. Shorthand tokens `--transition-fas
 **Options considered:** Add Lucide React, add Radix Icons, use Hero Icons, inline SVG directly in the gallery component
 **Decision:** Inline SVG in `ButtonGallery.tsx` — no external icon package
 **Rationale:** Adding an icon package to `apps/docs` just for four demo icons adds a dep that has nothing to do with the design system itself. Inline SVG is self-contained, ships zero bytes to consumers, and documents the pattern (you bring your own icons). The component accepts `ReactNode` by design — the docs should demonstrate that without prescribing a specific library.
-**Status:** Superseded — components use the internal icon registry ("Internal Icon Registry over Lucide/External Library"), and the docs gallery it applied to was retired 2026-09-25.
+**Status:** Superseded by [Internal Icon Registry over Lucide/External Library](#internal-icon-registry-over-lucideexternal-library).
 
 ---
 
@@ -487,7 +572,7 @@ All three duration values are now φ-derived. Shorthand tokens `--transition-fas
 **Options considered:** Hardcoded `rgba(hex, alpha)`, CSS `color-mix()`, `oklch` with alpha
 **Decision:** `color-mix(in srgb, var(--color-focus-ring) 20%, transparent)`
 **Rationale:** Hardcoded `rgba()` references a specific hex value and doesn't update when `.dark` swaps `--color-focus-ring` to a different value. `color-mix()` evaluates the CSS variable first (after dark mode applies) then mixes it. Supported in all modern browsers (Chrome 111+, Firefox 113+, Safari 16.2+).
-**Status:** Changed (2026-09-25) — the focus ring is now solid ("Focus Ring: Solid 2px Ring with Background Gap"). `color-mix()` over `rgba()` still holds for decorative composites such as `--color-overlay`.
+**Status:** Changed — the focus ring is solid since [Focus Ring: Solid 2px Ring with Background Gap (replaces 20% alpha halo)](#focus-ring-solid-2px-ring-with-background-gap-replaces-20-alpha-halo), 2026-09-25. `color-mix()` over `rgba()` still holds for decorative colours such as `--color-overlay`.
 
 ---
 
@@ -606,7 +691,7 @@ All three duration values are now φ-derived. Shorthand tokens `--transition-fas
 **Options considered:** Keep Source Serif 4, switch to Ancizar Serif, switch to another serif
 **Decision:** Ancizar Serif via Google Fonts (`'Ancizar Serif', ui-serif, Georgia, serif`). Added `light` (300) font weight alongside existing normal (400), medium (500), semibold (600), bold (700). Italic variants loaded for 300, 400, 500.
 **Rationale:** Ancizar Serif (designed by Universidad Nacional de Colombia) is an open-source scholarly serif with 9 weights. It balances academic authority with everyday readability. Available on Google Fonts with SIL Open Font License. The light weight (300) adds a new option for decorative or large display text.
-**Status:** Changed — reverted to Source Serif 4 on 2026-06-30 (commit `84bd7cb`); see "Font: Back to Source Serif 4" below
+**Status:** Superseded by [Font: Back to Source Serif 4 (documentation reconciliation)](#font-back-to-source-serif-4-documentation-reconciliation), 2026-06-30, and now by [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot), 2026-07-02.
 
 ---
 
@@ -630,7 +715,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 
 **Components affected:** Button (4 variants), Checkbox (unchecked + checked), Select trigger, Modal close button. Input skipped (focus already handles interaction). Badge/Typography skipped (non-interactive). Card already had active state.
 
-**Status:** Active
+**Status:** Active — two values changed: small controls press to 0.98, not 0.92 ([Codebase Audit: Unified Active Press Scale](#codebase-audit-unified-active-press-scale)), and dark `--color-destructive-active` is brick.300, not brick.400 ([Composite Tokens Per Mode; Dark Overlay Always Darkens; Dark Destructive → brick-400; `--color-border-control`](#composite-tokens-per-mode-dark-overlay-always-darkens-dark-destructive--brick-400---color-border-control)).
 
 ---
 
@@ -658,7 +743,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 - Typography's `truncate` prop handles long product names
 - Token system provides all needed values without new tokens
 
-**Status:** Active
+**Status:** Active — the card is now `ghost`, not `outlined`, and has `badge`, `renderPrice` and `hoverImage`. See [ProductCard API Refinement: renderPrice, badge, and hoverImage Props](#productcard-api-refinement-renderprice-badge-and-hoverimage-props) and [ProductCard Goes Container-Query — First Container-Query Component in the System](#productcard-goes-container-query--first-container-query-component-in-the-system).
 
 ---
 
@@ -685,7 +770,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. PDP-specific CSS class with `grid-template-columns: 1.618fr 1fr`
 **Decision:** PDP-specific layout. The golden ratio column split (`1.618fr 1fr`) is the defining feature — a generic Grid component would either be too restrictive or too flexible to capture this.
 **Rationale:** The PDP layout is a single, well-defined layout. Building a generic Grid for one consumer is premature. If more page layouts emerge, we'll extract a pattern. The `1.618fr 1fr` split gives the image gallery ~62% width and details ~38% — matching φ exactly (verified: 726.8/449.2 = 1.618).
-**Status:** Active
+**Status:** Superseded by [Layout Grid System](#layout-grid-system) and [PDP Grid Split: Golden (7+5) over Wide+Narrow (8+4)](#pdp-grid-split-golden-75-over-widenarrow-84). The product page uses `ds-layout--golden`.
 
 ---
 
@@ -700,7 +785,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 
 **ImageGallery:** Main image with aspect-ratio CSS custom property + thumbnail strip as `role="tablist"`. Keyboard navigation (arrow keys, Home/End). Pointer event swipe support. `thumbnailPosition: 'bottom' | 'left'` with responsive override (always bottom on mobile).
 
-**Status:** Active
+**Status:** Active — QuantitySelector's number is now a typeable `<input role="spinbutton">`, not `<output>`.
 
 ---
 
@@ -742,7 +827,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. **CI time** — `pnpm turbo test` runs all axe tests as a required status check (automated gate)
 
 **Rationale:** Three layers of a11y enforcement means a violation has to slip past development, testing, AND CI to ship. The branch protection + required review ensures no code reaches `main` without passing all checks and being reviewed by another human.
-**Status:** Active — layer 1 changed (2026-09-27): the Storybook a11y panel went with Storybook; dev-time checks are now the workbench's on-demand *Check accessibility* (axe) button. `jest-axe` in tests remains the CI gate.
+**Status:** Active in part — the Storybook accessibility panel and the visual-test and release workflows are gone. What runs today is in `.github/workflows/` and [05-workflows.md](./05-workflows.md).
 
 ---
 
@@ -769,7 +854,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 - **Two-phase close**: `closing` state triggers exit animation → `onAnimationEnd` removes from DOM
 - **`transform: translateZ(0)` trick** for Storybook/docs: Contains `position: fixed` children within preview containers without polluting the component API
 
-**Status:** Active — updated with accordion-based preferences (see below)
+**Status:** Active — details changed: buttons ([Cookie Banner: Decline and Accept Are the Same Button](#cookie-banner-decline-and-accept-are-the-same-button)), preferences ([Accordion Checkbox Variant — Native Primitive Support](#accordion-checkbox-variant--native-primitive-support)), and it now sits below modals and drawers at `--z-index-overlay` ([Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)).
 
 ---
 
@@ -790,7 +875,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 - New props: `rejectLabel`, `closeLabel` for i18n
 - Default categories updated to: Strictly Necessary Cookies, Functional Cookies, Performance Cookies, Targeting Cookies
 **Gotcha:** Radix Checkbox renders as `<button role="checkbox">` and AccordionTrigger renders as `<button>`. Nesting one inside the other causes `validateDOMNesting` warnings and axe `nested-interactive` + `button-name` violations. Solution: place the Checkbox as a sibling in a flex row wrapper (`ds-cookie-consent__category-row`), not inside the trigger.
-**Status:** Active
+**Status:** Active — the checkbox now lives in the trigger through [Accordion Checkbox Variant — Native Primitive Support](#accordion-checkbox-variant--native-primitive-support), and the four buttons became two ([Cookie Consent — 3-Button Main Dialog + 2-Button Preferences](#cookie-consent--3-button-main-dialog--2-button-preferences)).
 
 ---
 
@@ -800,7 +885,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Options considered:** (1) Change Accordion to render a `<div>` instead of `<h3>`, (2) Add `!important` to Accordion's header reset, (3) Add scoped overrides in CookieConsent CSS
 **Decision:** Initially added scoped override in CookieConsent CSS. Subsequently moved the fix into the Accordion primitive itself (`font-size: inherit` on `.ds-accordion__header`) as part of the No Overrides Rule (see below).
 **Rationale:** Primitives must be self-sufficient. The fix belongs in the Accordion, not patched from the outside.
-**Status:** Revised — superseded by No Overrides Rule
+**Status:** Superseded by [No Overrides Rule — Block Components Must Never Override Primitive CSS](#no-overrides-rule--block-components-must-never-override-primitive-css).
 
 ---
 
@@ -840,7 +925,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Decision:** Option 3. Apply `text-box-trim: both; text-box-edge: cap alphabetic;` to all fixed-height control components (Button, Badge, Input, Select, QuantitySelector). Add `@supports not (text-box-trim: both)` fallback with `transform: translateY(0.05em)` for unsupported browsers. Fallback combines with existing transforms where needed (Button `:active`, Select `:active`).
 **Rationale:** `text-box-trim` is the correct CSS solution to the em-box centering problem. It trims the extra leading so flex centering operates on visible ink bounds. The `@supports not` fallback ensures acceptable rendering in Firefox (which doesn't support the property yet). The `0.05em` offset is font-specific to Ancizar Serif.
 **Components affected:** Button (`.ds-button`), Badge (`.ds-badge`), Input (`.ds-input-field`), Select (`.ds-select-trigger`), QuantitySelector (`.ds-quantity-selector__value`)
-**Status:** Revisited (2026-09-25) — `text-box-trim: both` is invalid CSS, so the trim never applied and the translateY fallback runs everywhere. Open owner decision: `12-audit-2026-09-25.md` item 1; analysis in `07-lessons-learned.md#text-box-trim-invalid`.
+**Status:** Superseded by [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables), 2026-12-23. The value in this entry (`both`) is invalid CSS.
 
 ---
 
@@ -867,7 +952,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 - CSS `:global(.dark)` scoped selectors toggle icon visibility
 - Logo SVG loaded as `<img>` can't use `currentColor`, so `filter: invert(1)` applied in dark mode
 - All components use `var(--color-*)` tokens — zero component changes needed
-**Status:** Changed — FullWidthLayout.astro was retired with the docs site; the toggle now lives in the Header component (`showThemeToggle`, stores `ds-theme` in localStorage).
+**Status:** Changed — the toggle now lives in the Header component (`showThemeToggle`, stores `ds-theme` in localStorage).
 
 ---
 
@@ -895,7 +980,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. `ch`-based max-width — adapts to font automatically
 **Decision:** Constrain all body/paragraph text to `max-width: 65ch` using `ch` units. Applied at three levels: (1) `.ds-text` base class in Typography.css — covers all Text component body copy automatically, only affects block-level renderings since inline elements ignore max-width; (2) raw `<p>` elements in components that don't use Text (FeatureBlock description, CookieConsent description); (3) `.ds-readable-width` utility class for non-component usage.
 **Rationale:** 65 characters is the typographic sweet spot for reading comfort (Bringhurst, 45–75ch range). Using `ch` units keeps the constraint relative to the font, so it adapts automatically if type sizes or fonts change. Headings are exempt to maintain visual hierarchy — they can run wider than body text.
-**Status:** Active
+**Status:** Active — still 65 characters, but written in em as `--measure-reading`, not `ch`. See [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts), 2026-10-07.
 
 ---
 
@@ -923,7 +1008,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Main: Manage Preferences + Decline All + Accept All (3 buttons — all options visible upfront)
 **Decision:** Main dialog shows 3 buttons: Manage Preferences (secondary), Decline All (secondary), Accept All (primary). Preferences screen shows 2 buttons: Back (secondary), Save Preferences (primary). "Back" returns to main dialog without saving or closing the banner.
 **Rationale:** Three buttons on the main dialog gives users every option immediately without forcing them into a sub-screen. Keeping the preferences screen to just Back + Save reduces cognitive load when the user is already making granular choices. "Back" (not "Close") makes it clear the banner stays open.
-**Status:** Active
+**Status:** Active — Decline is now a primary button like Accept. See [Cookie Banner: Decline and Accept Are the Same Button](#cookie-banner-decline-and-accept-are-the-same-button), 2026-12-23.
 
 ---
 
@@ -951,7 +1036,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Create a `PropsTable` Astro component with scoped styles
 **Decision:** Option 2 — moved to `base.css`. Removed all 21 `<style>` blocks from component pages.
 **Rationale:** The styles were byte-for-byte identical across every page. Scoped styles only make sense when styles vary between pages. Moving to `base.css` eliminates 500+ lines of duplication and ensures any future styling change applies everywhere automatically. Option 3 would be cleaner architecturally but is higher effort for the same result — revisit if the props table markup also needs extraction.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Superseded by [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals), December 2026 — `ComponentPage.astro` styles the props tables.
 
 ---
 
@@ -972,7 +1057,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Decision:** Unified all focus rings to `box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 20%, transparent)`. Accordion uses `inset` variant for full-width triggers. Button primary layers the focus ring with its existing shadow: `box-shadow: var(--shadow-sm), 0 0 0 3px color-mix(...)`.
 **Rationale:** Single pattern is easier to maintain and creates a consistent visual language. `color-mix` with 20% opacity creates a soft, accessible ring that works in both light and dark modes. `box-shadow` over `outline` because it respects `border-radius`.
 **Components affected:** Button, Card, Header icon buttons, Color Picker, Modal close, Image Gallery thumbnails, Accordion triggers, Checkbox
-**Status:** Superseded — the single-pattern rule stands, but the value moved into composite tokens ("Focus Ring Consolidation") and then to a solid 2px ring ("Focus Ring: Solid 2px Ring with Background Gap").
+**Status:** Superseded by [Focus Ring Consolidation: Composite Token over Inline Expressions](#focus-ring-consolidation-composite-token-over-inline-expressions) and [Focus Ring: Solid 2px Ring with Background Gap (replaces 20% alpha halo)](#focus-ring-solid-2px-ring-with-background-gap-replaces-20-alpha-halo), 2026-09-25.
 
 ---
 
@@ -993,7 +1078,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Context:** `packages/tokens/src/` contained 8 TypeScript files (`colors.ts`, `spacing.ts`, `typography.ts`, `radius.ts`, `shadows.ts`, `transitions.ts`, `zIndex.ts`, `breakpoints.ts`) that exported JavaScript constant mirrors of `tokens.json`. Grep confirmed no actual code imported them — they were dead exports.
 **Decision:** Deleted all 8 files. `packages/tokens/src/index.ts` now exports only `export {}` with a comment explaining tokens are consumed via CSS custom properties.
 **Rationale:** The design system consumes tokens via `--color-*`, `--spacing-*` CSS variables, not JS imports. The TS exports added maintenance burden (keeping them in sync with `tokens.json`) for zero consumers. If JS access is ever needed, `tokens.json` can be imported directly.
-**Status:** Active
+**Status:** Active — one export returned: `motion`, for JavaScript animation. See [φ-Derived Expressive Easing + Motion Tokens (Stagger, Distance) + JS Token Export](#φ-derived-expressive-easing--motion-tokens-stagger-distance--js-token-export), 2026-09-25.
 
 ---
 
@@ -1007,7 +1092,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Create separate Astro components for PropsTable and AccessibilitySection only
 **Decision:** Option 2. Created `apps/docs/src/layouts/ComponentPage.astro` with props: `title`, `description` (HTML), `installCode`, `props` (array of table definitions with headers + rows), `accessibility` (HTML string array). Feature sections go in the default `<slot />`.
 **Rationale:** Each page goes from ~85 lines to ~55 lines. The structural boilerplate (layout, prose wrapper, h1, description, installation, props tables, accessibility) is identical across every page — only the feature sections (galleries, code examples) vary. Using `<slot />` keeps `client:load` directives working naturally. Props tables are now consistently rendered with `<h2>Props</h2>` + `<h3>` sub-headings for multi-table pages. Modal (no props) and Typography (no accessibility) work via optional props.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Active — the template came back with the docs site ([Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)) and was reworked in [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals).
 
 ---
 
@@ -1076,7 +1161,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Add visual previews for all categories + a semantic mapping table — comprehensive reference
 **Decision:** Option 2. Added: (1) Line height section with two-line paragraph previews at each value, (2) Letter spacing section with "Design System" text previews at each tracking value, (3) Semantic mapping table showing exactly which tokens each typography component variant uses (Heading h1–h4, Text lg/base/sm, Caption, Code).
 **Rationale:** Token docs that only show names and values force developers to read component CSS to understand how tokens are combined. The semantic mapping table is the single most useful reference for anyone building layouts — it answers "what does `<Heading as='h2'>` actually apply?" without leaving the docs page.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only. The workbench Foundations sheets carry the visual previews.
+**Status:** Superseded by [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals), December 2026.
 
 ---
 
@@ -1090,7 +1175,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Sass mixin — we don't use a preprocessor
 **Decision:** Option 2. Added composite tokens to `build-css.mjs` `:root` block. Each component's `:focus-visible` now references `var(--focus-ring)` instead of the raw expression.
 **Rationale:** CSS custom properties compose with `box-shadow` (e.g., `box-shadow: var(--shadow-sm), var(--focus-ring)`) which a utility class cannot do. The inset variant (`--focus-ring-inset`) handles Accordion's inset ring. Zero TSX changes required.
-**Status:** Active — the composite tokens remain; their value changed to a solid 2px ring on 2026-09-25 ("Focus Ring: Solid 2px Ring with Background Gap").
+**Status:** Active — the composite tokens remain; their value is a solid 2px ring since [Focus Ring: Solid 2px Ring with Background Gap (replaces 20% alpha halo)](#focus-ring-solid-2px-ring-with-background-gap-replaces-20-alpha-halo), 2026-09-25.
 
 ---
 
@@ -1120,7 +1205,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Context:** 60+ inline styles across story and gallery files used raw pixel values (`gap: '12px'`, `fontWeight: 600`) instead of design tokens. Common patterns (unstyled links, cover images) were duplicated as inline styles across multiple demo pages.
 **Decision:** (1) Created `apps/docs/src/styles/demo-utilities.css` with shared utility classes (`.ds-unstyled-link`, `.ds-demo-cover-image`). (2) Converted all hardcoded pixel values in inline styles to token references.
 **Rationale:** Demo files should demonstrate the token system, not bypass it. Developers copying story code should get token-based patterns by default. Container/decorator widths remain as inline styles since they're test harness constraints, not reusable patterns.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Active — `demo-utilities.css` returned with the docs site ([Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)). The workbench keeps its own in `specimens.css`.
 
 ---
 
@@ -1177,7 +1262,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Extract shared styles to a CSS file imported in each page
 **Decision:** Option 2 — created `apps/docs/src/styles/token-docs.css` with all shared styles. Each Astro page imports it via frontmatter (`import '../../styles/token-docs.css'`) and retains only page-specific styles in its `<style>` block.
 **Rationale:** Even in documentation, DRY matters. Three copies of identical styles means three places to update when the design evolves. The import pattern is idiomatic Astro and keeps each page's `<style>` block focused on what's unique to that page.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Superseded by [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals), December 2026 — `token-docs.css` is gone; the pages share `foundations.css`.
 
 ---
 
@@ -1190,7 +1275,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Document as token-driven page compositions in the design system, then hand off to Shopify theming
 **Decision:** Option 2 — documented in `docs/playbook/08-page-templates.md` as composition specs with Shopify integration notes per page.
 **Rationale:** The design system should be platform-agnostic at the composition level. By specifying pages in terms of component composition, token references, and responsive behavior — then adding Shopify-specific notes as a separate concern — the specs remain useful even if the storefront platform changes. The Shopify notes flag friction points (e.g., rich text HTML styling vs. component rendering) without coupling the design to Liquid syntax.
-**Status:** Active
+**Status:** Active — the storefront now exists in its own repo, so [08-page-templates.md](./08-page-templates.md) keeps only the composition specs.
 
 ---
 
@@ -1216,7 +1301,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. One page with three view states
 **Decision:** Option 2 — single page composition with Login, Register, and Forgot Password as distinct states sharing the same centered card container.
 **Rationale:** All three views share identical layout (centered card, same max-width, same padding). Treating them as states of one composition reduces duplication and matches the common SPA pattern where view switching is client-side. Shopify can still render them as separate templates if needed — the design spec is state-based, the routing is an implementation detail.
-**Status:** Active
+**Status:** Active for the workbench demo only — the storefront uses Shopify's own customer account pages, so this page is not ported.
 
 ---
 
@@ -1242,7 +1327,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Document the gap with a proposed API and defer building
 **Decision:** Option 2 — documented in the token gap report with proposed `PaginationProps` interface.
 **Rationale:** Page template documentation is a design exercise, not an implementation sprint. The proposed API (currentPage, totalPages, onPageChange, maxVisible) is specific enough to build from without further design decisions. Building it is a separate task that should follow the standard component workflow (4-file rule, tests, stories, docs).
-**Status:** Resolved — Pagination component built (see "Pagination: Dual-Mode Rendering" entry)
+**Status:** Superseded by [Pagination: Dual-Mode Rendering (SPA vs SSR)](#pagination-dual-mode-rendering-spa-vs-ssr).
 
 ---
 
@@ -1269,7 +1354,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Reuse the `breakpoint-xl: 1280px` token for max-width
 **Decision:** Option 1 — new `size-content-xl` token added to the `size` category.
 **Rationale:** Breakpoint tokens describe media query thresholds; size tokens describe dimensional constraints. These are semantically different even when the values coincide. If we later change the container max-width to 1200px, we shouldn't have to touch breakpoint definitions. All three hardcoded `1280px` references (Header, Footer, FullWidthLayout) were replaced with `var(--size-content-xl)`.
-**Status:** Active
+**Status:** Changed — Header and Footer moved to `--size-container` (1200px). See [Container Width Clarification: `--size-content-xl` (1280px) vs `.ds-page-container` (1200px)](#container-width-clarification---size-content-xl-1280px-vs-ds-page-container-1200px), 2026-07-01.
 
 ---
 
@@ -1290,7 +1375,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Container defaults:** `size-content-xl` (1280px) max-width. Horizontal padding: `spacing-4` → `spacing-8` → `spacing-16`. Size variants: sm (640px), md (768px), lg (960px), xl (1280px), fluid (no max-width).
 
 **Migration:** CollectionDemo migrated to use `<Grid>`. Header, Footer, and FullWidthLayout migration deferred to follow-up PRs (non-breaking).
-**Status:** Active
+**Status:** Active — Header, Footer and pages use the 1200px page frame, not `Container` (default 1280px). See [Layout Grid System](#layout-grid-system).
 
 ---
 
@@ -1304,7 +1389,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 3. Switch to fully solid status badges (600-shade background, white text) — too visually heavy
 **Decision:** Option 2 — solid primitive 50-shade backgrounds, darker text, solid semantic-color borders. Added new semantic tokens `*-subtle` for backgrounds. Added dark-mode CSS overrides where primitives don't adapt. Added `icon` prop, `role="status"`, `count` + `aria-label` support.
 **Rationale:** The `color-mix` with `transparent` approach is fundamentally flawed for accessibility — it produces sub-1px alpha layers that cannot achieve sufficient contrast at any reasonable percentage. Solid colors from the existing scale (50 shades for backgrounds, 700 shades for text, 600 shades for borders) pass all thresholds with room to spare. This required 3 new semantic tokens (`success-subtle`, `warning-subtle`, `destructive-subtle`) and dark-mode overrides in the component CSS (first component to need them — the semantic token layer doesn't yet cover all status variant use cases).
-**Status:** Active
+**Status:** Active — two parts changed: borders are pale `*-border` tokens ([Look and Feel Pass](#look-and-feel-pass), 2026-12-23), and only `count` badges announce ([Round 4 — Guards, Semantics, Hit Areas, Packaging](#round-4--guards-semantics-hit-areas-packaging), 2026-09-26).
 
 ---
 
@@ -1322,7 +1407,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 - `--size-touch-target` (36px) — minimum WCAG touch target for icon buttons
 Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Rationale:** Components should never reference primitive palette tokens. Every color and size used in a component must flow through a semantic token so themes can override them. The destructive badge dark mode uses `--color-destructive-hover` (brick.400) which is semantically close enough to avoid a new token. The `foreground-secondary` token closes the documented token gap between foreground-subtle (stone.500) and foreground (stone.950).
-**Status:** Active
+**Status:** Active — Footer now uses `--size-container`, and the dark destructive colour changed on 2026-09-25 ([Composite Tokens Per Mode; Dark Overlay Always Darkens; Dark Destructive → brick-400; `--color-border-control`](#composite-tokens-per-mode-dark-overlay-always-darkens-dark-destructive--brick-400---color-border-control)).
 
 ---
 
@@ -1334,7 +1419,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Create a single Layout spec page under Foundation — treats layout as a system-level concept alongside Colors, Typography, Spacing
 **Decision:** Option 2 — a single `/tokens/layout` page documenting breakpoints, Container, product Grid, two-column layouts, section spacing, carousel, and Shopify theme mapping. Also migrated Sale/Search pages to Grid component and fixed Homepage carousel cards to use `fluid` prop.
 **Rationale:** Layout is foundational, not a component. A single reference page is more useful for page builders than scattered component docs. The Shopify mapping table makes this directly actionable for theme development.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Active — the docs page came back ([Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)) in a visual form; the written spec is [09-layout-grid.md](./09-layout-grid.md).
 
 ---
 
@@ -1381,7 +1466,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Extract to shared `.ds-results-header` pattern in demo-utilities.css
 **Decision:** Extracted to `.ds-results-header`, `.ds-results-header__row`, and `.ds-results-header__sort` in `demo-utilities.css`. Removed duplicate CSS from all 3 demo files and updated TSX class references.
 **Rationale:** The pattern was byte-for-byte identical. Three files importing a shared class is simpler than three files each defining the same rules.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Changed — the pattern now lives in the workbench's `specimens.css`, used by the collection, search and sale pages.
 
 ---
 
@@ -1390,7 +1475,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** Full codebase refactor
 **Context:** CardGallery, InputGallery, SelectGallery, and AccordionGallery used extensive inline `style={{ }}` attributes for widths, margins, and typography. This violated the convention of CSS classes over inline styles.
 **Decision:** Created gallery utility classes in demo-utilities.css (`.ds-gallery-card`, `.ds-gallery-input`, `.ds-gallery-select`, `.ds-gallery-full`, `.ds-gallery-label`, `.ds-gallery-product-meta`). Replaced all inline styles in gallery components with class references.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Active — the docs galleries and `demo-utilities.css` returned with the docs site ([Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)).
 
 ---
 
@@ -1400,7 +1485,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** ViewportIndicator component had 20+ inline style properties and hardcoded hex colors (#E07060, #D4A040, #5E8F50) for the breakpoint status dot. The hex values happened to match brick, amber, and sage palette colors but weren't using tokens.
 **Decision:** Moved all styles to `.ds-viewport-indicator` CSS class in demo-utilities.css. Replaced hex colors with `var(--color-destructive)`, `var(--color-warning)`, `var(--color-success)` semantic tokens.
 **Rationale:** Even developer tools should use the design system. The semantic tokens also mean the indicator dot colors adapt to dark mode automatically.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Retired — the component was removed with the first docs site and did not come back.
 
 ---
 
@@ -1414,7 +1499,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 3. Convention: phi for section-level gaps, standard for component internals — clear rule, best of both
 **Decision:** Option 3. Updated Cart to use phi tokens for major section gaps (`spacing-phi-13` mobile, `spacing-phi-21` desktop). Component-internal spacing stays on standard scale.
 **Rationale:** Phi spacing creates the "designed, not default" feeling at page level. Standard 4px grid keeps component internals predictable. The rule "never mix scales within the same component" prevents confusion.
-**Status:** Superseded by Layout Grid System (section rhythm now uses `--spacing-16` / 64px standard scale for consistency across all pages)
+**Status:** Superseded by [Layout Grid System](#layout-grid-system).
 
 ---
 
@@ -1484,7 +1569,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** Created 6 shared gallery utility classes (`.ds-gallery-stack`, `.ds-gallery-stack--lg`, `.ds-gallery-row`, `.ds-gallery-row--lg`, `.ds-gallery-constrained`, `.ds-gallery-constrained--md`) in `demo-utilities.css`. Replaced hardcoded `max-width: 480px` → `var(--size-modal-md)` in HomepageDemo.css, `max-width: 800px` → `var(--size-content-md)` in base.css. Replaced inline styles in 7 gallery components with shared classes. Deduplicated `makePlaceholder` in ImageGalleryGallery.tsx.
 **Rationale:** The docs site should exemplify the same token discipline as the component library. Shared utility classes eliminate repeated inline flex/gap/maxWidth patterns. Acceptable exceptions: CookieConsentGallery's `BannerContainer` minHeight (containment hack for fixed-position component), ProductCardGallery's `renderPrice` inline styles (render prop demo showing consumer-facing API — all values use tokens), and placeholder hex colors (content data, not styling).
 
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Active as a rule — some files it names are gone, but the docs site is back ([Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)).
 
 ---
 
@@ -1510,7 +1595,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Keep both values and document the distinction clearly
 **Decision:** Option 2. `--size-content-xl` stays at 1280px for full-width shell elements (Header, Footer). `.ds-page-container` (1200px) is the only correct way to constrain page content. Added explicit warnings in `03-tokens.md` and `09-layout-grid.md`: "For page content max-width, always use `.ds-page-container` (1200px), never `--size-content-xl`."
 **Rationale:** These serve different purposes. The page container at 1200px gives cleaner 12-column grid math. The shell elements at 1280px provide slightly wider containment to frame the narrower content area. Collapsing them to one value would either break the grid math or unnecessarily narrow the header/footer.
-**Status:** Changed (2026-07-01) — Header/Footer now align with the page container at `--size-container` (1200px); `--size-content-xl` (1280px) remains only as the Container component's `xl` size. The wide-screen page frame question is settled separately: the storefront runs 1300px visible via `--size-container-wide` (see "Storefront Page Frame: 1300px Visible on Wide Screens")
+**Status:** Changed (2026-07-01) — Header and Footer align with the page at `--size-container` (1200px); `--size-content-xl` (1280px) remains only as the Container component's `xl` size. For the storefront's wider frame see [Storefront Page Frame: 1300px Visible on Wide Screens — Documented Divergence, Not Ported Back](#storefront-page-frame-1300px-visible-on-wide-screens--documented-divergence-not-ported-back).
 
 ---
 
@@ -1580,7 +1665,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 3. Skip the component and keep passing raw SVGs everywhere
 **Decision:** Option 2. Library-agnostic `<Icon>` that wraps an `<svg>` element with standardized props: `size` (sm/md/lg), `decorative` (boolean, default true), `label` (string for non-decorative). Children are SVG path elements. The `name` prop is reserved for a future icon registry.
 **Rationale:** Choosing a library now would couple the entire system to that choice. The wrapper pattern means consumers pass SVG content today (works with any icon set) and can switch to a `name`-based registry later without breaking changes. Sizes (16/20/24px) sit on the 4px grid and align with existing control heights. New tokens `--size-icon-sm/md/lg` added to `tokens.json`.
-**Status:** Active
+**Status:** Changed — the wrapper stays, but it now has built-in icons. See [Internal Icon Registry over Lucide/External Library](#internal-icon-registry-over-lucideexternal-library).
 
 ---
 
@@ -1606,7 +1691,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Build custom using `React.createPortal` — follow established CookieConsent pattern (fixed positioning, slide animation, closing state machine)
 **Decision:** Option 2. Custom portal-based implementation following the CookieConsent pattern. Provider + `useToast()` hook API. Auto-dismiss with pause-on-hover/focus. Animation via CSS keyframes with `onAnimationEnd` + reduced-motion fallback.
 **Rationale:** Radix Toast was not installed and would add a new dependency for a component whose core behavior (fixed positioning, slide animation, timer management) is straightforward and already patterned in CookieConsent. The custom approach reuses the exact closing-state/animation-end/reduced-motion fallback pattern, keeping the codebase consistent. Swipe-to-dismiss (the main Radix value-add) is not required for the current Shopify use cases.
-**Status:** Active
+**Status:** Active — it now looks like Alert (neutral card, coloured icon chip). See [Look and Feel Pass](#look-and-feel-pass), 2026-12-23.
 
 ---
 
@@ -1619,7 +1704,9 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Use neutral colors (`--color-background-surface` + `--color-foreground`) for the default variant, sidestepping the gap
 **Decision:** Option 1. Added `--color-info-subtle: slate.50` (light) / `color-mix(12%)` (dark) and `--color-info-foreground: slate.700` (light) / `slate.300` (dark) to `build-css.mjs`.
 **Rationale:** Consistency. Every other status color (success, warning, destructive) has a `-subtle` and `-foreground` variant. The gap would surface again with any future info-variant component. The 4-line change benefits the entire system.
-**Status:** Active
+**Status:** Active — all semantic colours now come from `tokens.json`. See [Semantic Tokens: tokens.json Is the Single Source, Build Fails on Bad References](#semantic-tokens-tokensjson-is-the-single-source-build-fails-on-bad-references).
+
+---
 
 ### CartLineItem: Internal `formatPrice` vs Pre-Formatted Strings
 
@@ -1632,6 +1719,8 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Rationale:** Ecommerce components should speak the same language as the commerce platform (cents). Formatting is a presentation concern that belongs inside the component, not at the call site.
 **Status:** Active — cents in, formatted inside; the private helper was replaced by the shared `internal/format-money.ts` ("One Money Formatter, Explicit Locale, Cents for Every Currency"). Note that Stripe differs from Shopify for zero-decimal currencies.
 
+---
+
 ### CartLineItem: Composition over Inline Markup in CartDemo
 
 **Date/Phase:** 2026-03-16, CartLineItem build
@@ -1643,6 +1732,8 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Rationale:** Components own their styles (CLAUDE.md rule). The inline markup was a composition gap — it would have caused CartDemo and CartLineItem to diverge over time.
 **Status:** Active
 
+---
+
 ### Cart Drawer — Composition Over Inline Rendering
 **Date/Phase:** Phase 5 — Ecommerce Patterns
 **Context:** Building the CartDrawer component (#8). CartLineItem already existed as a standalone component with responsive layouts, quantity controls, price display, and remove actions. The question was whether CartDrawer should compose CartLineItem or render its own inline line item markup.
@@ -1652,6 +1743,8 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** Option 2. CartDrawer composes CartLineItem, Drawer, Button, Heading, and Text. It owns only the cart-level layout (header, scrollable items area, sticky footer with subtotal and checkout).
 **Rationale:** Components own their styles (CLAUDE.md rule). CartLineItem already handles responsive grid, price formatting, quantity controls, and remove actions. Duplicating that in CartDrawer would create divergence. The CartDrawer's job is orchestration: open/close state, item list rendering, empty state, and footer (subtotal + checkout flow).
 **Status:** Active
+
+---
 
 ### Cart Drawer — Sticky Footer via position: sticky
 **Date/Phase:** Phase 5 — Ecommerce Patterns
@@ -1677,6 +1770,8 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Rationale:** Clean semantic distinction — buttons for JS interaction, links for navigation. SSR mode produces crawlable HTML that search engines can follow. Composing with the existing Button component (ghost variant for page numbers, secondary for prev/next) maintains visual consistency without new styling. Mobile responsive via CSS: desktop shows full page numbers with ellipsis, mobile shows "Previous / Page X of Y / Next".
 **Status:** Active
 
+---
+
 ### CollectionFilters: Shared Panel Content for Desktop & Mobile
 **Date/Phase:** Phase 3 — Ecommerce Components
 **Context:** Collection Filters needs to work as a sidebar on desktop (≥768px) and a Drawer on mobile (<768px). The filter content (Accordion groups, checkboxes, price range inputs) is identical in both contexts — only the container differs.
@@ -1687,6 +1782,8 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** Option 2. A `FilterPanelContent` component encapsulates all filter rendering logic. Desktop renders it in a visible `<div>` (hidden on mobile via CSS). Mobile renders it inside a `<Drawer>` (hidden on desktop via CSS). Both DOM trees exist but only one is visible at any breakpoint.
 **Rationale:** Extracting `FilterPanelContent` avoids code duplication and ensures desktop/mobile parity. CSS visibility toggle is simpler than conditional rendering (which would lose Accordion open state during resize). The slight DOM duplication is acceptable since filter data is lightweight and the Drawer only mounts its portal when opened.
 **Status:** Active
+
+---
 
 ### CollectionFilters: Active Filter Pills as Dismissible Buttons
 **Date/Phase:** Phase 3 — Ecommerce Components
@@ -1717,7 +1814,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) `color-mix()` with transparency, (b) solid primitive token references via semantic aliases (`--color-success-subtle`).
 **Decision:** Option (b) — solid semantic tokens pointing to primitive -50 values.
 **Rationale:** `color-mix()` with transparent percentages makes WCAG contrast mathematically impossible to guarantee (see 07-lessons-learned.md). Solid -50 primitives provide reliable, testable contrast against -600/-700 foreground text.
-**Status:** Active
+**Status:** Superseded by [Alert Redesign: Neutral Card + Colored Icon Chip](#alert-redesign-neutral-card--colored-icon-chip), 2026-07-02.
 
 ---
 
@@ -1774,7 +1871,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) React-loading-skeleton package, (b) Custom implementation.
 **Decision:** Option (b) — custom `Skeleton` component. Three variants: `text` (with configurable `lines`), `circular`, `rectangular`. CSS `@keyframes` pulse animation with `prefers-reduced-motion` fallback. Renders `aria-hidden="true"`.
 **Rationale:** The component is simple (a styled `<div>` with animation) — a library would add more weight than value. Width/height passed as props and set via inline styles using CSS custom properties. Pulse animation uses `--color-background-subtle` to `--color-border` range for subtle warmth matching the palette.
-**Status:** Active
+**Status:** Active — the opacity pulse became a shimmer (`ds-skeleton-shimmer`).
 
 ---
 
@@ -1807,7 +1904,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) New `apps/theme/` inside this monorepo; (b) Separate repo that installs `@ds/tokens` via npm; (c) Nested under `packages/` as a non-published package.
 **Decision:** Option (a) — `apps/theme/` alongside `apps/docs` and `apps/storybook`.
 **Rationale:** Matches the existing app pattern. Turborepo can wire token builds as a dependency (`@ds/tokens` build → theme sync). Token changes propagate to the theme in the same PR that changes them — no npm publish step required to test. Shopify CLI expects the theme dir to be the working directory; we work around this by running `shopify theme dev` from inside `apps/theme/`.
-**Status:** Changed (2026-06-25) — the theme moved to its own repo; see "Shopify Theme Extracted to Its Own Repo".
+**Status:** Superseded by [Shopify Theme Extracted to Its Own Repo](#shopify-theme-extracted-to-its-own-repo), 2026-06-25.
 
 ---
 
@@ -1827,9 +1924,9 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** 2026-04-23 — Phase 4 (Shopify Integration)
 **Context:** Shopify themes can only load CSS files that live in `assets/`. The compiled tokens CSS lives at `packages/tokens/dist/tokens.css`. Some mechanism has to bridge them.
 **Options considered:** (a) Manual copy each time tokens change; (b) Postbuild script in `apps/theme/package.json` that copies on rebuild; (c) Symlink (not supported by Shopify CLI); (d) Inline the tokens as a `{% style %}` block in `theme.liquid`.
-**Decision:** Currently manual copy. Postbuild automation is still open — tracked in `12-audit-2026-09-25.md` → "Open after five rounds" (the theme is now a separate repo, so a Turborepo task no longer fits).
+**Decision:** Currently manual copy. Postbuild automation is still open — tracked in `15-storefront-port-plan.md` → "Still open" (the theme is now a separate repo, so a Turborepo task no longer fits).
 **Rationale:** Tokens churn is low once the system stabilizes. Manual copy is acceptable for now; revisit if tokens change more than weekly during theme build phase. Symlinks are ruled out — Shopify CLI resolves them as zero-byte files. Inlining as a `{% style %}` block is rejected because it prevents browser caching of `tokens.css` across pageviews.
-**Status:** Active — revisit after first 3 sections are ported.
+**Status:** Active — still a hand copy. Automating it is open in [15](./15-storefront-port-plan.md#still-open).
 
 ---
 
@@ -1850,7 +1947,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** Audit surfaced 25+ sites across components, docs, and Liquid theme where icons were inlined as raw `<svg>` with ad-hoc viewBoxes (10×10, 12×12, 16×16, 20×20, 24×24) and no shared wrapper. One render bug (theme toggle invisible in Shopify theme — missing `.ds-icon` class) and one layout bug (docs toggle squeezed by flex-shrink) escaped three subagent audits because they only verified path correctness, not visual render. Needed to consolidate onto a single source of truth.
 **Options considered:** (a) Install `lucide-react` — tree-shakeable, well-tested paths, zero-cost to components using named imports; (b) Install `@radix-ui/react-icons` — smaller set, matches existing Radix deps; (c) Build an internal icon registry at `packages/components/src/icon/icons.tsx` — each icon a standalone 24×24 `<svg>` component with `.ds-icon` class, `size` prop (sm/md/lg), and `decorative`/`label` a11y props.
 **Decision:** Option (c). Registry added at `packages/components/src/icon/icons.tsx` with 19 named exports (`X`, `Check`, `ChevronDown/Up/Left/Right`, `Plus`, `Minus`, `Search`, `Sun`, `Moon`, `Info`, `CircleCheck`, `TriangleAlert`, `CircleX`, `Image`, `ShoppingBag`, `ShoppingCart`, `Heart`). Paths are Lucide-equivalent (same aesthetic, battle-tested art). 11 components migrated off raw `<svg>` onto the registry. Liquid `icon.liquid` snippet extended with `sun`, `moon`, and an `extra_class` param; `header.liquid` now uses `{% render 'icon' %}` for the theme toggle. `BaseLayout.astro` uses the React components inline (SSR — no hydration).
-**Rationale:** Decisions log 347 (now superseded) left the `<Icon>` wrapper deliberately library-agnostic, pending a library choice. Bringing in Lucide reverses that agnosticism to solve a problem that's fundamentally about inconsistency (bypassing the wrapper, not the wrapper itself). A registry gives us tree-shaking, a single source of truth, brand control, and zero external deps. The 19 icons we actually use weigh less than Lucide's overhead even with tree-shaking. Lucide-equivalent paths mean zero visual regression. See [07-lessons-learned.md#icon-audit-render-check](07-lessons-learned.md#icon-audit-render-check) for the audit gaps that prompted this. The `<Icon>` wrapper stays for custom one-off SVG composition (demo purposes, custom illustrations).
+**Rationale:** [Icon: Library-Agnostic SVG Wrapper](#icon-library-agnostic-svg-wrapper) (now superseded) left the `<Icon>` wrapper deliberately library-agnostic, pending a library choice. Bringing in Lucide reverses that agnosticism to solve a problem that's fundamentally about inconsistency (bypassing the wrapper, not the wrapper itself). A registry gives us tree-shaking, a single source of truth, brand control, and zero external deps. The 19 icons we actually use weigh less than Lucide's overhead even with tree-shaking. Lucide-equivalent paths mean zero visual regression. See [07-lessons-learned.md#icon-audit-render-check](07-lessons-learned.md#icon-audit-render-check) for the audit gaps that prompted this. The `<Icon>` wrapper stays for custom one-off SVG composition (demo purposes, custom illustrations).
 **Status:** Active
 
 ---
@@ -1906,7 +2003,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** Commit `84bd7cb` (2026-06-30) switched the body/heading serif from Ancizar Serif back to Source Serif 4 in the token and the docs font loads, but the playbook, `CLAUDE.md`, and `README.md` still claimed Ancizar Serif — the docs contradicted the code.
 **Decision:** Source Serif 4 is the active typeface. Updated every stale reference (`CLAUDE.md`, `README.md`, `03-tokens.md`, the summary table above, and the original Ancizar entry's status). Recorded this entry retroactively so the log matches the commit history.
 **Rationale:** The code is the source of truth for what shipped; the log's job is to reflect it. Note: the `0.05em` `@supports not (text-box-trim)` fallback nudge was tuned for Ancizar — worth re-checking optically against Source Serif 4 in Firefox.
-**Status:** Superseded — replaced by IBM Plex Sans on 2026-07-02; see "Font: IBM Plex Sans (serif → sans pivot)" below.
+**Status:** Superseded by [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot), 2026-07-02.
 
 ---
 
@@ -1918,7 +2015,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** IBM Plex Sans via Google Fonts. Token value: `'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif`. We load weights 300/400/500/600/700 + italics (IBM Plex Sans is a static family on Google Fonts — no `opsz` variable axis, so the `opsz` range was dropped from the font URL). Storybook previously loaded no webfont at all (fell back to system); added `.storybook/preview-head.html` so components render in the real face there too.
 **Rationale:** IBM Plex Sans is a humanist sans — clearer at small UI sizes than a serif, modern and precise, open-source (SIL OFL). The change is isolated to one token (`--font-family-body`); every component consumes `var(--font-family-body)`, so no component CSS changed. This is a brand-direction shift: the original brief positioned serif as a luxury/editorial signal (see "Design Language: High-End Ecommerce" above), so downstream copy/positioning that leans on "literary serif" should be revisited.
 **Follow-ups (not yet done):** (1) The `0.05em` `@supports not (text-box-trim)` fallback nudge was tuned for a serif — re-check optically in Firefox. (2) Heading `letter-spacing` is `normal` (a deliberate serif accommodation); a sans at display sizes may take slight negative tracking — evaluate. (3) Mirror the font swap in the storefront theme repo. (4) Full component visual-regression pass (Chromatic).
-**Status:** Active
+**Status:** Active — the files are now self-hosted, not loaded from Google. See [Fonts Ship With the Design System](#fonts-ship-with-the-design-system), 2026-12-23.
 
 ---
 
@@ -2003,7 +2100,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) `::-webkit-scrollbar` pseudo-elements (full control, but Chrome ignores them once standard properties are set, and they're legacy-Safari-only at that point); (b) standard `scrollbar-width: thin` + `scrollbar-color` (Chrome 121+, Firefox, Safari 18.2+); (c) both.
 **Decision:** Option (b), applied globally in the tokens.css global layer: `* { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }`. No hover states, no tracks — the scrollbar recedes. Dark mode swaps automatically via the semantic token. Older engines get native scrollbars (macOS overlay scrollbars are already minimal).
 **Rationale:** Same progressive-enhancement bar as `text-box-trim` (Safari 18.2+). One rule, token-driven, zero per-component work; the existing `.ds-scroll-hidden` utility still wins on specificity. Synced to the storefront's tokens.css.
-**Status:** Active — but the "Safari 18.2+" claim was wrong. Safari ignores these props and keeps its native auto-hiding scrollbar (uncolored). We tried a WebKit fallback to color it and then reverted; see "Scrollbar Treatment: Safari Keeps Native Auto-Hiding Bars (WebKit fallback reverted)" below.
+**Status:** Superseded by [Scrollbar Treatment: Safari Keeps Native Auto-Hiding Bars (WebKit fallback reverted)](#scrollbar-treatment-safari-keeps-native-auto-hiding-bars-webkit-fallback-reverted) — Safari ignores these properties and keeps its own auto-hiding bar. Other browsers still use them.
 
 ---
 
@@ -2039,7 +2136,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** Option (c). Below 1024px the layout is single-column with a sticky topbar; the sidebar becomes a fixed off-canvas panel (`min(280px, 85vw)`) toggled by a hamburger (`aria-expanded`/`aria-controls`, Escape closes and returns focus, backdrop click closes, link click closes, page scroll frozen while open). A `Menu` icon was added to the icon registry (and its explicit barrel export — see gotcha below). Also: `100vh` → `100dvh` fallbacks on the shell and Modal (iOS dynamic toolbar), content padding steps down below 768px, multi-column docs tables become their own scroll containers below 640px (`display: block; overflow-x: auto` — no wrapper markup needed), and the three gallery demos with fixed inline widths got `maxWidth: '100%'`.
 **Gotchas captured:** (1) The backdrop div initially participated in the desktop grid as a child of `.layout`, silently shifting the columns — structural elements that exist for one breakpoint must be `display: none` outside it. (2) The icon registry's barrel (`icon/index.ts`) is an explicit export list — a new icon in `icons.tsx` is invisible to consumers until added there. (3) After rebuilding `@ds/components`, the docs dev server serves stale Vite-optimized deps — restart it, don't debug phantom hydration errors.
 **Verification:** 0px horizontal overflow at 375/768/1280 on the colors, layout, homepage-example, and add-to-cart pages; drawer interaction verified in-browser; 638 tests green.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Superseded by [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals), December 2026.
 
 ---
 
@@ -2072,7 +2169,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) Leave as component-level conventions (keeps repeating magic numbers); (b) per-component tokens (fragments a shared physical constant into N names); (c) foundation tokens in `tokens.json`, emitted by `build-css.mjs` — one name per concept, φ-derived where a scale is involved.
 **Decision:** Option (c). Added: **fluid spacing** `--spacing-fluid-sm/md/lg/xl` — `clamp()` between adjacent phi-scale steps (16→26, 26→42, 42→68, 68→110px) interpolated across 375→1200px viewports, same technique as the fluid type scale, so each token grows by exactly ×φ from phone to desktop; **aspect ratios** `--aspect-square/portrait/landscape/video/golden/golden-portrait`; **semantic elevation** `--elevation-card/dropdown/sticky/modal/toast` emitted as `var(--shadow-*)` references (never copied values); **safe area** `--safe-area-top/right/bottom/left` = `env(safe-area-inset-*, 0px)`; **interaction** `--scale-press` (0.98), `--size-hit-area` (44px invisible minimum hit zone — distinct from `--size-touch-target`, the 36px visual icon-button size), `--size-swipe-threshold` (50px, JS-consumable via the tokens JSON export); **reading measure** `--measure-reading` (65ch). Also upgraded the **display type scale to fluid**: `display-md/lg/xl/2xl` now `clamp()` from 72% of the desktop value at 375px up to the φ-scale max at 1200px (`display-xs/sm` stay fixed for legibility, mirroring `xs`/`sm` on the default scale).
 **Rationale:** Fluid spacing completes the no-breakpoint responsive story the type scale started, with φ preserved at both clamp endpoints. Elevation-as-reference keeps a single source of truth for shadow values. Naming the press scale, hit area, and reading measure converts today's repeated magic numbers into greppable, documented decisions. No existing token names or values changed except the display fluid upgrade — verified no component consumes `--font-size-display-*` yet (docs pages only).
-**Status:** Active — component consumption sweep landed 2026-07-06: all `scale(0.98)`, `65ch`, and raw `aspect-ratio` values in `packages/components/src` replaced with `--scale-press`, `--measure-reading`, and `--aspect-*`; Drawer panel → `--elevation-toast`, Select/PredictiveSearch dropdowns → `--elevation-dropdown` (Modal/Header were converted when the tokens landed). Value-preserving only — Card (rests at `shadow-sm`, not the `shadow-md` that `--elevation-card` maps to), Toast (`shadow-lg` vs `--elevation-toast`'s `2xl`), and CookieConsent (`shadow-xl`, no matching semantic tier) were deliberately left on shadow primitives; aligning them to the elevation table is a visual change needing its own decision.
+**Status:** Active — `--measure-reading` is now 39em, not `65ch` ([Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts), 2026-10-07).
 
 ---
 
@@ -2103,7 +2200,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** Unavailable color swatches in VariantSelector had no visual marker at all (only the "(out of stock)" aria-label suffix); button options used opacity + text strikethrough. Accessibility rule: unavailability must not be communicated by opacity alone. ColorPicker has no `unavailable` option flag, and ColorPicker was out of scope for this sweep.
 **Decision:** VariantSelector.css draws a rotated 2px `::after` slash (`--color-border-strong`) on `.ds-color-picker__btn[aria-label$="(out of stock)"]`. Both halves of the contract live in VariantSelector (it writes the suffix in `ColorOptionGroup` and matches it in its own CSS), so the coupling is component-local.
 **Rationale:** Works today without touching ColorPicker; a test pins the selector contract. **Flagged gap:** ColorPicker should grow a proper `unavailable?: boolean` on `ColorOption` so the slash can move into ColorPicker itself and the attribute-selector hack can be deleted. Second flagged gap from the same sweep: dark-mode `--color-destructive` (#C45040 on #131010) measures ~4.1:1 — below AA for normal-size sale prices; needs a lighter dark-mode destructive text step in tokens.
-**Status:** Active — pending ColorPicker API + dark destructive token follow-ups
+**Status:** Active — ColorPicker still has no `unavailable` option, so the workaround stands. Open in [12](./12-audit-2026-09-25.md#still-open).
 
 ---
 
@@ -2215,7 +2312,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** `.prose table/th/td/code/pre` beat component styles inside doc pages — the third recurrence of the prose-specificity bug (Accordion text, Footer headings, now Table and inline code). Previous fixes bumped component specificity one at a time.
 **Decision:** All `.prose` rules in `apps/docs/src/layouts/base.css` are wrapped in `@layer docs-prose`. Layered rules lose to unlayered rules regardless of specificity, so every component (unlayered) wins inside docs. `.prose > p` also gained `max-width: var(--measure-reading)`.
 **Rationale:** Fixes the class of bug, not the instance. No component needs to know docs exist.
-**Status:** Retired with the Astro docs site (2026-09-25) — see "Docs Site Retired → Visual Workbench Built on Stories". History only.
+**Status:** Superseded by [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals), December 2026.
 
 ---
 
@@ -2226,7 +2323,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** (1) Multi-entry, code-split tsup build for `@ds/components` (see 02-tooling-setup). (2) Component galleries use `client:visible`; example pages `client:idle`; Header `client:idle`; Footer has no directive (server-rendered only). (3) Motion demos that must be hydrated before the reader scrolls to them use `client:idle`.
 **Result (measured, `astro build`):** average 123.2KB → 56.8KB gz per interactive page; the floor is now React DOM (~45KB).
 **Remaining:** CSS is one ~25KB gz sheet on every page; Google Fonts is a render-blocking cross-origin stylesheet. Next steps: self-host a Latin subset with a metric-matched fallback; per-component CSS.
-**Status:** Partly retired — (1) the per-component library build is active (and got per-component CSS in round 4); (2) and (3) retired with the Astro docs site on 2026-09-25.
+**Status:** Active in part — the per-component library build stands. The restored docs site hydrates every example with `client:load`, not `client:visible`.
 
 ---
 
@@ -2238,7 +2335,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** (c). `apps/workbench` (Vite + React): sidebar grouped by kind with review-status dots; a toolbar for Theme (Light / Dark / Both) and Screen (Phone 375 / Tablet 768 / Desktop 1280 / All), test modes (Motion off, Outlines, Long text, RTL), Replay and an on-demand axe check; device frames as real iframes, scaled to fit, with linked scrolling; a state picker per component; a review bar (Not reviewed / Looks good / Needs work + note, stored in localStorage) with keyboard shortcuts (G, N, J/K, T, W, R); an Overview with progress and "Copy notes". Plus foundation sheets (colors with live contrast in the frame's theme, type, space/radius/elevation, motion), three consistency line-ups (control heights on guide bands, status colors, form states), and the eight store pages. Deployed to GitHub Pages in place of the docs.
 **Rationale:** Stories already exist for all 58 components (418 states) and are the 4-file rule's specimens — rendering them directly removes the duplicate gallery layer entirely. Real iframes at true widths are the only way media/container queries behave like a device. Storybook (b) stays as the engineering tool and Chromatic baseline, but its UI is dense and it can't compare devices/themes side by side or track review verdicts.
 **Removed:** `apps/docs` (Astro, galleries, doc pages, demo-utilities.css). Store-page demos, product data and motion demos moved to `apps/workbench/src/specimens/`.
-**Status:** Changed (2026-12-28) — the workbench stays, and the docs site is back beside it. See "Docs Site Restored Beside the Workbench". Originally: Active — Storybook itself was removed on 2026-09-27; the workbench is the only app. See "Storybook Removed — Workbench Is the Only App".
+**Status:** Changed — the workbench stays; the docs site is back beside it. See [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench), 2026-12-28.
 
 ---
 
@@ -2258,7 +2355,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** Dark `foreground-subtle` (stone-400, 7.1:1) and `foreground-muted` (stone-500, 4.7:1) were much stronger than their light counterparts (3.9:1, 2.5:1), so "disabled" text in dark didn't look disabled and the subtle/secondary steps collapsed.
 **Decision:** Dark subtle → stone-500 (4.65:1 on bg, 4.17:1 on surface), dark muted → stone-600 (3.02:1). Secondary stays stone-300 (10.7:1).
 **Rationale:** Same role, same relative step in both themes; every role still meets its rule (subtle ≥3:1 for large text/icons; muted is decorative/disabled only).
-**Status:** Active
+**Status:** Active — dark surfaces gained steps between page and menus. See [Look and Feel Pass](#look-and-feel-pass), 2026-12-23.
 
 ---
 
@@ -2295,7 +2392,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** 2026-09-25 — Audit round 3
 **Context:** Five components each built their own `Intl.NumberFormat` on every render (~160µs each on a throttled phone — a 48-card grid spent ~8ms just constructing formatters), all hardcoded to en-US/USD.
 **Decision:** `internal/format-money.ts` caches one formatter per locale + currency. Price components take `currency` and `locale` props (defaults `USD`, `en-US`). The locale is never the runtime default, so server and browser format identically (no hydration mismatch). Amounts are integer hundredths for every currency, the Shopify convention: ¥4,800 = 480000.
-**Note:** CLAUDE.md says prices in cents follow "the same convention as Shopify and Stripe". That is true for USD but not for zero-decimal currencies — Stripe sends JPY as whole yen. Convert at the API boundary. **Open (needs Alvin):** correct the CLAUDE.md line — tracked in `12-audit-2026-09-25.md` → "Open after five rounds"; suggested wording in the round 5 playbook pass report.
+**Note:** CLAUDE.md says prices in cents follow "the same convention as Shopify and Stripe". That is true for USD but not for zero-decimal currencies — Stripe sends JPY as whole yen. Convert at the API boundary. **Open (needs Alvin):** correct the CLAUDE.md line — tracked in `12-audit-2026-09-25.md` → "Still open"; suggested wording in the round 5 playbook pass report.
 **Status:** Active
 
 ---
@@ -2363,9 +2460,9 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** 2026-06-25 (commit `a30c5b4`) — recorded 2026-09-26 in the playbook pass; no entry had been written at the time
 **Context:** The theme lived in `apps/theme/` inside this monorepo ("Shopify Theme Location" above). Shopify's GitHub integration and CLI expect the theme at a repo root, and running the CLI from the wrong directory had already corrupted a dev theme (`07` → `#shopify-theme-dev-cwd`).
 **Options considered:** (a) keep `apps/theme/` and deploy through a subdirectory workaround; (b) move the theme to its own repo, history preserved.
-**Decision:** (b). The theme is `sixbase/mason-storefront`, checked out at `/Users/alvinthong/Code/mason-storefront`. It consumes the design system by copying `tokens.css` and porting component CSS/markup by hand.
+**Decision:** (b). The theme is `sixbase/mason-storefront`. It consumes the design system by copying `tokens.css` and porting component CSS/markup by hand.
 **Rationale:** Deploys from the repo root with no workarounds, and the CLI can't be run against the wrong directory by accident. Cost: token and component changes no longer reach the theme in the same PR — the storefront drifts unless re-synced (on 2026-09-26 its `tokens.css` lacked ~50 current tokens).
-**Status:** Active — sync automation is open (`12-audit-2026-09-25.md` → "Open after five rounds").
+**Status:** Active — automating the token copy is open in [15](./15-storefront-port-plan.md#still-open).
 
 ---
 
@@ -2374,10 +2471,9 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** 2026-09-26 — audit round 5 (playbook pass)
 **Context:** After four fast audit rounds, most current rules (hover gating, hit areas, disabled, live regions, `.ds-motion-safe`, `check-css`, story typecheck, internal helpers) lived only in this log and in `07`, while the how-to chapters still described the retired Astro docs site, removed CI workflows, a 31-component list and an invalid `text-box-trim` snippet. The success metric — someone new can rebuild an equivalent system from the playbook — was not met.
 **Options considered:** (a) leave the how-to chapters and point readers to the logs; (b) rewrite the logs; (c) bring the how-to chapters up to date, keep the logs append-only (mark superseded entries' Status), and keep one deduplicated open list.
-**Decision:** (c). Chapters 01–05 and 08–11 corrected against the code; new `13-motion.md` and `14-accessibility.md` collect rules that existed only in the logs; the README became a start-here page with reading order; `[PENDING DECISION]`/`[NEEDS INPUT]` tags now either state the answer or point to `12` → "Open after five rounds".
+**Decision:** (c). Chapters 01–05 and 08–11 corrected against the code; new `13-motion.md` and `14-accessibility.md` collect rules that existed only in the logs; the README became a start-here page with reading order; `[PENDING DECISION]`/`[NEEDS INPUT]` tags now either state the answer or point to `12` → "Open after five rounds" (now "Still open").
 **Rationale:** A newcomer should never need the history to know today's rules, and an open item listed in three places is closed in one and forgotten in two.
-**Status:** Active
-
+**Status:** Active — the open list is now split by repo: design system in [12](./12-audit-2026-09-25.md#still-open), storefront in [15](./15-storefront-port-plan.md#still-open).
 
 ---
 
@@ -2412,7 +2508,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) keep it; (b) remove the Storybook app but keep stories in Component Story Format, rendered by the workbench via `@storybook/react`'s `composeStories`; (c) also drop `@storybook/react` and write a local `composeStories` + story types.
 **Decision:** (b). Deleted `apps/storybook` and its addons (incl. `@chromatic-com/storybook`), the `storybook` launch config and the changesets ignore entry; stripped `tags: ['autodocs']` from every story. Stories, `tsconfig.stories.json` and the workbench's `@storybook/react` + `storybook` devDependencies stay.
 **Rationale:** (b) removes the unused app with zero change to how stories are written or rendered. (c) is possible later but means owning story typing/composition code for no current benefit. Chromatic would now need Storybook restored first.
-**Status:** Active
+**Status:** Active — Storybook stays removed, but the workbench is no longer the only app. See [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench), 2026-12-28.
 
 ---
 
@@ -2480,7 +2576,7 @@ These stay on `--color-border`:
 **Context:** ProductCard prices rendered at 10px on every phone (`--font-size-tight-2xs`), smaller than the product name above them.
 **Decision:** 12px (`--font-size-xs`) on narrow cards and phones. The audit fails on any readable text below 12px.
 **Rationale:** the price is what shoppers compare cards by.
-**Status:** Active — the storefront still has the 10px step; port it.
+**Status:** Active — also done in the storefront.
 
 ---
 
@@ -2492,13 +2588,17 @@ These stay on `--color-border`:
 **Rationale:** EU/UK regulators expect refusing to be as easy as accepting, and a pre-ticked box is not consent (CJEU, Planet49). This is design guidance, not legal advice.
 **Status:** Active
 
+---
+
 ### Fonts Ship With the Design System
 **Date/Phase:** 2026-12-23
 **Context:** The workbench loaded IBM Plex Sans and JetBrains Mono from Google: a render-blocking stylesheet from a second host, font files from a third, and each visitor's IP address sent to Google. The storefront already served its own.
 **Options considered:** Static files per weight (12 files); variable files; a separate fonts package.
 **Decision:** Variable woff2 files in `packages/tokens/fonts` (SIL OFL, licences beside them), exported as `@ds/tokens/fonts.css`. Latin and latin-ext subsets; the browser fetches latin-ext and italics only when a page uses them. The Latin roman file is preloaded.
 **Rationale:** One 46KB file covers every upright weight. Kept out of `tokens.css` so a consumer that serves its own fonts does not load them twice.
-**Status:** active
+**Status:** Active
+
+---
 
 ### Look and Feel Pass
 **Date/Phase:** 2026-12-23
@@ -2513,7 +2613,9 @@ These stay on `--color-border`:
 - **ProductCard:** name in medium weight; a photo that fails to load becomes the no-photo tile, keeping its description.
 - **Tabs** fade out at a scrollable edge. Text selection and native controls take brand colours.
 **Rationale:** calmer surfaces leave the product as the loudest thing on the page. Measured: control edges stay ≥3.08:1, brick text ≥4.64:1 on the lightest dark surface.
-**Status:** active. Alvin has not reviewed these visually yet; each is one token or one rule to reverse.
+**Status:** Active — not yet reviewed by the owner; each point is one token or one rule to reverse. The Tabs edge fade was replaced by [One Scroll Fade for Everything That Scrolls Sideways](#one-scroll-fade-for-everything-that-scrolls-sideways), 2026-12-26.
+
+---
 
 ### Optical Centering Uses `trim-both`, Except on Inputs and Tables
 **Date/Phase:** 2026-12-23
@@ -2521,7 +2623,9 @@ These stay on `--color-border`:
 **Options considered:** delete it all; fix it everywhere; fix it where it helps.
 **Decision:** `trim-both` in the declaration and in the `@supports not` test, so modern browsers get no nudge. Not used on native inputs (it clips the tails off y, p and g) or table cells (rows lose about 10px). `check-css` rejects the invalid value, and any trim on an input.
 **Rationale:** edges now land on whole pixels (Button, Badge and Input checked pixel by pixel). It has no effect on flex containers, so badge height did not change.
-**Status:** active. CLAUDE.md still says `both` and lists inputs and table cells; its owner should update that line.
+**Status:** Active
+
+---
 
 ### Store Pages on a Phone
 **Date/Phase:** 2026-12-23
@@ -2535,7 +2639,9 @@ These stay on `--color-border`:
 - **ProductCard:** the 78.6% name measure applies from 320px-wide cards only, so short names stay on one line and prices line up.
 - **Sample photos are drawings**, not labelled blocks.
 **Rationale:** a page is judged as a shop, so test it as one.
-**Status:** active. Alvin has not reviewed these yet.
+**Status:** Active — not yet reviewed by the owner. The Carousel and Table edge fades were replaced by [One Scroll Fade for Everything That Scrolls Sideways](#one-scroll-fade-for-everything-that-scrolls-sideways), 2026-12-26.
+
+---
 
 ### One Scroll Fade for Everything That Scrolls Sideways
 **Date/Phase:** 2026-12-26
@@ -2543,8 +2649,10 @@ These stay on `--color-border`:
 **Options considered:** widen the existing gradients; a blur overlay (costly to repaint on phones, and hides the product); one shared eased mask.
 **Decision:** `.ds-scroll-fade` in `tokens.css`, used by Carousel, Tabs, Table and ImageGallery. Eased over 11 stops, full strength within one fade-width of scrolling. Reach is `--scroll-fade-size` (64px by default). Carousel sets it to roughly the peek (96px small slides, 48px medium, 96px tablet), fades only the side being cut, and switches off on desktop where slides are whole.
 **Rationale:** the fade should say "more this way" without covering what the shopper is looking at.
-**Status:** active. Replaces the per-component fades in "Look and Feel Pass" and "Store Pages on a Phone".
+**Status:** Active
 **Second pass (same day):** mid-swipe, the leaving card was still cut by a hard line, because Carousel faded only one side. Each slide now carries its own mask (`.ds-scroll-fade-item`), so cards dissolve at both edges and the current one stays clear. Older browsers get the row fade from `useScrollFade`. Tabs and gallery thumbnails bring the chosen item clear of the fade, and left-hand thumbnails fade vertically.
+
+---
 
 ### Docs Site Restored Beside the Workbench
 
@@ -2557,10 +2665,56 @@ These stay on `--color-border`:
 **Cost:** a new component needs a docs page as well as stories. Docs prose predates September 2026 and has not been fully reviewed.
 **Status:** Active
 
+---
+
 ### Docs site redesigned around the visuals
 **Date/Phase:** December 2026
 **Context:** The docs site led with install code, snippets and props tables, in a narrow column beside one long flat component list. The people who open it want to see the components, and the sidebar showed a permanent scroll bar in Safari.
 **Options considered:** (1) Restyle the existing pages; (2) rewrite all 59 component pages; (3) keep the pages as written and have the shared page template rearrange them.
 **Decision:** Option 3. `ComponentPage.astro` shows each live example on a wide stage and moves every snippet, code note, props table and accessibility note into one closed "For developers" section. The overview is a gallery of real component thumbnails. The sidebar is grouped, filterable (press `/`), keeps its scroll position between pages, and hides its scroll bar, fading the list at both ends instead.
 **Rationale:** One template change covers every page, and nothing written for developers was lost. Component groups now live in `apps/component-groups.json`, shared by the docs and the workbench, and one-line descriptions come from the component stories, so neither can drift.
+**Status:** Active
+
+---
+
+### Playbook History Trimmed; Open Work Split by Repo
+
+**Date/Phase:** 2026-12-29 — Documentation audit
+**Context:** The lessons file had grown to 768 lines, with duplicates and rules for things that no longer exist. Two port plans overlapped, and finished work was mixed with open work.
+**Options considered:** (a) only mark items as done; (b) keep what is still true and leave the rest to git history.
+**Decision:** (b). `07` holds one short rule per lesson, by topic. `12` opens with the design system's open list, `15` holds only the storefront's, and `11`, a finished plan, was removed. This log keeps every entry; its index now links to them.
+**Rationale:** A list that mixes open and finished work has to be checked against the code every time it is read.
+**Status:** Active
+
+---
+
+### Checks Split, and Not Repeated After a Merge
+
+**Date/Phase:** 2026-12-29 — Tooling
+**Context:** Merging the docs redesign took 17 minutes, plus about 7 more to publish. A stalled `apt-get` inside `playwright install --with-deps` held one run for over ten minutes with no time limit, and every merge then ran the same 5-minute checks again before publishing.
+**Options considered:** (a) fewer checks; (b) the same checks, side by side, and skipped after a merge only when the files are identical to what already passed.
+**Decision:** (b). `ci.yml` runs code checks and five phone audits as separate jobs. `--with-deps` is gone (the GitHub runner already has the libraries), the browser is cached, its download is retried, and every job has a time limit. `deploy-docs.yml` builds alongside the checks and skips them only when the merge's file tree equals a pull request head that passed CI. A direct push still runs everything.
+**Rationale:** Nothing is checked less. The phone audit now also covers double-size text on the smallest and sideways phones (see below).
+**Status:** Active
+
+---
+
+### Long Button Labels Wrap on Phones
+
+**Date/Phase:** 2026-12-29 — Component audit
+**Context:** A label wider than the screen, usually from enlarged text, pushed the whole page sideways. It was behind five of the 13 double-size-text problems.
+**Options considered:** (a) cut with "…"; (b) wrap.
+**Decision:** (b), below 640px. The button may not be squeezed by its neighbours, so ordinary labels stay on one line: before/after screenshots at normal text size showed no change to any ordinary label.
+**Rationale:** A cut-off label hides what the button does from exactly the people who enlarged the text.
+**Status:** Active
+
+---
+
+### Sold-Out Colours, Quantity Limits and Cart Words Are Component Options
+
+**Date/Phase:** 2026-12-29 — Component audit
+**Context:** VariantSelector recognised a sold-out colour by matching label text; a typed quantity over the limit changed silently; a quantity above 99 dropped to 99; the cart drawer's words could not be translated.
+**Decision:** `ColorOption.unavailable`; QuantitySelector announces "Maximum is 12", and its default limit of 99 gives way to a larger current value; `CartDrawer labels`; `Heading size="lg"`; `PredictiveSearch name` and `defaultQuery`. The token stylesheet now sets `box-sizing: border-box`, which every component already assumed.
+**Options considered:** Leaving each as a page-level workaround, which the no-overrides rule forbids.
+**Rationale:** Each was a missing option that pages would otherwise have had to work around.
 **Status:** Active

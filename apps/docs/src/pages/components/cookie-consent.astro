@@ -5,7 +5,7 @@ import { CookieConsentDefault, CookieConsentWithCategories, CookieConsentControl
 
 <ComponentPage
   title="Cookie Consent"
-  description="A fixed bottom-bar banner for cookie consent. Supports Accept All / Reject All with an optional Preferences panel that reveals accordion sections for granular category toggles. Designed for GDPR and CCPA compliance."
+  description="A fixed bottom-bar banner for cookie consent. Visitors accept or decline all cookies, or open an optional panel to choose by category. It records nothing itself — your code stores the choice."
   installCode={`import { CookieConsent } from '@ds/components';
 import type { CookieCategory } from '@ds/components';`}
   props={[
@@ -19,13 +19,15 @@ import type { CookieCategory } from '@ds/components';`}
         ['<code>categories</code>', '<code>CookieCategory[]</code>', '—', 'Cookie categories for preferences panel'],
         ['<code>onAccept</code>', '<code>(ids: string[]) =&gt; void</code>', '—', 'Called with accepted category IDs'],
         ['<code>onReject</code>', '<code>() =&gt; void</code>', '—', 'Called when all non-essential rejected'],
-        ['<code>heading</code>', '<code>string</code>', "<code>'We value your privacy'</code>", 'Banner heading text'],
+        ['<code>heading</code>', '<code>string</code>', "<code>'We Use Cookies'</code>", 'Banner heading text'],
         ['<code>description</code>', '<code>string</code>', "<code>'We use cookies…'</code>", 'Banner description'],
+        ['<code>learnMoreHref</code>', '<code>string</code>', '—', 'Link to your cookie or privacy policy'],
+        ['<code>learnMoreLabel</code>', '<code>string</code>', "<code>'Learn More'</code>", 'Text of that link'],
         ['<code>acceptLabel</code>', '<code>string</code>', "<code>'Accept All'</code>", 'Accept button label'],
-        ['<code>rejectLabel</code>', '<code>string</code>', "<code>'Reject All'</code>", 'Reject button label'],
-        ['<code>preferencesLabel</code>', '<code>string</code>', "<code>'Preferences'</code>", 'Preferences button label'],
+        ['<code>rejectLabel</code>', '<code>string</code>', "<code>'Decline All'</code>", 'Decline button label'],
+        ['<code>preferencesLabel</code>', '<code>string</code>', "<code>'Manage Preferences'</code>", 'Preferences button label'],
         ['<code>saveLabel</code>', '<code>string</code>', "<code>'Save Preferences'</code>", 'Save button label'],
-        ['<code>closeLabel</code>', '<code>string</code>', "<code>'Close'</code>", 'Close button label'],
+        ['<code>closeLabel</code>', '<code>string</code>', "<code>'Back'</code>", 'Label of the button that leaves the preferences panel'],
       ],
     },
     {
@@ -34,7 +36,8 @@ import type { CookieCategory } from '@ds/components';`}
       rows: [
         ['<code>id</code>', '<code>string</code>', '—', 'Unique identifier'],
         ['<code>label</code>', '<code>string</code>', '—', 'Display name'],
-        ['<code>description</code>', '<code>string</code>', '—', 'Text shown when accordion section is expanded'],
+        ['<code>description</code>', '<code>string</code>', '—', 'Optional text shown when the section is expanded'],
+        ['<code>learnMoreHref</code>', '<code>string</code>', '—', 'Optional link for more about this category'],
         ['<code>required</code>', '<code>boolean</code>', '<code>false</code>', 'Always on, checkbox disabled'],
         ['<code>defaultChecked</code>', '<code>boolean</code>', '<code>false</code>', 'Initial checked state'],
       ],
@@ -44,17 +47,17 @@ import type { CookieCategory } from '@ds/components';`}
     'Banner has <code>role="dialog"</code> with <code>aria-labelledby</code> pointing to the heading',
     'On open, focus moves to the heading (<code>tabIndex=-1</code>); on close, focus returns to the previously focused element',
     '<code>aria-modal="false"</code> — background content remains interactive',
-    '<kbd>Escape</kbd> closes the banner',
+    '<kbd>Escape</kbd> closes the banner without recording a choice',
     'Preferences panel uses Accordion with full keyboard navigation',
     'Checkboxes are independently clickable without toggling accordion sections',
     'Required categories have disabled checkboxes with clear labeling',
-    'All labels customizable for i18n / localization',
+    'Banner heading, text and button labels can be translated through props',
     'Respects <code>prefers-reduced-motion</code> — animations disabled',
   ]}
 >
-  <h2>Basic usage</h2>
-  <p>Without categories, the banner shows Accept All and Reject All buttons.</p>
-  <CookieConsentDefault client:load />
+  <h2>Default</h2>
+  <p>Without categories, the banner offers two equal choices: Accept All and Decline All.</p>
+  <CookieConsentDefault client:visible />
   <pre><code>{`<CookieConsent
   onAccept={(ids) => saveCookiePreferences(ids)}
   onReject={() => rejectAllCookies()}
@@ -62,11 +65,11 @@ import type { CookieCategory } from '@ds/components';`}
 
   <h2>With categories</h2>
   <p>
-    Pass <code>categories</code> to show a Preferences button. Clicking it reveals
+    Pass <code>categories</code> to show a Manage Preferences button. Clicking it reveals
     accordion sections for each cookie category with inline checkboxes. Categories
     with <code>required: true</code> are always checked and disabled.
   </p>
-  <CookieConsentWithCategories client:load />
+  <CookieConsentWithCategories client:visible />
   <pre><code>{`const categories: CookieCategory[] = [
   { id: 'essential', label: 'Strictly Necessary Cookies', description: 'Essential for the site to function.', required: true },
   { id: 'functional', label: 'Functional Cookies', description: 'Enhanced functionality and personalization.' },
@@ -80,12 +83,12 @@ import type { CookieCategory } from '@ds/components';`}
   onReject={() => rejectAllCookies()}
 />`}</code></pre>
 
-  <h2>Controlled</h2>
+  <h2>Opened by a button</h2>
   <p>
     Use <code>open</code> and <code>onOpenChange</code> for external state management.
     Useful when you need to re-show the banner from a settings page.
   </p>
-  <CookieConsentControlled client:load />
+  <CookieConsentControlled client:visible />
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <CookieConsent
