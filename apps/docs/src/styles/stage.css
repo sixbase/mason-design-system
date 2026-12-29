@@ -18,6 +18,7 @@
   border: var(--border-width-sm) solid var(--color-border-subtle);
   border-radius: var(--radius-xl);
   background: var(--color-background-surface);
+  overflow: clip visible; /* a toast sliding in stays on its card */
 }
 /* `astro-island` is display: contents, so the story itself is the grid item */
 .stage > astro-island > * { max-width: 100%; }
@@ -33,13 +34,50 @@
 /* ─── Whole screens (components/Screen.astro) ─────────── */
 .screen {
   --w: 1280; /* the screen's real width; the script scales it to the space there is */
+  --ratio: 1280 / 800;
   position: relative;
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
   min-width: 0;
-  aspect-ratio: 1280 / 800;
+}
+.screen__glass {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
   border: var(--border-width-sm) solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-background);
+}
+/* With a mouse the screen itself comes alive, so this waits for the keyboard.
+   On touch it is the way in: the whole picture is its tap area. */
+.screen__open {
+  position: absolute;
+  inset: auto auto var(--spacing-3) 50%;
+  transform: translateX(-50%);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  background: var(--color-background-raised);
+  font-size: var(--font-size-tight-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+.screen__open:not(:focus-visible) { opacity: 0; pointer-events: none; }
+@media (hover: none) {
+  .screen__open, .screen__open:not(:focus-visible) {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-hit-area);
+    padding: 0;
+    background: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+  .screen__open::after { content: ''; position: absolute; inset: 0; }
 }
 .screen iframe {
   position: absolute;
@@ -53,20 +91,22 @@
   opacity: 0;
   transition: opacity var(--transition-normal);
 }
-.screen[data-ready] iframe { opacity: 1; }
+.screen__glass[data-ready] iframe { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .screen iframe { transition: none; } }
-.screen--half { --w: 960; aspect-ratio: 960 / 680; }
-.screen--phone { --w: 390; width: 100%; max-width: calc(var(--spacing-24) * 3); aspect-ratio: 390 / 800; border-radius: var(--radius-2xl); }
-.screen--plain { --w: ; height: var(--h); aspect-ratio: auto; }
+.screen--half { --w: 960; --ratio: 960 / 680; }
+.screen--phone { --w: 390; width: 100%; max-width: calc(var(--spacing-24) * 3); --ratio: 390 / 800; }
+.screen--phone .screen__glass { border-radius: var(--radius-2xl); }
+.screen--plain { --w: ; --ratio: auto; height: var(--h); }
 .screen--plain iframe { width: 100%; }
 
 /* A computer and a phone, side by side and the same height */
 .screens { display: grid; grid-template-columns: 77fr 23fr; gap: var(--spacing-5); }
-.screens .screen--phone { max-width: none; aspect-ratio: auto; }
+.screens .screen--phone { max-width: none; --ratio: auto; }
 
 /* Store pages get most of the window */
-.screens--tall .screen--desktop { aspect-ratio: 1280 / 960; }
+.screens--tall .screen--desktop { --ratio: 1280 / 960; }
 .screens__open { display: inline-flex; align-items: center; gap: var(--spacing-2); margin-top: var(--spacing-5); min-height: var(--size-hit-area); font-weight: var(--font-weight-medium); color: var(--color-foreground); }
+@media (hover: none) { .screens__open { display: none; } } /* each screen has its own */
 
 /* @breakpoint-md = 768px */
 @media (min-width: 768px) {
@@ -81,7 +121,7 @@
   /* On a phone, the phone version is the one that matters */
   .screens { grid-template-columns: 1fr; }
   .screens > .screen:not(.screen--phone) { display: none; }
-  .screens .screen--phone { justify-self: center; max-width: calc(var(--spacing-24) * 3); aspect-ratio: 390 / 800; }
+  .screens .screen--phone { justify-self: center; max-width: calc(var(--spacing-24) * 3); --ratio: 390 / 800; }
   .screens--tall .screen--phone { max-width: calc(var(--spacing-24) * 3.5); }
-  .screen--half { --w: 390; aspect-ratio: 390 / 640; }
+  .screen--half { --w: 390; --ratio: 390 / 640; }
 }

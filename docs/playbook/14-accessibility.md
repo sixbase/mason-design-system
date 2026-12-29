@@ -82,7 +82,7 @@ Use logical properties (`inset-inline-*`, `margin-inline-*`, `padding-inline-*`)
 | Lint | `eslint-plugin-jsx-a11y`; `check-css` (ungated hover) | Missing alt/roles/labels in JSX; sticky hover |
 | Unit tests | `jest-axe` in every `*.test.tsx` (region rule off) | Names, roles, ARIA misuse in each state |
 | Dev warnings | `internal/dev-warning.ts` | Misuse at runtime: unnamed icon button, unnamed popover, controlled value with no `onChange` |
-| Phone audit | `pnpm --filter @ds/workbench audit:mobile` (every pull request; `--axe` adds axe) | Tap areas under 44px, fields that zoom on iOS, text under 12px, sideways overflow |
+| Phone audit | `pnpm --filter @ds/workbench audit:mobile` (every pull request; `--axe` adds axe, `--docs` checks the docs site) | Tap areas under 44px, fields that zoom on iOS, text under 12px, sideways overflow |
 | Workbench | **Check accessibility** (axe in the frame, light and dark), keyboard walk, Long text, RTL, Motion off | Contrast in real themes, layout-dependent issues |
 | Manual | Screen reader and WCAG 2.2 criteria axe can't test (target size, focus not obscured, what is announced) | Everything above misses |
 

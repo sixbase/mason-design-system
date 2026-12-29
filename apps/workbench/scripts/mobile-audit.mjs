@@ -22,6 +22,8 @@
  * Options: --url=<origin> --only=button,modal --json=<file> --axe
  *          --viewports=320x568,390x844,844x390 --rtl
  *          --text=200 enlarges text to 200%, as low-vision shoppers do
+ *          --docs checks the docs site instead (built into dist/docs), with
+ *          its menu and its "For developers" section opened too
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,6 +61,11 @@ for (const dir of fs.readdirSync(COMPONENTS)) {
   for (const story of SOLO.has(dir) ? names : ['all']) views.push({ kind: 'component', id: dir, story });
 }
 for (const id of PAGES) if (!only || only.has(id)) views.push({ kind: 'page', id, story: 'all' });
+if (args.docs) {
+  const DOCS = path.resolve(HERE, '../../docs/dist');
+  const ids = fs.readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => path.dirname(f));
+  views.splice(0, Infinity, ...ids.filter((id) => !only || only.has(path.basename(id))).map((id) => ({ kind: 'docs', id, story: 'all' })));
+}
 
 /** Runs in the page. */
 function measure() {
@@ -74,11 +81,12 @@ function measure() {
     return r.width > 1 && r.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   const de = document.documentElement;
-  if (de.scrollWidth > de.clientWidth + 1) {
+  // Not clientWidth: a phone browser zooms out to fit, which widens it too
+  if (de.scrollWidth > screen.width + 1) {
     const worst = [...document.body.querySelectorAll('*')]
-      .filter((e) => visible(e) && e.getBoundingClientRect().right > de.clientWidth + 1)
+      .filter((e) => visible(e) && e.getBoundingClientRect().right > screen.width + 1)
       .slice(-1)[0];
-    out.push({ rule: 'overflow', story: worst ? story(worst) : '', what: worst ? describe(worst) : 'page', value: `${de.scrollWidth - de.clientWidth}px` });
+    out.push({ rule: 'overflow', story: worst ? story(worst) : '', what: worst ? describe(worst) : 'page', value: `${de.scrollWidth - screen.width}px` });
   }
 
   const CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=slider], [role=menuitem], [role=option], [role=combobox]';
@@ -175,6 +183,7 @@ const findings = [];
 
 async function visit(context, view, theme, [width, height]) {
   const page = await context.newPage();
+  const docs = view.kind === 'docs';
   const where = { view: `${view.kind}/${view.id}${view.story === 'all' ? '' : `:${view.story}`}`, theme, viewport: `${width}x${height}` };
   const add = (list) => findings.push(...list.map((f) => ({ ...where, ...f })));
   page.on('pageerror', (e) => add([{ rule: 'error', what: e.message.slice(0, 200), value: '' }]));
@@ -182,12 +191,29 @@ async function visit(context, view, theme, [width, height]) {
     if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) add([{ rule: 'error', what: m.text().slice(0, 200), value: '' }]);
   });
   try {
-    await page.goto(`${URL_BASE}/frame.html#/${view.kind}/${view.id}?story=${view.story}&theme=${theme}&motion=0&rtl=${args.rtl ? 1 : 0}`);
-    await page.waitForFunction(() => document.querySelector('.wb-frame') && !document.querySelector('[data-wb-loading]'), null, { timeout: 30000 });
+    if (docs) {
+      await page.goto(`${URL_BASE}/docs/${view.id}/`);
+      // Examples come alive as they scroll into view
+      await page.evaluate(async (dark) => {
+        document.documentElement.classList.toggle('dark', dark);
+        document.querySelector('.code')?.setAttribute('open', '');
+        for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+          scrollTo({ top: y, behavior: 'instant' });
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      }, theme === 'dark');
+    } else await page.goto(`${URL_BASE}/frame.html#/${view.kind}/${view.id}?story=${view.story}&theme=${theme}&motion=0&rtl=${args.rtl ? 1 : 0}`);
+    if (!docs) await page.waitForFunction(() => document.querySelector('.wb-frame') && !document.querySelector('[data-wb-loading]'), null, { timeout: 30000 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     if (args.text) await page.addStyleTag({ content: `:root { font-size: ${args.text}% }` });
     await page.waitForTimeout(150);
     if (theme === 'light') add(await page.evaluate(measure));
+    if (theme === 'light' && docs) {
+      await page.click('#nav-toggle');
+      await page.waitForTimeout(100);
+      add(await page.evaluate(measure));
+      await page.click('#nav-close');
+    }
     if (axeSource) {
       await page.evaluate(axeSource);
       const v = await page.evaluate(async () => {
@@ -212,6 +238,8 @@ async function visit(context, view, theme, [width, height]) {
 for (const vp of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width: vp[0], height: vp[1] }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   await context.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname), (r) => r.abort());
+  // The docs' pictures of whole screens are the views audited without --docs
+  if (args.docs) await context.route('**/frame.html*', (r) => r.abort());
   const jobs = views.flatMap((v) => (args.axe ? ['light', 'dark'] : ['light']).map((t) => [v, t]));
   await Promise.all(
     Array.from({ length: PARALLEL }, async () => {

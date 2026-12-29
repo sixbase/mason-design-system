@@ -84,6 +84,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Docs Site Restored Beside the Workbench](#docs-site-restored-beside-the-workbench)
 - [Docs site redesigned around the visuals](#docs-site-redesigned-around-the-visuals)
 - [The Docs Show the Stories](#the-docs-show-the-stories)
+- [The Docs Work by Thumb](#the-docs-work-by-thumb)
 
 ### Shopify storefront
 
@@ -2776,4 +2777,13 @@ These stay on `--color-border`:
 - **Modal:** a form keeps one whole field in view on a small phone with large text.
 - **Font smoothing** moves into the token stylesheet, so every site using the system looks the same on a Mac.
 **Rationale:** Each was visible in a side-by-side picture.
+**Status:** Active. Not tried on a real iPhone.
+
+### The Docs Work by Thumb
+
+**Date/Phase:** 2026-12-29, docs site on phones
+**Context:** The design is reviewed on a phone, but the whole-screen examples (pop-ups, menus, drawers, store pages) only came alive under a mouse. On a phone they were pictures. The menu had no close button, and the page behind it could still take focus.
+**Options considered:** (1) Wake the example in place on tap: it then traps a scrolling finger, at a shrunken size with small tap areas. (2) A tap opens the real screen full size.
+**Decision:** (2). On touch screens the whole picture is a link, with "Open full size" under it; Back returns to the same spot. The menu has a close button, holds focus while open, and is closed again when the browser brings a page back. The phone audit covers every docs page (`--docs`), on every pull request.
+**Rationale:** Full size is the size being judged, and scrolling past an example never gets stuck.
 **Status:** Active. Not tried on a real iPhone.

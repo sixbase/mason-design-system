@@ -2,7 +2,8 @@
 /**
  * A whole screen, shrunk to fit: the workbench frame for a story or store page.
  * It is a picture until the pointer reaches it (`inert`), so it never grabs
- * focus from the page, and never traps a finger that is scrolling past.
+ * focus from the page, and never traps a finger that is scrolling past. On a
+ * touch screen, a tap opens the real thing full size instead.
  * Its real width is `--w` in stage.css.
  */
 interface Props {
@@ -15,18 +16,21 @@ interface Props {
 }
 const { view, title, device = 'desktop', height } = Astro.props;
 const app = import.meta.env.DEV ? 'http://localhost:4321' : '/mason-design-system';
-const src = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}motion=0&bare=1`;
+const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`;
 ---
 
-<div class={`screen screen--${device}`} role="img" aria-label={title} data-src={src} style={height && `--h: ${height}px`}>
-  <iframe title={title} loading="lazy" inert></iframe>
+<div class={`screen screen--${device}`} style={height && `--h: ${height}px`}>
+  <div class="screen__glass" role="img" aria-label={title} data-src={`${full}&motion=0`}>
+    <iframe title={title} loading="lazy" inert></iframe>
+  </div>
+  {device !== 'plain' && <a class="screen__open" href={full} data-src={full} aria-label={`Open full size: ${title}`}>Open full size</a>}
 </div>
 
 <script>
   const root = document.documentElement;
   const theme = () => (root.classList.contains('dark') ? 'dark' : 'light');
   let shown = theme();
-  const screens = [...document.querySelectorAll<HTMLElement>('.screen')].map((el) => ({ el, frame: el.querySelector('iframe')! }));
+  const screens = [...document.querySelectorAll<HTMLElement>('.screen__glass')].map((el) => ({ el, frame: el.querySelector('iframe')! }));
   const links = document.querySelectorAll<HTMLAnchorElement>('a[data-src]');
   const point = () => {
     for (const { el, frame } of screens) frame.src = `${el.dataset.src}&theme=${shown}`;
@@ -57,7 +61,7 @@ const src = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}motion=0
     if (data?.type === 'wb:rendered') screen.el.dataset.ready = '';
     // Small areas have nothing to scroll, so they can be live as soon as they
     // have settled (whatever opens on load has taken focus by then, in vain)
-    if (data?.type === 'wb:rendered' && screen.el.matches('.screen--plain')) setTimeout(wake, 500, screen);
+    if (data?.type === 'wb:rendered' && screen.el.closest('.screen--plain')) setTimeout(wake, 500, screen);
     // A link inside a store page goes to that page here
     if (data?.type === 'wb:navigate') document.querySelector<HTMLAnchorElement>(`.nav-link[href$="/store/${CSS.escape(data.id)}/"]`)?.click();
   });

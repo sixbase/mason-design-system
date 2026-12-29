@@ -51,7 +51,7 @@ pnpm test         # Vitest + axe accessibility scans, all packages
 pnpm --filter @ds/components test:watch   # watch mode while working on components
 ```
 
-The same checks, plus a phone audit of every story, run on every pull request, and must pass before the site deploys from `main`. To run the phone audit yourself, start the workbench, then `pnpm --filter @ds/workbench audit:mobile`.
+The same checks, plus a phone audit of every story and docs page, run on every pull request, and must pass before the site deploys from `main`. To run the phone audit yourself, start the workbench, then `pnpm --filter @ds/workbench audit:mobile`.
 
 ## Build
 

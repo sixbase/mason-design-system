@@ -260,7 +260,7 @@ The Storybook app was removed on 2026-09-27 (`06-decisions-log.md` → "Storyboo
 
 - **Examples are stories.** `src/lib/stories.ts` reads each `*.stories.tsx` at build time (order, names, one-line notes); `src/components/Story.tsx` renders them live. There is nothing to copy.
 - **One template.** `src/layouts/ComponentPage.astro` lays the stories out and puts what the page itself writes (snippets, props, accessibility notes) in a closed "For developers" section. Its `PAIRS` list says which components sit two to a row.
-- **Whole screens are workbench frames** (`src/components/Screen.astro`): an overlay, a store page or a phone-only component shows in an iframe of the workbench with `bare=1`, shrunk to fit. A story asks for one with `parameters.docs.story = { inline: false, iframeHeight }` or `viewport: { defaultViewport: 'mobile1' }`; under 480px high it is shown at its own size. Locally, run the workbench too, or these stay blank.
+- **Whole screens are workbench frames** (`src/components/Screen.astro`): an overlay, a store page or a phone-only component shows in an iframe of the workbench with `bare=1`, shrunk to fit. A story asks for one with `parameters.docs.story = { inline: false, iframeHeight }` or `viewport: { defaultViewport: 'mobile1' }`; under 480px high it is shown at its own size. With a mouse it comes alive in place; on a touch screen a tap opens it full size. Locally, run the workbench too, or these stay blank.
 - **One stylesheet.** Stories import each component's CSS from source; a small Vite plugin drops those, because the page already has the shipped file.
 - **The sidebar builds itself** (`src/lib/site.ts`): groups from `apps/component-groups.json`, one-line descriptions from each component's stories. A component with no page is left out without an error.
 - **The overview thumbnails** are the `THUMBS` list in `src/components/Thumbs.tsx`.
@@ -284,7 +284,7 @@ The Storybook app was removed on 2026-09-27 (`06-decisions-log.md` → "Storyboo
 
 **Rejected alternative:** Storybook alone (dense developer UI, no side-by-side devices/themes, no review tracking).
 
-**Phone audit:** `pnpm --filter @ds/workbench audit:mobile` drives a running workbench with Playwright at phone sizes and measures every story: sideways overflow, tap targets, text size and more. `--only=button,modal` limits it, `--text=200` doubles the text size, `--url=` points it at another host.
+**Phone audit:** `pnpm --filter @ds/workbench audit:mobile` drives a running workbench with Playwright at phone sizes and measures every story: sideways overflow, tap targets, text size and more. `--only=button,modal` limits it, `--text=200` doubles the text size, `--url=` points it at another host. `--docs` checks every page of the built docs site instead, with its menu open and closed.
 
 ### ⚠️ Gotchas
 - **Install frame-level listeners outside React.** StrictMode mounts effects twice; listeners registered in an effect without cleanup doubled every message (axe ran twice and threw "Axe is already running").

@@ -23,7 +23,7 @@ export function applyEnvironment(p: FrameParams) {
   root.classList.toggle('wb-outlines', p.outlines);
   root.classList.toggle('wb-bare', p.bare ?? false);
   // Menus close when the window loses focus; an embedded one never has it
-  if (p.bare) window.addEventListener('blur', keepOpen, true);
+  if (p.bare && window.parent !== window) window.addEventListener('blur', keepOpen, true);
   // Motion off = the design system's own switch: tokens.css stops CSS
   // motion under <html data-motion="off"> and @ds/motion skips its JS.
   // (No frame-level freeze stylesheet: a blanket `*` reset also froze

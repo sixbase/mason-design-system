@@ -29,12 +29,25 @@
 
 .ds-toast-container--top-right {
   top: max(var(--spacing-4), var(--safe-area-top));
-  right: max(var(--spacing-4), var(--safe-area-right));
 }
 
 .ds-toast-container--bottom-right {
   bottom: calc(var(--sticky-add-to-cart-height, var(--spacing-0)) + max(var(--spacing-4), var(--safe-area-bottom)));
-  right: max(var(--spacing-4), var(--safe-area-right));
+}
+
+/* As wide as the screen, and cut off at its edges: a toast sliding in from
+   beyond the edge widened the whole page on a phone. */
+.ds-toast-container--top-right,
+.ds-toast-container--bottom-right {
+  left: 0;
+  right: 0;
+  padding-right: max(var(--spacing-4), var(--safe-area-right));
+  overflow: clip visible;
+}
+
+.ds-toast-container--top-right .ds-toast,
+.ds-toast-container--bottom-right .ds-toast {
+  margin-left: auto;
 }
 
 .ds-toast-container--bottom-center {
@@ -47,6 +60,10 @@
   top: max(var(--spacing-4), var(--safe-area-top));
   left: 50%;
   transform: translateX(-50%);
+}
+
+.ds-toast-container .ds-toast {
+  max-width: calc(100vw - var(--spacing-8));
 }
 
 /* ─── Swipe axis per position ─────────────────────────────── */
@@ -87,7 +104,7 @@
   align-items: flex-start;
   gap: var(--toast-gap);
   width: var(--size-modal-sm);
-  max-width: calc(100vw - var(--spacing-8));
+  max-width: 100%;
   padding: var(--toast-padding-y) var(--toast-padding-x);
   border-radius: var(--toast-radius);
   border: var(--border-width-sm) solid var(--color-border-raised);
