@@ -138,7 +138,7 @@ export function CollectionFiltersWithHeader() {
     <div style={{ maxWidth: '280px' }}>
       <CollectionFilters
         {...state}
-        header={<Heading level={3} size="sm">Filter by</Heading>}
+        header={<Heading as="h3" size="xl">Filter by</Heading>}
         resultsCount={64}
       />
     </div>

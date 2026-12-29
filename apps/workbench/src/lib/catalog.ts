@@ -7,6 +7,7 @@
  * "Other", so nothing can silently go untested.
  */
 import type { ComponentType } from 'react';
+import componentGroups from '../../../component-groups.json';
 
 export type EntryKind = 'component' | 'foundation' | 'page';
 
@@ -51,48 +52,8 @@ export function loadStoryModule(id: string): Promise<StoryModule> | null {
   return cache.get(id)!;
 }
 
-const GROUPS: Array<[string, string[]]> = [
-  ['Basics', ['typography', 'button', 'badge', 'tag', 'avatar', 'icon', 'divider', 'spinner', 'skeleton']],
-  [
-    'Forms',
-    [
-      'input',
-      'textarea',
-      'select',
-      'checkbox',
-      'radio-group',
-      'switch',
-      'slider',
-      'segmented-control',
-      'quantity-selector',
-      'color-picker',
-      'color-swatch',
-      'variant-selector',
-    ],
-  ],
-  ['Layout', ['container', 'grid', 'layout-grid', 'card', 'accordion', 'tabs', 'table']],
-  ['Overlays', ['modal', 'drawer', 'popover', 'tooltip', 'dropdown-menu', 'toast', 'cookie-consent']],
-  ['Feedback', ['alert', 'empty-state', 'progress-bar', 'stock-indicator', 'countdown']],
-  [
-    'Commerce',
-    [
-      'product-card',
-      'price-display',
-      'star-rating',
-      'add-to-cart-button',
-      'sticky-add-to-cart',
-      'cart-line-item',
-      'cart-drawer',
-      'collection-filters',
-      'image-gallery',
-      'carousel',
-      'feature-block',
-      'highlights',
-      'predictive-search',
-    ],
-  ],
-  ['Navigation', ['header', 'footer', 'announcement-bar', 'breadcrumb', 'pagination', 'stepper', 'skip-link']],
-];
+// Shared with the docs site, so both list components the same way
+const GROUPS = componentGroups as Array<[string, string[]]>;
 
 const SOLO = new Set(['sticky-add-to-cart', 'modal', 'drawer', 'cart-drawer', 'cookie-consent', 'toast']);
 

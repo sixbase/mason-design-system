@@ -4,7 +4,7 @@ import { Preview } from './Preview';
 export function StockIndicatorDefault() {
   return (
     <Preview>
-      <StockIndicator />
+      <StockIndicator status="in-stock" />
     </Preview>
   );
 }

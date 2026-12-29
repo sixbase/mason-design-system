@@ -37,7 +37,7 @@ export function PriceDisplayNarrowWrap() {
 
 export function PriceDisplaySizes() {
   return (
-    <Preview direction="column">
+    <Preview stack>
       <PriceDisplay price="$48.00" comparePrice="$65.00" size="sm" />
       <PriceDisplay price="$48.00" comparePrice="$65.00" size="md" />
       <PriceDisplay price="$48.00" comparePrice="$65.00" size="lg" />

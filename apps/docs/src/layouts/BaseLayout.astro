@@ -2,7 +2,8 @@
 import '@ds/tokens/fonts.css';
 import '@ds/tokens/css';
 import '@ds/components/styles';
-import { Menu, Moon, Sun } from '@ds/components';
+import { Input, Menu, Moon, Search, Sun } from '@ds/components';
+import { GROUPS } from '../lib/site';
 import './base.css';
 import '../styles/demo-utilities.css';
 
@@ -11,183 +12,123 @@ interface Props {
   description?: string;
 }
 
-const { title, description = 'Design system documentation' } = Astro.props;
+const { title, description = 'The Mason Supply Co. design system: colors, type and every component.' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.replace(/\/(index\.html)?$/, '');
+const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : undefined);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <title>{title} — Design System</title>
+    <title>{title} — Mason Design System</title>
     <script is:inline>
-      (function(){
-        var t=null;try{t=localStorage.getItem('ds-theme')}catch(e){}
-        if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('ds-theme') } catch (e) {}
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme:dark)').matches))
           document.documentElement.classList.add('dark');
       })();
     </script>
   </head>
   <body>
-    <header class="mobile-topbar">
-      <button
-        type="button"
-        class="mobile-topbar__menu"
-        id="nav-toggle"
-        aria-label="Open navigation"
-        aria-controls="docs-sidebar"
-        aria-expanded="false"
-      >
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="topbar">
+      <button type="button" class="icon-button" id="nav-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
         <Menu size="md" />
       </button>
-      <a href={`${base}/`}>
-        <img src={`${base}/mason-supply-co-logo.svg`} alt="Mason Supply Co." class="mobile-topbar__logo-img" />
-      </a>
+      <a href={`${base}/`}><img src={`${base}/mason-supply-co-logo.svg`} alt="Mason Supply Co. design system" class="logo" /></a>
+      <button type="button" class="icon-button" data-theme-toggle aria-label="Switch light or dark">
+        <Sun size="sm" className="sun" /><Moon size="sm" className="moon" />
+      </button>
     </header>
-    <div class="layout">
-      <div class="sidebar-backdrop" id="nav-backdrop"></div>
-      <aside class="sidebar" id="docs-sidebar">
-        <nav>
-          <div class="sidebar__header">
-            <a href={`${base}/`} class="sidebar__logo">
-              <img src={`${base}/mason-supply-co-logo.svg`} alt="Mason Supply Co." class="sidebar__logo-img" />
-            </a>
-            <button
-              type="button"
-              class="sidebar__theme-toggle"
-              id="theme-toggle"
-              aria-label="Toggle dark mode"
-            >
-              <Sun size="sm" className="sidebar__theme-icon sidebar__theme-icon--sun" />
-              <Moon size="sm" className="sidebar__theme-icon sidebar__theme-icon--moon" />
-            </button>
-          </div>
+    <div class="backdrop" id="nav-backdrop"></div>
 
-          <div class="sidebar__section">
-            <p class="sidebar__section-label">Getting Started</p>
-            <a href={`${base}/`} class="sidebar__link">Introduction</a>
-            <a href={`${base}/getting-started`} class="sidebar__link">Installation</a>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__top">
+        <div class="sidebar__brand">
+          <a href={`${base}/`}><img src={`${base}/mason-supply-co-logo.svg`} alt="Mason Supply Co. design system" class="logo" /></a>
+          <button type="button" class="icon-button" data-theme-toggle aria-label="Switch light or dark">
+            <Sun size="sm" className="sun" /><Moon size="sm" className="moon" />
+          </button>
+        </div>
+        <Input id="nav-filter" size="sm" type="text" placeholder="Find a component" aria-label="Find a component" autoComplete="off">
+          <Search size="sm" slot="leading-adornment" />
+        </Input>
+      </div>
+      <nav class="sidebar__scroll ds-scroll-hidden" id="nav-scroll" aria-label="Design system">
+        <a href={`${base}/`} class="nav-link" aria-current={current(`${base}/`)}>Overview</a>
+        {GROUPS.map((group) => (
+          <div class="nav-group">
+            <p class="nav-group__label">{group.name}</p>
+            {group.pages.map((page) => <a href={page.href} class="nav-link" aria-current={current(page.href)}>{page.label}</a>)}
           </div>
+        ))}
+        <div class="nav-group">
+          <p class="nav-group__label">More</p>
+          <a href="/mason-design-system/" class="nav-link">Review workbench</a>
+          <a href={`${base}/getting-started/`} class="nav-link" aria-current={current(`${base}/getting-started`)}>Use it in code</a>
+        </div>
+        <p class="nav-empty" id="nav-empty" hidden>Nothing matches.</p>
+      </nav>
+    </aside>
 
-          <div class="sidebar__section">
-            <p class="sidebar__section-label">Foundation</p>
-            <a href={`${base}/tokens/colors`} class="sidebar__link">Colors</a>
-            <a href={`${base}/tokens/typography`} class="sidebar__link">Typography</a>
-            <a href={`${base}/tokens/spacing`} class="sidebar__link">Spacing</a>
-            <a href={`${base}/tokens/layout`} class="sidebar__link">Layout</a>
-          </div>
+    <main class="content" id="content" tabindex="-1">
+      <slot />
+    </main>
 
-          <div class="sidebar__section">
-            <p class="sidebar__section-label">Components</p>
-            <a href={`${base}/components/accordion`} class="sidebar__link">Accordion</a>
-            <a href={`${base}/components/add-to-cart-button`} class="sidebar__link">Add to Cart Button</a>
-            <a href={`${base}/components/alert`} class="sidebar__link">Alert</a>
-            <a href={`${base}/components/announcement-bar`} class="sidebar__link">Announcement Bar</a>
-            <a href={`${base}/components/avatar`} class="sidebar__link">Avatar</a>
-            <a href={`${base}/components/badge`} class="sidebar__link">Badge</a>
-            <a href={`${base}/components/breadcrumb`} class="sidebar__link">Breadcrumb</a>
-            <a href={`${base}/components/button`} class="sidebar__link">Button</a>
-            <a href={`${base}/components/card`} class="sidebar__link">Card</a>
-            <a href={`${base}/components/cart-drawer`} class="sidebar__link">Cart Drawer</a>
-            <a href={`${base}/components/cart-line-item`} class="sidebar__link">Cart Line Item</a>
-            <a href={`${base}/components/carousel`} class="sidebar__link">Carousel</a>
-            <a href={`${base}/components/checkbox`} class="sidebar__link">Checkbox</a>
-            <a href={`${base}/components/collection-filters`} class="sidebar__link">Collection Filters</a>
-            <a href={`${base}/components/color-picker`} class="sidebar__link">Color Picker</a>
-            <a href={`${base}/components/container`} class="sidebar__link">Container</a>
-            <a href={`${base}/components/cookie-consent`} class="sidebar__link">Cookie Consent</a>
-            <a href={`${base}/components/countdown`} class="sidebar__link">Countdown</a>
-            <a href={`${base}/components/divider`} class="sidebar__link">Divider</a>
-            <a href={`${base}/components/drawer`} class="sidebar__link">Drawer</a>
-            <a href={`${base}/components/dropdown-menu`} class="sidebar__link">Dropdown Menu</a>
-            <a href={`${base}/components/empty-state`} class="sidebar__link">Empty State</a>
-            <a href={`${base}/components/feature-block`} class="sidebar__link">Feature Block</a>
-            <a href={`${base}/components/footer`} class="sidebar__link">Footer</a>
-            <a href={`${base}/components/grid`} class="sidebar__link">Grid</a>
-            <a href={`${base}/components/header`} class="sidebar__link">Header</a>
-            <a href={`${base}/components/highlights`} class="sidebar__link">Highlights</a>
-            <a href={`${base}/components/icon`} class="sidebar__link">Icon</a>
-            <a href={`${base}/components/image-gallery`} class="sidebar__link">Image Gallery</a>
-            <a href={`${base}/components/input`} class="sidebar__link">Input</a>
-            <a href={`${base}/components/layout-grid`} class="sidebar__link">Layout Grid</a>
-            <a href={`${base}/components/modal`} class="sidebar__link">Modal</a>
-            <a href={`${base}/components/pagination`} class="sidebar__link">Pagination</a>
-            <a href={`${base}/components/popover`} class="sidebar__link">Popover</a>
-            <a href={`${base}/components/predictive-search`} class="sidebar__link">Predictive Search</a>
-            <a href={`${base}/components/price-display`} class="sidebar__link">Price Display</a>
-            <a href={`${base}/components/progress-bar`} class="sidebar__link">Progress Bar</a>
-            <a href={`${base}/components/product-card`} class="sidebar__link">Product Card</a>
-            <a href={`${base}/components/quantity-selector`} class="sidebar__link">Quantity Selector</a>
-            <a href={`${base}/components/radio-group`} class="sidebar__link">Radio Group</a>
-            <a href={`${base}/components/segmented-control`} class="sidebar__link">Segmented Control</a>
-            <a href={`${base}/components/select`} class="sidebar__link">Select</a>
-            <a href={`${base}/components/skeleton`} class="sidebar__link">Skeleton</a>
-            <a href={`${base}/components/skip-link`} class="sidebar__link">Skip Link</a>
-            <a href={`${base}/components/slider`} class="sidebar__link">Slider</a>
-            <a href={`${base}/components/spinner`} class="sidebar__link">Spinner</a>
-            <a href={`${base}/components/star-rating`} class="sidebar__link">Star Rating</a>
-            <a href={`${base}/components/stepper`} class="sidebar__link">Stepper</a>
-            <a href={`${base}/components/stock-indicator`} class="sidebar__link">Stock Indicator</a>
-            <a href={`${base}/components/sticky-add-to-cart`} class="sidebar__link">Sticky Add to Cart</a>
-            <a href={`${base}/components/switch`} class="sidebar__link">Switch</a>
-            <a href={`${base}/components/table`} class="sidebar__link">Table</a>
-            <a href={`${base}/components/tabs`} class="sidebar__link">Tabs</a>
-            <a href={`${base}/components/tag`} class="sidebar__link">Tag</a>
-            <a href={`${base}/components/textarea`} class="sidebar__link">Textarea</a>
-            <a href={`${base}/components/toast`} class="sidebar__link">Toast</a>
-            <a href={`${base}/components/tooltip`} class="sidebar__link">Tooltip</a>
-            <a href={`${base}/components/variant-selector`} class="sidebar__link">Variant Selector</a>
-            <a href={`${base}/components/typography`} class="sidebar__link">Typography</a>
-          </div>
-
-          <div class="sidebar__section">
-            <p class="sidebar__section-label">Review</p>
-            <a href="/mason-design-system/" class="sidebar__link">Workbench</a>
-          </div>
-        </nav>
-      </aside>
-
-      <main class="content">
-        <slot />
-      </main>
-    </div>
     <script is:inline>
-      document.getElementById('theme-toggle').addEventListener('click', function() {
-        var isDark = document.documentElement.classList.toggle('dark');
-        try{localStorage.setItem('ds-theme', isDark ? 'dark' : 'light')}catch(e){}
-      });
-
-      (function() {
-        var here = location.pathname.replace(/\/(index\.html)?$/, '').split('/').slice(-2).join('/');
-        document.querySelectorAll('.sidebar__link').forEach(function (a) {
-          if (a.pathname.replace(/\/(index\.html)?$/, '').split('/').slice(-2).join('/') === here) {
-            a.setAttribute('aria-current', 'page');
-            a.scrollIntoView({ block: 'center' });
-          }
-        });
-        var toggle = document.getElementById('nav-toggle');
-        var backdrop = document.getElementById('nav-backdrop');
-        var sidebar = document.getElementById('docs-sidebar');
+      (function () {
         var root = document.documentElement;
+        var $ = function (id) { return document.getElementById(id) };
+        var toggle = $('nav-toggle'), scroll = $('nav-scroll'), filter = $('nav-filter');
+
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var dark = root.classList.toggle('dark');
+            try { localStorage.setItem('ds-theme', dark ? 'dark' : 'light') } catch (e) {}
+          });
+        });
+
+        /* The list stays where it was from page to page, and only moves if the current link is out of view */
+        try { scroll.scrollTop = +sessionStorage.getItem('ds-nav') || 0 } catch (e) {}
+        var active = scroll.querySelector('[aria-current]');
+        if (active) {
+          var a = active.getBoundingClientRect(), s = scroll.getBoundingClientRect();
+          if (a.top < s.top + 32 || a.bottom > s.bottom - 48) scroll.scrollTop += a.top - s.top - s.height / 2;
+        }
+        addEventListener('pagehide', function () { try { sessionStorage.setItem('ds-nav', scroll.scrollTop) } catch (e) {} });
+
+        filter.addEventListener('input', function () {
+          var q = filter.value.trim().toLowerCase(), any = false;
+          scroll.querySelectorAll('.nav-link').forEach(function (link) {
+            link.hidden = !!q && link.textContent.toLowerCase().indexOf(q) < 0;
+            any = any || !link.hidden;
+          });
+          scroll.querySelectorAll('.nav-group').forEach(function (group) {
+            group.hidden = !group.querySelector('.nav-link:not([hidden])');
+          });
+          $('nav-empty').hidden = any;
+          scroll.scrollTop = 0;
+        });
+        filter.addEventListener('keydown', function (e) {
+          var first = scroll.querySelector('.nav-link:not([hidden])');
+          if (e.key === "Escape" && filter.value) { e.stopPropagation(); filter.value = ""; filter.dispatchEvent(new Event("input")) }
+          if (e.key === 'Enter' && filter.value.trim() && first) first.click();
+        });
+
         function setNav(open) {
           root.classList.toggle('nav-open', open);
           toggle.setAttribute('aria-expanded', String(open));
-          toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
         }
-        toggle.addEventListener('click', function() {
-          setNav(!root.classList.contains('nav-open'));
-        });
-        backdrop.addEventListener('click', function() { setNav(false); });
-        sidebar.addEventListener('click', function(e) {
-          if (e.target.closest('a')) setNav(false);
-        });
-        document.addEventListener('keydown', function(e) {
-          if (e.key === 'Escape' && root.classList.contains('nav-open')) {
-            setNav(false);
-            toggle.focus();
-          }
+        toggle.addEventListener('click', function () { setNav(!root.classList.contains('nav-open')) });
+        $('nav-backdrop').addEventListener('click', function () { setNav(false) });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && root.classList.contains('nav-open')) { setNav(false); toggle.focus() }
+          if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable) { e.preventDefault(); filter.focus() }
         });
       })();
     </script>

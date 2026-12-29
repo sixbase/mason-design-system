@@ -2556,3 +2556,11 @@ These stay on `--color-border`:
 **Rationale:** The two answer different questions: the docs say what a component is and how to use it, the workbench shows whether it looks right.
 **Cost:** a new component needs a docs page as well as stories. Docs prose predates September 2026 and has not been fully reviewed.
 **Status:** Active
+
+### Docs site redesigned around the visuals
+**Date/Phase:** December 2026
+**Context:** The docs site led with install code, snippets and props tables, in a narrow column beside one long flat component list. The people who open it want to see the components, and the sidebar showed a permanent scroll bar in Safari.
+**Options considered:** (1) Restyle the existing pages; (2) rewrite all 59 component pages; (3) keep the pages as written and have the shared page template rearrange them.
+**Decision:** Option 3. `ComponentPage.astro` shows each live example on a wide stage and moves every snippet, code note, props table and accessibility note into one closed "For developers" section. The overview is a gallery of real component thumbnails. The sidebar is grouped, filterable (press `/`), keeps its scroll position between pages, and hides its scroll bar, fading the list at both ends instead.
+**Rationale:** One template change covers every page, and nothing written for developers was lost. Component groups now live in `apps/component-groups.json`, shared by the docs and the workbench, and one-line descriptions come from the component stories, so neither can drift.
+**Status:** Active

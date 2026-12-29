@@ -14,19 +14,19 @@ export function SkeletonVariants() {
     <Preview>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)', maxWidth: '400px', width: '100%' }}>
         <div>
-          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-muted)' }}>Rectangular</div>
+          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-secondary)' }}>Rectangular</div>
           <Skeleton variant="rectangular" height={100} />
         </div>
         <div>
-          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-muted)' }}>Circular</div>
+          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-secondary)' }}>Circular</div>
           <Skeleton variant="circular" width={48} height={48} />
         </div>
         <div>
-          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-muted)' }}>Text (single line)</div>
+          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-secondary)' }}>Text (single line)</div>
           <Skeleton variant="text" />
         </div>
         <div>
-          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-muted)' }}>Text (3 lines)</div>
+          <div style={{ marginBottom: 'var(--spacing-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-foreground-secondary)' }}>Text (3 lines)</div>
           <Skeleton variant="text" lines={3} />
         </div>
       </div>

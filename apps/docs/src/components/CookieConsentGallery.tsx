@@ -41,7 +41,7 @@ function BannerContainer({ children, tall }: { children: React.ReactNode; tall?:
         border: '1px solid var(--color-border)',
       }}
     >
-      <div style={{ padding: 'var(--spacing-4)', color: 'var(--color-foreground-muted)', fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)' }}>
+      <div style={{ padding: 'var(--spacing-4)', color: 'var(--color-foreground-secondary)', fontFamily: 'var(--font-family-body)', fontSize: 'var(--font-size-sm)' }}>
         Page content appears behind the banner.
       </div>
       {children}

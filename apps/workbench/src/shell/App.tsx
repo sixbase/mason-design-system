@@ -227,7 +227,7 @@ export function App() {
     return (
       <div className="wb-app">
         {skipLink}
-        <aside className="wb-app__sidebar">{sidebar}</aside>
+        <aside className="wb-app__sidebar ds-scroll-hidden">{sidebar}</aside>
         <main ref={mainRef} id="wb-main" tabIndex={-1} className="wb-main wb-main--overview">
           <div className="wb-mobilebar">{menuButton}</div>
           <Overview onGo={goEntry} />
@@ -243,7 +243,7 @@ export function App() {
   return (
     <div className="wb-app">
       {skipLink}
-      <aside className="wb-app__sidebar">{sidebar}</aside>
+      <aside className="wb-app__sidebar ds-scroll-hidden">{sidebar}</aside>
       <main ref={mainRef} id="wb-main" tabIndex={-1} className="wb-main">
         <Toolbar
           title={entry.label}
