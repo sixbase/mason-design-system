@@ -35,7 +35,7 @@ export const Default: Story = {
 export const WithHint: Story = {
   args: {
     label: 'Gift message',
-    hint: 'Printed on the packing slip — max 200 characters',
+    hint: 'Printed on the packing slip, up to 200 characters',
   },
 };
 

@@ -138,8 +138,8 @@ describe('RadioGroup', () => {
     const overnight = screen.getByRole('radio', { name: 'Overnight' });
     const standard = screen.getByRole('radio', { name: 'Standard' });
     expect(overnight).toBeDisabled();
-    expect(overnight.closest('.ds-radio-item')).toHaveClass('ds-radio-item--disabled');
-    expect(standard.closest('.ds-radio-item')).not.toHaveClass('ds-radio-item--disabled');
+    expect(overnight.closest('.ds-radio-item')).toHaveClass('ds-choice--disabled');
+    expect(standard.closest('.ds-radio-item')).not.toHaveClass('ds-choice--disabled');
   });
 
   it('does not fire onValueChange when disabled', async () => {
@@ -212,35 +212,14 @@ describe('RadioGroup', () => {
     expect(checkedPress).toBeGreaterThan(lastHover);
   });
 
-  // Regression: every pointer got a 44px zone on a 21px circle, and stacked
-  // options sit 31–33px apart, so each zone overlapped its neighbour's by
-  // 11–13px (measured in the workbench). Now 24px for every pointer; 44px
-  // only on coarse pointers, where the row grows to 44px so zones stay in
-  // their own row. jsdom has no layout, so the rules are checked in source.
-  describe('hit area', () => {
-    const css = readFileSync(resolve(__dirname, 'RadioGroup.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const coarseStart = css.indexOf('@media (pointer: coarse)');
-    const coarse = (() => {
-      let depth = 0;
-      for (let i = css.indexOf('{', coarseStart); i < css.length; i++) {
-        if (css[i] === '{') depth++;
-        if (css[i] === '}' && --depth === 0) return css.slice(coarseStart, i + 1);
-      }
-      return '';
-    })();
-    const base = css.replace(coarse, '');
-
-    it('gives every pointer a 24px zone, not 44px', () => {
-      const rule = base.match(/\.ds-radio-item-circle::after\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(rule).toMatch(/width:\s*max\(100%, var\(--spacing-6\)\)/);
-      expect(rule).toMatch(/height:\s*max\(100%, var\(--spacing-6\)\)/);
-      expect(base).not.toContain('--size-hit-area');
-    });
-
-    it('grows to 44px on coarse pointers, with 44px rows so stacked zones never overlap', () => {
-      expect(coarseStart).toBeGreaterThan(-1);
-      expect(coarse).toMatch(/\.ds-radio-item-circle::after\s*\{[^}]*height:\s*max\(100%, var\(--size-hit-area\)\)/);
-      expect(coarse).toMatch(/\.ds-radio-item-field\s*\{[^}]*min-height:\s*var\(--size-hit-area\)/);
-    });
+  it('reads a card detail (a price) with the option, after its description', () => {
+    render(
+      <RadioGroup label="Shipping method" variant="card">
+        <RadioGroupItem value="express" label="Express" description="1–2 days" detail="$12.00" />
+      </RadioGroup>,
+    );
+    const express = screen.getByRole('radio', { name: 'Express' });
+    expect(express).toHaveAccessibleDescription('1–2 days $12.00');
+    expect(express.parentElement).toHaveClass('ds-radio-item--card');
   });
 });

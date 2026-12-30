@@ -9,7 +9,7 @@ const meta: Meta<typeof RadioGroup> = {
     docs: {
       description: {
         component:
-          'A list where you pick exactly one option — shipping speed, payment method.',
+          'A list where you pick exactly one option, like a shipping speed or a payment method.',
       },
     },
   },
@@ -42,6 +42,32 @@ export const WithDescriptions: Story = {
   ),
 };
 
+/** A bordered row per option, for the choices that deserve room. Tap anywhere on one to choose it. */
+export const Cards: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div style={{ width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
+      <RadioGroup label="Shipping method" variant="card" defaultValue="express">
+        <RadioGroupItem value="standard" label="Standard" description="4–7 business days" detail="Free" />
+        <RadioGroupItem value="express" label="Express" description="1–2 business days" detail="$12.00" />
+        <RadioGroupItem value="overnight" label="Overnight" description="Not available to PO boxes" detail="$28.00" disabled />
+      </RadioGroup>
+    </div>
+  ),
+};
+
+export const CardsWithError: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div style={{ width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
+      <RadioGroup label="Payment method" variant="card" required error="Choose how you’d like to pay">
+        <RadioGroupItem value="card" label="Credit card" />
+        <RadioGroupItem value="paypal" label="PayPal" />
+      </RadioGroup>
+    </div>
+  ),
+};
+
 export const Horizontal: Story = {
   render: () => (
     <RadioGroup label="Condition" orientation="horizontal" defaultValue="new">
@@ -52,6 +78,7 @@ export const Horizontal: Story = {
   ),
 };
 
+/** Small on a computer. On a phone both sizes match, so every option is easy to tap. */
 export const Small: Story = {
   render: () => (
     <RadioGroup label="Sort by" size="sm" defaultValue="featured">
@@ -75,7 +102,7 @@ export const WithHint: Story = {
 
 export const WithError: Story = {
   render: () => (
-    <RadioGroup label="Payment method" error="Please choose a payment method">
+    <RadioGroup label="Payment method" required error="Please choose a payment method">
       <RadioGroupItem value="card" label="Credit card" />
       <RadioGroupItem value="paypal" label="PayPal" />
       <RadioGroupItem value="applepay" label="Apple Pay" />

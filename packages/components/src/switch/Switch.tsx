@@ -1,6 +1,8 @@
 import * as RadixSwitch from '@radix-ui/react-switch';
 import { forwardRef, useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
+import { fieldMessage } from '../internal/field';
+import '../internal/choice.css';
 import './Switch.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -14,6 +16,11 @@ export interface SwitchProps extends Omit<ComponentPropsWithoutRef<typeof RadixS
   hint?: string;
   /** Error message — adds error styling */
   error?: string;
+  /**
+   * Side the label is on. `start` stretches across the page with the switch at
+   * the far end, the way phones lay out a list of settings.
+   */
+  labelPosition?: 'start' | 'end';
   /** Size of the switch */
   size?: SwitchSize;
 }
@@ -39,6 +46,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     hint,
     error,
     size = 'md',
+    labelPosition = 'end',
     id: idProp,
     className,
     disabled,
@@ -49,19 +57,16 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
 ) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-
-  // Only reference ids that are actually rendered — the hint is hidden while
-  // an error shows. Consumer ids are kept, not replaced.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const { describedBy, message } = fieldMessage({ id, hint, error, describedBy: ariaDescribedBy });
 
   const rootClasses = [
+    'ds-choice',
+    size === 'sm' && 'ds-choice--sm',
+    label && 'ds-choice--labelled',
+    disabled && 'ds-choice--disabled',
     'ds-switch-root',
     `ds-switch-root--${size}`,
-    disabled && 'ds-switch-root--disabled',
+    labelPosition === 'start' && 'ds-switch-root--label-start',
     className,
   ]
     .filter(Boolean)
@@ -77,36 +82,27 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
 
   return (
     <div className={rootClasses}>
-      <div className="ds-switch-field">
-        <RadixSwitch.Root
-          ref={ref}
-          id={id}
-          className={trackClasses}
-          disabled={disabled}
-          aria-describedby={describedBy}
-          aria-invalid={error ? true : undefined}
-          {...rootProps}
+      <RadixSwitch.Root
+        ref={ref}
+        id={id}
+        className={trackClasses}
+        disabled={disabled}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        {...rootProps}
+      >
+        <RadixSwitch.Thumb className="ds-switch-thumb" />
+      </RadixSwitch.Root>
+
+      {label && (
+        <label
+          htmlFor={id}
+          className={['ds-choice__label', rootProps.required && 'ds-field-label--required'].filter(Boolean).join(' ')}
         >
-          <RadixSwitch.Thumb className="ds-switch-thumb" />
-        </RadixSwitch.Root>
-
-        {label && (
-          <label htmlFor={id} className="ds-switch-label">
-            {label}
-          </label>
-        )}
-      </div>
-
-      {showHint && (
-        <span id={hintId} className="ds-switch-hint">
-          {hint}
-        </span>
+          {label}
+        </label>
       )}
-      {error && (
-        <span id={errorId} className="ds-switch-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });

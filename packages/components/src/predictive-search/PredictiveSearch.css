@@ -71,6 +71,7 @@
 }
 
 .ds-predictive-search__input::placeholder {
+  opacity: var(--opacity-full); /* Firefox fades placeholders by default */
   color: var(--color-foreground-secondary);
 }
 
@@ -82,7 +83,7 @@
 /* ─── Sizes ───────────────────────────────────────────────── */
 .ds-predictive-search__input--sm {
   height: var(--size-control-sm);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .ds-predictive-search__input--md {
@@ -116,7 +117,7 @@
 /* ─── Focus / hover states ────────────────────────────────── */
 .ds-predictive-search__input:focus {
   border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring-field);
   /* Same as Input: forced-colors mode drops the box-shadow ring and repaints
      this transparent outline, so the field keeps a focus indicator there. */
   outline: var(--border-width-lg) solid transparent;

@@ -13,7 +13,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label'],
         ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below — hidden while an error shows'],
         ['<code>error</code>', '<code>string</code>', '—', 'Error message'],
-        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Checkbox size'],
+        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Box size: 13px or 21px. On touch screens both are 21px.'],
         ['<code>checked</code>', "<code>boolean | 'indeterminate'</code>", '—', 'Controlled checked state'],
         ['<code>defaultChecked</code>', "<code>boolean | 'indeterminate'</code>", '<code>false</code>', 'Uncontrolled initial state'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable interaction'],
@@ -26,7 +26,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Keyboard: <kbd>Space</kbd> toggles',
     'Error message is announced via <code>role="alert"</code>',
     'Indeterminate state is communicated via <code>aria-checked="mixed"</code> (Radix handles this)',
-    'The control keeps its 13px/21px visual size but expands to a 44px touch hit area on coarse pointers; the label extends the clickable zone further',
+    'The box, label and hint are one tap area, at least 44px tall on touch screens',
   ]}
 >
   <h2>States</h2>

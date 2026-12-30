@@ -1,31 +1,10 @@
-/* ─── Textarea component tokens ───────────────────────────── */
+/* Label, hint and error: internal/field.css */
 .ds-textarea-root {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   width: 100%;
   font-family: var(--font-family-body);
-}
-
-/* ─── Label ────────────────────────────────────────────────── */
-.ds-textarea-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  /* Long unbroken strings wrap instead of widening the form past a 320px
-     viewport. Same on hint/error. */
-  overflow-wrap: anywhere;
-}
-
-.ds-textarea-label--required::after {
-  content: ' *';
-  /* Empty alt text: the star is visual. It was read as part of the
-     field's name ("Full name star"); the field's `required` state is
-     what screen readers announce. Browsers without the alt syntax
-     drop this line and keep the one above. */
-  content: ' *' / '';
-  color: var(--color-destructive);
 }
 
 /* ─── Textarea field ───────────────────────────────────────── */
@@ -41,6 +20,8 @@
   font-size: var(--font-size-sm);
   color: var(--color-foreground);
   line-height: var(--line-height-normal);
+  -webkit-appearance: none; /* iOS Safari adds an inner shadow */
+  appearance: none;
   background-color: var(--textarea-bg);
   border: var(--border-width-sm) solid var(--textarea-border-color);
   border-radius: var(--textarea-radius);
@@ -52,6 +33,7 @@
 }
 
 .ds-textarea-field::placeholder {
+  opacity: var(--opacity-full); /* Firefox fades placeholders by default */
   color: var(--color-foreground-secondary);
 }
 
@@ -70,7 +52,7 @@
 /* Focus */
 .ds-textarea-field:focus {
   border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring-field);
   /* Invisible normally. Forced-colors mode (Windows High Contrast) drops
      box-shadow and repaints outlines in a system color, so this becomes
      the focus indicator there instead of nothing. */
@@ -99,11 +81,12 @@
 }
 
 .ds-textarea-field[aria-invalid="true"]:focus {
-  box-shadow: var(--focus-ring-error);
+  box-shadow: var(--focus-ring-field-error);
 }
 
 /* Disabled */
 .ds-textarea-field:disabled {
+  -webkit-text-fill-color: currentColor; /* iOS Safari greys the text on top of our fade */
   opacity: var(--opacity-medium);
   cursor: not-allowed;
   resize: none;
@@ -117,19 +100,4 @@
   .ds-textarea-field {
     font-size: var(--font-size-tight-base);
   }
-}
-
-/* ─── Helper text / error message ──────────────────────────── */
-.ds-textarea-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
-}
-
-.ds-textarea-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
 }

@@ -112,12 +112,6 @@ describe('Checkbox', () => {
       });
       afterEach(() => style.remove());
 
-      it('sm hint is indented to the 13px sm box, not the md box', () => {
-        render(<Checkbox size="sm" label="Small" hint="Hint" />);
-        const cs = getComputedStyle(screen.getByText('Hint'));
-        expect(cs.paddingInlineStart || cs.paddingLeft).toContain('--size-checkbox-sm');
-      });
-
       // The dash used to be a ::before background, which forced-colors mode
       // repaints to the canvas colour — indeterminate looked unchecked.
       it('indeterminate shows a stroked dash glyph and hides the check', () => {

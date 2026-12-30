@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Divider } from '../divider/Divider';
 import { Switch } from './Switch';
 
 const meta: Meta<typeof Switch> = {
@@ -29,6 +30,7 @@ export const Checked: Story = {
   args: { label: 'Order updates', defaultChecked: true },
 };
 
+/** Small on a computer. On a phone both sizes match, so every switch is easy to tap. */
 export const Small: Story = {
   args: { label: 'Save my details for next time', size: 'sm' },
 };
@@ -60,14 +62,19 @@ export const DisabledWithHint: Story = {
   args: { label: 'SMS notifications', hint: 'Add a phone number to turn this on', disabled: true },
 };
 
+/** Words first and the switch at the far end, the way phones lay out settings. */
 export const NotificationSettings: Story = {
   name: 'In account settings',
+  parameters: { layout: 'padded' },
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)', width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
-      <Switch label="Order updates" defaultChecked hint="Shipping and delivery notifications" />
-      <Switch label="Restock alerts" hint="When wishlist items are back in stock" />
-      <Switch label="Promotions" hint="Sales, discounts, and early access" />
-      <Switch label="SMS notifications" disabled hint="Add a phone number to enable" />
+    <div style={{ display: 'grid', gap: 'var(--spacing-3)', width: '100%', maxWidth: 'var(--size-modal-sm)' }}>
+      <Switch labelPosition="start" label="Order updates" defaultChecked hint="Shipping and delivery notifications" />
+      <Divider spacing="none" />
+      <Switch labelPosition="start" label="Restock alerts" hint="When wishlist items are back in stock" />
+      <Divider spacing="none" />
+      <Switch labelPosition="start" label="Promotions" hint="Sales, discounts, and early access" />
+      <Divider spacing="none" />
+      <Switch labelPosition="start" label="SMS notifications" disabled hint="Add a phone number to enable" />
     </div>
   ),
 };

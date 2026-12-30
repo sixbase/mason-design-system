@@ -14,7 +14,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label for the group'],
         ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below the group — hidden while an error shows'],
         ['<code>error</code>', '<code>string</code>', '—', 'Error message for the group'],
-        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Radio circle size'],
+        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Circle size: 13px or 21px. On touch screens both are 21px.'],
+        ['<code>variant</code>', "<code>'plain' | 'card'</code>", "<code>'plain'</code>", '<code>card</code> puts each option in a bordered row'],
         ['<code>orientation</code>', "<code>'horizontal' | 'vertical'</code>", "<code>'vertical'</code>", 'Layout direction'],
         ['<code>value</code>', '<code>string | null</code>', '—', 'Controlled selected value; <code>null</code> for none'],
         ['<code>defaultValue</code>', '<code>string</code>', '—', 'Uncontrolled initial value'],
@@ -29,6 +30,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>value</code>', '<code>string</code>', '—', 'Value submitted when selected (required)'],
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label (required)'],
         ['<code>description</code>', '<code>string</code>', '—', 'Helper text below the item label'],
+        ['<code>detail</code>', '<code>string</code>', '—', 'Short text at the end of a card, like a price'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable this item only'],
       ],
     },
@@ -39,7 +41,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Item descriptions are announced via <code>aria-describedby</code>',
     'Keyboard: <kbd>Tab</kbd> enters the group, arrow keys move selection (Radix roving tabindex)',
     'Error message is announced via <code>role="alert"</code>',
-    'Hit area is at least 24px with a mouse and 44px on touch screens, at both sizes',
+    'The circle, label and description are one tap area, at least 44px tall on touch screens',
   ]}
 >
   <h2>Default</h2>

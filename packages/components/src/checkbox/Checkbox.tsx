@@ -1,6 +1,8 @@
 import * as RadixCheckbox from '@radix-ui/react-checkbox';
 import { forwardRef, useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
+import { fieldMessage } from '../internal/field';
+import '../internal/choice.css';
 import './Checkbox.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -48,19 +50,15 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
 ) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-
-  // Only reference ids that are actually rendered — the hint is hidden while
-  // an error shows. Consumer ids are kept, not replaced.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const { describedBy, message } = fieldMessage({ id, hint, error, describedBy: ariaDescribedBy });
 
   const rootClasses = [
+    'ds-choice',
+    size === 'sm' && 'ds-choice--sm',
+    label && 'ds-choice--labelled',
+    disabled && 'ds-choice--disabled',
     'ds-checkbox-root',
     `ds-checkbox-root--${size}`,
-    disabled && 'ds-checkbox-root--disabled',
     className,
   ]
     .filter(Boolean)
@@ -76,39 +74,30 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
 
   return (
     <div className={rootClasses}>
-      <div className="ds-checkbox-field">
-        <RadixCheckbox.Root
-          ref={ref}
-          id={id}
-          className={boxClasses}
-          disabled={disabled}
-          aria-describedby={describedBy}
-          aria-invalid={error ? true : undefined}
-          {...rootProps}
+      <RadixCheckbox.Root
+        ref={ref}
+        id={id}
+        className={boxClasses}
+        disabled={disabled}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        {...rootProps}
+      >
+        <RadixCheckbox.Indicator className="ds-checkbox-indicator">
+          <CheckIcon />
+          <DashIcon />
+        </RadixCheckbox.Indicator>
+      </RadixCheckbox.Root>
+
+      {label && (
+        <label
+          htmlFor={id}
+          className={['ds-choice__label', rootProps.required && 'ds-field-label--required'].filter(Boolean).join(' ')}
         >
-          <RadixCheckbox.Indicator className="ds-checkbox-indicator">
-            <CheckIcon />
-            <DashIcon />
-          </RadixCheckbox.Indicator>
-        </RadixCheckbox.Root>
-
-        {label && (
-          <label htmlFor={id} className="ds-checkbox-label">
-            {label}
-          </label>
-        )}
-      </div>
-
-      {showHint && (
-        <span id={hintId} className="ds-checkbox-hint">
-          {hint}
-        </span>
+          {label}
+        </label>
       )}
-      {error && (
-        <span id={errorId} className="ds-checkbox-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });
@@ -120,17 +109,15 @@ function CheckIcon() {
   return (
     <svg
       className="ds-checkbox-icon ds-checkbox-icon--check"
-      width="10"
-      height="10"
-      viewBox="0 0 10 10"
+      viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
     >
       <path
         pathLength={1}
-        d="M1.5 5L4 7.5L8.5 2.5"
+        d="M3.5 8.5L6.5 11.5L12.5 5"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -147,13 +134,11 @@ function DashIcon() {
   return (
     <svg
       className="ds-checkbox-icon ds-checkbox-icon--dash"
-      width="10"
-      height="10"
-      viewBox="0 0 10 10"
+      viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
     >
-      <path d="M2.5 5H7.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M4 8H12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

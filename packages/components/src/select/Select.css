@@ -1,8 +1,10 @@
+/* Label, hint and error: internal/field.css */
+
 /* ─── Select root ────────────────────────────────────────── */
 .ds-select-root {
   display: inline-flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   /* Never wider than the container: a long selected value truncates
      inside the trigger instead of pushing the page sideways at 320px. */
   max-width: 100%;
@@ -12,15 +14,6 @@
 
 .ds-select-root--full-width {
   width: 100%;
-}
-
-/* ─── Label ──────────────────────────────────────────────── */
-.ds-select-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  overflow-wrap: anywhere;
 }
 
 /* ─── Trigger ────────────────────────────────────────────── */
@@ -71,7 +64,7 @@
 .ds-select-trigger--sm {
   height: var(--size-control-sm);
   padding: 0 var(--spacing-3);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .ds-select-trigger--md {
@@ -109,12 +102,9 @@
   .ds-select-trigger--sm,
   .ds-select-trigger--md,
   .ds-select-trigger--lg {
-    font-size: var(--font-size-tight-base);
-  }
-
-  /* Level with an Input beside it (44px on touch) */
-  .ds-select-trigger--md {
+    /* Level with an Input beside it (44px on touch) */
     min-height: var(--size-hit-area);
+    font-size: var(--font-size-tight-base);
   }
 }
 
@@ -135,7 +125,7 @@
 .ds-select-trigger:focus-visible,
 .ds-select-trigger[data-state="open"] {
   border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring-field);
   /* Invisible normally. Forced-colors mode (Windows High Contrast) drops
      box-shadow and repaints outlines in a system color, so this becomes
      the focus indicator there instead of nothing. */
@@ -153,7 +143,7 @@
 
 .ds-select-trigger--error:focus-visible,
 .ds-select-trigger--error[data-state="open"] {
-  box-shadow: var(--focus-ring-error);
+  box-shadow: var(--focus-ring-field-error);
 }
 
 /* Disabled — same subtle fill as a disabled Input/Textarea */
@@ -255,13 +245,18 @@
   outline-offset: calc(var(--border-width-lg) * -1);
 }
 
-/* Keyboard highlight: the background alone is 1.3:1 against the list. A
-   highlighted row the pointer is not on came from the keyboard (or is the
-   current value the list opened on), so it also paints the inset focus
-   ring. Under the pointer the background alone stays. Same rule as
-   DropdownMenu — see the note there on why not :focus-visible. */
-.ds-select-item[data-highlighted]:not(:hover) {
+/* Keyboard highlight: the background alone is 1.3:1 against the list, so a
+   row reached by keyboard also paints the inset focus ring. Not under the
+   pointer (same rule as DropdownMenu), and not after a tap: a list opened by
+   touch starts on its first row, which looked chosen before anything was. */
+.ds-select-item[data-highlighted]:focus-visible:not(:hover) {
   outline-color: var(--color-focus-ring);
+}
+
+@media (pointer: coarse) {
+  .ds-select-item[data-highlighted]:not(:focus-visible, :active, [data-state="checked"]) {
+    background-color: transparent;
+  }
 }
 
 /* Items are flush-stacked full-width rows: on touch, grow the real box to
@@ -269,7 +264,12 @@
 @media (pointer: coarse) {
   .ds-select-item {
     min-height: var(--size-hit-area);
+    font-size: var(--font-size-tight-base); /* same as the trigger */
   }
+}
+
+.ds-select-item[data-state="checked"] {
+  font-weight: var(--font-weight-medium);
 }
 
 .ds-select-item[data-disabled] {
@@ -311,19 +311,4 @@
   height: var(--spacing-6);
   color: var(--color-foreground-subtle);
   cursor: default;
-}
-
-/* ─── Hint / error ───────────────────────────────────────── */
-.ds-select-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
-}
-
-.ds-select-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
 }

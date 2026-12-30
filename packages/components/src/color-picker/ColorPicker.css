@@ -45,7 +45,13 @@
   outline-offset: var(--color-picker-border-width);
   cursor: pointer;
   padding: 0;
-  transition: outline-color var(--transition-fast);
+  transition:
+    outline-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.ds-color-picker__btn:active:not(:disabled) {
+  transform: scale(var(--scale-enter));
 }
 
 /* ─── Touch hit area ────────────────────────────────────── */
@@ -128,7 +134,10 @@
   width: 100%;
   height: var(--spacing-phi-1);
   border-radius: var(--radius-full);
-  background-color: var(--color-border-strong);
+  /* A dark line with a light one either side (reversed in dark mode): one
+     grey line vanished on mid-tone swatches like Forest Green */
+  background-color: var(--color-foreground);
+  box-shadow: 0 0 0 var(--border-width-sm) var(--color-background);
   transform: translate(-50%, -50%) rotate(-45deg);
   pointer-events: none;
 }

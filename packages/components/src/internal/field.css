@@ -1,0 +1,42 @@
+/* The words around every form control: Input, Textarea, Select, Checkbox,
+   RadioGroup and Switch share this one label, hint and error. */
+
+.ds-field-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  /* Long unbroken strings (emails, URLs, compound words) wrap instead of
+     pushing the form wider than a 320px viewport */
+  overflow-wrap: anywhere;
+}
+
+.ds-field-label--required::after {
+  content: ' *';
+  /* Empty alt text: the star is visual. It was read as part of the field's
+     name ("Full name star"); the control's `required` state is what screen
+     readers announce. Browsers without the alt syntax keep the line above. */
+  content: ' *' / '';
+  color: var(--color-destructive);
+}
+
+.ds-field-message {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-foreground-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* An icon as well as the colour: red alone says nothing to a colour-blind
+   shopper (WCAG 1.4.1) */
+.ds-field-message--error {
+  display: flex;
+  gap: var(--spacing-1);
+  color: var(--color-destructive);
+}
+
+.ds-field-message--error > .ds-icon {
+  flex-shrink: 0;
+  /* Centered on the first line, however many lines follow */
+  margin-block-start: calc((1lh - var(--size-icon-sm)) / 2);
+}

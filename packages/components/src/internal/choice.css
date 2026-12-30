@@ -1,0 +1,92 @@
+/* One choice: a control with its label beside it and a hint under the label.
+   Shared by Checkbox, RadioGroupItem and Switch, which set --choice-size (the
+   height of the control) and draw the control itself. */
+
+.ds-choice {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--spacing-2);
+  max-width: 100%;
+  font-family: var(--font-family-body);
+}
+
+/* Above the label's tap area, so a press lands on the control itself */
+.ds-choice > :first-child {
+  z-index: var(--z-index-raised);
+}
+
+/* Level with the control on its FIRST line. Centered on the whole label, the
+   box floated between the lines of a long one. */
+.ds-choice__label {
+  min-width: 0;
+  margin-block: calc((var(--choice-size) - 1lh) / 2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-user-select: none; /* Safari ignores the unprefixed property */
+  user-select: none;
+}
+
+@supports (text-box-trim: trim-both) {
+  .ds-choice__label {
+    margin-block: calc((var(--choice-size) - 1cap) / 2);
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}
+
+/* The whole block is the label: a tap on the hint, or in the gap, counts */
+.ds-choice__label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ds-choice > .ds-field-message {
+  grid-column: 2;
+}
+
+.ds-choice:not(.ds-choice--sm) > .ds-field-message {
+  margin-block-start: var(--spacing-phi-1);
+}
+
+/* A small control leaves less room under its label */
+.ds-choice--sm > .ds-field-message {
+  margin-block-start: var(--spacing-1);
+}
+
+/* Disabled fades the control and its label, not the hint: a hint often says
+   how to enable it ("Add a phone number to enable"), and faded it fell to
+   1.75:1. */
+.ds-choice--disabled > :first-child,
+.ds-choice--disabled > .ds-choice__label {
+  opacity: var(--opacity-medium);
+}
+
+.ds-choice--disabled > .ds-choice__label {
+  cursor: not-allowed;
+}
+
+/* ─── Touch ──────────────────────────────────────────────── */
+/* The block itself is at least 44px, so stacked choices never share a tap.
+   The room is around the label AND its hint: when it sat between them, the
+   hint read as part of the next choice. */
+@media (pointer: coarse) {
+  .ds-choice--labelled {
+    min-width: var(--size-hit-area);
+    padding-block: calc((var(--size-hit-area) - var(--choice-size)) / 2);
+  }
+
+  .ds-choice__label {
+    font-size: var(--font-size-tight-base);
+  }
+
+  .ds-choice--sm > .ds-field-message {
+    margin-block-start: var(--spacing-phi-1);
+  }
+}

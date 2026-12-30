@@ -3,5 +3,6 @@ export type {
   RadioGroupProps,
   RadioGroupItemProps,
   RadioGroupSize,
+  RadioGroupVariant,
   RadioGroupOrientation,
 } from './RadioGroup';

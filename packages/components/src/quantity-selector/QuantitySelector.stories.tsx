@@ -59,8 +59,8 @@ export const TypedEntry: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
       <Text as="span" size="sm" muted>
-        Click the value and type a quantity — it clamps to min 1 / max 20 on blur or Enter.
-        Arrow Up/Down step, Home/End jump to the bounds.
+        Tap the number and type any amount from 1 to 20. Anything outside that moves to the nearest
+        one allowed.
       </Text>
       <Controlled min={1} max={20} value={5} />
     </div>

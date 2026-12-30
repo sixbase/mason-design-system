@@ -29,7 +29,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Each thumb has <code>role="slider"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code>, and <code>aria-valuemax</code> set by Radix',
     '<code>formatValue</code> also sets <code>aria-valuetext</code> — screen readers announce "$25" instead of "2500"',
     'Full keyboard support: Arrow keys step, PageUp/PageDown step ×10, Home/End jump to min/max',
-    'Thumbs have 44px hit areas via a pseudo-element — the visual thumb stays 21px (Fibonacci)',
+    'Handles are 21px, or 26px on touch screens, inside a 44px tap area',
     'Range mode names thumbs "minimum" and "maximum" by default; override with <code>thumbLabels</code>',
     'Focus states use the shared <code>--focus-ring</code>; thumb transitions respect <code>prefers-reduced-motion: reduce</code>',
   ]}

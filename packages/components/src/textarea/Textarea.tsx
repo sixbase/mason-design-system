@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, FormEvent, TextareaHTMLAttributes } from 'react';
+import { fieldLabel, fieldMessage } from '../internal/field';
 import './Textarea.css';
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -72,8 +73,6 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 ) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
 
   const fieldClasses = [
     'ds-textarea-field',
@@ -83,11 +82,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     .filter(Boolean)
     .join(' ');
 
-  // Only reference ids that are actually rendered — the hint is hidden while
-  // an error shows. Consumer ids are kept, not replaced.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const { describedBy, message } = fieldMessage({ id, hint, error, describedBy: ariaDescribedBy });
 
   // Local handle on the element for the auto-resize fallback, merged with the
   // consumer's ref.
@@ -136,12 +131,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return (
     <div className="ds-textarea-root">
       {label && (
-        <label
-          htmlFor={id}
-          className={['ds-textarea-label', required && 'ds-textarea-label--required']
-            .filter(Boolean)
-            .join(' ')}
-        >
+        <label htmlFor={id} className={fieldLabel(required)}>
           {label}
         </label>
       )}
@@ -163,17 +153,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         {...props}
       />
 
-      {showHint && (
-        <span id={hintId} className="ds-textarea-hint">
-          {hint}
-        </span>
-      )}
-
-      {error && (
-        <span id={errorId} className="ds-textarea-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });

@@ -1,11 +1,15 @@
 import * as RadixRadioGroup from '@radix-ui/react-radio-group';
 import { createContext, forwardRef, useContext, useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
+import { fieldLabel, fieldMessage } from '../internal/field';
+import '../internal/choice.css';
 import './RadioGroup.css';
 
 // ─── Types ────────────────────────────────────────────────
 
 export type RadioGroupSize = 'sm' | 'md';
+/** `card` puts each option in a bordered row, for shipping or payment */
+export type RadioGroupVariant = 'plain' | 'card';
 export type RadioGroupOrientation = 'horizontal' | 'vertical';
 
 export interface RadioGroupProps
@@ -18,6 +22,8 @@ export interface RadioGroupProps
   error?: string;
   /** Size of the radio circles */
   size?: RadioGroupSize;
+  /** Plain list, or a bordered card per option */
+  variant?: RadioGroupVariant;
   /** Layout direction of the items */
   orientation?: RadioGroupOrientation;
 }
@@ -28,18 +34,24 @@ export interface RadioGroupItemProps
   label: string;
   /** Optional helper text below the item label */
   description?: string;
+  /** Short text at the end of a card, like a price */
+  detail?: string;
 }
 
 // ─── Context (group → items) ──────────────────────────────
 
 interface RadioGroupContextValue {
   size: RadioGroupSize;
+  variant: RadioGroupVariant;
   hasError: boolean;
+  groupDisabled: boolean;
 }
 
 const RadioGroupContext = createContext<RadioGroupContextValue>({
   size: 'md',
+  variant: 'plain',
   hasError: false,
+  groupDisabled: false,
 });
 
 // ─── RadioGroup ───────────────────────────────────────────
@@ -65,6 +77,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
     hint,
     error,
     size = 'md',
+    variant = 'plain',
     orientation = 'vertical',
     id: idProp,
     className,
@@ -78,27 +91,16 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const labelId = `${id}-label`;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
+  const { describedBy, message } = fieldMessage({ id, hint, error, describedBy: ariaDescribedBy });
 
-  // Only reference ids that are actually rendered — the hint is hidden while
-  // an error shows. Consumer ids are kept, not replaced.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
-
-  const rootClasses = [
-    'ds-radio-group-root',
-    disabled && 'ds-radio-group-root--disabled',
-    className,
-  ]
+  const rootClasses = ['ds-radio-group-root', variant === 'card' && 'ds-radio-group-root--card', className]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div className={rootClasses}>
       {label && (
-        <span id={labelId} className="ds-radio-group-label">
+        <span id={labelId} className={fieldLabel(rootProps.required)}>
           {label}
         </span>
       )}
@@ -120,21 +122,12 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
         aria-invalid={error ? true : undefined}
         {...rootProps}
       >
-        <RadioGroupContext.Provider value={{ size, hasError: Boolean(error) }}>
+        <RadioGroupContext.Provider value={{ size, variant, hasError: Boolean(error), groupDisabled: Boolean(disabled) }}>
           {children}
         </RadioGroupContext.Provider>
       </RadixRadioGroup.Root>
 
-      {showHint && (
-        <span id={hintId} className="ds-radio-group-hint">
-          {hint}
-        </span>
-      )}
-      {error && (
-        <span id={errorId} className="ds-radio-group-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });
@@ -146,22 +139,28 @@ RadioGroup.displayName = 'RadioGroup';
  * RadioGroupItem
  *
  * A single option inside a RadioGroup. Label is required; description is
- * optional and announced via aria-describedby.
+ * optional and announced via aria-describedby, like a card's detail.
  */
 export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(
-  function RadioGroupItem({ label, description, id: idProp, className, ...itemProps }, ref) {
-    const { size, hasError } = useContext(RadioGroupContext);
+  function RadioGroupItem({ label, description, detail, id: idProp, className, ...itemProps }, ref) {
+    const { size, variant, hasError, groupDisabled } = useContext(RadioGroupContext);
 
     const generatedId = useId();
     const id = idProp ?? generatedId;
     const descriptionId = `${id}-description`;
 
-    // A single disabled option needs its own dimmed look — the group-level
-    // `disabled` fades all the options, but an item-level one showed nothing.
+    const detailId = `${id}-detail`;
+    const describedBy =
+      [description && descriptionId, detail && detailId].filter(Boolean).join(' ') || undefined;
+
     const itemClasses = [
+      'ds-choice',
+      'ds-choice--labelled',
+      size === 'sm' && 'ds-choice--sm',
+      (groupDisabled || itemProps.disabled) && 'ds-choice--disabled',
       'ds-radio-item',
       `ds-radio-item--${size}`,
-      itemProps.disabled && 'ds-radio-item--disabled',
+      variant === 'card' && 'ds-radio-item--card',
     ]
       .filter(Boolean)
       .join(' ');
@@ -177,25 +176,28 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
 
     return (
       <div className={itemClasses}>
-        <div className="ds-radio-item-field">
-          <RadixRadioGroup.Item
-            ref={ref}
-            id={id}
-            className={circleClasses}
-            aria-describedby={description ? descriptionId : undefined}
-            {...itemProps}
-          >
-            <RadixRadioGroup.Indicator className="ds-radio-item-indicator" />
-          </RadixRadioGroup.Item>
+        <RadixRadioGroup.Item
+          ref={ref}
+          id={id}
+          className={circleClasses}
+          aria-describedby={describedBy}
+          {...itemProps}
+        >
+          <RadixRadioGroup.Indicator className="ds-radio-item-indicator" />
+        </RadixRadioGroup.Item>
 
-          <label htmlFor={id} className="ds-radio-item-label">
-            {label}
-          </label>
-        </div>
+        <label htmlFor={id} className="ds-choice__label">
+          {label}
+        </label>
 
         {description && (
-          <span id={descriptionId} className="ds-radio-item-description">
+          <span id={descriptionId} className="ds-field-message">
             {description}
+          </span>
+        )}
+        {detail && (
+          <span id={detailId} className="ds-radio-item__detail">
+            {detail}
           </span>
         )}
       </div>

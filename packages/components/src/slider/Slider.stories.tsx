@@ -22,18 +22,16 @@ export default meta;
 
 type Story = StoryObj<typeof Slider>;
 
-export const Default: Story = {
-  args: { label: 'Gift card amount', min: 25, max: 200, step: 5, defaultValue: [50] },
-};
+const dollars = (v: number) => `$${v}`;
 
-export const WithValue: Story = {
+export const Default: Story = {
   args: {
     label: 'Gift card amount',
     min: 25,
     max: 200,
     step: 5,
     defaultValue: [50],
-    formatValue: (v: number) => `$${v}`,
+    formatValue: dollars,
     showValue: true,
   },
 };
@@ -44,7 +42,7 @@ export const Range: Story = {
     min: 0,
     max: 200,
     defaultValue: [25, 80],
-    formatValue: (v: number) => `$${v}`,
+    formatValue: dollars,
     showValue: true,
   },
 };
@@ -62,14 +60,14 @@ export const Stepped: Story = {
 };
 
 export const Disabled: Story = {
-  args: { label: 'Gift card amount', min: 25, max: 200, defaultValue: [50], disabled: true },
+  args: { ...Default.args, disabled: true },
 };
 
 export const DisabledRange: Story = {
   args: {
     label: 'Price',
     defaultValue: [25, 80],
-    formatValue: (v: number) => `$${v}`,
+    formatValue: dollars,
     showValue: true,
     disabled: true,
   },
@@ -78,7 +76,7 @@ export const DisabledRange: Story = {
 export const PriceFilter: Story = {
   name: 'Price filter in a narrow sidebar',
   render: function PriceFilterStory() {
-    const [range, setRange] = useState([25, 80]);
+    const [range, setRange] = useState([25, 100]);
     return (
       <div style={{ width: '100%', maxWidth: 'var(--spacing-phi-89)' }}>
         <Slider
@@ -88,7 +86,7 @@ export const PriceFilter: Story = {
           step={5}
           value={range}
           onValueChange={setRange}
-          formatValue={(v) => `$${v}`}
+          formatValue={dollars}
           thumbLabels={['Minimum price', 'Maximum price']}
           showValue
         />

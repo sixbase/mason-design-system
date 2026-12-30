@@ -219,7 +219,7 @@ export function FormStates() {
               <Input
                 label="Email"
                 placeholder="you@example.com"
-                defaultValue={key === 'filled' ? 'alvin@example.com' : key === 'error' ? 'alvin@' : undefined}
+                defaultValue={key === 'filled' ? 'jane@example.com' : key === 'error' ? 'alvin@' : undefined}
                 hint={key === 'hint' ? 'We only use this for your receipt.' : undefined}
                 error={key === 'error' ? 'Enter a complete email address.' : undefined}
                 disabled={key === 'disabled'}

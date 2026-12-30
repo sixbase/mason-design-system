@@ -206,6 +206,7 @@
 /* ─── Trigger row (checkbox variant) ──────────────────── */
 .ds-accordion__item {
   --accordion-checkbox-gap: var(--spacing-2);
+  --accordion-checkbox-size: var(--size-checkbox-sm);
 }
 
 /* Touch: room for the checkbox's 44px zone before the trigger starts. At
@@ -213,6 +214,7 @@
 @media (pointer: coarse) {
   .ds-accordion__item {
     --accordion-checkbox-gap: var(--spacing-4);
+    --accordion-checkbox-size: var(--size-checkbox-md); /* Checkbox sm is md on touch */
   }
 }
 
@@ -236,7 +238,7 @@
 .ds-accordion__item:has(> .ds-accordion__trigger-row)
   > .ds-accordion__content
   > .ds-accordion__content-inner {
-  padding-inline-start: calc(var(--size-checkbox-sm) + var(--accordion-checkbox-gap));
+  padding-inline-start: calc(var(--accordion-checkbox-size) + var(--accordion-checkbox-gap));
 }
 
 /* ─── Flush variant (legacy — now default behavior) ────── */

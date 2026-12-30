@@ -108,6 +108,11 @@ const shadowBlock = (scale) => Object.entries(scale).map(([k, v]) => `  --shadow
  * alpha measured 1.4:1 against the page — invisible to many keyboard users
  * (WCAG 1.4.11 / 2.4.13 need 3:1). The solid ring is 8.7:1 light, 7.1:1 dark.
  *
+ * Field ring: a box you type in shows its focus the whole time it is in use,
+ * touch included, so the gapped ring (three lines around one box, touching the
+ * label and hint) was too much. The field's own 1px edge turns primary and
+ * this adds 1px outside it: one solid 2px edge.
+ *
  * Overlay: scrim for Modal/Drawer backdrops. Always darkens (stone-950) —
  * the old foreground-based mix turned light in dark mode and *lightened*
  * the page behind a dialog. Denser in dark mode (61.8% vs 38.2%, φ pair)
@@ -129,6 +134,8 @@ function compositeBlock(mode) {
     `  --focus-ring: 0 0 0 ${ring} var(--color-background), 0 0 0 ${ringOuter} var(--color-focus-ring);`,
     `  --focus-ring-inset: inset 0 0 0 ${ring} var(--color-focus-ring);`,
     `  --focus-ring-error: 0 0 0 ${ring} var(--color-background), 0 0 0 ${ringOuter} var(--color-destructive);`,
+    `  --focus-ring-field: 0 0 0 var(--border-width-sm) var(--color-primary);`,
+    `  --focus-ring-field-error: 0 0 0 var(--border-width-sm) var(--color-destructive);`,
     ...Object.entries(tokens.semantic.elevation).map(
       ([k, { $value }]) => `  --elevation-${k}: 0 0 0 var(--border-width-sm) var(--color-border-raised), ${$value};`
     ),

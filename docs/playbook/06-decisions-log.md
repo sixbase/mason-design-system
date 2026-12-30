@@ -60,6 +60,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
 - [Foundations and Basics Pass](#foundations-and-basics-pass)
 - [Layout Components Pass](#layout-components-pass)
+- [Form Components Pass](#form-components-pass)
 - [Crisp Elevation](#crisp-elevation)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
 - [Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)
@@ -2846,4 +2847,24 @@ These stay on `--color-border`:
 - **Raised card:** the photo runs to the edge, with no beige line around it.
 - **`check-css`** rejects a colored border on a surface with an elevation.
 **Rationale:** Compared pixel by pixel, light and dark, in Chromium and in Safari's engine, at one and two pixels per point.
+**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### Form Components Pass
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** An audit of the twelve form components on phones, in light and dark, in Chromium and in Safari's engine. The main faults: on touch, a hint sat nearer the next option than its own label; a long value ran under its unit ("USD"); hints were 12px and errors had only colour; a focused field had three lines around it; file, date and saved-address fields kept the browser's own look; and a dropdown opened by touch looked as if its first row were already chosen. The label, hint and error styles existed six times.
+**Options considered:** For the icon and unit: keep them over the input and measure their width in JavaScript, or let the wrapper be the box. For small checkboxes on touch: keep 13px with a bigger tap area, or draw them at 21px. For focus on fields: keep the outside ring everywhere, or one solid edge for boxes you type in.
+**Decision:**
+- **Shared parts:** `internal/field.tsx` (label, star, hint, error) and `internal/choice.css` (checkbox, radio, switch).
+- **Input:** the wrapper is the box; the unit and icon have their own room; autofill, number, date and file fields match the rest.
+- **Hints and errors** are 14px; errors have an icon. `required` shows a star on all six controls.
+- **Focus on fields:** `--focus-ring-field`, one solid 2px edge. Buttons, choices and links keep the outside ring.
+- **Touch:** every size of field and dropdown is at least 44px and 16px text; small choices are drawn at the medium size.
+- **New options:** RadioGroup `variant="card"` with `detail`; Switch `labelPosition="start"`.
+- **Slider:** a thicker track, a larger handle on touch, a halo while pressed, and a track you can see in dark mode.
+- **ColorPicker and VariantSelector:** the sold-out line shows on every colour; option labels are written like other labels, not in capitals.
+- **ColorSwatch** is listed under Basics: it shows a colour, it is not a form control.
+**Rationale:** Each fault was found in screenshots or by hit-testing, and re-checked the same way afterwards.
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.

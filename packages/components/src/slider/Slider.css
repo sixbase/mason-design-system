@@ -1,16 +1,22 @@
 /* ─── Slider component tokens ─────────────────────────────── */
 .ds-slider {
-  --slider-track-height: var(--spacing-1);
+  --slider-track-height: var(--spacing-phi-3);
   --slider-thumb-size: var(--size-checkbox-md); /* 21px — Fibonacci */
-  --slider-track-color: var(--color-border);
+  --slider-track-color: var(--color-border-strong); /* color-border all but vanished in dark mode */
   --slider-range-color: var(--color-primary);
   --slider-radius: var(--radius-full);
 
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
   width: 100%;
   font-family: var(--font-family-body);
+}
+
+/* A finger covers a 21px handle completely */
+@media (pointer: coarse) {
+  .ds-slider {
+    --slider-thumb-size: var(--spacing-phi-13);
+  }
 }
 
 /* Disabled fades the control only — like Input, the label and value stay
@@ -40,7 +46,7 @@
 .ds-slider .ds-slider__value {
   font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
-  color: var(--color-foreground-secondary);
+  color: var(--color-foreground);
   /* The value never wraps mid-range; a long label gives way instead. */
   flex-shrink: 0;
   white-space: nowrap;
@@ -89,7 +95,8 @@
   background-color: var(--color-background-surface);
   border: var(--border-width-lg) solid var(--color-primary);
   border-radius: var(--slider-radius);
-  box-shadow: var(--shadow-sm);
+  --slider-halo: 0 0 0 0 var(--color-secondary);
+  box-shadow: var(--slider-halo), var(--shadow-sm);
   outline: none;
   cursor: grab;
   transition:
@@ -112,13 +119,13 @@
 
 @media (hover: hover) {
   .ds-slider__thumb:hover:not([data-disabled]) {
-    border-color: var(--color-primary-hover);
+    --slider-halo: 0 0 0 var(--spacing-1) var(--color-secondary);
   }
 }
 
 .ds-slider__thumb:active:not([data-disabled]) {
+  --slider-halo: 0 0 0 var(--spacing-2) var(--color-secondary);
   cursor: grabbing;
-  border-color: var(--color-primary-active);
 }
 
 .ds-slider__thumb:focus-visible {

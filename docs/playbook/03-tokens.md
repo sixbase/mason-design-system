@@ -258,7 +258,7 @@ Implemented by overriding semantic tokens under `.dark` on `<html>`:
 
 **Composite tokens are emitted per mode.** `--focus-ring*` and `--color-overlay` are built from semantic colors, so `build-css.mjs` (`compositeBlock()`) writes them inside *both* the light and dark blocks. A custom property's `var()` references resolve where it is declared — declared once on `:root`, a nested `.dark` region (a dark promo band, a workbench frame) inherited the light ring. Each mode block also sets `color-scheme`, so native scrollbars and form widgets match the theme.
 
-**Focus ring:** solid 2px `--color-focus-ring` outside a 2px gap in `--color-background` (8.7:1 light, 7.1:1 dark). Components pair `box-shadow: var(--focus-ring)` with `outline: var(--border-width-lg) solid transparent` so Windows High Contrast still paints a ring. Full focus rules: `14-accessibility.md`.
+**Focus ring:** solid 2px `--color-focus-ring` outside a 2px gap in `--color-background` (8.7:1 light, 7.1:1 dark). Components pair `box-shadow: var(--focus-ring)` with `outline: var(--border-width-lg) solid transparent` so Windows High Contrast still paints a ring. **Boxes you type in** (Input, Textarea, Select, search, quantity) use `--focus-ring-field` instead, with `border-color: var(--color-primary)`: one solid 2px edge, because the outside ring made three lines around a box that already has a border. `--focus-ring-field-error` is the same in red. Full focus rules: `14-accessibility.md`.
 
 **Overlay:** `--color-overlay` always darkens (stone-950 at 38.2% light / 61.8% dark). Don't build it from `--color-foreground`: that is near-white in dark mode and *lightens* the page behind a dialog.
 

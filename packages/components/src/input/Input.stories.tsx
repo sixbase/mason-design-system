@@ -1,4 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../button/Button';
+import { Checkbox } from '../checkbox/Checkbox';
+import { Search } from '../icon';
+import { Select, SelectItem } from '../select/Select';
 import { Input } from './Input';
 
 const meta: Meta<typeof Input> = {
@@ -24,13 +28,6 @@ const meta: Meta<typeof Input> = {
 
 export default meta;
 type Story = StoryObj<typeof Input>;
-
-const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <circle cx="6.5" cy="6.5" r="4" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
 
 export const Default: Story = {
   args: {
@@ -60,11 +57,11 @@ export const WithLeadingIcon: Story = {
   args: {
     'aria-label': 'Search products',
     placeholder: 'Search…',
-    leadingAdornment: <SearchIcon />,
+    leadingAdornment: <Search size="sm" />,
   },
 };
 
-/** A unit suffix — adornments are decorative (`aria-hidden`), so keep the unit in the label too. */
+/** The unit has its own room, so a long number never runs under it. */
 export const WithTrailingAdornment: Story = {
   args: {
     label: 'Gift card amount (USD)',
@@ -79,7 +76,7 @@ export const NoLabel: Story = {
   name: 'No visible label',
   args: {
     'aria-label': 'Search',
-    placeholder: 'Search...',
+    placeholder: 'Search…',
   },
 };
 
@@ -95,8 +92,8 @@ export const Large: Story = {
   args: {
     label: 'Search',
     size: 'lg',
-    placeholder: 'Search for products...',
-    leadingAdornment: <SearchIcon />,
+    placeholder: 'Search for products…',
+    leadingAdornment: <Search size="sm" />,
   },
 };
 
@@ -134,4 +131,49 @@ export const ReadOnly: Story = {
     readOnly: true,
     hint: 'Read-only — the value can be selected and copied but not edited',
   },
+};
+
+/** Fields the browser draws parts of, made to match the rest. */
+export const OtherKinds: Story = {
+  name: 'Date, number and file',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
+      <Input label="Deliver on" type="date" />
+      <Input label="Number of cases" type="number" min={1} defaultValue={2} />
+      <Input label="Photo of the damage" type="file" accept="image/*" hint="A clear photo speeds up your claim" />
+    </div>
+  ),
+};
+
+/** Each field asks the phone for the right keyboard and offers the saved address. */
+export const AddressForm: Story = {
+  name: 'In a delivery form',
+  render: () => (
+    <form style={{ display: 'grid', gap: 'var(--spacing-5)' }} onSubmit={(event) => event.preventDefault()} noValidate>
+      <Input label="Email" type="email" autoComplete="email" required hint="For your receipt and tracking" />
+      <Input label="Full name" autoComplete="name" required />
+      <Input label="Address" autoComplete="street-address" required />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--spacing-3)' }}>
+        <Input label="City" autoComplete="address-level2" required />
+        <Input
+          label="ZIP code"
+          autoComplete="postal-code"
+          inputMode="numeric"
+          enterKeyHint="next"
+          required
+          defaultValue="9021"
+          error="Enter 5 digits"
+        />
+      </div>
+      <Select label="Country" fullWidth required defaultValue="us">
+        <SelectItem value="us">United States</SelectItem>
+        <SelectItem value="ca">Canada</SelectItem>
+        <SelectItem value="gb">United Kingdom</SelectItem>
+      </Select>
+      <Checkbox label="Save this address for next time" defaultChecked />
+      <Button type="submit" size="lg" fullWidth>
+        Continue to shipping
+      </Button>
+    </form>
+  ),
 };
