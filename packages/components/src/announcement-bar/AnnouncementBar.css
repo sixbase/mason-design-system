@@ -8,24 +8,8 @@
 /* ─── Base styles ───────────────────────────────────────── */
 
 .ds-announcement-bar {
-  position: relative;
   background-color: var(--announcement-bar-bg);
   color: var(--announcement-bar-fg);
-}
-
-/* First on the page, the bar carries on above it, so behind a phone's clock it
-   is part of the page and scrolls away like a picture. Safari would only fade
-   a color in and out there. The transform matters: Safari drops anything
-   drawn above the page unless it has a layer of its own. */
-.ds-announcement-bar:has(> [data-first-on-page])::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 100%;
-  height: 100vh;
-  background-color: inherit;
-  transform: translateZ(0);
-  pointer-events: none;
 }
 
 .ds-announcement-bar__inner {

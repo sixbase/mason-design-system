@@ -2924,9 +2924,9 @@ These stay on `--color-border`:
 
 ### The Announcement Bar Reaches Behind the Clock
 
-**Date/Phase:** 2026-12-30, requested by the owner after two rounds on their iPhone
+**Date/Phase:** 2026-12-30, requested by the owner after three rounds on their iPhone
 **Context:** The strip told Safari which color to paint behind the clock. It was late after a slow scroll, and it always faded. The owner wanted it to move like a picture scrolling away.
-**Options considered:** (a) Tell Safari sooner: the 0.1s fade is Safari's own and stays. (b) Give `<html>` the bar's color near the top: also shows below short pages, and turns the scroll bar white on a pale page. (c) Attach a block of the bar's color above the page, so the page itself is what shows behind the clock.
-**Decision:** (c), on phones, when the bar is first on the page. How and why it works: [`09`](./09-layout-grid.md#the-top-edge).
-**Rationale:** Nothing switches, so nothing can be late, missed or faded.
-**Status:** Active. Read from WebKit's source and replayed in Chrome's and Safari's engines; not yet confirmed on a real iPhone. In the storefront: `assets/announcement-bar.css`.
+**Options considered:** (a) Tell Safari sooner: the 0.1s fade is Safari's own and stays. (b) Attach a block of the bar's color above the page. Shipped first, and it failed: on the owner's iPhone the area stayed light. (c) Give the page's own background the bar's color while the bar is near.
+**Decision:** (c), on phones, when the bar is first on the page. How it works: [`09`](./09-layout-grid.md#the-top-edge).
+**Rationale:** Nothing is painted over the page, so nothing can fade, and the color changes only where nobody can see it.
+**Status:** Active. It fits both light results the owner saw, WebKit's source, and published tests on real iPhones. Not yet confirmed on the owner's. In the storefront: `assets/base.css`, "The top edge".
