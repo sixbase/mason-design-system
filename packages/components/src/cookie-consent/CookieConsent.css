@@ -66,13 +66,10 @@ html:has(.ds-cookie-consent) body {
   /* Keep actions clear of the home indicator on notched devices */
   padding-bottom: max(var(--spacing-4), var(--safe-area-bottom));
   background-color: var(--color-background-surface);
-  /* Top and sides: from 640px up the banner is a floating card, and with
-     only a top border its sides dissolved into a dark page (the shadow
-     is invisible on near-black). */
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-bottom: none;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--elevation-modal);
+  box-shadow: var(--elevation-docked);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-3);

@@ -32,15 +32,17 @@
   --modal-exit: var(--transition-duration-normal) var(--transition-easing-emphasized-in);
 
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  /* Centered by its margins, not translate(-50%, -50%): that left the panel on
+     half a pixel, which blurs its edge and its text on a 1x screen. */
+  inset: 0;
+  height: fit-content;
+  margin: auto;
   z-index: var(--z-index-modal);
   font-family: var(--font-family-body);
 
   --surface-color: var(--color-background-surface);
   background-color: var(--surface-color);
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-radius: var(--radius-xl);
   box-shadow: var(--elevation-modal);
 
@@ -71,22 +73,14 @@
 @keyframes ds-modal-content-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + var(--motion-distance-sm))) scale(var(--scale-enter));
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translateY(var(--motion-distance-sm)) scale(var(--scale-enter));
   }
 }
 
 @keyframes ds-modal-content-out {
-  from {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
   to {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + var(--motion-distance-sm))) scale(var(--scale-enter));
+    transform: translateY(var(--motion-distance-sm)) scale(var(--scale-enter));
   }
 }
 
@@ -113,8 +107,7 @@
 /* @breakpoint-sm = 640px */
 @media (max-width: 639px) {
   .ds-modal__content--full-screen-mobile {
-    inset: 0;
-    transform: none;
+    margin: 0;
     width: 100%;
     max-width: 100%;
     height: 100vh;

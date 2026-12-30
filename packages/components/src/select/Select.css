@@ -186,7 +186,7 @@
 /* ─── Dropdown content ───────────────────────────────────── */
 .ds-select-content {
   background-color: var(--color-background-raised);
-  border: var(--border-width-sm) solid var(--color-border-raised);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-dropdown);
   overflow: hidden;

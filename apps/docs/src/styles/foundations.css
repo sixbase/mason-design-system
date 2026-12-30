@@ -6,6 +6,7 @@
 /* ─── Colors ──────────────────────────────────────────── */
 .layers, .layers div { padding: var(--spacing-5); border: var(--border-width-sm) solid var(--color-border-subtle); border-radius: var(--radius-xl); }
 .layers div { margin-top: var(--spacing-5); }
+.layers .layers__float { border-color: transparent; background: var(--color-background-raised); box-shadow: var(--elevation-dropdown); }
 .layers span { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
 
 .ink li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-block: var(--spacing-4); border-top: var(--border-width-sm) solid var(--color-border-subtle); }
@@ -80,8 +81,8 @@
 
 .heights { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spacing-4); }
 
-.floats { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing-16) * 2), 1fr)); gap: var(--spacing-8); width: 100%; }
-.floats li { display: grid; place-items: center; height: calc(var(--spacing-16) * 2); border-radius: var(--radius-lg); background: var(--color-background-raised); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+.floats { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing-16) * 2), 1fr)); gap: var(--spacing-10) var(--spacing-8); padding-bottom: var(--spacing-8); }
+.floats li { display: grid; place-items: center; height: calc(var(--spacing-16) * 2); border-radius: var(--radius-xl); background: var(--color-background-raised); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
 
 /* ─── Layout ──────────────────────────────────────────── */
 :is(.frame, .per-row__screen, .splits) i { border-radius: var(--radius-sm); background: var(--color-secondary); font-style: normal; }
@@ -121,7 +122,7 @@
   .type-weights small { font-size: var(--font-size-xs); }
   .shapes { grid-template-columns: 1fr 1fr; }
   .shapes i { height: var(--spacing-24); }
-  .floats { grid-template-columns: 1fr 1fr; gap: var(--spacing-5); }
+  .floats { grid-template-columns: 1fr 1fr; gap: var(--spacing-10) var(--spacing-5); }
   .floats li { height: var(--spacing-24); }
   .fills--actions li { min-height: var(--spacing-20); padding: var(--spacing-3); }
   .gaps { column-gap: var(--spacing-2); }

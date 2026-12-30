@@ -24,6 +24,8 @@
  *
  *   7. text-box-trim: `both` (invalid, silently ignored; the value is
  *      `trim-both`), and any trim on a native input (it clips descenders).
+ *   8. A coloured border on a surface with an --elevation-*. The elevation
+ *      brings its own edge; a second line inside it blurs the first.
  *
  * ALLOWED without a token (keep this list short — every entry is a rule):
  *   - 0 in any unit; percentages; fr; deg/turn (geometry, not design values)
@@ -215,6 +217,10 @@ for (const { rel, decls, atRules } of parsed) {
       if (/(input|quantity-selector__value|search__input|textarea)[^\s]*$/.test(d.context[d.context.length - 1] ?? '')) {
         report(rel, d.line, `text-box-trim on a native input cuts the tails off y, p and g — remove it`);
       }
+    }
+    // 8. two edges
+    if (/^border(-(top|right|bottom|left))?(-color)?$/.test(d.prop) && /var\(--color-/.test(d.value) && d.rule.decls.some((o) => o.prop === 'box-shadow' && /var\(--elevation-/.test(o.value))) {
+      report(rel, d.line, `"${d.prop}" draws a second edge — --elevation-* already has one; use a transparent border`);
     }
     // 4. !important
     if (/!important/.test(d.value) && !inReducedMotion(d.context)) {

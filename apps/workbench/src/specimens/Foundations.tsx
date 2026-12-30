@@ -305,7 +305,7 @@ export function SpaceSheet() {
           Elevation
         </Heading>
         <div className="wb-row wb-elevation-stage">
-          {['card', 'dropdown', 'sticky', 'modal', 'toast'].map((k) => (
+          {['card', 'dropdown', 'sticky', 'docked', 'toast', 'modal'].map((k) => (
             <div key={k} className="wb-shape" style={{ boxShadow: `var(--elevation-${k})`, borderRadius: 'var(--radius-lg)' }}>
               {k}
             </div>

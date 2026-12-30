@@ -12,7 +12,7 @@
   color: var(--color-foreground);
 
   background-color: var(--popover-bg);
-  border: var(--border-width-sm) solid var(--color-border-raised);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-radius: var(--popover-radius);
   box-shadow: var(--elevation-dropdown);
   padding: var(--popover-padding);
@@ -94,12 +94,10 @@
 
 /* ─── Arrow ──────────────────────────────────────────────── */
 .ds-popover__arrow {
-  overflow: visible; /* the edge stroke's outer half sits past the viewBox */
+  overflow: visible; /* the edge sits outside the triangle, past the viewBox */
   fill: var(--popover-bg);
-  /* Tuck the base into the panel's border (the wrapper is rotated per
-     side, so -Y always points at the panel): the fill covers the border
-     line under the arrow and the edges join the border cleanly. */
-  transform: translateY(calc(var(--border-width-sm) * -1));
+  /* The base sits on the panel's outer edge line: the fill covers the line
+     under the arrow, and the two slanted edges pick it up on either side. */
 }
 
 .ds-popover__arrow-fill {
@@ -107,16 +105,11 @@
 }
 
 .ds-popover__arrow-edge {
-  fill: none;
-  stroke: var(--color-border-raised);
-  stroke-width: var(--border-width-sm);
-  stroke-linejoin: round;
-  /* Keep the edge 1px when a consumer passes a non-default width/height */
-  vector-effect: non-scaling-stroke;
+  fill: var(--color-border-raised);
 }
 
 /* Forced colors repaints the panel (canvas + text-colour border) but not
-   SVG fills/strokes: the arrow kept its theme tokens, so it cut a gap in
+   SVG fills: the arrow kept its theme tokens, so it cut a gap in
    the High Contrast border with a near-invisible triangle. Match the panel
    with system colours. */
 @media (forced-colors: active) {
@@ -126,7 +119,12 @@
   }
 
   .ds-popover__arrow-edge {
-    stroke: CanvasText;
+    fill: CanvasText;
+  }
+
+  /* The line here is the border, one step further in than the usual edge */
+  .ds-popover__arrow {
+    transform: translateY(calc(var(--border-width-sm) * -2));
   }
 }
 

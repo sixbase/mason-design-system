@@ -37,7 +37,7 @@ export const AllVariants: Story = {
       <Card>
         <CardBody>
           <Text weight="semibold">Raised</Text>
-          <Text muted size="sm">Lifted off the page by a soft shadow. The usual choice.</Text>
+          <Text muted size="sm">Lifted off the page by a crisp shadow. The usual choice.</Text>
         </CardBody>
       </Card>
       <Card variant="outlined">

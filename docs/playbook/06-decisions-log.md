@@ -60,6 +60,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
 - [Foundations and Basics Pass](#foundations-and-basics-pass)
 - [Layout Components Pass](#layout-components-pass)
+- [Crisp Elevation](#crisp-elevation)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
 - [Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)
 - [Storybook Removed — Workbench Is the Only App](#storybook-removed--workbench-is-the-only-app) *(changed)*
@@ -2613,7 +2614,7 @@ These stay on `--color-border`:
 **Context:** Every component reviewed at phone and desktop width in both themes. The base was consistent; the weak spots were specific.
 **Decision:**
 - **Dark surfaces step up.** page stone-950 → panels, cards and dialogs (`background-surface`) stone-875 → menus, popovers and toasts (`background-raised`, edge `border-raised`) stone-850. In dark, elevations also draw a hairline of light along the top edge, because a shadow cannot show on a near-black page.
-- **Shadows are warm and layered**: stone-950 instead of black, a tight contact shadow plus a wide soft one. `elevation-sticky` drops to `shadow-md`.
+- **Shadows are warm and layered**: stone-950 instead of black, a tight contact shadow plus a wide soft one. `elevation-sticky` drops to `shadow-md`. *(Shadows, their edge and the dark-mode hairline were redone on 2026-12-30: see [Crisp Elevation](#crisp-elevation).)*
 - **Status colours whisper.** Badges get a pale `*-border` instead of the full-strength colour. Toast matches Alert: neutral card, coloured icon chip.
 - **Loading is not disabled.** A loading button keeps its full colour.
 - **Words with a number in them use the body face** (review counts, "Page 5 of 20"). The monospace numeric face stays for prices and quantities.
@@ -2828,3 +2829,21 @@ These stay on `--color-border`:
 - **Examples** use the shop's own content, so a layout is judged with what it will hold. The docs show cards on the page color, not on another panel.
 **Rationale:** Each was visible in a side-by-side picture.
 **Status:** Active. Not yet reviewed by the owner.
+
+---
+
+### Crisp Elevation
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** Raised surfaces looked soft. Zoomed in, there were four causes: the light-mode edge was a solid line lighter than its own shadow; the blur spread as far sideways as down; dark-mode shadows were the color of the page; and dialogs were drawn between pixels.
+**Options considered:** For the edge: (a) a darker solid border: right on white, wrong on every other background. (b) A see-through border over the shadow: Safari's engine leaves out the shadow beneath it on a standard screen. (c) A see-through line that is the first layer of the shadow. For the shadow: only lower the opacity (fainter, just as soft), or pull each layer in with a negative spread.
+**Decision:**
+- **Edge:** (c), inside every `--elevation-*`. Components no longer draw their own.
+- **Shadow:** offset, blur and spread are three neighbours in the Fibonacci sequence, over a 1px contact layer. It falls straight down.
+- **Dark mode:** its own shadows in pure black and a brighter edge, instead of a line of light along the top only.
+- **`--elevation-docked`:** new, casting upward, for the cookie bar, the sticky add-to-bag bar and bottom sheets. Side drawers move from toast to modal height.
+- **Modal and Carousel arrows** are centered with margins, so they sit on whole pixels.
+- **Raised card:** the photo runs to the edge, with no beige line around it.
+- **`check-css`** rejects a colored border on a surface with an elevation.
+**Rationale:** Compared pixel by pixel, light and dark, in Chromium and in Safari's engine, at one and two pixels per point.
+**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.

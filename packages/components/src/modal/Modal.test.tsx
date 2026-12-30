@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as Dialog from '@radix-ui/react-dialog';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
@@ -373,5 +375,12 @@ describe('Modal', () => {
   it('leaves a body that fits out of the tab order', () => {
     render(<TestModal open />);
     expect(screen.getByText('Modal body content')).not.toHaveAttribute('tabindex');
+  });
+
+  it('is centered by its margins, so the browser can draw it on whole pixels', () => {
+    const css = readFileSync(resolve(__dirname, 'Modal.css'), 'utf8');
+    const panel = css.match(/\n\.ds-modal__content \{([^}]*)\}/)![1]!;
+    expect(panel).toMatch(/inset: 0;\s*height: fit-content;\s*margin: auto;/);
+    expect(panel).not.toMatch(/\n\s*transform:/);
   });
 });

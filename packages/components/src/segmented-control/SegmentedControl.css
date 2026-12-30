@@ -7,7 +7,7 @@
   --segmented-control-indicator-radius: var(--radius-md);
   --segmented-control-track-color: var(--color-background-subtle);
   --segmented-control-indicator-color: var(--color-background-surface);
-  --segmented-control-indicator-edge: transparent;
+  --segmented-control-indicator-shadow: var(--elevation-card);
   /* Indicator travel direction: segments flow right-to-left in RTL */
   --segmented-control-direction: 1;
 }
@@ -26,7 +26,7 @@
      selected label only 1.68:1 against the others — no 3:1 cue said which
      segment is on (WCAG 1.4.11). A control-border edge gives the pill ≥3:1
      against the track. Light passes on the label colour (3.0:1). */
-  --segmented-control-indicator-edge: var(--color-border-control);
+  --segmented-control-indicator-shadow: inset 0 0 0 var(--border-width-sm) var(--color-border-control), var(--shadow-md);
 }
 
 /* 2. Base styles — the muted track */
@@ -72,7 +72,7 @@
   );
   background-color: var(--segmented-control-indicator-color);
   border-radius: var(--segmented-control-indicator-radius);
-  box-shadow: inset 0 0 0 var(--border-width-sm) var(--segmented-control-indicator-edge), var(--elevation-card);
+  box-shadow: var(--segmented-control-indicator-shadow);
   transform: translateX(
     calc(var(--segmented-control-index, 0) * 100% * var(--segmented-control-direction))
   );

@@ -245,13 +245,15 @@ export const PopoverArrow = forwardRef<
   // Radix's default arrow is a bare filled triangle. The panel has a
   // border, so that triangle floated outside it with the border line
   // running straight across its base. This one draws the two slanted
-  // edges in the border color (no base) and tucks 1px into the panel
-  // (see CSS), so the arrow reads as part of the panel's outline.
+  // edges in the panel's edge color (no base) and covers the line under
+  // it, so the arrow reads as part of the panel's outline.
   return (
     <RadixPopover.Arrow ref={ref} className={classes} asChild {...props}>
       <svg viewBox="0 0 10 5" preserveAspectRatio="none" aria-hidden="true">
         <path className="ds-popover__arrow-fill" d="M0 0L5 5L10 0Z" />
-        <path className="ds-popover__arrow-edge" d="M0 0L5 5L10 0" />
+        {/* A 1px band outside the triangle. It starts where the panel's own edge line
+            ends: both are see-through, so an overlap shows as a dot, a gap as a notch */}
+        <path className="ds-popover__arrow-edge" d="M1 1L5 5L9 1H10.414L5 6.414L-.414 1Z" />
       </svg>
     </RadixPopover.Arrow>
   );

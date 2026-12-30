@@ -223,8 +223,9 @@
 /* ─── Prev/next controls ────────────────────────────────── */
 .ds-carousel__control {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  /* Centered by its margins: translateY(-50%) left it on half a pixel, blurred */
+  inset-block: 0;
+  margin-block: auto;
   z-index: var(--z-index-raised);
 
   display: inline-flex;
@@ -234,7 +235,7 @@
   height: var(--carousel-control-size);
   padding: 0;
 
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-radius: var(--radius-full);
   background-color: var(--color-background-surface);
   color: var(--color-foreground);
@@ -280,7 +281,7 @@
 }
 
 .ds-carousel__control:not([aria-disabled='true']):active {
-  transform: translateY(-50%) scale(var(--scale-press));
+  transform: scale(var(--scale-press));
 }
 
 .ds-carousel__control:focus-visible {
@@ -384,7 +385,7 @@
   }
 
   .ds-carousel__control:not([aria-disabled='true']):active {
-    transform: translateY(-50%);
+    transform: none;
   }
 }
 

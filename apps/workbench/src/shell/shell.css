@@ -398,7 +398,7 @@ kbd {
   box-sizing: content-box;
   position: relative;
   overflow: hidden;
-  border: var(--border-width-sm) solid var(--color-border);
+  border: var(--border-width-sm) solid transparent;
   border-radius: var(--radius-lg);
   background: var(--color-background);
   box-shadow: var(--elevation-card);

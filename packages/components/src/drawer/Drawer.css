@@ -73,7 +73,7 @@
   --surface-color: var(--color-background-surface);
   background-color: var(--surface-color);
   border: none;
-  box-shadow: var(--elevation-toast);
+  box-shadow: var(--elevation-modal);
 }
 
 .ds-drawer__panel:focus-visible {
@@ -83,7 +83,7 @@
 /* ─── Side variants ────────────────────────────────────── */
 .ds-drawer__panel--right {
   right: 0;
-  border-left: var(--border-width-sm) solid var(--color-border);
+  border-left: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   animation: ds-drawer-slide-in-right var(--drawer-enter) forwards;
 }
 
@@ -93,7 +93,7 @@
 
 .ds-drawer__panel--left {
   left: 0;
-  border-right: var(--border-width-sm) solid var(--color-border);
+  border-right: var(--border-width-sm) solid transparent;
   animation: ds-drawer-slide-in-left var(--drawer-enter) forwards;
 }
 
@@ -110,7 +110,8 @@
   width: 100%;
   max-height: 85vh;
   max-height: 85dvh; /* iOS Safari: track the dynamic toolbar */
-  border-top: var(--border-width-sm) solid var(--color-border);
+  border-top: var(--border-width-sm) solid transparent;
+  box-shadow: var(--elevation-docked);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   animation: ds-drawer-slide-in-up var(--drawer-enter) forwards;
 }

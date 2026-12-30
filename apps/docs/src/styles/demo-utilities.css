@@ -21,9 +21,9 @@
 .thumb-frame { display: flex; justify-content: center; align-items: center; width: 80%; height: 85%; border-radius: var(--radius-lg); border: var(--border-width-sm) solid var(--color-border); background: var(--color-background-subtle); overflow: clip; }
 .thumb-frame .thumb-bars { width: 60%; }
 .thumb-frame--drawer { align-items: stretch; justify-content: flex-end; }
-.thumb-frame.thumb-frame--drawer i { flex: 0 0 45%; padding: var(--spacing-3); border-radius: 0; background: var(--color-background-raised); box-shadow: var(--shadow-lg); }
+.thumb-frame.thumb-frame--drawer i { flex: 0 0 45%; padding: var(--spacing-3); border-radius: 0; background: var(--color-background-raised); box-shadow: var(--elevation-dropdown); }
 .thumb-frame--bar { align-items: flex-end; }
-.thumb-frame.thumb-frame--bar i { display: flex; justify-content: flex-end; padding: var(--spacing-2); border-radius: 0; background: var(--color-background-raised); box-shadow: var(--shadow-lg); }
+.thumb-frame.thumb-frame--bar i { display: flex; justify-content: flex-end; padding: var(--spacing-2); border-radius: 0; background: var(--color-background-raised); box-shadow: var(--elevation-docked); }
 .thumb-tip { padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radius-md); background: var(--color-foreground); color: var(--color-background); font-size: var(--font-size-tight-xs); }
 .thumb-menu { display: grid; padding: var(--spacing-1); font-size: var(--font-size-tight-sm); }
 .thumb-menu span { padding: var(--spacing-1) var(--spacing-8) var(--spacing-1) var(--spacing-3); border-radius: var(--radius-sm); }

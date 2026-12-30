@@ -18,8 +18,8 @@
     padding: var(--spacing-3) max(var(--spacing-4), var(--safe-area-right)) max(var(--spacing-3), var(--safe-area-bottom)) max(var(--spacing-4), var(--safe-area-left));
     font-family: var(--font-family-body);
     background-color: var(--color-background-surface);
-    border-top: var(--border-width-sm) solid var(--color-border);
-    box-shadow: var(--elevation-modal);
+    border-top: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
+    box-shadow: var(--elevation-docked);
     /* visibility takes the hidden bar out of the tab order and away from
        screen readers; it flips only once the slide-out has finished. */
     visibility: hidden;

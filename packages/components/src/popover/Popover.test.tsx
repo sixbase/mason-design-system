@@ -48,14 +48,14 @@ describe('Popover', () => {
     expect(await screen.findByText('Popover body content')).toBeInTheDocument();
   });
 
-  it('draws the arrow with a border-colored edge that has no base line', async () => {
+  it('draws the arrow edge with no base line, starting where the panel edge ends', async () => {
     render(<TestPopover open />);
     await screen.findByRole('dialog');
     const arrow = document.querySelector('.ds-popover__arrow');
     expect(arrow?.tagName.toLowerCase()).toBe('svg');
     expect(arrow?.getAttribute('viewBox')).toBe('0 0 10 5');
-    // Open path (two slanted sides only) so no line crosses the join
-    expect(arrow?.querySelector('.ds-popover__arrow-edge')?.getAttribute('d')).toBe('M0 0L5 5L10 0');
+    // Two slanted sides only, so no line crosses the join
+    expect(arrow?.querySelector('.ds-popover__arrow-edge')?.getAttribute('d')).toBe('M1 1L5 5L9 1H10.414L5 6.414L-.414 1Z');
     expect(arrow?.querySelector('.ds-popover__arrow-fill')).not.toBeNull();
   });
 

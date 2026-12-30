@@ -7,7 +7,7 @@ import Part from '../../components/Part.astro';
 const { spacing } = tokens.primitive;
 const steps = Object.entries(spacing).filter(([name]) => /^\d+$/.test(name) && name !== '0').sort((a, b) => +a[0] - +b[0]);
 const corners = [['sm', 'Small details'], ['md', 'Buttons and fields'], ['lg', 'Cards and menus'], ['xl', 'Pop-ups'], ['3xl', 'Product photos'], ['full', 'Badges']];
-const layers = [['card', 'Card'], ['dropdown', 'Menu'], ['modal', 'Pop-up'], ['toast', 'Message']];
+const layers = [['card', 'Card'], ['dropdown', 'Menu'], ['toast', 'Message'], ['modal', 'Pop-up']];
 ---
 
 <Foundation id="spacing">
@@ -20,7 +20,7 @@ const layers = [['card', 'Card'], ['dropdown', 'Menu'], ['modal', 'Pop-up'], ['t
   <Part title="Heights" note="On a phone, everything you tap is at least 44 pixels for your finger, even when it looks smaller.">
     <div class="heights"><Button size="sm">Small, 34 px</Button><Button size="md">Medium, 42 px</Button><Button size="lg">Large, 55 px</Button></div>
   </Part>
-  <Part title="Shadows" note="The higher something floats, the softer its shadow.">
+  <Part title="Shadows" note="Every edge is one sharp line. The higher something floats, the further its shadow falls below it." bare>
     <ul class="floats">{layers.map(([name, use]) => <li style={`box-shadow: var(--elevation-${name})`}>{use}</li>)}</ul>
   </Part>
 </Foundation>

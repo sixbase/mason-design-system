@@ -9,6 +9,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-index-sticky);
+  border-bottom-color: transparent; /* the edge is in the elevation; forced colors paints this one */
   box-shadow: var(--elevation-sticky);
 }
 

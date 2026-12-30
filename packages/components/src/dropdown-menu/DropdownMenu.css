@@ -8,7 +8,7 @@
   font-family: var(--font-family-body);
 
   background-color: var(--dropdown-menu-bg);
-  border: var(--border-width-sm) solid var(--color-border-raised);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   border-radius: var(--dropdown-menu-radius);
   box-shadow: var(--elevation-dropdown);
   padding: var(--spacing-1);
