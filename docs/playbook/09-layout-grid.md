@@ -116,6 +116,7 @@ The Shopify storefront (`sixbase/mason-storefront`) deliberately runs a **wider 
 - A real element, `sticky` or `fixed`, found 4px below the top edge at the middle of the screen. A `::before` does not count: the hit lands on its parent.
 - At least 90% of the screen's width, more than 10px tall, not transparent, no `backdrop-filter`. Only `background-color` is read, so `background-clip: text` keeps the strip invisible.
 - It **keeps the old color while the old element is still visible**, even scrolled away. Making the bar itself sticky would leave the strip dark down the whole page. BrowserEdge sets `display: none` once the bar has left; taking an element out also makes Safari look again.
+- It looks **once**, when a strip appears, and not at all while the page is pulled past its top. While a finger moves the page, sticky boxes also stay where they were last laid out, so a look mid-scroll can go past the strip and leave the wrong color. BrowserEdge therefore shows the strip only once 8px of the bar is on screen, measures nothing after showing it, and takes it out and puts it back 120ms after the page (or a sliding panel) is still, for a second look.
 - A panel as big as the screen inherits the strip's old color. That is why Drawer needs its own BrowserEdge.
 
 **Do not** write a component's color into the page's `theme-color` tag; that tag holds the page color. **Do not** put anything above the announcement bar, or that thing owns the edge.
