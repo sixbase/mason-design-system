@@ -85,6 +85,87 @@ describe('BrowserEdge', () => {
     expect(strip(bar()).hidden).toBe(false);
   });
 
+  describe('when Safari looks (once, each time a strip appears)', () => {
+    /** Counts the times the strip is taken out and put back. */
+    const looks = (host: Element) => {
+      const spy = vi.spyOn(strip(host), 'hidden', 'set');
+      return () => spy.mock.calls.filter(([hidden]) => hidden === true).length;
+    };
+    const scrollTo = (y: number) => {
+      vi.stubGlobal('scrollY', y);
+      window.dispatchEvent(new Event('scroll'));
+    };
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('gets a second look once a slow scroll back to the top is still', () => {
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      move(bar(), true);
+      const count = looks(bar());
+      for (const y of [30, 20, 10, 0]) {
+        scrollTo(y);
+        vi.advanceTimersByTime(50);
+      }
+      expect(count()).toBe(0); // still moving: a look could miss
+      vi.advanceTimersByTime(200);
+      expect(count()).toBe(1);
+      expect(strip(bar()).hidden).toBe(false);
+    });
+
+    it('waits out a pull past the top, where Safari does not look', () => {
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      move(bar(), true);
+      const count = looks(bar());
+      scrollTo(-40);
+      vi.advanceTimersByTime(500);
+      expect(count()).toBe(0);
+      scrollTo(0);
+      vi.advanceTimersByTime(500);
+      expect(count()).toBe(1);
+    });
+
+    it('gets a second look once a panel has finished sliding in', () => {
+      render(
+        <Drawer open onOpenChange={() => {}} title="Menu">
+          Links
+        </Drawer>,
+      );
+      const panel = screen.getByRole('dialog');
+      move(panel, true);
+      const count = looks(panel);
+      panel.dispatchEvent(new Event('animationend', { bubbles: true }));
+      vi.advanceTimersByTime(500);
+      expect(count()).toBe(1);
+    });
+
+    it('is left alone on iPad and Mac, and once the bar has scrolled away', () => {
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      move(bar(), true);
+      move(bar(), false);
+      const count = looks(bar());
+      scrollTo(300);
+      vi.advanceTimersByTime(500);
+      screenIs(1440, 900);
+      move(bar(), true);
+      scrollTo(0);
+      vi.advanceTimersByTime(500);
+      expect(count()).toBe(0);
+    });
+
+    it('shows the strip last, so nothing measures it into place while the page moves', () => {
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      const order: string[] = [];
+      vi.spyOn(strip(bar()), 'hidden', 'set').mockImplementation(() => void order.push('strip'));
+      vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(() => {
+        order.push('measure');
+        return { width: window.innerWidth } as DOMRect;
+      });
+      move(bar(), true);
+      expect(order).toEqual(['measure', 'strip']);
+    });
+  });
+
   it('goes with the bar when it is dismissed', async () => {
     const { container } = render(<AnnouncementBar dismissible>Free shipping</AnnouncementBar>);
     move(bar(), true);

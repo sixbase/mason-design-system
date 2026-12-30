@@ -20,13 +20,32 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
   const tag = document.createElement('meta');
   tag.name = 'theme-color';
   let atTop = false;
+  let still: ReturnType<typeof setTimeout>;
 
   const paint = () => {
+    if (!atTop || host.getBoundingClientRect().width < window.innerWidth * 0.9) tag.remove();
+    else {
+      tag.content = getComputedStyle(host).backgroundColor;
+      if (!tag.isConnected) document.head.prepend(tag);
+    }
+    // Last: measuring after this would pin the strip where the page is now, and a moving page would leave it behind.
     strip.hidden = !atTop && isPhone();
-    const fullWidth = host.getBoundingClientRect().width >= window.innerWidth * 0.9;
-    if (!atTop || !fullWidth) return tag.remove();
-    tag.content = getComputedStyle(host).backgroundColor;
-    if (!tag.isConnected) document.head.prepend(tag);
+  };
+
+  // Safari looks once, when a strip appears. Take it out and put it back, and it looks again.
+  const lookAgain = () => {
+    strip.hidden = true;
+    void host.offsetHeight;
+    paint();
+  };
+
+  // A look while the page or a panel moves can miss, so look again once it is
+  // still. Not while pulled past the top: Safari skips that one.
+  const whenStill = () => {
+    clearTimeout(still);
+    still = setTimeout(() => {
+      if (atTop && isPhone() && window.scrollY >= 0) lookAgain();
+    }, 120);
   };
 
   const position = new IntersectionObserver(
@@ -34,23 +53,26 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
       atTop = entries[entries.length - 1]!.isIntersecting;
       paint();
     },
-    { rootMargin: '0px 0px -99% 0px' }, // only the top edge of the screen counts
+    { rootMargin: '-8px 0px -96% 0px' }, // the top edge of the screen, once enough shows to be read
   );
   position.observe(host);
 
-  // Light ↔ dark. Safari re-reads when a strip is added, so take it out and put it back.
-  const theme = new MutationObserver(() => {
-    strip.hidden = true;
-    void host.offsetHeight;
-    paint();
-  });
+  // Light ↔ dark
+  const theme = new MutationObserver(lookAgain);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
   window.addEventListener('resize', paint);
+  window.addEventListener('scroll', whenStill, { passive: true });
+  host.addEventListener('transitionend', whenStill);
+  host.addEventListener('animationend', whenStill);
 
   return () => {
+    clearTimeout(still);
     position.disconnect();
     theme.disconnect();
     window.removeEventListener('resize', paint);
+    window.removeEventListener('scroll', whenStill);
+    host.removeEventListener('transitionend', whenStill);
+    host.removeEventListener('animationend', whenStill);
     tag.remove();
   };
 }
