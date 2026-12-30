@@ -102,17 +102,19 @@ The Shopify storefront (`sixbase/mason-storefront`) deliberately runs a **wider 
 | A full-screen drawer, menu or pop-up | The panel's color |
 | Anything else: the bar was dismissed or scrolled away | The page color |
 
-**The announcement bar does it by being there.** iPhone Safari shows the page itself behind the clock, so the bar carries on above the page (`AnnouncementBar.css`, `::before`): a block of its own color, 100% of the screen tall, that scrolls away with it like a picture. Nothing switches, so nothing can be late or fade. It is drawn only when the bar is the first thing on the page.
+**The announcement bar colors the space above the page.** With nothing pinned at the top, iPhone Safari shows the page itself behind the clock once it scrolls, and the page's own background color above its first pixel. So while the bar is near, `BrowserEdge` gives that background the bar's color (`html[data-top-color]`). Bar and color are one piece and scroll away together. Safari sets this color directly, with no fade.
 
-- It needs `transform: translateZ(0)`. WebKit cuts anything drawn above the page unless it has a transformed layer of its own (`RenderLayerBacking::shouldClipCompositedBounds`).
-- It needs Safari to paint nothing there itself. Safari paints a color over the page, with a 0.1s fade, whenever something `sticky` or `fixed` touches the top. So on phones the bar's own strip stays off.
-- **Above a sticky Header** Safari does paint the header's color there, and only a strip takes it back. There the bar still uses its strip, and the color still changes with a short fade.
+- **`<body>`'s `background-color` beats `<html>`'s** (`LocalFrameView::documentBackgroundColor`), and images do not count. So `<html>` takes the bar's color, and `<body>` keeps the page's color as a `background-image`.
+- **The change happens out of sight,** from 200px below the bar. Further down the page has its own color again, or the bounce past the footer would be dark.
+- **Nothing may be pinned at the top.** Safari paints a color over anything `sticky` or `fixed` there, with a 0.1s fade. So the bar's own strip stays off.
+- **The bar falls back to its strip** above a sticky Header (Safari paints the header's color there), when it is not first on the page, and on a page too short to scroll away from it.
+- **Drawing above the page does not work.** A block at a negative offset never showed on a real iPhone.
 
 **Panels use a strip:** put `<BrowserEdge />` (`internal/browser-edge.tsx`) first inside any component that can fill the top edge. AnnouncementBar, Drawer and Modal (with `fullScreenOnMobile`) have it. It copies its parent's background, so there is no color to set, and it follows dark mode.
 
 | Browser | What it reads |
 |---|---|
-| Safari on iPhone, iOS 26 and later | The strip. It ignores `theme-color`. |
+| Safari on iPhone, iOS 26 and later | The strip. Without one, the page's background color. It ignores `theme-color`. |
 | Safari on iPad and Mac, 26 and later | The strip, once per page. It does not change on scroll, so the strip stays. |
 | Chrome on Android, Safari 15 to 18 | The first `theme-color` tag. BrowserEdge puts one ahead of the page's own, and takes it out again. |
 | Chrome on iPhone and on computers | Neither, as far as we know: Chrome draws its own bar. |

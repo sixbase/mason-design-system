@@ -19,3 +19,17 @@
 .ds-browser-edge[hidden] {
   display: none;
 }
+
+/* A phone fills the space above the page, clock included, with the page's
+   own background color. The announcement bar lends it its color while any of
+   that space can be seen, so the two scroll away as one piece. Safari takes
+   <body>'s background-color over <html>'s but skips images, so the page keeps
+   its color as an image. */
+html[data-top-color] {
+  background-color: var(--top-color);
+}
+
+html[data-top-color] body {
+  background-color: transparent;
+  background-image: linear-gradient(var(--color-background), var(--color-background));
+}

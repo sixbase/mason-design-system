@@ -12,7 +12,7 @@ import { Modal, ModalContent, ModalTitle } from '../modal';
    (playbook 09, "The top edge"). jsdom has no layout, so the observers and
    sizes are played by hand. */
 
-type Watch = { cb: IntersectionObserverCallback; el?: Element };
+type Watch = { cb: IntersectionObserverCallback; margin?: string; el?: Element };
 let watches: Watch[] = [];
 
 const move = (el: Element, isIntersecting: boolean) =>
@@ -33,8 +33,8 @@ beforeEach(() => {
     'IntersectionObserver',
     class {
       watch: Watch;
-      constructor(cb: IntersectionObserverCallback) {
-        this.watch = { cb };
+      constructor(cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        this.watch = { cb, margin: options?.rootMargin };
         watches.push(this.watch);
       }
       observe(el: Element) {
@@ -69,41 +69,70 @@ const AboveSticky = (props: ComponentProps<typeof AnnouncementBar>) => (
 
 describe('BrowserEdge', () => {
   describe('a bar that scrolls away with the page', () => {
+    const root = document.documentElement;
     const placedAt = (top: number) =>
       vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue({ top, width: window.innerWidth } as DOMRect);
-    const behindTheClock = () => strip(bar()).dataset.firstOnPage !== undefined;
+    const pageIs = (height: number) => vi.spyOn(root, 'scrollHeight', 'get').mockReturnValue(height);
+    const above = () => (root.hasAttribute('data-top-color') ? root.style.getPropertyValue('--top-color') : null);
+    const show = () =>
+      render(<AnnouncementBar style={{ backgroundColor: 'rgb(53, 47, 43)' }}>Free shipping</AnnouncementBar>);
 
-    it('runs on behind a phone’s clock by itself: Safari gets nothing to fade', () => {
+    beforeEach(() => {
       placedAt(0);
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
-      expect(behindTheClock()).toBe(true);
-      const shown = vi.spyOn(strip(bar()), 'hidden', 'set');
-      for (const atTop of [true, false, true]) move(bar(), atTop);
-      window.dispatchEvent(new Event('scroll'));
-      expect(shown.mock.calls.every(([hidden]) => hidden === true)).toBe(true);
+      pageIs(5000);
+    });
+
+    it('colors the space above the page from the start, and gives Safari nothing to fade', () => {
+      show();
+      expect(above()).toBe('rgb(53, 47, 43)');
+      move(bar(), true);
       expect(strip(bar()).hidden).toBe(true);
       expect(tags()).toHaveLength(2); // Chrome on Android and older Safari still need the tag
+    });
+
+    it('gives the page its color back further down, so the bottom of the page is not dark', () => {
+      show();
+      move(bar(), false);
+      expect(above()).toBeNull();
+      move(bar(), true);
+      expect(above()).toBe('rgb(53, 47, 43)');
+    });
+
+    it('looks for the bar well before the space above it comes into view', () => {
+      show();
+      expect(watches.map((w) => w.margin)).toContain('200px 0px 0px 0px');
     });
 
     it('knows it is first on a page that is already scrolled', () => {
       placedAt(-300);
       vi.stubGlobal('scrollY', 300);
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
-      expect(behindTheClock()).toBe(true);
+      show();
+      expect(above()).not.toBeNull();
     });
 
-    it('covers nothing when something sits above it', () => {
-      placedAt(200);
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
-      expect(behindTheClock()).toBe(false);
+    it.each([
+      ['something sits above it', () => placedAt(200)],
+      ['the page is too short to scroll away from it', () => pageIs(window.innerHeight)],
+      ['it is on an iPad or a Mac', () => screenIs(820, 1180)],
+    ])('leaves the page alone when %s, and uses the strip', (_, setUp) => {
+      setUp();
+      show();
+      move(bar(), true);
+      expect(above()).toBeNull();
+      expect(strip(bar()).hidden).toBe(false);
     });
 
-    it('has a layer of its own, or Safari drops it', () => {
-      const css = readFileSync(resolve(__dirname, '../announcement-bar/AnnouncementBar.css'), 'utf8');
-      const block = css.match(/:has\(> \[data-first-on-page\]\)::before \{[^}]+\}/)![0];
-      expect(block).toMatch(/transform: translateZ\(0\)/);
-      expect(block).toMatch(/bottom: 100%/);
-      expect(block).toMatch(/background-color: inherit/);
+    it('takes its color with it', () => {
+      show().unmount();
+      expect(above()).toBeNull();
+      expect(root.style.getPropertyValue('--top-color')).toBe('');
+    });
+
+    it('keeps the page its own color where Safari does not count it: as an image', () => {
+      const css = readFileSync(resolve(__dirname, 'browser-edge.css'), 'utf8');
+      const body = css.match(/html\[data-top-color\] body \{[^}]+\}/)![0];
+      expect(body).toMatch(/background-color: transparent/); // <body>'s color would beat <html>'s
+      expect(body).toMatch(/background-image: linear-gradient/);
     });
   });
 
