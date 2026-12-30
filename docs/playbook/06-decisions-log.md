@@ -63,6 +63,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Overlays Pass](#overlays-pass)
 - [Feedback Components Pass](#feedback-components-pass)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
+- [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
 - [Crisp Elevation](#crisp-elevation)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
@@ -2919,4 +2920,13 @@ These stay on `--color-border`:
 **Options considered:** (a) Set `theme-color` to the bar's color: Chrome on Android and old Safari only. (b) Make the bar `position: sticky`: one line, but Safari then keeps the strip dark down the whole page. (c) Paint `<body>` in the bar's color: also shows below the footer and flashes on load. (d) An invisible strip inside the bar for Safari 26, plus a `theme-color` tag that comes and goes with it.
 **Decision:** (d), as `<BrowserEdge />`, in AnnouncementBar, Drawer and full-screen Modal. The rule and the browser table are in [`09`](./09-layout-grid.md#the-top-edge).
 **Rationale:** One rule covers every case: the browser's bar matches whatever touches it. The color comes from the component, so nothing has to be kept in step.
-**Status:** Active. Checked in Chrome's and Safari's engines on a computer; the tint itself only shows on a real phone. Port to the storefront: `sections/announcement-bar.liquid`, `sections/header.liquid` (mobile menu) and the cart drawer.
+**Status:** Active for panels, and for a bar above a sticky Header. Elsewhere on phones the bar changed: see the next entry. Checked in Chrome's and Safari's engines on a computer; the tint itself only shows on a real phone. Port to the storefront: `sections/announcement-bar.liquid`, `sections/header.liquid` (mobile menu) and the cart drawer.
+
+### The Announcement Bar Reaches Behind the Clock
+
+**Date/Phase:** 2026-12-30, requested by the owner after two rounds on their iPhone
+**Context:** The strip told Safari which color to paint behind the clock. It was late after a slow scroll, and it always faded. The owner wanted it to move like a picture scrolling away.
+**Options considered:** (a) Tell Safari sooner: the 0.1s fade is Safari's own and stays. (b) Give `<html>` the bar's color near the top: also shows below short pages, and turns the scroll bar white on a pale page. (c) Attach a block of the bar's color above the page, so the page itself is what shows behind the clock.
+**Decision:** (c), on phones, when the bar is first on the page. How and why it works: [`09`](./09-layout-grid.md#the-top-edge).
+**Rationale:** Nothing switches, so nothing can be late, missed or faded.
+**Status:** Active. Read from WebKit's source and replayed in Chrome's and Safari's engines; not yet confirmed on a real iPhone. In the storefront: `assets/announcement-bar.css`.

@@ -66,7 +66,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
         aria-label="Store announcement"
         {...props}
       >
-        <BrowserEdge />
+        <BrowserEdge scrollsAway />
         <div className="ds-announcement-bar__inner">
           {linkHref ? (
             <a href={linkHref} className="ds-announcement-bar__link">

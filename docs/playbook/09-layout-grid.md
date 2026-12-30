@@ -102,7 +102,13 @@ The Shopify storefront (`sixbase/mason-storefront`) deliberately runs a **wider 
 | A full-screen drawer, menu or pop-up | The panel's color |
 | Anything else: the bar was dismissed or scrolled away | The page color |
 
-**How:** put `<BrowserEdge />` (`internal/browser-edge.tsx`) first inside any component that can fill the top edge. AnnouncementBar, Drawer and Modal (with `fullScreenOnMobile`) have it. It copies its parent's background, so there is no color to set, and it follows dark mode.
+**The announcement bar does it by being there.** iPhone Safari shows the page itself behind the clock, so the bar carries on above the page (`AnnouncementBar.css`, `::before`): a block of its own color, 100% of the screen tall, that scrolls away with it like a picture. Nothing switches, so nothing can be late or fade. It is drawn only when the bar is the first thing on the page.
+
+- It needs `transform: translateZ(0)`. WebKit cuts anything drawn above the page unless it has a transformed layer of its own (`RenderLayerBacking::shouldClipCompositedBounds`).
+- It needs Safari to paint nothing there itself. Safari paints a color over the page, with a 0.1s fade, whenever something `sticky` or `fixed` touches the top. So on phones the bar's own strip stays off.
+- **Above a sticky Header** Safari does paint the header's color there, and only a strip takes it back. There the bar still uses its strip, and the color still changes with a short fade.
+
+**Panels use a strip:** put `<BrowserEdge />` (`internal/browser-edge.tsx`) first inside any component that can fill the top edge. AnnouncementBar, Drawer and Modal (with `fullScreenOnMobile`) have it. It copies its parent's background, so there is no color to set, and it follows dark mode.
 
 | Browser | What it reads |
 |---|---|
