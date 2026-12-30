@@ -14,6 +14,8 @@ import {
 import type { ComponentPropsWithoutRef, ElementRef } from 'react';
 import { X } from '../icon';
 import { devWarning } from '../internal/dev-warning';
+import { focusOnOpen, trackDialogOpeners } from '../internal/dialog-opener';
+import '../internal/overlay-close.css';
 import './Popover.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -37,6 +39,8 @@ export interface PopoverContentProps
   align?: PopoverAlign;
   /** Show a dismiss button in the top-right corner */
   showClose?: boolean;
+  /** What screen readers call the × button */
+  closeLabel?: string;
 }
 
 // ─── Naming ───────────────────────────────────────────────
@@ -88,6 +92,7 @@ const PopoverNamingContext = createContext<PopoverNaming | null>(null);
  * ```
  */
 export function Popover({ children, ...props }: PopoverProps) {
+  useEffect(() => trackDialogOpeners(), []);
   const triggerId = useId();
   const [triggerDomId, setTriggerDomId] = useState<string | undefined>(undefined);
   const naming = useMemo(
@@ -170,6 +175,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       sideOffset = DEFAULT_SIDE_OFFSET,
       collisionPadding = COLLISION_PADDING,
       showClose = false,
+      closeLabel = 'Close',
+      onOpenAutoFocus,
       className,
       children,
       ...props
@@ -204,6 +211,10 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
           aria-labelledby={labelledBy}
+          onOpenAutoFocus={(event) => {
+            onOpenAutoFocus?.(event);
+            focusOnOpen(event);
+          }}
           {...props}
         >
           {unnamed && <UnnamedPopoverWarning />}
@@ -214,7 +225,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           )}
           {arrow}
           {showClose && (
-            <RadixPopover.Close type="button" className="ds-popover__close" aria-label="Close">
+            <RadixPopover.Close type="button" className="ds-overlay-close ds-popover__close" aria-label={closeLabel}>
               <X size="sm" />
             </RadixPopover.Close>
           )}

@@ -65,12 +65,17 @@ describe('CartDrawer', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('has accessible label for shopping cart', () => {
+  it('is named by the title it shows, count included', () => {
     render(<CartDrawer {...defaultProps} />);
-    expect(screen.getByRole('dialog')).toHaveAttribute(
-      'aria-label',
-      'Shopping cart',
-    );
+    const dialog = screen.getByRole('dialog', { name: /^Your Bag \(\d+\)$/ });
+    expect(dialog.querySelectorAll('h2')).toHaveLength(1);
+  });
+
+  it('keeps Checkout outside the part that scrolls', () => {
+    render(<CartDrawer {...defaultProps} />);
+    const checkout = screen.getByRole('link', { name: 'Checkout' });
+    expect(checkout.closest('.ds-drawer__footer')).not.toBeNull();
+    expect(checkout.closest('.ds-drawer__body')).toBeNull();
   });
 
   // ── Content ────────────────────────────────────────────
@@ -281,28 +286,6 @@ describe('CartDrawer', () => {
       await user.keyboard('{Enter}');
       expect(screen.getByRole('button', { name: 'Continue Shopping' })).toHaveFocus();
     });
-  });
-
-  // Round 5 (shopper journeys): tabbing down a long bag, each line scrolled
-  // in at the bottom edge — under the sticky footer (subtotal, Checkout),
-  // completely hidden. The focused control is lifted clear of the footer.
-  it('scrolls a focused line control out from under the sticky footer', () => {
-    render(<CartDrawer {...defaultProps} />);
-    const dialog = screen.getByRole('dialog');
-    const scroller = dialog.querySelector<HTMLElement>('.ds-drawer__body')!;
-    scroller.style.overflowY = 'auto'; // jsdom has no stylesheet
-    const footer = dialog.querySelector<HTMLElement>('.ds-cart-drawer__footer')!;
-    const rect = (top: number, bottom: number) =>
-      ({ x: 0, y: top, top, bottom, left: 0, right: 100, width: 100, height: bottom - top, toJSON: () => ({}) });
-    vi.spyOn(footer, 'getBoundingClientRect').mockReturnValue(rect(500, 700));
-    const [first, second] = screen.getAllByRole('spinbutton');
-    vi.spyOn(first!, 'getBoundingClientRect').mockReturnValue(rect(300, 342));
-    vi.spyOn(second!, 'getBoundingClientRect').mockReturnValue(rect(520, 562));
-
-    first!.focus(); // clear of the footer: left alone
-    expect(scroller.scrollTop).toBe(0);
-    second!.focus(); // 62px under the footer
-    expect(scroller.scrollTop).toBe(62);
   });
 });
 

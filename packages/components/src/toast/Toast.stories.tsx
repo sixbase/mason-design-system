@@ -78,7 +78,11 @@ function StaticToast({ data }: { data: Omit<ToastData, 'id' | 'duration'> }) {
       </Button>
     );
   }
-  return <Toast data={{ ...data, id, duration: 0 }} position="top-right" onRemove={() => setShown(false)} />;
+  return (
+    <div style={{ width: '100%', contain: 'inline-size' }}>
+      <Toast data={{ ...data, id, duration: 0 }} position="top-right" onRemove={() => setShown(false)} />
+    </div>
+  );
 }
 
 // ─── Stories ──────────────────────────────────────────────
@@ -97,7 +101,7 @@ export const WithTitle: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)', width: '100%', contain: 'inline-size' }}>
       <StaticToast data={{ variant: 'default', description: 'Added to your wishlist.' }} />
       <StaticToast data={{ variant: 'success', title: 'Added to cart', description: 'Super Thin iPhone 14 Case — Qty 2' }} />
       <StaticToast data={{ variant: 'warning', title: 'Low stock', description: 'Only 2 left in Matte Black.' }} />
@@ -148,7 +152,7 @@ export const EcommerceContext: Story = {
         label="Checkout"
         variant="error"
         title="Out of stock"
-        description="Wool Throw Blanket sold out while it was in your cart."
+        description="Leather Folio Wallet sold out while it was in your cart."
       />
     </div>
   ),

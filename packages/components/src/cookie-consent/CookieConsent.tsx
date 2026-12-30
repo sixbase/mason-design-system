@@ -5,6 +5,7 @@ import { Button } from '../button/Button';
 import { Text } from '../typography/Typography';
 import { dialogOpener, trackDialogOpeners } from '../internal/dialog-opener';
 import { safeHref } from '../internal/safe-url';
+import { useScrollBody } from '../internal/use-scroll-body';
 import './CookieConsent.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -147,6 +148,7 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
     const headingId = useId();
     const bannerRef = useRef<HTMLDivElement>(null);
     const headingRef = useRef<HTMLElement>(null);
+    const [setPreferences] = useScrollBody();
     const previousFocusRef = useRef<HTMLElement | null>(null);
     // Set synchronously on the first choice so a double-click (or a click
     // during the exit animation) can't fire onAccept / onReject twice.
@@ -239,7 +241,7 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
     // at the end of the page. Measured, not a token: it depends on the copy.
     const onScreen = isOpen || closing;
     useEffect(() => {
-      const panel = bannerRef.current;
+      const panel = bannerRef.current?.parentElement; // with the gap around the card
       if (!onScreen || !panel) return;
       const root = document.documentElement;
       const publish = () =>
@@ -336,7 +338,10 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
           </div>
 
           {hasCategories && showPreferences && (
-            <div className="ds-cookie-consent__preferences">
+            <div
+              ref={setPreferences}
+              className="ds-cookie-consent__preferences ds-scroll-fade ds-scroll-fade--y"
+            >
               <Accordion type="multiple" size="sm" bordered>
                 {categories.map((category) => {
                   const categoryUrl = safeHref(category.learnMoreHref);

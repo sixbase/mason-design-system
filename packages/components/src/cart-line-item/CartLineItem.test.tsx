@@ -204,4 +204,11 @@ describe('CartLineItem', () => {
       NumberFormat.mockRestore();
     });
   });
+
+  it('keeps the phone layout on every screen with compact', () => {
+    const { rerender } = render(<CartLineItem {...defaultProps} />);
+    expect(screen.getByRole('group', { name: defaultProps.name })).not.toHaveClass('ds-cart-line-item--compact');
+    rerender(<CartLineItem {...defaultProps} compact />);
+    expect(screen.getByRole('group', { name: defaultProps.name })).toHaveClass('ds-cart-line-item--compact');
+  });
 });

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../accordion';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
+import { RadioGroup, RadioGroupItem } from '../radio-group';
 import { Text } from '../typography/Typography';
 import { Drawer } from './Drawer';
 
@@ -33,12 +35,11 @@ const meta: Meta<typeof Drawer> = {
     },
     width: {
       control: 'text',
-      description: 'CSS width value (overrides size; ignored on mobile)',
+      description: 'CSS width value (overrides size; ignored on phones)',
     },
-    title: {
-      control: 'text',
-      description: 'Accessible title (visually hidden)',
-    },
+    title: { control: 'text', description: 'Shown at the top and read by screen readers' },
+    hideTitle: { control: 'boolean', description: 'Keep the title for screen readers only' },
+    footer: { table: { disable: true } },
     description: {
       control: 'text',
       description: 'Accessible description announced on open (visually hidden)',
@@ -60,16 +61,97 @@ export const Default: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open drawer</Button>
         <Drawer open={open} onOpenChange={setOpen} title="Shipping and returns">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
-            <Text weight="semibold">Shipping & returns</Text>
-            <Text muted>
-              Free standard shipping on orders over $50. Returns are accepted within 30 days of
-              delivery — just keep the tags on.
-            </Text>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Close
-            </Button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
+            {[
+              ['Free standard shipping', 'On orders over $50. Arrives in 3 to 5 days.'],
+              ['Express', '$12, arrives in 1 to 2 days.'],
+              ['Returns', 'Accepted within 30 days of delivery, unused and in the original box.'],
+            ].map(([heading, body]) => (
+              <div key={heading} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-1)' }}>
+                <Text weight="semibold">{heading}</Text>
+                <Text muted>{body}</Text>
+              </div>
+            ))}
           </div>
+        </Drawer>
+      </>
+    );
+  },
+};
+
+const MODELS = [
+  'iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone Duo', 'iPhone Air', 'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17',
+  'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus',
+  'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14', 'iPhone 13 Pro Max', 'iPhone 13 Pro',
+];
+
+/** Buttons at the bottom stay in reach while the list scrolls. */
+export const WithFooter: Story = {
+  name: 'Long list with buttons that stay put',
+  render: function WithFooterStory() {
+    const [open, setOpen] = useState(true);
+    const [picked, setPicked] = useState<string[]>(['iPhone 18 Pro']);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Filter by model</Button>
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          size="sm"
+          title="Your iPhone"
+          footer={
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-3)' }}>
+              <Button variant="secondary" fullWidth onClick={() => setPicked([])}>
+                Clear
+              </Button>
+              <Button fullWidth onClick={() => setOpen(false)}>
+                Show {picked.length || 'all'}
+              </Button>
+            </div>
+          }
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
+            {MODELS.map((model) => (
+              <Checkbox
+                key={model}
+                label={model}
+                checked={picked.includes(model)}
+                onCheckedChange={(on) =>
+                  setPicked((all) => (on ? [...all, model] : all.filter((m) => m !== model)))
+                }
+              />
+            ))}
+          </div>
+        </Drawer>
+      </>
+    );
+  },
+};
+
+/** Pull the top of the sheet down to close it. */
+export const BottomSheet: Story = {
+  render: function BottomSheetStory() {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Sort</Button>
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          side="bottom"
+          title="Sort by"
+          footer={
+            <Button fullWidth onClick={() => setOpen(false)}>
+              Show 24 cases
+            </Button>
+          }
+        >
+          <RadioGroup aria-label="Sort by" defaultValue="featured">
+            <RadioGroupItem value="featured" label="Featured" />
+            <RadioGroupItem value="newest" label="Newest" />
+            <RadioGroupItem value="price-asc" label="Price: low to high" />
+            <RadioGroupItem value="price-desc" label="Price: high to low" />
+          </RadioGroup>
         </Drawer>
       </>
     );
@@ -82,136 +164,56 @@ export const LeftSide: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open left drawer</Button>
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          side="left"
-          title="Navigation menu"
-        >
-          <nav>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
-              {['iPhone 18', 'Aramid', 'Leather', 'Super Thin'].map((item) => (
-                <li key={item}>
-                  <Button variant="ghost" fullWidth>
-                    {item}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <Drawer open={open} onOpenChange={setOpen} side="left" size="sm" title="Care guide">
+          <Accordion type="single" collapsible defaultValue="aramid">
+            {[
+              ['aramid', 'Aramid fiber', 'Wipe with a dry cloth. The weave is sealed, so dust sits on top.'],
+              ['leather', 'Leather', 'Wipe with a damp cloth. It darkens and softens with use.'],
+              ['clear', 'Clear', 'Wash with mild soap and water, then let it dry flat.'],
+            ].map(([value, heading, body]) => (
+              <AccordionItem key={value} value={value!}>
+                <AccordionTrigger>{heading}</AccordionTrigger>
+                <AccordionContent>{body}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </Drawer>
       </>
     );
   },
 };
 
-/** `width` sets any width (a token here) instead of the sm/md/lg presets; phones stay full width. */
-export const CustomWidth: Story = {
-  render: function CustomWidthStory() {
-    const [open, setOpen] = useState(true);
-    return (
-      <>
-        <Button onClick={() => setOpen(true)}>Open narrow drawer</Button>
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          width="calc(var(--spacing-phi-89) * 2)"
-          title="Cart"
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-            <Text weight="semibold">Your cart is empty</Text>
-            <Text muted>Add items to get started.</Text>
-          </div>
-        </Drawer>
-      </>
-    );
-  },
-};
-
-export const BottomSheet: Story = {
-  render: function BottomSheetStory() {
-    const [open, setOpen] = useState(true);
-    return (
-      <>
-        <Button onClick={() => setOpen(true)}>Open bottom sheet</Button>
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          side="bottom"
-          title="Filter and sort"
-          description="Refine the product list by category and price"
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-            <Text weight="semibold">Sort by</Text>
-            {['Newest', 'Price: low to high', 'Price: high to low', 'Best selling'].map(
-              (option) => (
-                <Button key={option} variant="ghost" fullWidth>
-                  {option}
-                </Button>
-              ),
-            )}
-            <Button variant="primary" fullWidth onClick={() => setOpen(false)}>
-              Apply
-            </Button>
-          </div>
-        </Drawer>
-      </>
-    );
-  },
-};
-
-export const SizePresets: Story = {
-  render: function SizePresetsStory() {
-    const [openSize, setOpenSize] = useState<'sm' | 'md' | 'lg' | null>('md');
+/** `size` is `sm`, `md` (the default) or `lg`; `width` sets any other. A phone always gets the full width. */
+export const Sizes: Story = {
+  render: function SizesStory() {
+    const WIDTHS = {
+      small: { size: 'sm' },
+      medium: { size: 'md' },
+      large: { size: 'lg' },
+      custom: { width: 'calc(var(--spacing-phi-89) * 2)' },
+    } as const;
+    type Width = keyof typeof WIDTHS;
+    const [shown, setShown] = useState<Width | null>('small');
     return (
       <>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-3)' }}>
-          {(['sm', 'md', 'lg'] as const).map((size) => (
-            <Button key={size} variant="secondary" onClick={() => setOpenSize(size)}>
-              Open {{ sm: 'small', md: 'medium', lg: 'large' }[size]}
+          {(Object.keys(WIDTHS) as Width[]).map((name) => (
+            <Button key={name} variant="secondary" onClick={() => setShown(name)}>
+              Open {name}
             </Button>
           ))}
         </div>
-        {(['sm', 'md', 'lg'] as const).map((size) => (
+        {(Object.keys(WIDTHS) as Width[]).map((name) => (
           <Drawer
-            key={size}
-            open={openSize === size}
-            onOpenChange={(open) => setOpenSize(open ? size : null)}
-            size={size}
-            title={`${{ sm: 'Small', md: 'Medium', lg: 'Large' }[size]} drawer`}
+            key={name}
+            open={shown === name}
+            onOpenChange={(open) => setShown(open ? name : null)}
+            {...WIDTHS[name]}
+            title={`${name[0]!.toUpperCase()}${name.slice(1)} drawer`}
           >
-            <Text>
-              {{ sm: 'Small', md: 'Medium', lg: 'Large' }[size]} width — the same three widths
-              as the modal, so panels line up across the store.
-            </Text>
+            <Text>Small, medium and large are the same three widths as the modal.</Text>
           </Drawer>
         ))}
-      </>
-    );
-  },
-};
-
-const FILTER_VALUES = [
-  'iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone Duo', 'iPhone Air', 'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17',
-  'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus',
-  'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14', 'iPhone 13 Pro Max', 'iPhone 13 Pro',
-  'iPhone 13', 'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 12', 'Aramid fiber', 'Leather', 'Super thin',
-];
-
-/** A long filter list: the panel scrolls; the page behind it stays put. */
-export const ScrollableContent: Story = {
-  render: function ScrollableStory() {
-    const [open, setOpen] = useState(true);
-    return (
-      <>
-        <Button onClick={() => setOpen(true)}>Open with long content</Button>
-        <Drawer open={open} onOpenChange={setOpen} title="Filter products">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-            {FILTER_VALUES.map((value) => (
-              <Checkbox key={value} size="sm" label={value} />
-            ))}
-          </div>
-        </Drawer>
       </>
     );
   },

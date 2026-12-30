@@ -27,14 +27,18 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", 'from <code>Modal</code>', 'Override the size'],
         ['<code>fullScreenOnMobile</code>', '<code>boolean</code>', '<code>false</code>', 'Fill the screen below 640px'],
+        ['<code>closeLabel</code>', '<code>string</code>', "<code>'Close'</code>", 'What screen readers call the × button'],
       ],
     },
   ]}
   accessibility={[
     'Focus is trapped inside the modal while open',
+    'Opened with a keyboard, focus goes to the first control. Opened by touch it goes to the panel, so the phone keyboard stays down until a field is tapped',
     'Focus returns to the trigger element when the modal closes',
     'Escape key closes the modal',
     'Background content is hidden from screen readers via <code>aria-hidden</code>',
+    'A phone keyboard does not cover the dialog: it moves and shrinks to the part of the screen that is left',
+    'A long body can be scrolled with the keyboard',
     '<code>ModalTitle</code> is linked via <code>aria-labelledby</code>',
     '<code>ModalDescription</code> is linked via <code>aria-describedby</code>',
     'The dialog has <code>role="dialog"</code>',
@@ -91,6 +95,9 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     </ModalFooter>
   </ModalContent>
 </Modal>`}</code></pre>
+
+  <h2>Footer buttons</h2>
+  <p>On a phone they share the row, half each. Put the main button last: when labels are too long to share, it goes on top.</p>
 
   <h2>Full screen on phones</h2>
   <p>Pass <code>fullScreenOnMobile</code> to <code>ModalContent</code> for content-heavy dialogs (size guides, filters). Below 640px the modal fills the viewport (100dvh, no radius) and its padding respects device safe areas. Above 640px it behaves like a normal modal.</p>

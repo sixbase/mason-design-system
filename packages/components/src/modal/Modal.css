@@ -33,8 +33,9 @@
 
   position: fixed;
   /* Centered by its margins, not translate(-50%, -50%): that left the panel on
-     half a pixel, which blurs its edge and its text on a 1x screen. */
-  inset: 0;
+     half a pixel, which blurs its edge and its text on a 1x screen. Centered
+     in what the phone's keyboard leaves of the screen (useKeyboardInset). */
+  inset: var(--keyboard-top, var(--spacing-0)) 0 var(--keyboard-inset, var(--spacing-0));
   height: fit-content;
   margin: auto;
   z-index: var(--z-index-modal);
@@ -47,8 +48,11 @@
   box-shadow: var(--elevation-modal);
 
   width: calc(100% - var(--spacing-8));
-  max-height: calc(100vh - var(--spacing-16));
-  max-height: calc(100dvh - var(--spacing-16)); /* iOS Safari: track the dynamic toolbar */
+  --modal-margin-y: var(--spacing-16);
+  max-height: calc(100vh - var(--modal-margin-y));
+  max-height: calc(
+    100dvh - var(--keyboard-top, var(--spacing-0)) - var(--keyboard-inset, var(--spacing-0)) - var(--modal-margin-y)
+  ); /* dvh: iOS Safari's toolbar comes and goes */
 
   /* Header and footer stay pinned; only ModalBody scrolls. When the whole
      panel scrolled, the absolutely positioned close button and the footer
@@ -111,7 +115,7 @@
     width: 100%;
     max-width: 100%;
     height: 100vh;
-    height: 100dvh; /* iOS Safari: track the dynamic toolbar */
+    height: calc(100dvh - var(--keyboard-top, var(--spacing-0)) - var(--keyboard-inset, var(--spacing-0)));
     max-height: none;
     border: none;
     border-radius: 0;
@@ -172,52 +176,6 @@
   /* Inline end: top-right in LTR, top-left in RTL — it sat on top of the
      right-aligned RTL title. */
   inset-inline-end: var(--spacing-4);
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-foreground-subtle);
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
-
-  /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-/* Invisible hit-area extender — guarantees a ≥44px touch target
-   without inflating the visible button */
-.ds-modal__close::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--size-hit-area));
-  height: max(100%, var(--size-hit-area));
-  transform: translate(-50%, -50%);
-}
-
-@media (hover: hover) {
-  .ds-modal__close:hover {
-    background-color: var(--color-secondary);
-    color: var(--color-foreground);
-  }
-}
-
-.ds-modal__close:active {
-  background-color: var(--color-secondary-active);
-  transform: scale(var(--scale-press));
-}
-
-.ds-modal__close:focus-visible {
-  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
-  box-shadow: var(--focus-ring);
 }
 
 /* ─── Sections ────────────────────────────────────────────── */
@@ -235,29 +193,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--spacing-3) var(--spacing-6);
+}
 
-  /* CSS-only scroll edges, same technique as the Table wrapper and Tabs
-     list: the surface-colored covers scroll with the content (local) and
-     slide over fixed border-colored shades, so an edge only shows when
-     there is more content that way. On short screens (landscape phones)
-     the body used to end mid-line against the footer with no hint that
-     it scrolls. */
-  background:
-    linear-gradient(var(--color-background-surface) 30%, transparent),
-    linear-gradient(transparent, var(--color-background-surface) 70%),
-    linear-gradient(var(--color-border), transparent),
-    linear-gradient(transparent, var(--color-border));
-  /* Shades start 1px in: the body's height is fractional, and a shade
-     flush with the edge peeked past the covers as a hairline even when
-     nothing scrolled. */
-  background-position:
-    top, bottom,
-    left 0 top var(--border-width-sm), left 0 bottom var(--border-width-sm);
-  background-repeat: no-repeat;
-  background-size:
-    100% var(--spacing-10), 100% var(--spacing-10),
-    100% var(--spacing-3), 100% var(--spacing-3);
-  background-attachment: local, local, scroll, scroll;
+/* Nothing below it: the panel's own bottom margin */
+.ds-modal__body:not(:has(~ .ds-modal__footer)) {
+  padding-bottom: var(--spacing-6);
 }
 
 /* Large text on a small phone: the pinned header and footer squeezed a form
@@ -268,10 +208,12 @@
 
 /* A body that overflows is a tab stop (ModalBody) so keyboard users can
    scroll it. Inset outline, not the inset box-shadow token: the shadow
-   paints beneath the text and the scroll-edge covers. */
+   paints beneath the text. Without the fade, which would hide its ends. */
 .ds-modal__body:focus-visible {
   outline: var(--border-width-lg) solid var(--color-focus-ring);
   outline-offset: calc(var(--border-width-lg) * -1);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .ds-modal__footer {
@@ -283,12 +225,25 @@
   padding: var(--spacing-3) var(--spacing-6) var(--spacing-6);
 }
 
+/* On a phone the buttons share the row, easy to reach with either thumb.
+   Labels too long for that stack, and the last button (the main one) goes on
+   top. */
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  .ds-modal__footer {
+    flex-wrap: wrap-reverse;
+  }
+
+  .ds-modal__footer > * {
+    flex: 1 1 calc(50% - var(--spacing-3));
+  }
+}
+
 /* Short screens (a phone on its side): spend the height on the content */
 /* 480px: taller than any phone in landscape, shorter than any tablet */
 @media (max-height: 480px) {
   .ds-modal__content {
-    max-height: calc(100vh - var(--spacing-6));
-    max-height: calc(100dvh - var(--spacing-6));
+    --modal-margin-y: var(--spacing-6);
   }
 
   .ds-modal__header {
@@ -317,8 +272,15 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
   color: var(--color-foreground-secondary);
-  margin: var(--spacing-1) 0 0;
+  margin: var(--spacing-2) 0 0;
   overflow-wrap: anywhere;
+}
+
+/* On its own under the title it is the message itself: body size on a phone */
+@media (max-width: 639px) {
+  .ds-modal__description {
+    font-size: var(--font-size-base);
+  }
 }
 
 /* ─── Reduced motion ──────────────────────────────────────── */

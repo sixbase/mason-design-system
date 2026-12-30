@@ -555,7 +555,7 @@ Note: 34→42→55 approximates √φ step ratio (42/34=1.235, 55/42=1.310, avg�
 
 | Token | Value | Use Case |
 |-------|-------|----------|
-| `--size-content-sm` | 640px | Constrained dialogs, cookie consent, narrow overlays |
+| `--size-content-sm` | 640px | Cookie consent, bottom sheets, narrow overlays |
 | `--size-content-md` | 768px | Medium content areas, form containers, settings panels |
 | `--size-content-lg` | 960px | Wide content areas, feature sections |
 | `--size-content-xl` | 1280px | Container component `xl` size |
@@ -595,8 +595,8 @@ Components say what the surface *is*; the shadow scale decides how it looks. Eac
 | `--elevation-card` | `var(--shadow-md)` | Resting cards, tiles |
 | `--elevation-dropdown` | `var(--shadow-lg)` | Select and dropdown menus, popovers, search results |
 | `--elevation-sticky` | `var(--shadow-md)` | Sticky Header |
-| `--elevation-docked` | `var(--shadow-up)` | Bars and sheets fixed to the bottom: CookieConsent, StickyAddToCart, bottom Drawer |
-| `--elevation-modal` | `var(--shadow-xl)` | Modal, side Drawer |
+| `--elevation-docked` | `var(--shadow-up)` | Bars and sheets fixed to the bottom: StickyAddToCart, bottom Drawer |
+| `--elevation-modal` | `var(--shadow-xl)` | Modal, side Drawer, CookieConsent |
 | `--elevation-toast` | `var(--shadow-2xl)` | Toasts |
 
 Rule: components reference `--elevation-*` (intent), not `--shadow-*` (scale), the same
@@ -810,4 +810,5 @@ When adding a new step to an existing scale (e.g., a new font size):
 `.ds-scroll-fade` (in `tokens.css`) dissolves the edge of anything that scrolls sideways, on whichever side has more to show. Add the class to the element with `overflow-x: auto`; set `--scroll-fade-size` to a spacing token to change its reach (default `--spacing-16`). It follows RTL. A mask also clips an outer focus ring: turn it off on `:focus-visible` if the element takes one (see Table).
 
 - **Rows of cards or photos:** add `.ds-scroll-fade-item` to each child as well. Every item then dissolves as it crosses either edge, and the one being looked at is never dimmed. Left-to-right only; RTL rows use the whole-row fade.
+- **Panels that scroll up and down:** add `.ds-scroll-fade--y` as well (Modal, Drawer, CookieConsent). Default reach `--spacing-phi-21`.
 - **Browsers without scroll-driven animation:** call `useScrollFade(ref)` (`packages/components/src/internal/use-scroll-fade.ts`). It sets `data-scroll-fade`, which the same CSS reads.

@@ -22,6 +22,7 @@ toast({ description: 'Item added to cart', variant: 'success' });`}
       rows: [
         ['<code>position</code>', "<code>'top-right' | 'bottom-right' | 'bottom-center' | 'top-center'</code>", "<code>'bottom-right'</code>", 'Where toasts appear on screen'],
         ['<code>maxToasts</code>', '<code>number</code>', '<code>3</code>', 'Maximum visible toasts'],
+        ['<code>dismissLabel</code>', '<code>string</code>', "<code>'Dismiss notification'</code>", 'What screen readers call the × on each toast'],
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Your app'],
       ],
     },
@@ -53,7 +54,7 @@ toast({ description: 'Item added to cart', variant: 'success' });`}
     'Auto-dismiss pauses on hover, focus, and while a swipe is in progress',
     'Swipe-to-dismiss on touch: drag a toast past 50px toward its nearest screen edge (right positions swipe right, top-center up, bottom-center down)',
     '<code>prefers-reduced-motion</code>: animations disabled, toasts appear/disappear instantly — swiping still works but positions snap instead of animating',
-    'Viewport positions clear notches and home indicators',
+    'Toasts stay clear of notches, the add-to-bag bar, the cookie banner and the phone keyboard',
     'Dismiss and action buttons get invisible ≥44px hit areas on touch devices',
     'Action button is fully keyboard accessible',
   ]}
@@ -85,7 +86,7 @@ toast({ description: 'Session expiring soon.', variant: 'warning' });`}</code></
 });`}</code></pre>
 
   <h2>Stacking</h2>
-  <p>Multiple toasts stack with a gap. Oldest toasts are removed when <code>maxToasts</code> is exceeded.</p>
+  <p>Toasts stack with a gap, and glide to their new place when one arrives or leaves. The oldest goes when there are more than <code>maxToasts</code>.</p>
   <pre><code>{`<ToastProvider maxToasts={3}>
   <App />   {/* up to 3 toasts show; the oldest is removed */}
 </ToastProvider>`}</code></pre>

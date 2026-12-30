@@ -59,7 +59,7 @@ Accessibility is a ship gate: a component that fails any rule below is not done.
 
 ## Overlays and composite widgets
 
-- Modal/Drawer: focus trapped, Escape closes, focus returns to the opener. Get the opener from `internal/dialog-opener.ts` — Safari doesn't focus a clicked button, so `document.activeElement` is `<body>` (`#safari-click-focus`). Every new overlay uses it.
+- Modal/Drawer: focus trapped, Escape closes, focus returns to the opener. Get the opener from `internal/dialog-opener.ts` — Safari doesn't focus a clicked button, so `document.activeElement` is `<body>` (`#safari-click-focus`). Every new overlay uses it. On open, `focusOnOpen` picks where focus lands: first control for a keyboard, the panel after a tap.
 - Escape inside a nested widget (search inside a modal) closes only the inner one.
 - Popover is named after its trigger by default and is non-modal: Tab stays among its controls, but the page behind remains usable, and Escape or a click outside closes it.
 - Combobox (PredictiveSearch): DOM focus stays on the input; the active option is `aria-activedescendant` (`#combobox-focus-pattern`).

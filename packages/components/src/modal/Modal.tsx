@@ -9,9 +9,11 @@ import {
 } from 'react';
 import type { ComponentPropsWithoutRef, ElementRef, HTMLAttributes, ReactNode } from 'react';
 import { X } from '../icon';
-import { dialogOpener, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
+import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
-import { useOverflowTabStop } from '../internal/use-overflow-tab-stop';
+import { useKeyboardInset } from '../internal/use-keyboard-inset';
+import { useScrollBody } from '../internal/use-scroll-body';
+import '../internal/overlay-close.css';
 import './Modal.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -32,6 +34,8 @@ export interface ModalContentProps
   size?: ModalSize;
   /** Below 640px, expand to fill the viewport (full-screen sheet) */
   fullScreenOnMobile?: boolean;
+  /** What screen readers call the × button */
+  closeLabel?: string;
 }
 
 export interface ModalHeaderProps extends HTMLAttributes<HTMLDivElement> {
@@ -120,6 +124,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
     {
       size: sizeProp,
       fullScreenOnMobile = false,
+      closeLabel = 'Close',
       className,
       children,
       onOpenAutoFocus,
@@ -133,6 +138,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
     // keyboard focus to <body> on close: Radix only returns focus to its
     // own trigger ref. Remember what had focus at open and return there.
     const returnFocusRef = useRef<HTMLElement | null>(null);
+    const setBackdrop = useKeyboardInset();
     const rootSize = useContext(ModalSizeContext);
     const size = sizeProp ?? rootSize ?? 'md';
     const classes = [
@@ -146,7 +152,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
 
     return (
       <Dialog.Portal>
-        <Dialog.Overlay className="ds-modal__overlay" />
+        <Dialog.Overlay ref={setBackdrop} className="ds-modal__overlay" />
         <Dialog.Content
           ref={ref}
           className={classes}
@@ -159,6 +165,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
           onOpenAutoFocus={(event) => {
             returnFocusRef.current = dialogOpener();
             onOpenAutoFocus?.(event);
+            focusOnOpen(event);
           }}
           onCloseAutoFocus={(event) => {
             onCloseAutoFocus?.(event);
@@ -171,7 +178,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
           }}
         >
           {children}
-          <Dialog.Close type="button" className="ds-modal__close" aria-label="Close">
+          <Dialog.Close type="button" className="ds-overlay-close ds-modal__close" aria-label={closeLabel}>
             <X size="sm" />
           </Dialog.Close>
         </Dialog.Content>
@@ -219,7 +226,7 @@ ModalHeader.displayName = 'ModalHeader';
 
 export const ModalBody = forwardRef<HTMLDivElement, ModalBodyProps>(
   function ModalBody({ className, tabIndex, ...props }, ref) {
-    const [setNode, overflows] = useOverflowTabStop();
+    const [setNode, overflows] = useScrollBody();
     const setRefs = useCallback(
       (el: HTMLDivElement | null) => {
         setNode(el);
@@ -228,7 +235,7 @@ export const ModalBody = forwardRef<HTMLDivElement, ModalBodyProps>(
       },
       [ref, setNode],
     );
-    const classes = ['ds-modal__body', className].filter(Boolean).join(' ');
+    const classes = ['ds-modal__body', 'ds-scroll-fade', 'ds-scroll-fade--y', className].filter(Boolean).join(' ');
     return (
       <div
         ref={setRefs}

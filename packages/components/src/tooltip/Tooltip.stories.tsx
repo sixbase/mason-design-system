@@ -42,21 +42,17 @@ export const Default: Story = {
 };
 
 export const AllSides: Story = {
+  parameters: { docs: { story: { iframeHeight: 500 } } },
   render: () => (
-    // Wraps on phones: four triggers plus 64px side padding overflowed 375px
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--spacing-4)', padding: 'var(--spacing-16) 0' }}>
-      <Tooltip defaultOpen content="Tooltip on top" side="top">
-        <Button variant="secondary">Top</Button>
-      </Tooltip>
-      <Tooltip defaultOpen content="Tooltip on right" side="right">
-        <Button variant="secondary">Right</Button>
-      </Tooltip>
-      <Tooltip defaultOpen content="Tooltip on bottom" side="bottom">
-        <Button variant="secondary">Bottom</Button>
-      </Tooltip>
-      <Tooltip defaultOpen content="Tooltip on left" side="left">
-        <Button variant="secondary">Left</Button>
-      </Tooltip>
+    // One per row with room between, so no label covers the next button
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-16)', padding: 'var(--spacing-8) 0' }}>
+      {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+        <Tooltip key={side} defaultOpen content={`On the ${side}`} side={side}>
+          <Button variant="secondary" iconOnly aria-label={`Save (label on the ${side})`}>
+            <Heart size="sm" />
+          </Button>
+        </Tooltip>
+      ))}
     </div>
   ),
 };

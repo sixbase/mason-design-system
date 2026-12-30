@@ -1,24 +1,22 @@
 /* ─── Component tokens ─────────────────────────────────── */
+/* A panel travels a long way, so it arrives on the long emphasized
+   landing (most of the distance covered in the first third) and leaves
+   one step faster, accelerating away. */
+.ds-drawer__overlay,
 .ds-drawer__panel {
-  --drawer-width: var(--size-content-sm);
+  --drawer-enter: var(--transition-duration-slower) var(--transition-easing-emphasized);
+  --drawer-exit: var(--transition-duration-slow) var(--transition-easing-emphasized-in);
+}
+
+.ds-drawer__panel {
+  --drawer-width: var(--size-modal-md);
   --drawer-padding: var(--spacing-6);
-  --drawer-close-size: var(--size-control-sm);
-  --drawer-close-top: var(--spacing-4);
-  --drawer-close-right: var(--spacing-4);
-}
-
-/* Safe areas for the close button. Full-height side panels touch the top
-   edge — with viewport-fit=cover the close button sat under the iPhone
-   status bar / notch. Panels touching the right edge (right drawer,
-   full-width bottom sheet) clear a landscape notch. */
-.ds-drawer__panel--left,
-.ds-drawer__panel--right {
-  --drawer-close-top: max(var(--spacing-4), var(--safe-area-top));
-}
-
-.ds-drawer__panel--right,
-.ds-drawer__panel--bottom {
-  --drawer-close-right: max(var(--spacing-4), var(--safe-area-right));
+  --drawer-title-size: var(--font-size-xl);
+  /* The padding on each side, wider where the panel touches a screen edge
+     with a notch, rounded corner or home indicator. Physical, like the edges. */
+  --drawer-top: var(--spacing-4);
+  --drawer-left: var(--drawer-padding);
+  --drawer-right: var(--drawer-padding);
 }
 
 /* ─── Overlay ──────────────────────────────────────────── */
@@ -49,26 +47,22 @@
 }
 
 /* ─── Panel ────────────────────────────────────────────── */
-/* A panel travels a long way, so it arrives on the long emphasized
-   landing (most of the distance covered in the first third) and leaves
-   one step faster, accelerating away. */
-.ds-drawer__overlay,
-.ds-drawer__panel {
-  --drawer-enter: var(--transition-duration-slower) var(--transition-easing-emphasized);
-  --drawer-exit: var(--transition-duration-slow) var(--transition-easing-emphasized-in);
-}
-
+/* Header and footer stay put; the body between them scrolls. */
 .ds-drawer__panel {
   position: fixed;
-  top: 0;
-  bottom: 0;
+  /* Clear of the phone's keyboard (useKeyboardInset) */
+  top: var(--keyboard-top, var(--spacing-0));
+  bottom: var(--keyboard-inset, var(--spacing-0));
   z-index: var(--z-index-modal);
   font-family: var(--font-family-body);
+  color: var(--color-foreground);
 
   display: flex;
   flex-direction: column;
   width: var(--drawer-width);
   max-width: 100%;
+  overflow-y: auto; /* only when header, footer and a little body don't fit: doubled text */
+  overscroll-behavior: contain;
 
   --surface-color: var(--color-background-surface);
   background-color: var(--surface-color);
@@ -80,8 +74,17 @@
   outline: none;
 }
 
+.ds-drawer__panel--size-sm { --drawer-width: var(--size-modal-sm); }
+.ds-drawer__panel--size-lg { --drawer-width: var(--size-modal-lg); }
+
 /* ─── Side variants ────────────────────────────────────── */
+.ds-drawer__panel--left,
 .ds-drawer__panel--right {
+  --drawer-top: max(var(--spacing-4), var(--safe-area-top));
+}
+
+.ds-drawer__panel--right {
+  --drawer-right: max(var(--drawer-padding), var(--safe-area-right));
   right: 0;
   border-left: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   animation: ds-drawer-slide-in-right var(--drawer-enter) forwards;
@@ -92,6 +95,7 @@
 }
 
 .ds-drawer__panel--left {
+  --drawer-left: max(var(--drawer-padding), var(--safe-area-left));
   left: 0;
   border-right: var(--border-width-sm) solid transparent;
   animation: ds-drawer-slide-in-left var(--drawer-enter) forwards;
@@ -101,39 +105,45 @@
   animation: ds-drawer-slide-out-left var(--drawer-exit) forwards;
 }
 
+/* A phone: the drawer fills the screen */
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  .ds-drawer__panel--left,
+  .ds-drawer__panel--right {
+    --drawer-left: max(var(--drawer-padding), var(--safe-area-left));
+    --drawer-right: max(var(--drawer-padding), var(--safe-area-right));
+    width: 100%;
+  }
+}
+
 /* ─── Bottom sheet variant ─────────────────────────────── */
 .ds-drawer__panel--bottom {
+  --drawer-title-size: var(--font-size-lg);
+  --drawer-left: max(var(--drawer-padding), var(--safe-area-left));
+  --drawer-right: max(var(--drawer-padding), var(--safe-area-right));
   top: auto;
   left: 0;
   right: 0;
-  bottom: 0;
   width: 100%;
+  /* On a wide screen a sheet in the middle, not a strip across it */
+  max-width: var(--size-content-sm);
+  margin-inline: auto;
   max-height: 85vh;
-  max-height: 85dvh; /* iOS Safari: track the dynamic toolbar */
+  max-height: calc(85dvh - var(--keyboard-inset, var(--spacing-0))); /* dvh: iOS Safari's toolbar comes and goes */
   border-top: var(--border-width-sm) solid transparent;
-  box-shadow: var(--elevation-docked);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: var(--elevation-docked);
   animation: ds-drawer-slide-in-up var(--drawer-enter) forwards;
+  transition: translate var(--transition-slow); /* let go too early, it slides back up (useSheetDrag) */
+}
+
+.ds-drawer__panel--bottom[data-dragging] {
+  transition: none;
 }
 
 .ds-drawer__panel--bottom[data-state='closed'] {
   animation: ds-drawer-slide-out-down var(--drawer-exit) forwards;
 }
-
-/* Drag-handle affordance — visual only, no drag physics */
-.ds-drawer__handle {
-  flex-shrink: 0;
-  width: var(--spacing-10);
-  height: var(--spacing-1);
-  margin: var(--spacing-2) auto 0;
-  border-radius: var(--radius-full);
-  background-color: var(--color-border-strong);
-}
-
-/* ─── Size presets (left/right only) ───────────────────── */
-.ds-drawer__panel--size-sm { --drawer-width: var(--size-modal-sm); }
-.ds-drawer__panel--size-md { --drawer-width: var(--size-modal-md); }
-.ds-drawer__panel--size-lg { --drawer-width: var(--size-modal-lg); }
 
 /* ─── Slide animations ─────────────────────────────────── */
 @keyframes ds-drawer-slide-in-right {
@@ -166,85 +176,74 @@
   to   { transform: translateY(100%); }
 }
 
-/* ─── Visually hidden title + description ──────────────── */
-.ds-drawer__title,
-.ds-drawer__description {
+/* ─── Header ───────────────────────────────────────────── */
+.ds-drawer__header {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--drawer-top) var(--drawer-right) var(--spacing-3) var(--drawer-left);
+}
+
+/* The whole header drags the sheet, not only the small handle */
+.ds-drawer__panel--bottom .ds-drawer__header {
+  padding-top: var(--spacing-6);
+  touch-action: none;
+  cursor: grab;
+}
+
+.ds-drawer__panel--bottom[data-dragging] .ds-drawer__header {
+  cursor: grabbing;
+}
+
+.ds-drawer__handle {
+  position: absolute;
+  top: var(--spacing-2);
+  left: 50%;
+  width: var(--spacing-10);
+  height: var(--spacing-1);
+  margin-left: calc(var(--spacing-10) / -2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+}
+
+.ds-drawer__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--drawer-title-size);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+/* The × itself, not its round button, lines up with the content's edge */
+.ds-drawer__close {
+  margin-inline: auto calc((var(--size-control-sm) - var(--spacing-4)) / -2);
+}
+
+.ds-drawer__hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0); /* legacy fallback */
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-/* ─── Close button ─────────────────────────────────────── */
-.ds-drawer__close {
-  position: absolute;
-  top: var(--drawer-close-top);
-  /* Inline end (top-left in RTL). --drawer-close-right is the end-side
-     inset; the :dir(rtl) rules below point it at the left safe area. */
-  inset-inline-end: var(--drawer-close-right);
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--drawer-close-size);
-  height: var(--drawer-close-size);
-
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-foreground-subtle);
-  cursor: pointer;
-  transition: color var(--transition-fast),
-    background-color var(--transition-fast),
-    transform var(--transition-fast);
-
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-/* Invisible hit-area extender — guarantees a ≥44px touch target
-   without inflating the visible button */
-.ds-drawer__close::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--size-hit-area));
-  height: max(100%, var(--size-hit-area));
-  transform: translate(-50%, -50%);
-}
-
-@media (hover: hover) {
-  .ds-drawer__close:hover {
-    background-color: var(--color-secondary);
-    color: var(--color-foreground);
-  }
-}
-
-.ds-drawer__close:active {
-  background-color: var(--color-secondary-active);
-  transform: scale(var(--scale-press));
-}
-
-.ds-drawer__close:focus-visible {
-  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
-  box-shadow: var(--focus-ring);
-}
-
 /* ─── Scrollable body ──────────────────────────────────── */
 .ds-drawer__body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   /* Reaching the end of the list doesn't bounce the page behind (iOS) */
   overscroll-behavior: contain;
-  padding: var(--drawer-padding);
-  padding-top: calc(var(--drawer-close-size) + var(--drawer-close-top) + var(--spacing-2));
+  padding: var(--spacing-3) var(--drawer-right) max(var(--drawer-padding), var(--safe-area-bottom)) var(--drawer-left);
 }
 
 /* A body that overflows is a tab stop (Drawer.tsx) so keyboard users can
@@ -253,52 +252,49 @@
 .ds-drawer__body:focus-visible {
   outline: var(--border-width-lg) solid var(--color-focus-ring);
   outline-offset: calc(var(--border-width-lg) * -1);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-/* Safe-area padding on the anchored edge (notch / rounded corners) */
-.ds-drawer__panel--right .ds-drawer__body {
-  padding-right: max(var(--drawer-padding), var(--safe-area-right));
+/* ─── Footer ───────────────────────────────────────────── */
+.ds-drawer__footer {
+  flex-shrink: 0;
+  padding: var(--spacing-4) var(--drawer-right) max(var(--drawer-padding), var(--safe-area-bottom)) var(--drawer-left);
+  border-top: var(--border-width-sm) solid var(--color-border-subtle);
 }
 
-.ds-drawer__panel--left .ds-drawer__body {
-  padding-left: max(var(--drawer-padding), var(--safe-area-left));
+/* With a footer, never squeeze the body down to a sliver: past this the
+   whole panel scrolls (doubled text on a small phone) */
+.ds-drawer__body:has(+ .ds-drawer__footer) {
+  min-height: calc(var(--size-control-lg) * 3);
 }
 
-.ds-drawer__panel--bottom .ds-drawer__body {
-  padding-bottom: max(var(--drawer-padding), var(--safe-area-bottom));
-}
-
-/* ─── Responsive: full-width on mobile ─────────────────── */
-/* @breakpoint-md = 768px */
-@media (max-width: 767px) {
-  .ds-drawer__panel--left,
-  .ds-drawer__panel--right {
-    width: 100%;
-    --drawer-close-right: max(var(--spacing-4), var(--safe-area-right));
+/* Short screens (a phone on its side): a pinned footer took half of what
+   there was to see. The panel scrolls as one, and the × stays in reach. */
+/* 480px: taller than any phone in landscape, shorter than any tablet */
+@media (max-height: 480px) {
+  .ds-drawer__header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-index-raised);
+    background-color: var(--surface-color);
   }
 
-  /* Full-width panels touch both screen edges — pad for both safe areas */
-  .ds-drawer__panel--left .ds-drawer__body,
-  .ds-drawer__panel--right .ds-drawer__body {
-    padding-left: max(var(--drawer-padding), var(--safe-area-left));
-    padding-right: max(var(--drawer-padding), var(--safe-area-right));
+  /* What scrolls under it fades instead of being cut in half */
+  .ds-drawer__header::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--spacing-3);
+    background: linear-gradient(var(--surface-color), transparent);
+    pointer-events: none;
   }
-}
 
-/* RTL: the close button sits on the left, so it clears the left safe area
-   wherever the panel touches the left screen edge. */
-.ds-drawer__panel--right:dir(rtl) {
-  --drawer-close-right: var(--spacing-4);
-}
-
-.ds-drawer__panel--left:dir(rtl),
-.ds-drawer__panel--bottom:dir(rtl) {
-  --drawer-close-right: max(var(--spacing-4), var(--safe-area-left));
-}
-
-@media (max-width: 767px) {
-  .ds-drawer__panel--right:dir(rtl) {
-    --drawer-close-right: max(var(--spacing-4), var(--safe-area-left));
+  .ds-drawer__body {
+    flex: 1 0 auto;
+    overflow-y: visible;
   }
 }
 
@@ -306,12 +302,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-drawer__overlay,
   .ds-drawer__overlay[data-state='closed'],
-  .ds-drawer__panel--right,
-  .ds-drawer__panel--right[data-state='closed'],
-  .ds-drawer__panel--left,
-  .ds-drawer__panel--left[data-state='closed'],
-  .ds-drawer__panel--bottom,
-  .ds-drawer__panel--bottom[data-state='closed'] {
+  .ds-drawer__panel,
+  .ds-drawer__panel[data-state='closed'] {
     animation: none;
+    transition: none;
   }
 }

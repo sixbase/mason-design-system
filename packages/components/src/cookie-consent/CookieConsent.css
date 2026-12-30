@@ -5,6 +5,11 @@
   bottom: 0;
   left: 0;
   right: 0;
+  /* The gap around the card, clear of notches and the home indicator. The
+     page beside and under it stays usable. */
+  padding: var(--spacing-4) max(var(--spacing-4), var(--safe-area-right))
+    max(var(--spacing-4), var(--safe-area-bottom)) max(var(--spacing-4), var(--safe-area-left));
+  pointer-events: none;
   /* Above the page and sticky header, below modal layers. At the toast
      layer (300) it sat on top of an open cart drawer (200) on phones —
      over Subtotal and Checkout — while the drawer made it inert
@@ -12,10 +17,8 @@
      landed on the hidden Checkout link underneath. Under the drawer's
      backdrop it now reads as paused, like the rest of the page. */
   z-index: var(--z-index-overlay);
-  /* Same motion as the bottom-sheet Drawer — both are panels travelling
-     their full height from the bottom edge. It used 162ms with the
-     generic ease-out/in, so a ~300px banner snapped in at twice the
-     speed of every other panel in the overlay family. */
+  /* Same motion as the bottom-sheet Drawer: both travel their full height
+     from the bottom edge. */
   animation: ds-cookie-consent-in var(--transition-duration-slower) var(--transition-easing-emphasized) forwards;
 }
 
@@ -49,7 +52,7 @@
    #anchor jumps) land above the banner instead of under it; the body
    padding gives the end of the page room to scroll clear of it. */
 html:has(.ds-cookie-consent) {
-  --cookie-consent-height: 0;
+  --cookie-consent-height: var(--spacing-0);
   scroll-padding-bottom: var(--cookie-consent-height);
 }
 
@@ -60,27 +63,25 @@ html:has(.ds-cookie-consent) body {
 /* ─── Content container ────────────────────────────────────── */
 
 .ds-cookie-consent__content {
+  pointer-events: auto;
   max-width: var(--size-content-sm);
   margin: 0 auto;
-  padding: var(--spacing-4) var(--spacing-6);
-  /* Keep actions clear of the home indicator on notched devices */
-  padding-bottom: max(var(--spacing-4), var(--safe-area-bottom));
-  background-color: var(--color-background-surface);
+  padding: var(--spacing-6);
+  background-color: var(--color-background-raised);
   border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
-  border-bottom: none;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--elevation-docked);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-modal);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
 
   /* Never taller than the screen. On short viewports (landscape phones,
      preferences expanded) the banner used to grow past the top edge —
      the heading was cut off and unreachable, since a fixed element can't
      be scrolled into view. Now the preferences panel scrolls instead;
      header and actions stay put. */
-  max-height: calc(100vh - var(--safe-area-top));
-  max-height: calc(100dvh - var(--safe-area-top));
+  max-height: calc(100vh - var(--safe-area-top) - var(--spacing-8));
+  max-height: calc(100dvh - var(--safe-area-top) - var(--safe-area-bottom) - var(--spacing-8));
   overflow-y: auto; /* last resort: doubled text on a small phone */
 }
 
@@ -89,7 +90,7 @@ html:has(.ds-cookie-consent) body {
 .ds-cookie-consent__header {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   flex-shrink: 0;
 }
 
@@ -140,15 +141,22 @@ html:has(.ds-cookie-consent) body {
   flex-wrap: wrap;
 }
 
+/* Preferences steps aside from the two answers */
+.ds-cookie-consent__actions > :first-child:nth-last-child(3) {
+  margin-inline-end: auto;
+}
+
 /* ─── Responsive ───────────────────────────────────────────── */
 
 /* @breakpoint-sm = 640px */
 @media (max-width: 639px) {
+  .ds-cookie-consent {
+    padding: var(--spacing-2) max(var(--spacing-2), var(--safe-area-right))
+      max(var(--spacing-2), var(--safe-area-bottom)) max(var(--spacing-2), var(--safe-area-left));
+  }
+
   .ds-cookie-consent__content {
-    padding: var(--spacing-3) var(--spacing-4);
-    padding-bottom: max(var(--spacing-3), var(--safe-area-bottom));
-    border-radius: 0;
-    border-inline: none; /* full-bleed: the screen edge is the edge */
+    padding: var(--spacing-4);
   }
 
   /* Preferences panel: cap at 50vh on mobile to prevent covering the full screen */
@@ -156,17 +164,19 @@ html:has(.ds-cookie-consent) body {
     max-height: 50vh;
   }
 
+  /* Decline and Accept share a row, the same size; preferences goes below.
+     (Reversed: the first button in the page is the last row.) */
   .ds-cookie-consent__actions {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .ds-cookie-consent__actions > .ds-button--primary {
-    order: -1;
+    flex-wrap: wrap-reverse;
   }
 
   .ds-cookie-consent__actions > * {
-    width: 100%;
+    flex: 1 1 calc(50% - var(--spacing-2));
+  }
+
+  .ds-cookie-consent__actions > :first-child:nth-last-child(3) {
+    flex-basis: 100%;
+    margin-inline-end: 0;
   }
 }
 

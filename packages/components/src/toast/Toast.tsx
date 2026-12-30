@@ -20,6 +20,7 @@ import { createPortal } from 'react-dom';
 import { Text } from '../typography/Typography';
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from '../icon';
 import { Button } from '../button/Button';
+import '../internal/overlay-close.css';
 import './Toast.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -56,6 +57,8 @@ export interface ToastProviderProps {
   position?: ToastPosition;
   /** Maximum number of visible toasts */
   maxToasts?: number;
+  /** What screen readers call each toast's × button */
+  dismissLabel?: string;
 }
 
 /** What `useToast()` returns. */
@@ -148,13 +151,15 @@ export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
    * skipped by NVDA and VoiceOver.
    */
   live?: boolean;
+  /** What screen readers call the × button */
+  dismissLabel?: string;
 }
 
 /** 0 stays until dismissed; so does Infinity, which a browser timer reads as "now". */
 const expires = (duration: number) => duration > 0 && Number.isFinite(duration);
 
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(
-  function Toast({ data, onRemove, position, live = true, className, ...props }, ref) {
+  function Toast({ data, onRemove, position, live = true, dismissLabel = 'Dismiss notification', className, ...props }, ref) {
     const { id, title, description, variant, duration, action, onDismiss } = data;
     const [closing, setClosing] = useState(false);
     const [entered, setEntered] = useState(false);
@@ -434,16 +439,14 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(
               {action.label}
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
+          <button
+            type="button"
             onClick={handleDismiss}
-            aria-label="Dismiss notification"
-            className="ds-toast__dismiss"
+            aria-label={dismissLabel}
+            className="ds-overlay-close ds-toast__dismiss"
           >
             <X size="sm" />
-          </Button>
+          </button>
         </div>
       </div>
     );
@@ -459,6 +462,37 @@ Toast.displayName = 'Toast';
 // had not changed.
 const ToastItem = memo(Toast);
 
+// ─── Stack motion ─────────────────────────────────────────
+
+/**
+ * When a toast arrives or leaves, the others glide to their new places
+ * instead of jumping. `translate`, because `transform` belongs to the slide
+ * and the swipe.
+ */
+function useStackMotion(toasts: ToastData[]) {
+  const stackRef = useRef<HTMLDivElement>(null);
+  const topsRef = useRef(new Map<Element, number>());
+  useIsomorphicLayoutEffect(() => {
+    const stack = stackRef.current;
+    const before = topsRef.current;
+    const after = new Map<Element, number>();
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    for (const toast of Array.from(stack?.children ?? []) as HTMLElement[]) {
+      const top = stack!.offsetTop + toast.offsetTop;
+      after.set(toast, top);
+      const moved = (before.get(toast) ?? top) - top;
+      if (!moved || still || !toast.animate) continue;
+      const style = getComputedStyle(toast);
+      toast.animate([{ translate: `0 ${moved}px` }, { translate: '0 0' }], {
+        duration: parseFloat(style.getPropertyValue('--transition-duration-slow')) || 0,
+        easing: style.getPropertyValue('--transition-easing-emphasized').trim() || 'ease-out',
+      });
+    }
+    topsRef.current = after;
+  }, [toasts]);
+  return stackRef;
+}
+
 // ─── Provider ─────────────────────────────────────────────
 
 let toastCounter = 0;
@@ -467,6 +501,7 @@ export function ToastProvider({
   children,
   position = 'bottom-right',
   maxToasts = 3,
+  dismissLabel,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastData[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -557,6 +592,8 @@ export function ToastProvider({
   // Still sliced: a lowered `maxToasts` prop takes effect immediately
   const visibleToasts = toasts.slice(-limit);
 
+  const stackRef = useStackMotion(visibleToasts);
+
   const spoken = visibleToasts.length > 0 ? announcement : null;
 
   const containerClasses = [
@@ -586,7 +623,7 @@ export function ToastProvider({
             {visibleToasts.length > 0 ? (
               // role="region" so the label is exposed — aria-label on a plain
               // <div> (generic role) is ignored by assistive tech.
-              <div className={containerClasses} role="region" aria-label="Notifications">
+              <div ref={stackRef} className={containerClasses} role="region" aria-label="Notifications">
                 {visibleToasts.map((t) => (
                   <ToastItem
                     key={t.id}
@@ -596,6 +633,7 @@ export function ToastProvider({
                     // Announced by the regions above; a live toast as well
                     // would be read twice where it is read at all.
                     live={false}
+                    dismissLabel={dismissLabel}
                   />
                 ))}
               </div>

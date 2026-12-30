@@ -1,8 +1,6 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
-import type { FocusEvent } from 'react';
+import { forwardRef, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Drawer } from '../drawer';
-import { Heading } from '../typography';
 import { Text } from '../typography';
 import { Button } from '../button';
 import { CartLineItem } from '../cart-line-item';
@@ -38,8 +36,6 @@ export interface CartDrawerItemData {
 }
 
 export interface CartDrawerLabels {
-  /** What screen readers call the drawer */
-  name: string;
   /** Drawer heading; the item count is added after it */
   title: string;
   subtotal: string;
@@ -48,7 +44,6 @@ export interface CartDrawerLabels {
 }
 
 const DEFAULT_LABELS: CartDrawerLabels = {
-  name: 'Shopping cart',
   title: 'Your Bag',
   subtotal: 'Subtotal',
   checkout: 'Checkout',
@@ -102,15 +97,6 @@ function CartCountAnnouncer({ itemCount }: { itemCount: number }) {
       {text}
     </div>
   );
-}
-
-/** Nearest ancestor that scrolls vertically (the Drawer's body). */
-function scrollParent(el: HTMLElement): HTMLElement | null {
-  for (let node = el.parentElement; node; node = node.parentElement) {
-    const { overflowY } = getComputedStyle(node);
-    if (overflowY === 'auto' || overflowY === 'scroll') return node;
-  }
-  return null;
 }
 
 // ─── Component ────────────────────────────────────────────
@@ -172,26 +158,6 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
       content?.querySelector<HTMLElement>('.ds-cart-drawer__empty button')?.focus();
     });
 
-    // The footer (subtotal, Checkout) sticks to the bottom of the scrolling
-    // drawer body. Tabbing down a long bag, the browser scrolled each line
-    // in at the bottom edge — right under the footer, completely hidden
-    // (WCAG 2.4.11; measured on phone, landscape phone and desktop).
-    // Browsers ignore sticky content when revealing focus, so lift the
-    // focused control clear of the footer.
-    const footerRef = useRef<HTMLDivElement>(null);
-    const revealAboveFooter = useCallback((event: FocusEvent<HTMLDivElement>) => {
-      const footer = footerRef.current;
-      const target = event.target;
-      if (!footer || !(target instanceof HTMLElement)) return;
-      const hidden = target.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
-      if (hidden <= 0) return;
-      const scroller = scrollParent(footer);
-      if (!scroller) return;
-      // Breathing room: the footer's own top padding (--cart-drawer-gap)
-      const gap = Number.parseFloat(getComputedStyle(footer).paddingTop) || 0;
-      scroller.scrollTop += hidden + gap;
-    }, []);
-
     const classes = ['ds-cart-drawer', className].filter(Boolean).join(' ');
 
     return (
@@ -200,17 +166,45 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
         open={open}
         onOpenChange={onOpenChange}
         side="right"
-        title={text.name}
+        title={drawerTitle}
         className={classes}
+        footer={
+          !isEmpty && (
+            <div className="ds-cart-drawer__footer">
+              {children}
+              <div className="ds-cart-drawer__subtotal">
+                <Text size="base" weight="medium">
+                  {text.subtotal}
+                </Text>
+                <Text
+                  size="base"
+                  weight="semibold"
+                  className="ds-cart-drawer__subtotal-value"
+                >
+                  {formatMoney(subtotal, currency, locale)}
+                </Text>
+              </div>
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                asChild
+              >
+                <a href={safeHref(checkoutUrl)}>{text.checkout}</a>
+              </Button>
+              <Button
+                variant="ghost"
+                size="lg"
+                fullWidth
+                onClick={() => onOpenChange(false)}
+              >
+                {text.continueShopping}
+              </Button>
+            </div>
+          )
+        }
       >
         <div ref={contentRef} className="ds-cart-drawer__content">
-          {/* ── Header ─────────────────────────────────────── */}
-          <div className="ds-cart-drawer__header">
-            <Heading as="h2" size="xl">
-              {drawerTitle}
-            </Heading>
-          </div>
-
           {isEmpty ? (
             /* ── Empty state ───────────────────────────────── */
             <div className="ds-cart-drawer__empty">
@@ -228,10 +222,11 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
           ) : (
             <>
               {/* ── Items list ─────────────────────────────── */}
-              <div className="ds-cart-drawer__items" onFocus={revealAboveFooter}>
+              <div className="ds-cart-drawer__items">
                 {items.map((item, index) => (
                   <CartLineItem
                     key={item.id}
+                    compact
                     id={item.id}
                     name={item.name}
                     price={item.price}
@@ -255,38 +250,6 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
                 ))}
               </div>
 
-              {/* ── Footer ─────────────────────────────────── */}
-              <div ref={footerRef} className="ds-cart-drawer__footer">
-                {children}
-                <div className="ds-cart-drawer__subtotal">
-                  <Text size="base" weight="medium">
-                    {text.subtotal}
-                  </Text>
-                  <Text
-                    size="base"
-                    weight="semibold"
-                    className="ds-cart-drawer__subtotal-value"
-                  >
-                    {formatMoney(subtotal, currency, locale)}
-                  </Text>
-                </div>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  asChild
-                >
-                  <a href={safeHref(checkoutUrl)}>{text.checkout}</a>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="lg"
-                  fullWidth
-                  onClick={() => onOpenChange(false)}
-                >
-                  {text.continueShopping}
-                </Button>
-              </div>
             </>
           )}
         </div>

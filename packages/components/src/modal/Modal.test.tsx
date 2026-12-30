@@ -380,7 +380,7 @@ describe('Modal', () => {
   it('is centered by its margins, so the browser can draw it on whole pixels', () => {
     const css = readFileSync(resolve(__dirname, 'Modal.css'), 'utf8');
     const panel = css.match(/\n\.ds-modal__content \{([^}]*)\}/)![1]!;
-    expect(panel).toMatch(/inset: 0;\s*height: fit-content;\s*margin: auto;/);
+    expect(panel).toMatch(/inset: [^;]+;\s*height: fit-content;\s*margin: auto;/);
     expect(panel).not.toMatch(/\n\s*transform:/);
   });
 });

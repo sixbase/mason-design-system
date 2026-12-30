@@ -12,21 +12,25 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>open</code>', '<code>boolean</code>', '—', 'Whether the drawer is open'],
         ['<code>onOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the drawer asks to open or close'],
-        ['<code>title</code>', '<code>string</code>', '—', 'Name read by screen readers (not shown)'],
+        ['<code>title</code>', '<code>string</code>', '—', 'Shown at the top, and the name screen readers announce'],
+        ['<code>hideTitle</code>', '<code>boolean</code>', '<code>false</code>', 'Keep the title for screen readers only'],
         ['<code>description</code>', '<code>string</code>', '—', 'Optional extra text read when the drawer opens'],
         ['<code>side</code>', "<code>'left' | 'right' | 'bottom'</code>", "<code>'right'</code>", 'Edge the drawer slides in from'],
-        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", '—', 'Preset width: 400 / 520 / 680px'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Preset width: 400 / 520 / 680px'],
         ['<code>width</code>', '<code>string</code>', '—', 'Any CSS width; overrides <code>size</code>'],
+        ['<code>footer</code>', '<code>ReactNode</code>', '—', 'Stays at the bottom while the content scrolls'],
+        ['<code>closeLabel</code>', '<code>string</code>', "<code>'Close'</code>", 'What screen readers call the × button'],
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Drawer content'],
       ],
     },
   ]}
   accessibility={[
     'Focus is trapped inside the drawer while open',
+    'Opened with a keyboard, focus goes to the first control. Opened by touch it goes to the panel, so the phone keyboard stays down until a field is tapped',
     'Focus returns to the trigger element when the drawer closes',
     'Escape key closes the drawer',
     'Background content is hidden from screen readers via <code>aria-hidden</code>',
-    'Title is rendered as a visually hidden <code>Dialog.Title</code> and exposed via <code>aria-label</code>',
+    'The title is a heading and names the dialog, also when <code>hideTitle</code> is set',
     'Optional <code>description</code> prop is announced on open via <code>aria-describedby</code>; omitted entirely when not provided (no redundant text)',
     'The panel has <code>role="dialog"</code>',
     'Body scroll is locked while the drawer is open',
@@ -35,13 +39,12 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   ]}
 >
   <h2>Default</h2>
-  <p>Slides in from the right by default. Width defaults to <code>var(--size-content-sm)</code> (640px) on desktop, full-width on mobile.</p>
+  <p>Slides in from the right by default, 520px wide. Below 640px it fills the screen.</p>
   <pre><code>{`const [open, setOpen] = useState(false);
 
 <Button onClick={() => setOpen(true)}>Open drawer</Button>
-<Drawer open={open} onOpenChange={setOpen} title="Default drawer">
-  <Heading as="h3" size="xl">Drawer content</Heading>
-  <Text>Panel content goes here.</Text>
+<Drawer open={open} onOpenChange={setOpen} title="Shipping and returns">
+  <Text>Free standard shipping on orders over $50.</Text>
 </Drawer>`}</code></pre>
 
   <h2>Left side</h2>
@@ -56,7 +59,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Drawer>`}</code></pre>
 
   <h2>Bottom sheet</h2>
-  <p>Use <code>side="bottom"</code> for mobile-first actions like filter/sort panels. The sheet slides up, caps at 85dvh, shows a drag-handle affordance, and pads its bottom edge for the device safe area. It is always full-width — <code>size</code> and <code>width</code> are ignored.</p>
+  <p>Use <code>side="bottom"</code> for short choices such as sort order. Pull the top of the sheet down to close it. It is at most 85% of the screen high and 640px wide, and <code>size</code> and <code>width</code> do not apply.</p>
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
@@ -68,26 +71,30 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Drawer>`}</code></pre>
 
   <h2>Sizes</h2>
-  <p>For left/right drawers, <code>size</code> maps to the shared modal width tokens: <code>sm</code> (400px), <code>md</code> (520px), <code>lg</code> (680px). Without a <code>size</code>, the drawer keeps its default <code>var(--size-content-sm)</code> width.</p>
+  <p>For left and right drawers, <code>size</code> uses the same three widths as Modal: <code>sm</code> (400px), <code>md</code> (520px, the default), <code>lg</code> (680px).</p>
   <pre><code>{`<Drawer {...props} size="sm">…</Drawer>  {/* --size-modal-sm, 400px */}
 <Drawer {...props} size="md">…</Drawer>  {/* --size-modal-md, 520px */}
 <Drawer {...props} size="lg">…</Drawer>  {/* --size-modal-lg, 680px */}`}</code></pre>
 
   <h2>Custom width</h2>
-  <p>Pass any CSS value to <code>width</code>. On mobile (&lt;768px), the drawer always becomes full-width regardless of the width prop.</p>
+  <p>Pass any CSS value to <code>width</code>. Below 640px the drawer fills the screen whatever the width.</p>
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
-  width="360px"
-  title="Shopping cart"
+  width="50vw"
+  title="Compare cases"
 >
   ...
 </Drawer>`}</code></pre>
 
-  <h2>Scrollable content</h2>
-  <p>Content taller than the viewport scrolls inside the drawer body. The close button stays fixed.</p>
-  <pre><code>{`<Drawer open={open} onOpenChange={setOpen} title="Filter products">
-  {/* Long content scrolls automatically */}
-  {items.map(item => <FilterOption key={item.id} {...item} />)}
+  <h2>Buttons that stay put</h2>
+  <p>Long content scrolls between the title and the <code>footer</code>. On a phone held sideways everything scrolls together, because a fixed footer would take half the screen.</p>
+  <pre><code>{`<Drawer
+  open={open}
+  onOpenChange={setOpen}
+  title="Filter products"
+  footer={<Button fullWidth onClick={() => setOpen(false)}>Show 24 cases</Button>}
+>
+  {filters}
 </Drawer>`}</code></pre>
 </ComponentPage>

@@ -460,6 +460,12 @@ describe('CookieConsent keeps the page reachable', () => {
     expect(root.style.getPropertyValue('--cookie-consent-height')).toBe('');
   });
 
+  it('leaves the page beside the card clickable', () => {
+    const css = readFileSync(resolve(__dirname, 'CookieConsent.css'), 'utf8');
+    expect(css).toMatch(/\n\.ds-cookie-consent \{[^}]*pointer-events: none;/);
+    expect(css).toMatch(/\n\.ds-cookie-consent__content \{[^}]*pointer-events: auto;/);
+  });
+
   it('turns that height into scroll-padding and room at the end of the page', () => {
     const css = readFileSync(resolve(__dirname, 'CookieConsent.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).toMatch(/html:has\(\.ds-cookie-consent\)\s*\{[^}]*scroll-padding-bottom: var\(--cookie-consent-height\);/);

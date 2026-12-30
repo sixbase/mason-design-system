@@ -110,6 +110,11 @@ export const EuroPrices: Story = {
   ),
 };
 
+/** For narrow places on a wide screen, like the bag that slides in: the quantity stays under the name. */
+export const Compact: Story = {
+  args: { compact: true, quantity: 2 },
+};
+
 export const NoImage: Story = {
   render: () => <Controlled name="Gift Card" price={5000} image={undefined} imageAlt={undefined} />,
 };
