@@ -35,18 +35,9 @@
 }
 
 /* ─── Label ──────────────────────────────────────────────── */
-/* Size and weight come from <Text size="sm" weight="medium">; only the
-   label's own treatment lives here. Two-class selector so it can never tie
-   with a Typography class (0,1,0) and lose on import order. */
-.ds-variant-selector .ds-variant-selector__label {
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-}
-
+/* Written like every other field label. In capitals it read as a heading. */
 .ds-variant-selector__selected-value {
   font-weight: var(--font-weight-normal);
-  text-transform: none;
-  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-foreground-secondary);
 }
 

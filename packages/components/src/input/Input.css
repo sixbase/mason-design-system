@@ -1,81 +1,76 @@
-/* ─── Input component tokens ──────────────────────────────── */
+/* Label, hint and error: internal/field.css */
 .ds-input-root {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   width: 100%;
   font-family: var(--font-family-body);
 }
 
-/* ─── Label ────────────────────────────────────────────────── */
-.ds-input-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  /* Long unbroken strings (emails, URLs, compound words) wrap instead of
-     pushing the form wider than a 320px viewport. Same on hint/error. */
-  overflow-wrap: anywhere;
-}
-
-.ds-input-label--required::after {
-  content: ' *';
-  /* Empty alt text: the star is visual. It was read as part of the
-     field's name ("Full name star"); the field's `required` state is
-     what screen readers announce. Browsers without the alt syntax
-     drop this line and keep the one above. */
-  content: ' *' / '';
-  color: var(--color-destructive);
-}
-
-/* ─── Input field ───────────────────────────────────────────── */
-.ds-input-field {
+/* ─── The box ──────────────────────────────────────────────── */
+/* The wrapper draws the box and the input inside is bare, so an icon or unit
+   takes its own room. Laid over the input, "USD" covered the end of a long
+   value, and only a 16px icon ever fitted the reserved space. */
+.ds-input-wrapper {
   /* border-control, not border: the resting edge is the only thing that
      shows where the field is, so it needs 3:1 (WCAG 1.4.11) */
   --input-border-color: var(--color-border-control);
   --input-bg: var(--color-background-surface);
   --input-radius: var(--radius-md);
+  --input-padding: var(--spacing-3);
 
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 0 var(--spacing-3);
+  height: var(--size-control-md);
+  font-size: var(--font-size-sm);
   color: var(--color-foreground);
   background-color: var(--input-bg);
   border: var(--border-width-sm) solid var(--input-border-color);
   border-radius: var(--input-radius);
-  outline: none;
+  cursor: text;
   transition:
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
-
 }
 
-/* ─── Sizes ─────────────────────────────────────────────────── */
-.ds-input-field--sm {
+.ds-input-wrapper--sm {
   height: var(--size-control-sm);
-  font-size: var(--font-size-xs);
 }
 
-.ds-input-field--md {
-  height: var(--size-control-md);
-  font-size: var(--font-size-sm);
-}
+.ds-input-wrapper--lg {
+  --input-padding: var(--spacing-4);
 
-.ds-input-field--lg {
   height: var(--size-control-lg);
-  padding: 0 var(--spacing-4);
   font-size: var(--font-size-base);
 }
 
-.ds-input-field::placeholder {
-  color: var(--color-foreground-secondary);
+/* Touch: 44px tall, and 16px text — iOS Safari zooms the page into a focused
+   field below 1rem. (--font-size-base is fluid; tight-base is a fixed 1rem.) */
+@media (pointer: coarse) {
+  .ds-input-wrapper {
+    min-height: var(--size-hit-area);
+    font-size: var(--font-size-tight-base);
+  }
 }
 
-/* Focus */
-.ds-input-field:focus {
-  border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+/* ─── States ───────────────────────────────────────────────── */
+@media (hover: hover) {
+  .ds-input-wrapper:hover {
+    --input-border-color: var(--color-foreground-subtle); /* darker than the resting border-control edge */
+  }
+}
+
+/* Readable and selectable, but not a box to fill in */
+.ds-input-wrapper:has(> [readonly]) {
+  --input-bg: var(--color-background-subtle);
+  --input-border-color: var(--color-border-control);
+}
+
+.ds-input-wrapper:focus-within {
+  --input-border-color: var(--color-primary);
+
+  box-shadow: var(--focus-ring-field);
   /* Invisible normally. Forced-colors mode (Windows High Contrast) drops
      box-shadow and repaints outlines in a system color, so this becomes
      the focus indicator there instead of nothing. */
@@ -83,117 +78,139 @@
   outline-offset: var(--border-width-lg);
 }
 
-/* Hover (non-focused, non-disabled, non-readonly) */
-@media (hover: hover) {
-  .ds-input-field:hover:not(:focus):not(:disabled):not([readonly]):not([aria-invalid="true"]) {
-    border-color: var(--color-foreground-subtle); /* darker than the resting border-control edge */
-  }
+.ds-input-wrapper:has(> [aria-invalid="true"]) {
+  --input-border-color: var(--color-destructive);
 }
 
-/* Read-only — subtle background, otherwise behaves like a normal
-   field (focus ring unchanged, text remains selectable) */
-.ds-input-field[readonly] {
-  background-color: var(--color-background-subtle);
-  cursor: default;
+.ds-input-wrapper:has(> [aria-invalid="true"]:focus) {
+  box-shadow: var(--focus-ring-field-error);
 }
 
-/* Error state */
-.ds-input-field[aria-invalid="true"] {
-  border-color: var(--color-destructive);
-}
+.ds-input-wrapper:has(> :disabled) {
+  --input-bg: var(--color-background-subtle);
+  --input-border-color: var(--color-border-control);
 
-.ds-input-field[aria-invalid="true"]:focus {
-  box-shadow: var(--focus-ring-error);
-}
-
-/* Disabled */
-.ds-input-field:disabled {
   opacity: var(--opacity-medium);
   cursor: not-allowed;
-  background-color: var(--color-background-subtle);
 }
 
-/* ─── With icons / adornments ──────────────────────────────── */
-.ds-input-wrapper {
-  position: relative;
-  /* Contain the adornment's stacking to this field, so raising it above the
-     input cannot reach past the wrapper. */
-  isolation: isolate;
-  display: flex;
-  align-items: center;
+/* ─── The input ────────────────────────────────────────────── */
+.ds-input-field {
+  flex: 1 1 auto;
+  align-self: stretch;
   width: 100%;
+  min-width: 0;
+  /* Lies over the box's edge, so the whole 44px is the field itself */
+  margin: calc(-1 * var(--border-width-sm));
+  padding: 0 var(--input-padding);
+  /* Off: iOS gives search and date fields its own rounded, grey look */
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: start; /* iOS centers dates */
+  text-overflow: ellipsis;
+  color: inherit;
+  background: transparent;
+  background-clip: padding-box;
+  border: var(--border-width-sm) solid transparent;
+  border-radius: var(--input-radius);
+  outline: none;
 }
 
-.ds-input-wrapper .ds-input-field {
-  width: 100%;
-}
-
-/* Logical sides: in RTL the leading adornment sits on the right. */
-.ds-input-wrapper--leading .ds-input-field {
-  padding-inline-start: calc(var(--spacing-3) + var(--size-icon) + var(--spacing-2));
-}
-
-.ds-input-wrapper--trailing .ds-input-field {
-  padding-inline-end: calc(var(--spacing-3) + var(--size-icon) + var(--spacing-2));
-}
-
-.ds-input-adornment {
-  position: absolute;
-  /*
-   * Raised deliberately. The optical-centering fallback below puts a transform
-   * on .ds-input-field, and a transformed element becomes a stacking context
-   * painted at the z-index:0 layer. The leading adornment is a *previous*
-   * sibling with z-index:auto, so the input's opaque background painted over
-   * it and the leading "$" vanished — while the trailing adornment, which
-   * comes after the input, survived. Every browser without text-box-trim hit
-   * this, Safari included. Isolation on the wrapper keeps this local.
-   */
-  z-index: var(--z-index-raised);
-  display: flex;
-  align-items: center;
-  /* Secondary, like the placeholder: a text adornment ("USD", "kg") is normal
-     text and needs 4.5:1 — subtle was 4.06:1 on a white field */
+.ds-input-field::placeholder {
   color: var(--color-foreground-secondary);
+  opacity: var(--opacity-full); /* Firefox fades placeholders by default */
+}
+
+/* The box is already faded; iOS Safari would fade the text a second time */
+.ds-input-field:disabled {
+  -webkit-text-fill-color: currentColor;
+  opacity: var(--opacity-full);
+  cursor: not-allowed;
+}
+
+/* A saved address filled in by the browser: Chrome and Safari paint the field
+   pale blue or yellow (a glaring patch in dark mode) and only an inset shadow
+   covers it. 55px reaches the middle of the tallest field. */
+.ds-input-field:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--color-foreground);
+  caret-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 var(--size-control-lg) var(--input-bg);
+}
+
+/* ─── Icons and units ──────────────────────────────────────── */
+.ds-input-adornment {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  /* Secondary, like the placeholder: a unit ("USD", "kg") is normal text and
+     needs 4.5:1 — subtle was 4.06:1 on a white field */
+  color: var(--color-foreground-secondary);
+  white-space: nowrap;
   pointer-events: none;
 }
 
+/* Logical sides: in RTL the leading adornment sits on the right */
 .ds-input-adornment--leading {
-  inset-inline-start: var(--spacing-3);
+  padding-inline-start: var(--input-padding);
 }
 
 .ds-input-adornment--trailing {
-  inset-inline-end: var(--spacing-3);
+  padding-inline-end: var(--input-padding);
 }
 
-/* ─── Helper text / error message ──────────────────────────── */
-.ds-input-hint {
-  font-size: var(--font-size-xs);
+.ds-input-wrapper--leading > .ds-input-field {
+  padding-inline-start: var(--spacing-2);
+}
+
+.ds-input-wrapper--trailing > .ds-input-field {
+  padding-inline-end: var(--spacing-2);
+}
+
+/* ─── Browser-drawn parts ──────────────────────────────────── */
+/* Number: no tiny arrows. The arrow keys still step the value, and
+   QuantitySelector is the control with real buttons. */
+.ds-input-field[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.ds-input-field::-webkit-inner-spin-button,
+.ds-input-field::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Date and time: the icon at the end of the box, as on every other field */
+.ds-input-field::-webkit-calendar-picker-indicator {
+  margin-inline-start: auto;
+  cursor: pointer;
+}
+
+.ds-input-field::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+/* File: a real button inside the box, not a grey one stuck to its top */
+.ds-input-field[type="file"] {
+  padding: var(--spacing-1);
   color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.ds-input-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
+.ds-input-field::file-selector-button {
+  height: 100%;
+  margin-inline-end: var(--spacing-3);
+  padding-inline: var(--spacing-3);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+  background-color: var(--color-secondary);
+  border: none;
+  border-radius: calc(var(--input-radius) - var(--border-width-sm));
+  cursor: pointer;
 }
 
-/* ─── iOS zoom guard ─────────────────────────────────────── */
-/* iOS Safari auto-zooms when a focused input's font-size is below
-   1rem. --font-size-base is fluid and dips below 1rem on small
-   viewports, so the guard uses --font-size-tight-base (fixed 1rem). */
-@media (pointer: coarse) {
-  .ds-input-field--sm,
-  .ds-input-field--md,
-  .ds-input-field--lg {
-    font-size: var(--font-size-tight-base);
-    /* A field can't carry an invisible ::after zone, so it is 44px itself */
-    min-height: var(--size-hit-area);
-  }
-}
-
-/* ─── Optical centering ──────────────────────────────────── */
-/* None here on purpose: text-box-trim shrinks a native input's inner box to
-   cap height and the browser clips to it, cutting the tails off "y" and "p". */
+/* No text-box-trim here: it shrinks a native input's inner box to cap height
+   and the browser clips to it, cutting the tails off "y" and "p". */

@@ -136,37 +136,10 @@ describe('Switch', () => {
         style.remove();
       }
     });
+  });
 
-    // Every pointer got a 44px zone reaching 9–14px past the track, so
-    // switches stacked closer than that overlapped and a click near the
-    // edge flipped the neighbour. Now 24px for every pointer; 44px only on
-    // coarse pointers, where the row grows to 44px so the zone stays inside
-    // the switch. jsdom has no layout, so the rules are checked in source.
-    describe('hit area', () => {
-      const css = readFileSync(resolve(__dirname, 'Switch.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-      const coarseStart = css.indexOf('@media (pointer: coarse)');
-      const coarse = (() => {
-        let depth = 0;
-        for (let i = css.indexOf('{', coarseStart); i < css.length; i++) {
-          if (css[i] === '{') depth++;
-          if (css[i] === '}' && --depth === 0) return css.slice(coarseStart, i + 1);
-        }
-        return '';
-      })();
-      const base = css.replace(coarse, '');
-
-      it('gives every pointer a 24px zone, not 44px', () => {
-        const rule = base.match(/\.ds-switch-track::after\s*\{([^}]*)\}/)?.[1] ?? '';
-        expect(rule).toMatch(/width:\s*max\(100%, var\(--spacing-6\)\)/);
-        expect(rule).toMatch(/height:\s*max\(100%, var\(--spacing-6\)\)/);
-        expect(base).not.toContain('--size-hit-area');
-      });
-
-      it('grows to 44px on coarse pointers, with a 44px row so stacked switches never overlap', () => {
-        expect(coarseStart).toBeGreaterThan(-1);
-        expect(coarse).toMatch(/\.ds-switch-track::after\s*\{[^}]*height:\s*max\(100%, var\(--size-hit-area\)\)/);
-        expect(coarse).toMatch(/\.ds-switch-field\s*\{[^}]*min-height:\s*var\(--size-hit-area\)/);
-      });
-    });
+  it('puts the label first and the switch at the far end for a settings row', () => {
+    render(<Switch label="Order updates" labelPosition="start" />);
+    expect(screen.getByRole('switch').parentElement).toHaveClass('ds-switch-root--label-start');
   });
 });

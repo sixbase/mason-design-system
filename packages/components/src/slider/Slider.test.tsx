@@ -82,7 +82,7 @@ describe('Slider', () => {
         showValue
       />,
     );
-    expect(screen.getByText('$25 – $80')).toBeInTheDocument();
+    expect(screen.getByText('$25–$80')).toBeInTheDocument();
   });
 
   it('updates the visible value while dragging via keyboard', async () => {

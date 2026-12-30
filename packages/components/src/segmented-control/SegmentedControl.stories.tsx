@@ -32,7 +32,7 @@ const meta: Meta<typeof SegmentedControl> = {
     docs: {
       description: {
         component:
-          'Two to five joined buttons where exactly one is selected — Grid / List.',
+          'Two to five joined buttons where exactly one is selected, like Grid or List.',
       },
     },
   },

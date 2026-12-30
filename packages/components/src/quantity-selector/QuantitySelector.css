@@ -20,7 +20,7 @@
    a ring on the input alone would sit between the two buttons. */
 .ds-quantity-selector:has(.ds-quantity-selector__value:focus-visible) {
   border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring-field);
   /* Invisible normally. Forced-colors mode (Windows High Contrast) drops
      box-shadow and repaints outlines in a system color, so this becomes
      the focus indicator there instead of nothing. */
@@ -69,6 +69,10 @@
   .ds-quantity-selector__btn:hover:not(:disabled) {
     background-color: var(--color-secondary);
   }
+}
+
+.ds-quantity-selector__btn:active:not(:disabled) {
+  background-color: var(--color-secondary-active);
 }
 
 .ds-quantity-selector__btn:disabled {
@@ -160,7 +164,7 @@
 .ds-quantity-selector--sm .ds-quantity-selector__value {
   width: var(--size-control-sm);
   height: var(--quantity-selector-inner);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .ds-quantity-selector--md .ds-quantity-selector__btn {

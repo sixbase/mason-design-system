@@ -3,6 +3,7 @@ import { forwardRef, useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { Check, ChevronDown, ChevronUp } from '../icon';
 import { devWarning } from '../internal/dev-warning';
+import { fieldLabel, fieldMessage } from '../internal/field';
 import './Select.css';
 
 /** Gap between trigger and listbox: 4px = var(--spacing-1). */
@@ -79,14 +80,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const baseId = useId();
   const triggerId = `${baseId}-trigger`;
   const labelId = `${baseId}-label`;
-  const hintId = `${baseId}-hint`;
-  const errorId = `${baseId}-error`;
 
-  // Hint/error were rendered but never linked to the trigger, so screen
-  // readers didn't hear them on focus. Only reference ids that are rendered.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const { describedBy, message } = fieldMessage({ id: baseId, hint, error, describedBy: ariaDescribedBy });
 
   if (!label && !ariaLabel && !ariaLabelledBy) {
     devWarning(
@@ -107,7 +102,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   return (
     <div className={['ds-select-root', fullWidth && 'ds-select-root--full-width'].filter(Boolean).join(' ')}>
       {label && (
-        <label id={labelId} htmlFor={triggerId} className="ds-select-label">
+        <label id={labelId} htmlFor={triggerId} className={fieldLabel(rootProps.required)}>
           {label}
         </label>
       )}
@@ -156,16 +151,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         </RadixSelect.Portal>
       </RadixSelect.Root>
 
-      {showHint && (
-        <span id={hintId} className="ds-select-hint">
-          {hint}
-        </span>
-      )}
-      {error && (
-        <span id={errorId} className="ds-select-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });

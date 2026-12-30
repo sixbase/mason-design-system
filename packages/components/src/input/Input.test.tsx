@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Input } from './Input';
 
 describe('Input', () => {
@@ -27,12 +27,12 @@ describe('Input', () => {
   describe('size', () => {
     it('defaults to md', () => {
       render(<Input aria-label="Email" />);
-      expect(screen.getByRole('textbox')).toHaveClass('ds-input-field--md');
+      expect(screen.getByRole('textbox').parentElement).toHaveClass('ds-input-wrapper--md');
     });
 
-    it.each(['sm', 'lg'] as const)('applies the %s size class to the field', (size) => {
+    it.each(['sm', 'lg'] as const)('applies the %s size class to the box', (size) => {
       render(<Input aria-label="Email" size={size} />);
-      expect(screen.getByRole('textbox')).toHaveClass(`ds-input-field--${size}`);
+      expect(screen.getByRole('textbox').parentElement).toHaveClass(`ds-input-wrapper--${size}`);
     });
   });
 
@@ -53,6 +53,21 @@ describe('Input', () => {
       expect(adornment).toHaveTextContent('USD');
       expect(adornment).toHaveAttribute('aria-hidden', 'true');
       expect(container.querySelector('.ds-input-wrapper')).toHaveClass('ds-input-wrapper--trailing');
+    });
+
+    // The adornment has its own room beside the input (laid over it, "USD"
+    // covered the end of a long value), so a press there misses the input.
+    it('puts the cursor in the field when the icon or unit is pressed', async () => {
+      const user = userEvent.setup();
+      const onBlur = vi.fn();
+      render(<Input label="Price" trailingAdornment="USD" onBlur={onBlur} />);
+      const input = screen.getByRole('textbox');
+      await user.click(input.parentElement!);
+      expect(input).toHaveFocus();
+      // Pressing it again must not blur the field (validation runs on blur)
+      await user.click(input.parentElement!);
+      expect(input).toHaveFocus();
+      expect(onBlur).not.toHaveBeenCalled();
     });
   });
 

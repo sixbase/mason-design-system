@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { fieldLabel, fieldMessage } from '../internal/field';
 import './Input.css';
 
 export type InputSize = 'sm' | 'md' | 'lg';
@@ -49,40 +50,44 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 ) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
+  const { describedBy, message } = fieldMessage({ id, hint, error, describedBy: ariaDescribedBy });
 
   const hasLeading = Boolean(leadingAdornment);
   const hasTrailing = Boolean(trailingAdornment);
 
   const wrapperClasses = [
     'ds-input-wrapper',
+    `ds-input-wrapper--${size}`,
     hasLeading && 'ds-input-wrapper--leading',
     hasTrailing && 'ds-input-wrapper--trailing',
   ]
     .filter(Boolean)
     .join(' ');
 
-  const fieldClasses = ['ds-input-field', `ds-input-field--${size}`, className].filter(Boolean).join(' ');
+  const fieldClasses = ['ds-input-field', className].filter(Boolean).join(' ');
 
-  // Only reference ids that are actually rendered — the hint is hidden while
-  // an error shows. Consumer ids are kept, not replaced.
-  const showHint = Boolean(hint) && !error;
-  const describedBy =
-    [ariaDescribedBy, showHint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  // The box is wider than the input when there is an icon or unit: a press on
+  // those must still put the cursor in the field.
+  const isFrame = (event: MouseEvent<HTMLDivElement>) => event.target === event.currentTarget;
 
   return (
     <div className="ds-input-root">
       {label && (
-        <label
-          htmlFor={id}
-          className={['ds-input-label', required && 'ds-input-label--required'].filter(Boolean).join(' ')}
-        >
+        <label htmlFor={id} className={fieldLabel(required)}>
           {label}
         </label>
       )}
 
-      <div className={wrapperClasses}>
+      <div
+        role="presentation"
+        className={wrapperClasses}
+        onMouseDown={(event) => {
+          if (isFrame(event)) event.preventDefault(); // keep the focus the field already has
+        }}
+        onClick={(event) => {
+          if (isFrame(event)) event.currentTarget.querySelector('input')?.focus();
+        }}
+      >
         {hasLeading && (
           <span className="ds-input-adornment ds-input-adornment--leading" aria-hidden="true">
             {leadingAdornment}
@@ -107,17 +112,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
 
-      {showHint && (
-        <span id={hintId} className="ds-input-hint">
-          {hint}
-        </span>
-      )}
-
-      {error && (
-        <span id={errorId} className="ds-input-error" role="alert">
-          {error}
-        </span>
-      )}
+      {message}
     </div>
   );
 });

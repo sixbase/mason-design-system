@@ -3,28 +3,12 @@
   display: inline-flex;
   flex-direction: column;
   gap: var(--spacing-2);
+  max-width: 100%;
   font-family: var(--font-family-body);
 }
 
-.ds-radio-group-root--disabled {
-  cursor: not-allowed;
-}
-
-/* Disabled fades only the options (circle + option label). The group label
-   stays full strength like Input/Select/Textarea field labels, and so does
-   the hint — it often says how to enable the control ("Add a phone number
-   to enable"), and faded it fell to 1.75:1. */
-.ds-radio-group-root--disabled .ds-radio-group-items {
-  opacity: var(--opacity-medium);
-}
-
-/* ─── Group label ────────────────────────────────────────── */
-.ds-radio-group-label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  overflow-wrap: anywhere;
+.ds-radio-group-root--card {
+  display: flex;
 }
 
 /* ─── Items container ────────────────────────────────────── */
@@ -41,18 +25,20 @@
 }
 
 /* ─── Item ───────────────────────────────────────────────── */
-.ds-radio-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
+/* Circle, label and description: internal/choice.css */
+.ds-choice.ds-radio-item {
+  --choice-size: var(--size-checkbox-md);
 }
 
-/* Field row (circle + label side-by-side) */
-.ds-radio-item-field {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  min-width: 0;
+.ds-choice.ds-radio-item--sm {
+  --choice-size: var(--size-checkbox-sm);
+}
+
+/* On touch both sizes are md: the row is 44px tall either way */
+@media (pointer: coarse) {
+  .ds-choice.ds-radio-item--sm {
+    --choice-size: var(--size-checkbox-md);
+  }
 }
 
 /* ─── Radio circle ───────────────────────────────────────── */
@@ -78,15 +64,21 @@
     transform var(--transition-fast);
 }
 
-/* Sizes */
-.ds-radio-item-circle--sm {
-  width: var(--size-checkbox-sm);
-  height: var(--size-checkbox-sm);
+.ds-radio-item-circle {
+  --radio-dot: var(--spacing-1);
+
+  width: var(--choice-size);
+  height: var(--choice-size);
 }
 
-.ds-radio-item-circle--md {
-  width: var(--size-checkbox-md);
-  height: var(--size-checkbox-md);
+.ds-radio-item-circle--sm {
+  --radio-dot: var(--spacing-phi-1);
+}
+
+@media (pointer: coarse) {
+  .ds-radio-item-circle--sm {
+    --radio-dot: var(--spacing-1);
+  }
 }
 
 /* ─── Hit area ───────────────────────────────────────────── */
@@ -107,23 +99,18 @@
   border-radius: var(--radius-full);
 }
 
-/* Touch: --size-hit-area (44px). The option row grows to real 44px height
-   (like SegmentedControl) so each zone stays inside its own row and
-   neighbours can't overlap; the rows' own height now spaces them, so the
-   stacking gap drops to 0 (the horizontal gap between options stays). */
+/* Touch: --size-hit-area (44px). Each option is a real 44px tall, so each
+   zone stays inside its own option. That height spaces them, so the stacking
+   gap drops to 0, and the list moves up into the empty top of its first row. */
 @media (pointer: coarse) {
   .ds-radio-item-circle::after {
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
   }
 
-  .ds-radio-item-field {
-    min-height: var(--size-hit-area);
-  }
-
-  .ds-radio-group-items,
-  .ds-radio-group-items[data-orientation="horizontal"] {
+  .ds-radio-group-root:not(.ds-radio-group-root--card) .ds-radio-group-items {
     row-gap: 0;
+    margin-block: calc(var(--spacing-2) * -1);
   }
 }
 
@@ -215,6 +202,7 @@
   width: 0;
   height: 0;
   border-style: solid;
+  border-width: var(--radio-dot); /* diameter = 2 × border: 4px (sm), 8px (md) */
   border-color: var(--color-primary-foreground);
   border-radius: var(--radius-full);
   /* The dot springs in when the indicator mounts on selection */
@@ -233,67 +221,70 @@
   }
 }
 
-/* Dot diameter = 2 × border width: 4px (sm), 8px (md) */
-.ds-radio-item-circle--sm .ds-radio-item-indicator::after {
-  border-width: var(--spacing-phi-1);
+/* ─── Cards ──────────────────────────────────────────────── */
+/* Bordered rows for the choices that deserve room: shipping, payment. The
+   whole card is the tap target; the chosen one gets a 2px primary edge (the
+   field focus look), so it reads without relying on the dot. */
+.ds-radio-group-root--card .ds-radio-group-items {
+  gap: var(--spacing-2);
 }
 
-.ds-radio-item-circle--md .ds-radio-item-indicator::after {
-  border-width: var(--spacing-1);
+.ds-radio-group-items[data-orientation="horizontal"] > .ds-radio-item--card {
+  flex: 1 1 var(--spacing-24);
 }
 
-/* ─── Item label ─────────────────────────────────────────── */
-.ds-radio-item-label {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.ds-choice.ds-radio-item--card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--color-background-surface);
+  border: var(--border-width-sm) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.ds-radio-item--card .ds-choice__label {
+  font-weight: var(--font-weight-medium);
+}
+
+.ds-choice.ds-radio-item--card:has(> [data-state="checked"]) {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring-field);
+}
+
+/* That mode drops the shadow, leaving every card with the same edge */
+@media (forced-colors: active) {
+  .ds-choice.ds-radio-item--card:has(> [data-state="checked"]) {
+    border-color: Highlight;
+  }
+}
+
+.ds-choice.ds-radio-item--card:has(> .ds-radio-item-circle--error) {
+  border-color: var(--color-destructive);
+}
+
+@media (hover: hover) {
+  .ds-choice.ds-radio-item--card:hover:not(:has(> [data-state="checked"], > [data-disabled], > .ds-radio-item-circle--error)) {
+    border-color: var(--color-foreground-subtle);
+  }
+}
+
+.ds-radio-item__detail {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-none);
   color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  cursor: pointer;
-  -webkit-user-select: none; /* Safari ignores the unprefixed property */
-  user-select: none;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
+  white-space: nowrap;
 }
 
-.ds-radio-group-root--disabled .ds-radio-item-label,
-.ds-radio-item--disabled .ds-radio-item-label {
-  cursor: not-allowed;
-}
-
-/* One disabled option in an enabled group. Skipped when the whole group is
-   disabled — the items already carry the opacity, and stacking it would
-   fade that option to 0.146. */
-.ds-radio-group-root:not(.ds-radio-group-root--disabled) .ds-radio-item--disabled {
+.ds-choice--disabled > .ds-radio-item__detail {
   opacity: var(--opacity-medium);
-}
-
-/* ─── Item description ───────────────────────────────────── */
-.ds-radio-item-description {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  padding-inline-start: calc(var(--size-checkbox-md) + var(--spacing-2));
-  overflow-wrap: anywhere;
-}
-
-.ds-radio-item--sm .ds-radio-item-description {
-  padding-inline-start: calc(var(--size-checkbox-sm) + var(--spacing-2));
-}
-
-/* ─── Group hint / error ─────────────────────────────────── */
-.ds-radio-group-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
-}
-
-.ds-radio-group-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
 }
 
 /* ─── Print ─────────────────────────────────────────────── */

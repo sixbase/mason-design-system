@@ -1,35 +1,18 @@
-/* ─── Root wrapper ───────────────────────────────────────── */
-.ds-checkbox-root {
-  display: inline-flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
-  font-family: var(--font-family-body);
+/* Row, label and hint: internal/choice.css */
+.ds-choice.ds-checkbox-root {
+  --choice-size: var(--size-checkbox-md);
 }
 
-.ds-checkbox-root--disabled {
-  cursor: not-allowed;
-}
-
-/* Disabled fades the control and its label, not the hint: a hint often says
-   how to enable it ("Add a phone number to enable"), and at 0.382 opacity it
-   fell to 1.75:1. Same as Input, Select and Textarea, which fade only the field. */
-.ds-checkbox-root--disabled .ds-checkbox-field {
-  opacity: var(--opacity-medium);
-}
-
-/* ─── Field row (box + label side-by-side) ───────────────── */
-.ds-checkbox-field {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  min-width: 0;
+.ds-choice.ds-checkbox-root--sm {
+  --choice-size: var(--size-checkbox-sm);
 }
 
 /* ─── Checkbox box ───────────────────────────────────────── */
 .ds-checkbox-box {
   --checkbox-border-color: var(--color-border-control);
   --checkbox-bg:           var(--color-background-surface);
-  --checkbox-radius:       var(--radius-sm);
+  --checkbox-radius:       var(--radius-md);
+  --checkbox-icon:         var(--size-icon-sm);
 
   position: relative;
   display: flex;
@@ -51,15 +34,27 @@
     transform var(--transition-fast);
 }
 
-/* Sizes */
-.ds-checkbox-box--sm {
-  width: var(--size-checkbox-sm);
-  height: var(--size-checkbox-sm);
+/* Sizes. On touch both are md: the row is 44px tall either way, and a 13px
+   box is hard to see under a thumb. */
+.ds-checkbox-box {
+  width: var(--choice-size);
+  height: var(--choice-size);
 }
 
-.ds-checkbox-box--md {
-  width: var(--size-checkbox-md);
-  height: var(--size-checkbox-md);
+.ds-checkbox-box--sm {
+  --checkbox-radius: var(--radius-sm);
+  --checkbox-icon: var(--spacing-phi-5);
+}
+
+@media (pointer: coarse) {
+  .ds-choice.ds-checkbox-root--sm {
+    --choice-size: var(--size-checkbox-md);
+  }
+
+  .ds-checkbox-box--sm {
+    --checkbox-radius: var(--radius-md);
+    --checkbox-icon: var(--size-icon-sm);
+  }
 }
 
 /* ─── Hit area ───────────────────────────────────────────── */
@@ -86,20 +81,6 @@
   .ds-checkbox-box::after {
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
-  }
-
-  /* The row itself grows to 44px: stacked rows sat 25px apart, so each
-     zone was half covered by the next and a tap between two filters ticked
-     the wrong one. The label fills the row — tapping it ticks the box. */
-  .ds-checkbox-field {
-    min-height: var(--size-hit-area);
-  }
-
-  .ds-checkbox-field .ds-checkbox-label {
-    display: flex;
-    align-items: center;
-    align-self: stretch;
-    min-width: var(--size-hit-area);
   }
 }
 
@@ -187,6 +168,11 @@
   color: var(--color-primary-foreground);
 }
 
+.ds-checkbox-icon {
+  width: var(--checkbox-icon);
+  height: var(--checkbox-icon);
+}
+
 /* The tick draws itself when the indicator mounts (Radix mounts it on
    check). pathLength="1" normalises the dash math. The dash is a plain
    fade-in — it has no direction to draw along. */
@@ -223,47 +209,6 @@
 .ds-checkbox-indicator[data-state="checked"] .ds-checkbox-icon--dash,
 .ds-checkbox-indicator[data-state="indeterminate"] .ds-checkbox-icon--check {
   display: none;
-}
-
-/* ─── Label ──────────────────────────────────────────────── */
-.ds-checkbox-label {
-  min-width: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-user-select: none; /* Safari ignores the unprefixed property */
-  user-select: none;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-.ds-checkbox-root--disabled .ds-checkbox-label {
-  cursor: not-allowed;
-}
-
-/* ─── Hint / error ───────────────────────────────────────── */
-.ds-checkbox-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  padding-inline-start: calc(var(--size-checkbox-md) + var(--spacing-2));
-  overflow-wrap: anywhere;
-}
-
-.ds-checkbox-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  padding-inline-start: calc(var(--size-checkbox-md) + var(--spacing-2));
-  overflow-wrap: anywhere;
-}
-
-/* sm box is 13px, not 21px — indent the hint/error to its label, not md's */
-.ds-checkbox-root--sm .ds-checkbox-hint,
-.ds-checkbox-root--sm .ds-checkbox-error {
-  padding-inline-start: calc(var(--size-checkbox-sm) + var(--spacing-2));
 }
 
 /* ─── Print ─────────────────────────────────────────────── */

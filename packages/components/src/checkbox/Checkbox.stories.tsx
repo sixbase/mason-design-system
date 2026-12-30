@@ -35,6 +35,7 @@ export const Indeterminate: Story = {
   args: { label: 'Select all items', checked: 'indeterminate' },
 };
 
+/** Small on a computer. On a phone both sizes match, so every box is easy to see and tap. */
 export const Small: Story = {
   args: { label: 'In stock only', size: 'sm' },
 };
@@ -49,6 +50,7 @@ export const WithHint: Story = {
 export const WithError: Story = {
   args: {
     label: 'I agree to the terms and conditions',
+    required: true,
     error: 'You must accept the terms to continue',
   },
 };

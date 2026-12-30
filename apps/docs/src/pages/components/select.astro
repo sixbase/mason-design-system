@@ -19,7 +19,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>placeholder</code>', '<code>string</code>', "<code>'Select an option'</code>", 'Placeholder text'],
         ['<code>hint</code>', '<code>string</code>', '—', 'Helper text below — hidden while an error shows'],
         ['<code>error</code>', '<code>string</code>', '—', 'Error message (adds error styling)'],
-        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Trigger height: 34 / 42 / 55px'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Trigger height: 34 / 42 / 55px (at least 44px on touch screens)'],
         ['<code>fullWidth</code>', '<code>boolean</code>', '<code>false</code>', 'Stretch to container width'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable all interaction'],
       ],
@@ -45,7 +45,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Label is linked to trigger via <code>aria-labelledby</code>',
     'Hint and error are linked to the trigger; the error is announced via <code>role="alert"</code>',
     'Disabled items are dimmed and skipped by the keyboard',
-    'On touch screens <code>md</code> grows to 44px tall; <code>sm</code> keeps its height and gains an invisible 44px tap area',
+    'On touch screens every size is at least 44px tall, level with an Input beside it',
     'On touch devices the trigger font-size is at least 1rem to prevent iOS auto-zoom, and the dropdown caps its height to the viewport with contained touch scrolling',
   ]}
 >

@@ -15,6 +15,7 @@ export {
   Moon,
   Info,
   CircleCheck,
+  CircleAlert,
   TriangleAlert,
   CircleX,
   Image,

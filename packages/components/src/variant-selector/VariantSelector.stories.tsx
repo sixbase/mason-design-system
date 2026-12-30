@@ -11,7 +11,7 @@ const meta: Meta<typeof VariantSelector> = {
     docs: {
       description: {
         component:
-          'Picks a product’s options — color swatches and size or material buttons — on the product page.',
+          'Picks a product’s options on the product page: color swatches, and buttons for the phone or material.',
       },
     },
   },

@@ -8,7 +8,7 @@ const meta: Meta<typeof Select> = {
     docs: {
       description: {
         component:
-          'A dropdown list for picking one option — size, country, sort order.',
+          'A dropdown list for picking one option, like a phone, a country or a sort order.',
       },
     },
   },
@@ -122,7 +122,7 @@ export const WithHint: Story = {
 
 export const WithError: Story = {
   render: () => (
-    <Select label="Model" error="Choose your iPhone to continue" placeholder="Choose your iPhone">
+    <Select label="Model" required error="Choose your iPhone to continue" placeholder="Choose your iPhone">
       <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
       <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
       <SelectItem value="17">iPhone 17</SelectItem>

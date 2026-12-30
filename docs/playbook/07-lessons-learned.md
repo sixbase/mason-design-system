@@ -117,10 +117,14 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="forced-colors"></a>**Never show a state with only a background or shadow.** Windows High Contrast removes both. Add a transparent outline or border, which that mode turns visible.
 - <a id="opacity-ring"></a>**Remove a disabled control's fade while it has focus.** Opacity fades the ring too: 1.9:1.
 - <a id="sticky-focus"></a><a id="scroll-padding-sticky"></a>**Offset `scroll-padding` and sticky elements by the header height, but exempt focus inside the sticky bar itself.** Without the first, focus hides under the header. Without the second, closing a drawer jumped the page 408px; return focus with `preventScroll` when the opener is visible.
-- <a id="radix-highlight"></a>**Highlight Radix list items with `[data-highlighted]:not(:hover)`, not `:focus-visible`.** Radix moves focus on hover, so `:focus-visible` matches for mouse users too.
+- <a id="radix-highlight"></a>**Highlight Radix list items with `[data-highlighted]:not(:hover)`, not `:focus-visible` alone.** Radix moves focus on hover, so `:focus-visible` matches for mouse users too. Select adds `:focus-visible` as well: opened by touch, its first row is highlighted without anyone choosing it.
 - <a id="hit-area-selection"></a>**Pick the tap-area method by what is next to the control.** Alone: a centred `::after` of `max(100%, var(--size-hit-area))`. Beside others: the same, only for touch, with wider gaps. Full-width rows: `min-height: var(--size-hit-area)`. Links inside text: grow the height only.
 - <a id="hit-test"></a>**Two tap areas must meet, not overlap: `gap = hit area − visible size`.** Where they overlap, the later control wins and the earlier one shrinks. Check with `elementFromPoint`, not by reading CSS.
 - <a id="field-hit-area"></a>**Text fields need a real `min-height` of 44px on touch.** An `<input>` has no `::after`. Controls beside it must grow with it.
+- <a id="tap-room-outside"></a>**Grow a tap area on the outside of the block, not between its parts.** Checkbox rows grew to 44px between the label and its hint, so on a phone each hint sat closer to the next option than to its own.
+- <a id="frame-not-overlay"></a>**Draw a field's box on the wrapper, not the input.** Icons and units laid over an input covered long values, and only one width of icon ever fitted. Give the inner input a negative margin of one border, or its tap area is 42px inside a 44px box.
+- <a id="autofill-inset"></a>**Only an inset shadow covers the browser's autofill colour.** `background-color` is ignored; set `-webkit-text-fill-color` too, or saved text turns black in dark mode.
+- <a id="jest-dom-switch"></a>**`toBeRequired()` does not know `role="switch"`.** Check `aria-required` directly.
 - <a id="ios-zoom-fluid-base"></a>**Form controls pin their text to 16px on touch.** iOS zooms the page when a focused field is smaller.
 
 ## Testing and review

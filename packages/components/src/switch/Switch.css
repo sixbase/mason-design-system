@@ -1,34 +1,40 @@
-/* ─── Root wrapper ───────────────────────────────────────── */
-.ds-switch-root {
-  display: inline-flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
-  font-family: var(--font-family-body);
+/* Row, label and hint: internal/choice.css. On touch both sizes are md: the
+   row is 44px tall either way. */
+.ds-choice.ds-switch-root {
+  --choice-size: var(--spacing-phi-13);
 }
 
-.ds-switch-root--disabled {
-  cursor: not-allowed;
+.ds-choice.ds-switch-root--sm {
+  --choice-size: var(--spacing-phi-8);
 }
 
-/* Disabled fades the control and its label, not the hint: a hint often says
-   how to enable it ("Add a phone number to enable"), and at 0.382 opacity it
-   fell to 1.75:1. Same as Input, Select and Textarea, which fade only the field. */
-.ds-switch-root--disabled .ds-switch-field {
-  opacity: var(--opacity-medium);
+/* A settings row, as phones lay it out: words first, switch at the far end */
+.ds-choice.ds-switch-root--label-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-4);
+  width: 100%;
 }
 
-/* ─── Field row (track + label side-by-side) ─────────────── */
-.ds-switch-field {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  min-width: 0;
+.ds-switch-root--label-start > .ds-switch-track {
+  grid-area: 1 / 2;
+}
+
+.ds-switch-root--label-start > .ds-choice__label,
+.ds-switch-root--label-start > .ds-field-message {
+  grid-column: 1;
+}
+
+@media (pointer: coarse) {
+  .ds-choice.ds-switch-root--sm {
+    --choice-size: var(--spacing-phi-13);
+  }
 }
 
 /* ─── Track ──────────────────────────────────────────────── */
 .ds-switch-track {
   /* Golden-ratio track: width = height × φ (Fibonacci pairs 26/42, 16/26) */
-  --switch-track-height:  var(--spacing-phi-13);
+  --switch-track-height:  var(--choice-size);
   --switch-track-width:   var(--spacing-phi-21);
   --switch-track-padding: var(--spacing-phi-1);
   /* State rules below only swap these knobs — background-color and
@@ -61,8 +67,13 @@
 
 /* Sizes */
 .ds-switch-track--sm {
-  --switch-track-height: var(--spacing-phi-8);
-  --switch-track-width:  var(--spacing-phi-13);
+  --switch-track-width: var(--spacing-phi-13);
+}
+
+@media (pointer: coarse) {
+  .ds-switch-track--sm {
+    --switch-track-width: var(--spacing-phi-21);
+  }
 }
 
 /* ─── Hit area ───────────────────────────────────────────── */
@@ -83,17 +94,12 @@
   transform: translate(-50%, -50%);
 }
 
-/* Touch: --size-hit-area (44px). The switch row grows to real 44px height
-   (like SegmentedControl) so the zone stays inside the switch's own box —
+/* Touch: --size-hit-area (44px). The block grows to a real 44px, so
    however tightly a page stacks switches, neighbours can't overlap. */
 @media (pointer: coarse) {
   .ds-switch-track::after {
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
-  }
-
-  .ds-switch-field {
-    min-height: var(--size-hit-area);
   }
 }
 
@@ -172,6 +178,7 @@
   height: calc(var(--switch-track-height) - var(--switch-track-padding) * 2);
   background-color: var(--color-background-surface);
   border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
   transform: translateX(calc(var(--switch-track-padding) * var(--switch-direction)));
   /* A small overshoot as the thumb lands — spring is for ≤44px UI like this */
   transition: transform var(--transition-duration-slow) var(--transition-easing-spring);
@@ -225,46 +232,6 @@
   .ds-switch-track:focus-visible {
     outline-color: CanvasText;
   }
-}
-
-/* ─── Label ──────────────────────────────────────────────── */
-.ds-switch-label {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--font-size-sm);
-  color: var(--color-foreground);
-  line-height: var(--line-height-snug);
-  cursor: pointer;
-  -webkit-user-select: none; /* Safari ignores the unprefixed property */
-  user-select: none;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-.ds-switch-root--disabled .ds-switch-label {
-  cursor: not-allowed;
-}
-
-/* ─── Hint / error ───────────────────────────────────────── */
-.ds-switch-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-foreground-secondary);
-  line-height: var(--line-height-normal);
-  padding-inline-start: calc(var(--spacing-phi-21) + var(--spacing-2));
-  overflow-wrap: anywhere;
-}
-
-.ds-switch-error {
-  font-size: var(--font-size-xs);
-  color: var(--color-destructive);
-  line-height: var(--line-height-normal);
-  padding-inline-start: calc(var(--spacing-phi-21) + var(--spacing-2));
-  overflow-wrap: anywhere;
-}
-
-.ds-switch-root--sm .ds-switch-hint,
-.ds-switch-root--sm .ds-switch-error {
-  padding-inline-start: calc(var(--spacing-phi-13) + var(--spacing-2));
 }
 
 /* ─── Print ─────────────────────────────────────────────── */

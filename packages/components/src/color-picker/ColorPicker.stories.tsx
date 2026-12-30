@@ -38,8 +38,8 @@ function Controlled(props: Partial<React.ComponentProps<typeof ColorPicker>>) {
   const selected = finishes.find((f) => f.value === value);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-      <Text as="span" size="sm" muted>
-        Color: {selected?.label}
+      <Text as="span" size="sm" weight="medium">
+        Color: <Text as="span" size="sm" weight="normal" muted>{selected?.label}</Text>
       </Text>
       <ColorPicker
         {...props}

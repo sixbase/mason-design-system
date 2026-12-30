@@ -276,7 +276,7 @@ Any CSS in a composed component that targets a primitive's internal class:
 | Need | ❌ Override | ✅ Fix primitive |
 |------|-----------|-----------------|
 | Accordion without outer borders | `.parent .ds-accordion__item:first-child { border-top: none }` | Add `flush` prop |
-| Checkbox centered (no label) | `.parent .ds-checkbox-field { align-items: center }` | Default to `center` when no label (`:has()`) |
+| Switch at the far end of a settings row | `.parent .ds-switch-root { flex-direction: row-reverse }` | Add a `labelPosition="start"` prop |
 | Accordion header leaks h3 styles | `.parent .ds-accordion__header { margin: 0 }` | Add `font-size: inherit` in primitive CSS |
 
 ### What IS allowed in block component CSS
@@ -363,7 +363,7 @@ Use `:focus-visible` not `:focus`. Keyboard users see the ring, mouse users don'
 .ds-button:focus-visible { box-shadow: var(--focus-ring); }
 .ds-button--primary:focus-visible { box-shadow: var(--shadow-sm), var(--focus-ring); }
 .ds-accordion__trigger:focus-visible { box-shadow: var(--focus-ring-inset); }
-.ds-input-field[aria-invalid="true"]:focus { box-shadow: var(--focus-ring-error); }
+.ds-input-wrapper:focus-within { border-color: var(--color-primary); box-shadow: var(--focus-ring-field); } /* boxes you type in */
 ```
 
 Never write the ring's shadow expression directly — always use the composite token.
@@ -380,10 +380,18 @@ Never write the ring's shadow expression directly — always use the composite t
 - `iconOnly` needs `aria-label` (dev warning otherwise)
 - Spinner gets `aria-hidden="true"`
 
+### Form controls (Input, Textarea, Select, Checkbox, RadioGroup, Switch)
+- **Label, hint and error come from `internal/field.tsx`.** `fieldLabel(required)` is the label's class, with the red star. `fieldMessage({ id, hint, error, describedBy })` renders the hint, or the error in its place (icon, `role="alert"`), and returns the `aria-describedby` that matches what is on screen. Never write these again in a component.
+- `aria-invalid` on the control when there is an error. A visible label is linked with `htmlFor`/`id` (Radix Select: `aria-labelledby`).
+- **Checkbox, radio option and switch share `internal/choice.css`.** One grid: control, label, message under the label. The label covers the whole block, hint included, so all of it is one tap area; on touch the block grows to 44px on the outside, which keeps the hint against its own label.
+- **On touch, `sm` choices are drawn at `md`.** 13px boxes are too small to see under a thumb.
+- **RadioGroup `variant="card"`** for choices that deserve room (shipping, payment), with `detail` for the price. **Switch `labelPosition="start"`** for a list of settings.
+
 ### Input
-- Label associated via `htmlFor`/`id` (use `useId()`)
-- Error: `aria-invalid={true}` + `aria-describedby={errorId}` + `role="alert"` on error element
-- Hint: `aria-describedby={hintId}` (no `role="alert"` — not announced immediately)
+- **The wrapper is the box; the input inside is bare.** Border, background, height and focus edge belong to `.ds-input-wrapper`, so an icon or unit takes its own room and never covers the value. A press on the icon or unit focuses the field.
+- `className` and `ref` go to the `<input>`.
+- Browser-drawn parts are restyled in one place: autofill colour, number arrows (hidden), date icon, file button.
+- Set `type`, `autoComplete` and `inputMode` so the phone shows the right keyboard and offers the saved address (see the "In a delivery form" story).
 
 ### Typography
 - `Heading` renders `h1`–`h4` via `as` (default `h2`). There is **no `level` prop** — an unknown prop becomes an HTML attribute and you silently get `<h2>`.
@@ -415,7 +423,7 @@ Sizes are the desktop maximum; `base` and up shrink with the screen (`03` → Ty
 
 ### Select (Radix Select)
 - `aria-expanded`, `aria-haspopup="listbox"`; named by its label through `aria-labelledby` (or `aria-label` when there's no visible label)
-- Arrow keys navigate, Enter/Space select, Escape closes; highlighted row uses `[data-highlighted]:not(:hover)`
+- Arrow keys navigate, Enter/Space select, Escape closes; the highlighted row draws its ring with `[data-highlighted]:focus-visible:not(:hover)`, so a list opened by touch does not look as if its first row were chosen
 
 ### Universal
 - All icons: `aria-hidden="true"` (decorative) or `aria-label`

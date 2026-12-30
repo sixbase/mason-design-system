@@ -81,7 +81,7 @@ export const Slider = forwardRef<ElementRef<typeof RadixSlider.Root>, SliderProp
     };
 
     const format = formatValue ?? ((v: number) => String(v));
-    const displayValue = values.map(format).join(' – ');
+    const displayValue = values.map(format).join('–');
 
     const getThumbLabel = (index: number) => {
       if (thumbLabels?.[index]) return thumbLabels[index];
