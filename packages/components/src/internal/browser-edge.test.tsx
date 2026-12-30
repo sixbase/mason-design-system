@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
+import type { ComponentProps } from 'react';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnnouncementBar } from '../announcement-bar';
@@ -58,16 +59,63 @@ afterEach(() => {
 
 const bar = () => screen.getByRole('region', { name: 'Store announcement' });
 
+/** Above a sticky header the bar still needs Safari's strip. */
+const AboveSticky = (props: ComponentProps<typeof AnnouncementBar>) => (
+  <>
+    <AnnouncementBar {...props} />
+    <header className="ds-header--sticky" />
+  </>
+);
+
 describe('BrowserEdge', () => {
+  describe('a bar that scrolls away with the page', () => {
+    const placedAt = (top: number) =>
+      vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue({ top, width: window.innerWidth } as DOMRect);
+    const behindTheClock = () => strip(bar()).dataset.firstOnPage !== undefined;
+
+    it('runs on behind a phone’s clock by itself: Safari gets nothing to fade', () => {
+      placedAt(0);
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      expect(behindTheClock()).toBe(true);
+      const shown = vi.spyOn(strip(bar()), 'hidden', 'set');
+      for (const atTop of [true, false, true]) move(bar(), atTop);
+      window.dispatchEvent(new Event('scroll'));
+      expect(shown.mock.calls.every(([hidden]) => hidden === true)).toBe(true);
+      expect(strip(bar()).hidden).toBe(true);
+      expect(tags()).toHaveLength(2); // Chrome on Android and older Safari still need the tag
+    });
+
+    it('knows it is first on a page that is already scrolled', () => {
+      placedAt(-300);
+      vi.stubGlobal('scrollY', 300);
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      expect(behindTheClock()).toBe(true);
+    });
+
+    it('covers nothing when something sits above it', () => {
+      placedAt(200);
+      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      expect(behindTheClock()).toBe(false);
+    });
+
+    it('has a layer of its own, or Safari drops it', () => {
+      const css = readFileSync(resolve(__dirname, '../announcement-bar/AnnouncementBar.css'), 'utf8');
+      const block = css.match(/:has\(> \[data-first-on-page\]\)::before \{[^}]+\}/)![0];
+      expect(block).toMatch(/transform: translateZ\(0\)/);
+      expect(block).toMatch(/bottom: 100%/);
+      expect(block).toMatch(/background-color: inherit/);
+    });
+  });
+
   it('puts the announcement bar’s color ahead of the page’s own while it is at the top', () => {
-    render(<AnnouncementBar style={{ backgroundColor: 'rgb(53, 47, 43)' }}>Free shipping</AnnouncementBar>);
+    render(<AboveSticky style={{ backgroundColor: 'rgb(53, 47, 43)' }}>Free shipping</AboveSticky>);
     move(bar(), true);
     expect(tags().map((t) => t.content)).toEqual(['rgb(53, 47, 43)', '#faf9f7']);
     expect(strip(bar()).hidden).toBe(false);
   });
 
   it('lets go when the bar scrolls away, and takes it back at the top', () => {
-    render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+    render(<AboveSticky>Free shipping</AboveSticky>);
     move(bar(), true);
     move(bar(), false);
     expect(tags().map((t) => t.content)).toEqual(['#faf9f7']);
@@ -100,7 +148,7 @@ describe('BrowserEdge', () => {
     afterEach(() => vi.useRealTimers());
 
     it('gets a second look once a slow scroll back to the top is still', () => {
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      render(<AboveSticky>Free shipping</AboveSticky>);
       move(bar(), true);
       const count = looks(bar());
       for (const y of [30, 20, 10, 0]) {
@@ -114,7 +162,7 @@ describe('BrowserEdge', () => {
     });
 
     it('waits out a pull past the top, where Safari does not look', () => {
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      render(<AboveSticky>Free shipping</AboveSticky>);
       move(bar(), true);
       const count = looks(bar());
       scrollTo(-40);
@@ -140,7 +188,7 @@ describe('BrowserEdge', () => {
     });
 
     it('is left alone on iPad and Mac, and once the bar has scrolled away', () => {
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      render(<AboveSticky>Free shipping</AboveSticky>);
       move(bar(), true);
       move(bar(), false);
       const count = looks(bar());
@@ -154,7 +202,7 @@ describe('BrowserEdge', () => {
     });
 
     it('shows the strip last, so nothing measures it into place while the page moves', () => {
-      render(<AnnouncementBar>Free shipping</AnnouncementBar>);
+      render(<AboveSticky>Free shipping</AboveSticky>);
       const order: string[] = [];
       vi.spyOn(strip(bar()), 'hidden', 'set').mockImplementation(() => void order.push('strip'));
       vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(() => {
@@ -176,7 +224,7 @@ describe('BrowserEdge', () => {
   });
 
   it('follows a switch between light and dark', async () => {
-    render(<AnnouncementBar style={{ backgroundColor: 'rgb(1, 1, 1)' }}>Free shipping</AnnouncementBar>);
+    render(<AboveSticky style={{ backgroundColor: 'rgb(1, 1, 1)' }}>Free shipping</AboveSticky>);
     move(bar(), true);
     bar().style.backgroundColor = 'rgb(2, 2, 2)';
     document.documentElement.classList.add('dark');

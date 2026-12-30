@@ -19,6 +19,11 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
 
   const tag = document.createElement('meta');
   tag.name = 'theme-color';
+  /* The announcement bar runs on behind a phone's clock by itself, and a strip
+     would make Safari paint over it, and fade. Except above a sticky header:
+     Safari paints that one's color there, and only a strip takes it back. */
+  const scrollsAway = strip.dataset.scrollsAway !== undefined;
+  const isOff = () => isPhone() && (!atTop || (scrollsAway && !document.querySelector('.ds-header--sticky')));
   let atTop = false;
   let still: ReturnType<typeof setTimeout>;
 
@@ -29,7 +34,7 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
       if (!tag.isConnected) document.head.prepend(tag);
     }
     // Last: measuring after this would pin the strip where the page is now, and a moving page would leave it behind.
-    strip.hidden = !atTop && isPhone();
+    strip.hidden = isOff();
   };
 
   // Safari looks once, when a strip appears. Take it out and put it back, and it looks again.
@@ -44,7 +49,7 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
   const whenStill = () => {
     clearTimeout(still);
     still = setTimeout(() => {
-      if (atTop && isPhone() && window.scrollY >= 0) lookAgain();
+      if (isPhone() && !isOff() && window.scrollY >= 0) lookAgain();
     }, 120);
   };
 
@@ -55,6 +60,8 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
     },
     { rootMargin: '-8px 0px -96% 0px' }, // the top edge of the screen, once enough shows to be read
   );
+  strip.hidden = isPhone();
+  if (scrollsAway && host.getBoundingClientRect().top + window.scrollY < 1) strip.dataset.firstOnPage = '';
   position.observe(host);
 
   // Light ↔ dark
@@ -78,8 +85,8 @@ export function claimBrowserEdge(strip: HTMLElement): () => void {
 }
 
 /** First child of anything that can fill the top edge of the screen: AnnouncementBar, Drawer, full-screen Modal. */
-export function BrowserEdge() {
+export function BrowserEdge({ scrollsAway }: { scrollsAway?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => (ref.current ? claimBrowserEdge(ref.current) : undefined), []);
-  return <span ref={ref} className="ds-browser-edge" aria-hidden="true" />;
+  return <span ref={ref} className="ds-browser-edge" data-scrolls-away={scrollsAway ? '' : undefined} aria-hidden="true" />;
 }
