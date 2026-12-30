@@ -56,6 +56,7 @@
 .ds-announcement-bar__message {
   color: var(--announcement-bar-fg);
   max-width: none;
+  text-wrap: balance; /* two even lines, never one word left on its own */
   /* Optical y-centring via cap-height trim (correct `text-box` shorthand;
      the longhand value `both` is invalid and no-ops). */
   text-box: trim-both cap alphabetic;
