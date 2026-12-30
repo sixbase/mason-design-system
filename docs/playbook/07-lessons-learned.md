@@ -34,6 +34,10 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="composite-tokens-nested-theme"></a>**Declare any token built from semantic colours in every mode block, not only on `:root`.** A nested `.dark` region inherits the value already computed in light. `compositeBlock()` in `build-css.mjs` does this.
 - <a id="color-mix-contrast"></a>**Use `color-mix(…, transparent)` only for decoration, never for text, borders or fills that need contrast.** At low percentages it cannot reach 3:1 or 4.5:1. Use solid tokens.
 - <a id="translucent-hairline"></a>**A line that must look the same on several backgrounds is a translucent mix of the foreground, not a lighter solid step.** A solid step fell to 1.03:1 on tinted panels. Opacity multiplies too: check the product before fading an already faint token.
+- <a id="edge-inside-elevation"></a>**An edge beside a shadow is see-through, and part of the shadow.** Our solid beige border was lighter than the shadow touching it, so every raised surface looked smudged. A see-through *border* is not enough: on a standard screen, Safari's engine leaves out the shadow under it. As the shadow's first layer (`0 0 0 1px`) both engines agree.
+- <a id="dark-shadows-black"></a>**Dark mode needs its own shadows, in pure black.** Ours used stone-950, the exact color of the dark page, so they were there and could not be seen.
+- <a id="shadow-direction"></a>**A bar at the bottom of the screen casts its shadow up.** Two of them cast it down, off the screen, and had no visible lift.
+- <a id="see-through-overlap"></a>**Two see-through lines may touch but not overlap.** The Popover arrow's edge crossed the panel's and left a dark dot at each joint.
 - <a id="semantic-token-gap"></a>**Run an accessibility audit on every component before calling the colour tokens finished.** That is how the missing step between `foreground-subtle` and `foreground` was found.
 - <a id="subtle-equals-surface"></a>**Icon-button hover is `--color-secondary`, never `--color-background-subtle`.** In dark mode that fill is no lighter than the panel behind it. Also keep error fields out of generic `:hover` rules, which outrank the error class.
 - <a id="print-dark-filters"></a>**Dark-mode image filters apply to screens only.** Print always uses light tokens, so an inverted logo printed white on white.
@@ -41,6 +45,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 
 ## CSS and layout
 
+- <a id="center-with-margins"></a>**Center a fixed panel with `inset: 0; margin: auto`, not `translate(-50%, -50%)`.** A transform can leave the panel between two pixels, and the browser then blurs every edge and letter. With margins it draws on whole pixels. Measured on a standard screen, Modal's edge went from three in-between shades to one clean step.
 - <a id="css-media-vars"></a>**Write the breakpoint's pixel value in `@media`, with a comment naming the token.** CSS variables do not work there. `check-css` rejects any other width.
 - <a id="flex-overflow"></a>**When an ellipsis does not appear, look for the first ancestor without `min-width: 0`.** Every flex or grid parent up the chain needs it.
 - <a id="centred-column-overflow"></a>**In a centred flex column, cap children at `max-width: min(100%, …)`.** A child is as wide as its longest word, and one long word pushed a 320px page 230px sideways. `.ds-text` and `.ds-heading` do this; wrapper boxes need it too.

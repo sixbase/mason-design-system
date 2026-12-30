@@ -93,6 +93,9 @@ function semanticBlock(mode) {
   );
 }
 
+/** Per mode: stone-950 shadows are the colour of the dark page, so dark uses black. */
+const shadowBlock = (scale) => Object.entries(scale).map(([k, v]) => `  --shadow-${k}: ${v};`);
+
 /**
  * Composite tokens — built from semantic colors, so they are emitted inside
  * EACH mode block rather than once on :root. A custom property's var()
@@ -109,6 +112,12 @@ function semanticBlock(mode) {
  * the old foreground-based mix turned light in dark mode and *lightened*
  * the page behind a dialog. Denser in dark mode (61.8% vs 38.2%, φ pair)
  * because a dark page needs more scrim to read as dimmed.
+ *
+ * Elevation: a 1px see-through edge, then the shadow. The edge belongs to the
+ * shadow, not to a border: it darkens whatever is behind it, so it is always
+ * the sharpest line there. A solid border was lighter than the shadow touching
+ * it, and Safari leaves the shadow out from under a see-through border on 1x
+ * screens. Components keep a transparent border for forced colors only.
  */
 function compositeBlock(mode) {
   const ring = 'var(--border-width-lg)';
@@ -120,6 +129,9 @@ function compositeBlock(mode) {
     `  --focus-ring: 0 0 0 ${ring} var(--color-background), 0 0 0 ${ringOuter} var(--color-focus-ring);`,
     `  --focus-ring-inset: inset 0 0 0 ${ring} var(--color-focus-ring);`,
     `  --focus-ring-error: 0 0 0 ${ring} var(--color-background), 0 0 0 ${ringOuter} var(--color-destructive);`,
+    ...Object.entries(tokens.semantic.elevation).map(
+      ([k, { $value }]) => `  --elevation-${k}: 0 0 0 var(--border-width-sm) var(--color-border-raised), ${$value};`
+    ),
   ];
 }
 
@@ -165,8 +177,6 @@ const css = lines(
   ...Object.entries(p.font.lineHeight).map(([k, v]) => `  --line-height-${k}: ${v};`),
   // letter spacing
   ...Object.entries(p.font.letterSpacing).map(([k, v]) => `  --letter-spacing-${k}: ${v};`),
-  // shadows
-  ...Object.entries(p.shadow).map(([k, v]) => `  --shadow-${k}: ${v};`),
   // transitions
   ...Object.entries(p.transition.duration).map(([k, v]) => `  --transition-duration-${k}: ${v};`),
   ...Object.entries(p.transition.easing).map(([k, v]) => `  --transition-easing-${k}: ${v};`),
@@ -185,18 +195,13 @@ const css = lines(
   ...Object.entries(p.zIndex).map(([k, v]) => `  --z-index-${k}: ${v};`),
   // breakpoints (for JS access; use raw values in @media queries)
   ...Object.entries(p.breakpoint).map(([k, v]) => `  --breakpoint-${k}: ${v};`),
-  ``,
-  `  /* ── Semantic elevation (references, not copies) ─── */`,
-  `  /* Emitted as var(--shadow-*) so a shadow-scale change flows through */`,
-  ...Object.entries(tokens.semantic.elevation).map(
-    ([k, { $value }]) => `  --elevation-${k}: ${$value};`
-  ),
   `}`,
   ``,
   `/* ─── Semantic tokens — light mode ─────────────────── */`,
   `:root, [data-theme="light"] {`,
   `  color-scheme: light;`,
   semanticBlock('light'),
+  shadowBlock(p.shadow),
   compositeBlock('light'),
   `}`,
   ``,
@@ -204,14 +209,8 @@ const css = lines(
   `.dark, [data-theme="dark"] {`,
   `  color-scheme: dark;`,
   semanticBlock('dark'),
+  shadowBlock(p.shadowDark),
   compositeBlock('dark'),
-  // A shadow can't show on a near-black page: floating layers are lifted by
-  // a lighter surface plus this hairline of light along the top edge.
-  // Re-emitted here because :root resolved its var()s with light values.
-  ...['card', 'dropdown', 'modal', 'toast'].map((k) => {
-    const ref = tokens.semantic.elevation[k].$value;
-    return `  --elevation-${k}: inset 0 var(--border-width-sm) 0 0 var(--color-border-subtle), ${ref};`;
-  }),
   `}`,
 );
 
@@ -281,6 +280,7 @@ const adaptive = lines(
   `  :root, .dark, [data-theme="dark"] {`,
   `    color-scheme: light;`,
   semanticBlock('light').map((l) => '  ' + l),
+  shadowBlock(p.shadow).map((l) => '  ' + l),
   compositeBlock('light').map((l) => '  ' + l),
   `  }`,
   `}`,

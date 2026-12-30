@@ -182,7 +182,7 @@ Both sides of the contrast pair are defined together — illegible text is impos
 
 Dark mode (on stone.950): foreground stone.50 (17.99:1) · secondary stone.300 (10.70:1) · subtle stone.500 (4.65:1; 3.93 on surface, 3.60 on raised) · muted stone.600 (3.02:1).
 
-**Surface roles:** `--color-background` is the page, `-subtle` a tinted area, `-surface` cards, panels and dialogs, `-raised` menus, popovers and toasts. In light mode surface and raised are both white and shadows separate them; in dark mode each is a step lighter (stone.950 → 875 → 850), because a shadow can't show on a near-black page.
+**Surface roles:** `--color-background` is the page, `-subtle` a tinted area, `-surface` cards, panels and dialogs, `-raised` menus, popovers and toasts. In light mode surface and raised are both white and shadows separate them; in dark mode each is a step lighter (stone.950 → 875 → 850), because a shadow alone barely shows on a near-black page.
 
 **Boundary roles — the non-text contract (WCAG 1.4.11 needs 3:1):**
 
@@ -191,7 +191,7 @@ Dark mode (on stone.950): foreground stone.50 (17.99:1) · secondary stone.300 (
 | `--color-border-subtle` | stone.950 at 5.57% (φ⁻⁶), translucent — 1.12:1 on bg, subtle and surface alike | stone.50 at 5.57% — 1.13:1 on bg, 1.17 on surface | Dividers — rules *between* content: the Divider component, list rows, header/footer and section rules, table rows, menu separators, the tabs baseline. Translucent so one line keeps the same weight on every background. Decorative only |
 | `--color-border` | stone.200 (1.3:1) | stone.800 | Decorative edges of boxes — cards, popovers, menu and select panels, modals, drawers, pills, swatches — tracks, and scroll edges (a pinned footer that content scrolls beneath). Rules between content use `--color-border-subtle`. **Never the only boundary of a form control** |
 | `--color-border-strong` | stone.300 (1.7:1) | stone.700 | Emphasis dividers, hover borders |
-| `--color-border-raised` | stone.200 | stone.700 | Edge of menus, popovers, toasts |
+| `--color-border-raised` | stone.800 at 14.6% (φ⁻⁴), translucent | stone.200 at 23.6% (φ⁻³) | The edge inside every `--elevation-*`. Do not use it as a border: the elevation already draws it |
 | `--color-border-control` | 38.2% stone.400 + 61.8% stone.500 = `#918A80` (3.24:1 on bg, 3.00 on subtle, 3.41 on surface) | 61.8% stone.500 + 38.2% stone.600 (3.98:1 on bg, 3.36 on surface, 3.08 on raised) | The resting boundary of Input, Textarea, Select, Checkbox, Radio, Switch-off track — anything a user must find to operate |
 | `--color-{status}-border` | the 200 step (1.3–1.5:1) | the 800 step | The pale edge of a status badge or tint. Decorative: the label carries the meaning |
 
@@ -284,7 +284,7 @@ Implemented by overriding semantic tokens under `.dark` on `<html>`:
 --opacity-medium                 category: opacity, scale: medium (φ-derived)
 --spacing-fluid-md               category: spacing, fluid scale: clamp() 26px→42px
 --aspect-golden                  category: aspect, ratio: φ:1
---elevation-card                 category: elevation, surface: card (→ var(--shadow-md))
+--elevation-card                 category: elevation, surface: card (→ edge + var(--shadow-md))
 --safe-area-bottom               category: safe-area, edge: bottom (env() inset)
 --scale-press                    category: scale, interaction: pressed state
 --measure-reading                category: measure, context: body-text line length
@@ -470,17 +470,18 @@ Fibonacci sequence: `none` (0) → `xs` (1px) → `sm` (2px) → `md` (5px) → 
 
 ### Shadows
 
-Fibonacci offsets and blurs, layered: a tight contact shadow plus wide soft ones.
+Every layer follows one rule, three neighbours in the Fibonacci sequence: **offset** n, **blur** the next number up, **spread** minus the one before. The blur then spends itself below the surface instead of leaking out at the sides, so edges stay sharp. A 1 / 1px contact layer sits under all of them.
 
-| Token | Contact layer | Soft layers (offset / blur) |
-|---|---|---|
-| `--shadow-sm` | 1 / 2px | none |
-| `--shadow-md` | 1 / 2px | 3 / 8px |
-| `--shadow-lg` | 1 / 2px | 3 / 8px, 8 / 21px |
-| `--shadow-xl` | 2 / 5px | 8 / 21px, 21 / 55px |
-| `--shadow-2xl` | 2 / 5px | 8 / 21px, 13 / 34px |
+| Token | Layers after the contact (offset / blur / spread) |
+|---|---|
+| `--shadow-sm` | none |
+| `--shadow-md` | 3 / 5 / −2px |
+| `--shadow-lg` | 3 / 5 / −2px, 13 / 21 / −8px |
+| `--shadow-xl` | 8 / 13 / −5px, 34 / 55 / −21px |
+| `--shadow-2xl` | 5 / 8 / −3px, 21 / 34 / −13px |
+| `--shadow-up` | −5 / 8 / −3px, for bars at the bottom of the screen |
 
-Tinted with stone-950 at 5–18%, not black: black reads grey and dirty on the warm page.
+Light mode is tinted with stone-950 at 6–31%, not black: black reads grey and dirty on the warm page. Dark mode has its own set (`primitive.shadowDark`) in pure black at 24–76%, because stone-950 *is* the dark page and would not show.
 
 ### Opacity
 
@@ -587,24 +588,23 @@ editorial moments.
 
 ### Elevation (Semantic Shadow Layer)
 
-Semantic aliases over the shadow scale. Components say what
-the surface *is*; the shadow scale decides how it looks. Emitted as **references**
-(`var(--shadow-*)`), not copied values — retuning a shadow flows through every elevation.
+Components say what the surface *is*; the shadow scale decides how it looks. Each elevation is **a sharp 1px edge plus a shadow**: `0 0 0 var(--border-width-sm) var(--color-border-raised), var(--shadow-*)`. The edge is see-through, so it always comes out darker than the shadow beside it (lighter, in dark mode). Everything is a reference, so retuning a shadow flows through.
 
-| Token | Maps To | Used For |
+| Token | Shadow | Used For |
 |-------|---------|----------|
 | `--elevation-card` | `var(--shadow-md)` | Resting cards, tiles |
 | `--elevation-dropdown` | `var(--shadow-lg)` | Select and dropdown menus, popovers, search results |
 | `--elevation-sticky` | `var(--shadow-md)` | Sticky Header |
-| `--elevation-modal` | `var(--shadow-xl)` | Modal, CookieConsent, StickyAddToCart |
-| `--elevation-toast` | `var(--shadow-2xl)` | Toasts, drawers — topmost transient surfaces |
+| `--elevation-docked` | `var(--shadow-up)` | Bars and sheets fixed to the bottom: CookieConsent, StickyAddToCart, bottom Drawer |
+| `--elevation-modal` | `var(--shadow-xl)` | Modal, side Drawer |
+| `--elevation-toast` | `var(--shadow-2xl)` | Toasts |
 
 Rule: components reference `--elevation-*` (intent), not `--shadow-*` (scale), the same
 way color works — semantic over primitive. The exception is `--shadow-sm`, the slight lift
-on buttons, the slider thumb and flat cards, which has no elevation name.
+on buttons and the slider thumb, which has no elevation name.
 
-**Dark mode** adds a hairline of light along the top edge of card, dropdown, modal and
-toast elevations, because the shadow itself barely shows.
+**No second edge.** A surface with an elevation keeps a `transparent` border at most (Windows
+High Contrast drops shadows and paints that border instead). `check-css` rejects a coloured one.
 
 ### Safe Area
 
@@ -752,7 +752,7 @@ pnpm --filter @ds/tokens build
 | Semantic tokens (light) | `:root, [data-theme="light"]` | `--color-primary`, etc. |
 | Semantic tokens (dark) | `.dark, [data-theme="dark"]` | Same names, different primitives |
 | Transition shorthands | `:root` | `--transition-fast/normal/slow` |
-| Composite tokens | inside **each** mode block | `--color-overlay`, `--focus-ring*`; dark also re-emits four elevations |
+| Composite tokens | inside **each** mode block | `--color-overlay`, `--focus-ring*`; every `--shadow-*` and `--elevation-*` |
 | Stand-in fonts | `@font-face` | See "Stand-in Fonts" above |
 | Print | `@media print` | Light tokens on every theme |
 | More contrast | `@media (prefers-contrast: more)` | Stronger borders and subtle/muted text (before Print, so printing still wins) |

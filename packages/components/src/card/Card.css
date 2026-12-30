@@ -15,11 +15,17 @@
 }
 
 /* ─── Variant: elevated ──────────────────────────────────── */
-/* The shadow does the work and the edge only whispers. With the same border
-   as outlined and a 1px shadow, nobody could tell the two apart. */
+/* No border: the edge is part of the elevation, so a photo runs right up to it. */
 .ds-card--elevated {
   box-shadow: var(--elevation-card);
-  border: var(--border-width-sm) solid var(--color-border-subtle);
+  border: none;
+}
+
+/* Forced colors drops shadows, and the edge with them */
+@media (forced-colors: active) {
+  .ds-card--elevated {
+    border: var(--border-width-sm) solid CanvasText;
+  }
 }
 
 /* ─── Variant: outlined ──────────────────────────────────── */

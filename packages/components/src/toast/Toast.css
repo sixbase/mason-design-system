@@ -107,7 +107,7 @@
   max-width: 100%;
   padding: var(--toast-padding-y) var(--toast-padding-x);
   border-radius: var(--toast-radius);
-  border: var(--border-width-sm) solid var(--color-border-raised);
+  border: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
   background-color: var(--color-background-raised);
   color: var(--color-foreground);
   box-shadow: var(--toast-shadow);
