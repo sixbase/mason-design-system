@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Text } from '../typography/Typography';
+import type { CSSProperties, ReactNode } from 'react';
+import { Button } from '../button/Button';
+import { Card, CardBody, CardFooter, CardImage } from '../card/Card';
+import { Divider } from '../divider/Divider';
+import { FEATURES, PHOTOS, PRODUCTS, WIDE } from '../story-fixtures';
+import { Heading, Text } from '../typography/Typography';
 import { LayoutGrid, LayoutGridItem, PageContainer, Section } from './LayoutGrid';
 
 const meta: Meta<typeof LayoutGrid> = {
@@ -14,204 +19,186 @@ const meta: Meta<typeof LayoutGrid> = {
       },
     },
   },
+  decorators: [
+    (Story) => (
+      <PageContainer style={{ paddingBlock: 'var(--spacing-10)' }}><Story /></PageContainer>
+    ),
+  ],
 };
 
 export default meta;
 type Story = StoryObj<typeof LayoutGrid>;
 
-const Block = ({ label, tall = false }: { label: string; tall?: boolean }) => (
-  <div
-    style={{
-      background: 'var(--color-background-subtle)',
-      border: 'var(--border-width-sm) dashed var(--color-border)',
-      borderRadius: 'var(--radius-md)',
-      padding: 'var(--spacing-6)',
-      minHeight: tall ? 'var(--spacing-phi-89)' : undefined,
-      textAlign: 'center',
-    }}
-  >
-    <Text as="span" size="sm" muted>{label}</Text>
+type Ratio = '1/1' | '4/5' | '4/3' | '3/2' | '16/9';
+
+const Photo = ({ src, alt, ratio = '4/3' }: { src: string; alt: string; ratio?: Ratio }) => (
+  <Card variant="ghost" noPadding>
+    <CardImage src={src} alt={alt} aspectRatio={ratio} />
+  </Card>
+);
+
+const Copy = ({ title, children, action }: { title: string; children: ReactNode; action?: string }) => (
+  <div style={{ display: 'grid', alignContent: 'center', justifyItems: 'start', gap: 'var(--spacing-4)', height: '100%' }}>
+    <Heading as="h3" size="2xl">{title}</Heading>
+    <Text muted>{children}</Text>
+    {action && <Button variant="secondary">{action}</Button>}
   </div>
 );
 
-export const Full: Story = {
-  name: 'Full (12)',
-  render: () => (
-    <PageContainer>
-      <LayoutGrid variant="full">
-        <LayoutGridItem>
-          <Block label="12 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
-  ),
-};
+const Fact = ({ value, label }: { value: string; label: string }) => (
+  <div>
+    <Heading as="h3" size="2xl">{value}</Heading>
+    <Text size="sm" muted>{label}</Text>
+  </div>
+);
 
-export const Halves: Story = {
-  name: 'Halves (6 + 6)',
-  render: () => (
-    <PageContainer>
-      <LayoutGrid variant="halves">
-        <LayoutGridItem>
-          <Block label="6 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="6 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
-  ),
-};
+const row: CSSProperties = { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 'var(--spacing-4)' };
 
+const Summary = () => (
+  <Card>
+    <CardBody>
+      <Text weight="semibold">Order summary</Text>
+      <div style={row}><Text size="sm" muted>Subtotal</Text><Text size="sm">$139.98</Text></div>
+      <div style={row}><Text size="sm" muted>Shipping</Text><Text size="sm">Free</Text></div>
+      <Divider />
+      <div style={row}><Text weight="semibold">Total</Text><Text weight="semibold">$139.98</Text></div>
+    </CardBody>
+    <CardFooter><Button fullWidth>Check out</Button></CardFooter>
+  </Card>
+);
+
+/** The usual choice for two columns. On a phone the second drops below the first. */
 export const Golden: Story = {
-  name: 'Golden (7 + 5) — default two-column',
+  name: 'Picture and text (7 + 5)',
   render: () => (
-    <PageContainer>
-      <LayoutGrid variant="golden">
-        <LayoutGridItem>
-          <Block label="Primary — 7 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="Secondary — 5 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
+    <LayoutGrid variant="golden">
+      <LayoutGridItem><Photo {...WIDE.side} /></LayoutGridItem>
+      <LayoutGridItem>
+        <Copy title={FEATURES[0]!.title} action="See the case">{FEATURES[0]!.description}</Copy>
+      </LayoutGridItem>
+    </LayoutGrid>
   ),
 };
 
 export const GoldenReverse: Story = {
-  name: 'Reverse golden (5 + 7)',
+  name: 'Text and picture (5 + 7)',
   render: () => (
-    <PageContainer>
-      <LayoutGrid variant="golden-reverse">
-        <LayoutGridItem>
-          <Block label="Secondary — 5 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="Primary — 7 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
+    <LayoutGrid variant="golden-reverse">
+      <LayoutGridItem><Copy title={FEATURES[1]!.title}>{FEATURES[1]!.description}</Copy></LayoutGridItem>
+      <LayoutGridItem><Photo {...WIDE.weave} /></LayoutGridItem>
+    </LayoutGrid>
   ),
 };
 
-export const Thirds: Story = {
-  name: 'Thirds (4 + 4 + 4)',
+export const Halves: Story = {
+  name: 'Two halves (6 + 6)',
   render: () => (
-    <PageContainer>
-      <LayoutGrid variant="thirds">
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
-  ),
-};
-
-export const Quarters: Story = {
-  name: 'Quarters (3 + 3 + 3 + 3)',
-  render: () => (
-    <PageContainer>
-      <LayoutGrid variant="quarters">
-        <LayoutGridItem>
-          <Block label="3 cols" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="3 cols" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="3 cols" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="3 cols" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
+    <LayoutGrid variant="halves">
+      <LayoutGridItem><Photo {...WIDE.pair} /></LayoutGridItem>
+      <LayoutGridItem><Photo {...WIDE.inside} /></LayoutGridItem>
+    </LayoutGrid>
   ),
 };
 
 export const WideNarrow: Story = {
-  name: 'Wide + narrow (8 + 4)',
+  name: 'Main and side (8 + 4)',
   render: () => (
-    <PageContainer>
-      <LayoutGrid variant="wide-narrow">
-        <LayoutGridItem>
-          <Block label="Primary — 8 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="Sidebar — 4 columns" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
-  ),
-};
-
-export const StickySidebar: Story = {
-  name: 'Sticky sidebar (PDP/Cart pattern)',
-  render: () => (
-    <PageContainer>
-      <LayoutGrid variant="golden">
-        <LayoutGridItem>
-          <div style={{ display: 'grid', gap: 'var(--spacing-6)' }}>
-            <Block label="Scrollable content" tall />
-            <Block label="Scrollable content" tall />
-            <Block label="Scrollable content" tall />
+    <LayoutGrid variant="wide-narrow">
+      <LayoutGridItem>
+        <Heading as="h3" size="xl">Your bag</Heading>
+        {[PRODUCTS.pro, PRODUCTS.air].map((p, i) => (
+          <div key={p.id}>
+            {i > 0 && <Divider />}
+            <div style={{ ...row, paddingBlock: 'var(--spacing-4)' }}>
+              <div><Text weight="medium">{p.name}</Text><Text size="sm" muted>Quantity 1</Text></div>
+              <Text>$69.99</Text>
+            </div>
           </div>
-        </LayoutGridItem>
-        <LayoutGridItem sticky>
-          <Block label="Sticky sidebar — stays visible while scrolling" tall />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
+        ))}
+      </LayoutGridItem>
+      <LayoutGridItem><Summary /></LayoutGridItem>
+    </LayoutGrid>
   ),
 };
 
-export const SectionRhythm: Story = {
-  name: 'Section rhythm (64px)',
+export const Thirds: Story = {
+  name: 'Three across (4 + 4 + 4)',
   render: () => (
-    <PageContainer>
-      <Section>
-        <Block label="Section one" />
-      </Section>
-      <Section>
-        <Block label="Section two — 64px above" />
-      </Section>
-      <LayoutGrid variant="halves" section>
-        <LayoutGridItem>
-          <Block label="Section three, left" />
+    <LayoutGrid variant="thirds">
+      {FEATURES.slice(1).map(({ title, description, wide }) => (
+        <LayoutGridItem key={title}>
+          <Card variant="outlined" style={{ height: '100%' }}>
+            <CardImage {...wide} aspectRatio="4/3" />
+            <CardBody>
+              <Text weight="semibold">{title}</Text>
+              <Text size="sm" muted>{description}</Text>
+            </CardBody>
+          </Card>
         </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="Section three, right" />
-        </LayoutGridItem>
-      </LayoutGrid>
-    </PageContainer>
+      ))}
+    </LayoutGrid>
+  ),
+};
+
+export const Quarters: Story = {
+  name: 'Four across (3 + 3 + 3 + 3)',
+  render: () => (
+    <LayoutGrid variant="quarters">
+      <LayoutGridItem><Fact value="0.90 mm" label="How thin it is" /></LayoutGridItem>
+      <LayoutGridItem><Fact value="22 g" label="What it weighs" /></LayoutGridItem>
+      <LayoutGridItem><Fact value="1500D" label="Aramid fiber, aerospace grade" /></LayoutGridItem>
+      <LayoutGridItem><Fact value="30 days" label="To change your mind" /></LayoutGridItem>
+    </LayoutGrid>
+  ),
+};
+
+export const Full: Story = {
+  name: 'Full width (12)',
+  render: () => (
+    <LayoutGrid variant="full">
+      <LayoutGridItem><Photo {...WIDE.camera} ratio="16/9" /></LayoutGridItem>
+    </LayoutGrid>
   ),
 };
 
 export const SpanAll: Story = {
-  name: 'One item across the full width',
+  name: 'A title above the columns',
   render: () => (
-    <PageContainer>
-      <LayoutGrid variant="thirds">
-        <LayoutGridItem spanAll>
-          <Block label="Spans all 12 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
-        <LayoutGridItem>
-          <Block label="4 columns" />
-        </LayoutGridItem>
+    <LayoutGrid variant="thirds">
+      <LayoutGridItem spanAll><Heading as="h3" size="2xl">Up close</Heading></LayoutGridItem>
+      {[PHOTOS[1]!, PHOTOS[2]!, PHOTOS[3]!].map((photo) => (
+        <LayoutGridItem key={photo.alt}><Photo {...photo} ratio="1/1" /></LayoutGridItem>
+      ))}
+    </LayoutGrid>
+  ),
+};
+
+/** Scroll down: on a computer the summary stays in view beside the pictures. */
+export const StickySidebar: Story = {
+  name: 'A side column that stays in view',
+  render: () => (
+    <LayoutGrid variant="golden">
+      <LayoutGridItem>
+        <div style={{ display: 'grid', gap: 'var(--spacing-6)' }}>
+          {[WIDE.pair, WIDE.camera, WIDE.inside].map((photo) => <Photo key={photo.alt} {...photo} />)}
+        </div>
+      </LayoutGridItem>
+      <LayoutGridItem sticky><Summary /></LayoutGridItem>
+    </LayoutGrid>
+  ),
+};
+
+/** Major parts of a page sit 64 pixels apart. */
+export const SectionRhythm: Story = {
+  name: 'Space between sections',
+  render: () => (
+    <>
+      <Section><Copy title="Made to disappear">You feel the phone, not the case.</Copy></Section>
+      <LayoutGrid variant="halves" section>
+        <LayoutGridItem><Photo {...WIDE.side} /></LayoutGridItem>
+        <LayoutGridItem><Photo {...WIDE.weave} /></LayoutGridItem>
       </LayoutGrid>
-    </PageContainer>
+      <Section><Copy title="Made to stay on">Magnets hold chargers, wallets and mounts in place.</Copy></Section>
+    </>
   ),
 };

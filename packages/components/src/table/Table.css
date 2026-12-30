@@ -1,15 +1,29 @@
 /* ─── Table: Component Tokens ─────────────────────────────── */
 
 .ds-table {
+  /* What the table sits on. The header row and the first column stay put
+     while cells pass under them, so they need a solid colour: Card, Modal,
+     Drawer and a bordered Accordion say theirs in --surface-color. */
+  --table-bg: var(--surface-color, var(--color-background));
+  --table-row-bg: var(--table-bg);
+  --table-row-highlight: var(--color-background-subtle);
   --table-border-color: var(--color-border-subtle);
-  --table-stack-border-color: var(--color-border);
-  --table-header-bg: var(--color-background-subtle);
-  --table-header-weight: var(--font-weight-semibold);
-  --table-stripe-bg: var(--color-background-subtle);
-  --table-cell-padding-sm: var(--spacing-2) var(--spacing-3);
-  --table-cell-padding-md: var(--spacing-3) var(--spacing-4);
-  --table-font-size-sm: var(--font-size-sm);
-  --table-font-size-md: var(--font-size-base);
+  --table-header-border-color: var(--color-border);
+  --table-cell-padding: var(--spacing-3) var(--spacing-4);
+  --table-font-size: var(--font-size-base);
+  /* A name keeps to one line and a long one wraps here, or sooner: with its
+     padding, the first column never takes more than half a phone. */
+  --table-row-header-width: min(calc(24 * var(--measure-character)), calc(50vw - 2 * var(--spacing-4)));
+}
+
+.ds-table--sm {
+  --table-cell-padding: var(--spacing-2) var(--spacing-3);
+  --table-font-size: var(--font-size-sm);
+}
+
+/* A tinted card would hide a tinted stripe */
+.ds-card--ghost .ds-table {
+  --table-row-highlight: var(--color-background);
 }
 
 /* ─── Scroll Wrapper ──────────────────────────────────────── */
@@ -19,14 +33,15 @@
      here too so a nested table never inherits its parent's bound. */
   --table-max-height: none;
 
+  isolation: isolate; /* the layers below stay inside */
   width: 100%;
   max-height: var(--table-max-height);
   overflow-x: auto;
 
   /* CSS-only scroll shadow indicators */
   background:
-    linear-gradient(to right, var(--color-background) 30%, transparent),
-    linear-gradient(to left, var(--color-background) 30%, transparent),
+    linear-gradient(to right, var(--surface-color, var(--color-background)) 30%, transparent),
+    linear-gradient(to left, var(--surface-color, var(--color-background)) 30%, transparent),
     linear-gradient(to right, var(--color-border), transparent),
     linear-gradient(to left, var(--color-border), transparent);
   background-position: left center, right center, left center, right center;
@@ -81,158 +96,251 @@
 
   width: 100%;
   min-width: var(--table-min-width);
-  border-collapse: collapse;
+  /* Lines belong to the cells: a collapsed border stays behind when its cell
+     sticks to an edge */
+  border-collapse: separate;
+  border-spacing: 0;
   font-family: var(--font-family-body);
   color: var(--color-foreground);
+  font-variant-numeric: tabular-nums; /* digits line up down a column */
 }
 
-/* No floor where it only hurts. A two-column key/value table (the
-   typical spec table) always fits a phone: with the floor it scrolled
-   sideways at 375px and clipped values mid-phrase. An empty table has
-   nothing to crush: with the floor its centered message sat half off
-   screen. Nowrap headers still widen the table when they need to. */
-.ds-table:not(:has(tr > :nth-child(3))),
+/* No floor where it only hurts. Two columns (a spec table) or three short
+   ones (order, status, total) fit a phone: with the floor they scrolled
+   sideways and cut values off mid-phrase. An empty table has nothing to
+   crush: with the floor its centered message sat half off screen. Nowrap
+   headers still widen the table when they need to. */
+.ds-table:not(:has(tr > :nth-child(4))),
 .ds-table:has(.ds-table__row--empty) {
   --table-min-width: 0;
 }
 
-/* ─── Header ──────────────────────────────────────────────── */
+/* ─── Caption ─────────────────────────────────────────────── */
 
-.ds-table__header {
-  background-color: var(--table-header-bg);
+.ds-table > caption {
+  padding-block-end: var(--spacing-3);
+  text-align: start;
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
 }
 
-/* ─── Head Cell ───────────────────────────────────────────── */
+/* ─── Cells ───────────────────────────────────────────────── */
 
-.ds-table__head {
-  font-weight: var(--table-header-weight);
+.ds-table__head,
+.ds-table__cell {
+  padding: var(--table-cell-padding);
+  border-bottom: var(--border-width-sm) solid var(--table-border-color);
+  font-size: var(--table-font-size);
+  line-height: var(--line-height-normal);
   /* start, not left: in RTL the headers sat on the opposite side of their
      (start-aligned) cell values. */
   text-align: start;
+  /* A small badge and a word beside it share a line */
+  vertical-align: baseline;
+}
+
+/* The digits' own edge, so 9.6 and 159.9 compare at a glance */
+.ds-table__cell--numeric,
+.ds-table__head--numeric {
+  text-align: end;
   white-space: nowrap;
-  border-bottom: var(--border-width-sm) solid var(--table-border-color);
 }
 
-.ds-table__head--sorted {
-  color: var(--color-primary);
+.ds-table__cell--empty {
+  padding: var(--spacing-10) var(--spacing-4);
+  text-align: center;
 }
 
-.ds-table__sort-icon {
-  display: inline-block;
-  margin-inline-start: var(--spacing-1);
-  font-size: var(--font-size-xs);
+.ds-table__body .ds-table__row:last-child > * {
+  border-bottom: none;
 }
 
-/* ─── Sort Button ─────────────────────────────────────────── */
-/* Real <button> inside the th so sorting is keyboard-operable.
-   Inherits the header cell's type styles; visual size unchanged. */
+/* ─── Column headings ─────────────────────────────────────── */
+/* Quieter than the data they name: small and grey over one firm line. The
+   filled strip they had drew the eye away from the numbers. */
+
+.ds-table__header .ds-table__head {
+  border-bottom-color: var(--table-header-border-color);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground-secondary);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.ds-table__header .ds-table__head--sorted {
+  color: var(--color-foreground);
+}
+
+/* ─── Row headings: the first column ──────────────────────── */
+/* A Table.Head in the body names its row. It stays in view while the rest
+   scrolls sideways, or the numbers lose what they belong to. */
+
+.ds-table__body .ds-table__head {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--table-row-bg);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-fast);
+}
+
+.ds-table__row-heading {
+  display: block;
+  width: max-content;
+  max-width: var(--table-row-header-width);
+  overflow-wrap: break-word;
+}
+
+.ds-table__header:has(+ .ds-table__body .ds-table__head) .ds-table__head:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--table-bg);
+}
+
+/* Cells dissolve as they pass under the first column */
+.ds-table__body .ds-table__head::after,
+.ds-table__header:has(+ .ds-table__body .ds-table__head) .ds-table__head:first-child::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  width: var(--spacing-8);
+  background-color: inherit;
+  -webkit-mask-image: linear-gradient(var(--scroll-fade-direction), currentColor, 40%, transparent);
+  mask-image: linear-gradient(var(--scroll-fade-direction), currentColor, 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ds-table-wrapper[data-scroll-fade~='start'] :is(.ds-table__body .ds-table__head, .ds-table__header .ds-table__head:first-child)::after {
+  opacity: 1;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ds-table__body .ds-table__head::after,
+  .ds-table__header:has(+ .ds-table__body .ds-table__head) .ds-table__head:first-child::after {
+    animation: ds-table-under linear both;
+    animation-timeline: --ds-table-scroll;
+    animation-range: 0px var(--spacing-8);
+  }
+
+  .ds-table-wrapper {
+    scroll-timeline: --ds-table-scroll inline;
+  }
+
+  /* The wrapper's own fade would dim the names that stay put */
+  .ds-table-wrapper.ds-scroll-fade:has(.ds-table__body .ds-table__head) {
+    animation-name: none, ds-scroll-fade-end;
+  }
+}
+
+@keyframes ds-table-under {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ds-table-wrapper.ds-scroll-fade[data-scroll-fade~='start']:has(.ds-table__body .ds-table__head) {
+  --ds-scroll-fade-start: 0px;
+}
+
+/* ─── Sorting ─────────────────────────────────────────────── */
+/* The whole heading is the button, so there is no small target to hit */
+
+.ds-table__head--sortable {
+  padding: 0;
+}
 
 .ds-table__sort-button {
-  position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  padding: 0;
+  width: 100%;
+  padding: var(--table-cell-padding);
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   font: inherit;
-  font-weight: inherit;
-  color: inherit;
   letter-spacing: inherit;
   white-space: nowrap;
+  color: inherit;
   cursor: pointer;
-  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+@media (pointer: coarse) {
+  .ds-table__sort-button {
+    min-height: var(--size-hit-area);
+  }
+}
+
+@media (hover: hover) {
+  .ds-table__sort-button:hover {
+    color: var(--color-foreground);
+  }
 }
 
 .ds-table__sort-button:focus-visible {
   outline: var(--border-width-lg) solid transparent;
-  outline-offset: var(--border-width-lg);
-  box-shadow: var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-width-lg));
+  box-shadow: var(--focus-ring-inset);
 }
 
-/* Idle (sortable but unsorted) icon stays quiet until engaged */
-.ds-table__sort-icon--idle {
+/* One icon in every state, so a heading never changes width as you sort */
+.ds-table__sort-icon {
+  flex-shrink: 0;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  margin-inline-start: var(--spacing-1);
+  vertical-align: text-bottom;
+}
+
+/* Before the label on a number column: the label keeps the digits' edge */
+.ds-table__head--numeric .ds-table__sort-button {
+  flex-direction: row-reverse;
+}
+
+.ds-table__head--numeric .ds-table__sort-icon {
+  margin-inline: 0 var(--spacing-1);
+}
+
+.ds-table__sort-icon:not([data-sorted]) {
   color: var(--color-foreground-subtle);
 }
 
-/* ≥44px hit area without growing the visual header. Coarse-pointer
-   only — adjacent column headers would overlap on desktop hover. */
-@media (pointer: coarse) {
-  .ds-table__sort-button::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: max(100%, var(--size-hit-area));
-    height: max(100%, var(--size-hit-area));
-  }
+.ds-table__sort-icon path {
+  transition: opacity var(--transition-fast);
 }
 
-/* ─── Body Row ────────────────────────────────────────────── */
+.ds-table__sort-icon[data-sorted='asc'] path:last-child,
+.ds-table__sort-icon[data-sorted='desc'] path:first-child {
+  opacity: var(--opacity-low);
+}
+
+/* ─── Rows ────────────────────────────────────────────────── */
 
 .ds-table__row {
-  border-bottom: var(--border-width-sm) solid var(--table-border-color);
   transition: background-color var(--transition-fast);
 }
 
-.ds-table__body .ds-table__row:last-child {
+/* Stripes replace the lines; both together is a grid */
+.ds-table--striped .ds-table__body .ds-table__row > * {
   border-bottom: none;
+}
+
+.ds-table--striped .ds-table__body .ds-table__row:nth-child(even) {
+  --table-row-bg: var(--table-row-highlight);
+  background-color: var(--table-row-bg);
 }
 
 /* Row highlight only where a real pointer hovers: touch screens (iOS
    Safari) keep :hover after a tap, so a tapped row stayed shaded like a
    selected row. */
 @media (hover: hover) {
-  .ds-table__body .ds-table__row:hover {
-    background-color: var(--color-background-subtle);
+  .ds-table__body .ds-table__row:not(.ds-table__row--empty):hover {
+    --table-row-bg: var(--table-row-highlight);
+    background-color: var(--table-row-bg);
   }
-}
-
-/* ─── Cell ────────────────────────────────────────────────── */
-
-.ds-table__cell {
-  vertical-align: top;
-}
-
-.ds-table__cell--empty {
-  text-align: center;
-  padding: var(--spacing-8) var(--spacing-4);
-}
-
-/* ─── Variant: Striped ────────────────────────────────────── */
-
-.ds-table--striped .ds-table__body .ds-table__row:nth-child(even) {
-  background-color: var(--table-stripe-bg);
-}
-
-@media (hover: hover) {
-  .ds-table--striped .ds-table__body .ds-table__row:hover {
-    background-color: var(--color-background-subtle);
-  }
-}
-
-/* ─── Variant: Default (row borders) ─────────────────────── */
-
-.ds-table--default .ds-table__body .ds-table__row {
-  border-bottom: var(--border-width-sm) solid var(--table-border-color);
-}
-
-/* ─── Size: sm ────────────────────────────────────────────── */
-
-.ds-table--sm .ds-table__head,
-.ds-table--sm .ds-table__cell {
-  padding: var(--table-cell-padding-sm);
-  font-size: var(--table-font-size-sm);
-  line-height: var(--line-height-normal);
-}
-
-/* ─── Size: md ────────────────────────────────────────────── */
-
-.ds-table--md .ds-table__head,
-.ds-table--md .ds-table__cell {
-  padding: var(--table-cell-padding-md);
-  font-size: var(--table-font-size-md);
-  line-height: var(--line-height-normal);
 }
 
 /* ─── Sticky Header ───────────────────────────────────────── */
@@ -240,8 +348,8 @@
 .ds-table--sticky-header .ds-table__header {
   position: sticky;
   top: 0;
-  z-index: var(--z-index-sticky);
-  background-color: var(--table-header-bg);
+  z-index: var(--z-index-sticky); /* over the first column */
+  background-color: var(--table-bg);
 }
 
 /* ─── Responsive: Stack ───────────────────────────────────── */
@@ -281,22 +389,28 @@
     display: block;
   }
 
+  /* A panel with a Card's corners */
   .ds-table--stack .ds-table__body .ds-table__row {
+    --table-row-bg: var(--color-background-surface);
     display: block;
-    border: var(--border-width-sm) solid var(--table-stack-border-color);
-    border-radius: var(--radius-md);
-    padding: var(--spacing-2) 0;
-    margin-bottom: var(--spacing-3);
+    padding-block: var(--spacing-3);
+    border: var(--border-width-sm) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--table-row-bg); /* no stripes: each card is its own */
   }
 
-  .ds-table--stack .ds-table__body .ds-table__row:last-child {
-    margin-bottom: 0;
-    border-bottom: var(--border-width-sm) solid var(--table-stack-border-color);
+  .ds-table--stack .ds-table__body .ds-table__row + .ds-table__row {
+    margin-top: var(--spacing-3);
   }
 
   .ds-table--stack .ds-table__cell {
     display: block;
+    padding: var(--spacing-1) var(--spacing-4);
     border: none;
+  }
+
+  .ds-table--stack .ds-table__cell--empty {
+    padding-block: var(--spacing-6);
   }
 
   /* Label/value pair on a golden-ratio split (1 : φ) */
@@ -304,7 +418,8 @@
     display: grid;
     grid-template-columns: 1fr 1.618fr;
     gap: var(--spacing-3);
-    align-items: start;
+    align-items: baseline;
+    text-align: start;
   }
 
   .ds-table--stack .ds-table__cell[data-label]::before {
@@ -314,8 +429,9 @@
        twice ("Chest (cm), Chest (cm) 82"). Empty alt text drops it from
        the accessibility tree. */
     content: attr(data-label) / '';
-    font-weight: var(--table-header-weight);
+    font-size: var(--font-size-sm);
     color: var(--color-foreground-secondary);
+    white-space: normal;
   }
 
   /* Value column: shrinks with the card and wraps long unbroken
@@ -325,15 +441,24 @@
     overflow-wrap: anywhere;
   }
 
-  /* Row headers (Table.Head scope="row") become the card's title
-     row — full width and wrapping, not a nowrap column header. */
+  /* A row heading is the card's title */
   .ds-table--stack .ds-table__body .ds-table__head {
     display: block;
-    white-space: normal;
+    position: static;
+    padding: var(--spacing-1) var(--spacing-4) var(--spacing-2);
+    border: none;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .ds-table--stack .ds-table__body .ds-table__head::after {
+    content: none;
+  }
+
+  .ds-table--stack .ds-table__row-heading {
+    width: auto;
+    max-width: none;
   }
 }
-
-/* ─── text-box-trim Fallback ──────────────────────────────── */
 
 /* ─── Optical centering ──────────────────────────────────── */
 /* None here on purpose: trimming cells takes ~10px off every row, and rows
@@ -342,7 +467,10 @@
 /* ─── Reduced Motion ──────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-table__row {
+  .ds-table__row,
+  .ds-table__body .ds-table__head,
+  .ds-table__sort-button,
+  .ds-table__sort-icon path {
     transition: none;
   }
 }

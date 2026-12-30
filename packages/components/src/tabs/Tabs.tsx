@@ -107,21 +107,40 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       const list = listRef.current;
       if (!list) return;
 
+      const activeTab = () => list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      // Where the sliding underline goes. Nothing to measure while hidden.
+      const measure = () => {
+        const active = activeTab();
+        list.toggleAttribute('data-measured', Boolean(active?.offsetWidth));
+        if (!active?.offsetWidth) return;
+        list.style.setProperty('--tabs-x', String(active.offsetLeft));
+        list.style.setProperty('--tabs-width', String(active.offsetWidth));
+      };
+      // Reveal first: the row only scrolls smoothly once it is measured, so an
+      // off-screen default tab is simply there on page load.
       const revealActive = () => {
-        const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
-        if (!active) return;
-        revealInRow(list, active);
+        const active = activeTab();
+        if (active) revealInRow(list, active);
+        measure();
       };
 
       revealActive();
-      if (typeof MutationObserver === 'undefined') return;
+      // Fonts arriving, larger text, a rotated phone, a panel that was hidden
+      const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+      resize?.observe(list);
+      for (const tab of list.children) resize?.observe(tab);
+      if (typeof MutationObserver === 'undefined') return () => resize?.disconnect();
       const observer = new MutationObserver(revealActive);
       observer.observe(list, {
         subtree: true,
+        childList: true,
         attributes: true,
         attributeFilter: ['data-state'],
       });
-      return () => observer.disconnect();
+      return () => {
+        observer.disconnect();
+        resize?.disconnect();
+      };
     }, []);
 
     return <TabsPrimitive.List ref={setListRef} className={classes} {...props} />;

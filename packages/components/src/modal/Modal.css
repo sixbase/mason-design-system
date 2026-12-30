@@ -38,7 +38,8 @@
   z-index: var(--z-index-modal);
   font-family: var(--font-family-body);
 
-  background-color: var(--color-background-surface);
+  --surface-color: var(--color-background-surface);
+  background-color: var(--surface-color);
   border: var(--border-width-sm) solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--elevation-modal);

@@ -283,7 +283,29 @@ TableRow.displayName = 'Table.Row';
 
 // ─── Table.Head ─────────────────────────────────────────────
 
+/** Both arrows, always: the active direction is solid, the other faint. */
+function SortIcon({ sorted }: { sorted?: 'asc' | 'desc' | false }) {
+  return (
+    <svg
+      className="ds-table__sort-icon"
+      data-sorted={sorted || undefined}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m7 9 5-5 5 5" />
+      <path d="m7 15 5 5 5-5" />
+    </svg>
+  );
+}
+
 export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
+  /** A column of numbers: lines the heading up with them, at the end edge */
+  numeric?: boolean;
   /** Sort direction indicator */
   sorted?: 'asc' | 'desc' | false;
   /** Renders the header content inside a sort button (implied by `onSort`) */
@@ -293,7 +315,7 @@ export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
 }
 
 const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(function TableHead(
-  { sorted, sortable, onSort, className, children, ...props },
+  { sorted, sortable, onSort, numeric, className, children, ...props },
   ref,
 ) {
   const isSortable = Boolean(sortable) || onSort != null;
@@ -302,6 +324,7 @@ const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(function Tabl
     'ds-table__head',
     sorted && 'ds-table__head--sorted',
     isSortable && 'ds-table__head--sortable',
+    numeric && 'ds-table__head--numeric',
     className,
   ].filter(Boolean).join(' ');
 
@@ -319,11 +342,6 @@ const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(function Tabl
           ? 'none'
           : undefined;
 
-  const iconClasses = [
-    'ds-table__sort-icon',
-    isSortable && !sorted && 'ds-table__sort-icon--idle',
-  ].filter(Boolean).join(' ');
-
   return (
     <th
       ref={ref}
@@ -336,18 +354,12 @@ const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(function Tabl
       {isSortable ? (
         <button type="button" className="ds-table__sort-button" onClick={onSort}>
           {children}
-          <span className={iconClasses} aria-hidden="true">
-            {sorted === 'asc' ? '↑' : sorted === 'desc' ? '↓' : '↕'}
-          </span>
+          <SortIcon sorted={sorted} />
         </button>
       ) : (
         <>
-          {children}
-          {sorted && (
-            <span className="ds-table__sort-icon" aria-hidden="true">
-              {sorted === 'asc' ? '↑' : '↓'}
-            </span>
-          )}
+          {inBody ? <span className="ds-table__row-heading">{children}</span> : children}
+          {sorted && <SortIcon sorted={sorted} />}
         </>
       )}
     </th>
@@ -359,6 +371,8 @@ TableHead.displayName = 'Table.Head';
 // ─── Table.Cell ─────────────────────────────────────────────
 
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
+  /** A number: set at the end edge, so digits line up down the column */
+  numeric?: boolean;
   /**
    * Column label shown in stack mode. Injected automatically from the
    * matching Table.Head when the Table has `responsive="stack"` —
@@ -368,11 +382,13 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
 }
 
 const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell(
-  { className, children, ...props },
+  { numeric, className, children, ...props },
   ref,
 ) {
   const isStack = useContext(TableLabelsContext) != null;
-  const classes = ['ds-table__cell', className].filter(Boolean).join(' ');
+  const classes = ['ds-table__cell', numeric && 'ds-table__cell--numeric', className]
+    .filter(Boolean)
+    .join(' ');
   // Stack mode lays a labelled cell out as a 2-column grid (label | value).
   // Wrap the content so multi-part values ("Shipped" + <Badge>, two
   // action buttons) stay in the value column instead of each part

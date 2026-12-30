@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Badge } from '../badge/Badge';
 import { Button } from '../button/Button';
-import { PRODUCTS } from '../story-fixtures';
+import { Grid } from '../grid/Grid';
+import { PRODUCTS, WIDE } from '../story-fixtures';
 import { Text } from '../typography/Typography';
 import { Card, CardBody, CardFooter, CardImage } from './Card';
 
@@ -29,61 +30,35 @@ type Story = StoryObj<typeof Card>;
 /** One card column: fills a phone, stops at a comfortable width on desktop. */
 const column = { width: '100%', maxWidth: 'var(--size-modal-sm)' };
 
-export const Elevated: Story = {
-  render: () => (
-    <Card style={column}>
-      <CardBody>
-        <Text weight="semibold">30 days to change your mind</Text>
-        <Text muted size="sm">Send it back unused, in its original packaging, within 30 days of delivery.</Text>
-      </CardBody>
-    </Card>
-  ),
-};
-
-export const Outlined: Story = {
-  render: () => (
-    <Card variant="outlined" style={column}>
-      <CardBody>
-        <Text weight="semibold">Order #1042</Text>
-        <Text muted size="sm">Placed March 10 · 3 items · Shipped</Text>
-      </CardBody>
-    </Card>
-  ),
-};
-
-export const Ghost: Story = {
-  render: () => (
-    <Card variant="ghost" style={column}>
-      <CardBody>
-        <Text weight="semibold">Gift wrapping</Text>
-        <Text muted size="sm">Recycled kraft paper and a ribbon, $5 per order.</Text>
-      </CardBody>
-    </Card>
-  ),
-};
-
 export const AllVariants: Story = {
+  name: 'Three styles',
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-4)', flexWrap: 'wrap' }}>
-      {([
-        ['elevated', 'Elevated', 'Soft shadow'],
-        ['outlined', 'Outlined', 'Thin border'],
-        ['ghost', 'Ghost', 'Tinted, no edge'],
-      ] as const).map(([variant, name, note]) => (
-        <Card key={variant} variant={variant} style={{ width: 'var(--spacing-phi-89)' }}>
-          <CardBody>
-            <Text weight="semibold" size="sm">{name}</Text>
-            <Text muted size="sm">{note}</Text>
-          </CardBody>
-        </Card>
-      ))}
-    </div>
+    <Grid colsSm={3} colsMd={3} colsLg={3} style={{ width: '100%' }}>
+      <Card>
+        <CardBody>
+          <Text weight="semibold">Raised</Text>
+          <Text muted size="sm">Lifted off the page by a soft shadow. The usual choice.</Text>
+        </CardBody>
+      </Card>
+      <Card variant="outlined">
+        <CardBody>
+          <Text weight="semibold">Outlined</Text>
+          <Text muted size="sm">Flat, with a thin line. For several side by side.</Text>
+        </CardBody>
+      </Card>
+      <Card variant="ghost">
+        <CardBody>
+          <Text weight="semibold">Tinted</Text>
+          <Text muted size="sm">No line, no shadow. For a quiet aside.</Text>
+        </CardBody>
+      </Card>
+    </Grid>
   ),
 };
 
 /** `interactive` adds hover and keyboard-focus styles for a card that is one big link. */
 export const ProductCard: Story = {
-  name: 'Clickable, with picture and footer',
+  name: 'Clickable, with a picture and button',
   render: () => (
     // No noPadding here: CardImage is already full-bleed, and noPadding
     // would also strip the body/footer padding (text flush to the edge).
@@ -104,37 +79,78 @@ export const ProductCard: Story = {
   ),
 };
 
-/** Every `CardImage` `aspectRatio` preset; omitting it falls back to 4/3. */
-export const ImageAspectRatios: Story = {
+export const WithPicture: Story = {
+  name: 'With a wide picture',
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--spacing-4)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      {(['1/1', '4/5', '4/3', '3/2', '16/9'] as const).map((ratio) => (
-        <Card key={ratio} variant="outlined" style={{ width: 'var(--spacing-phi-89)' }}>
-          <CardImage src={PRODUCTS.air.image} alt={PRODUCTS.air.imageAlt} aspectRatio={ratio} />
-          <CardBody>
-            <Text size="sm">{ratio}</Text>
-          </CardBody>
-        </Card>
-      ))}
-    </div>
+    <Card style={column}>
+      <CardImage {...WIDE.weave} aspectRatio="3/2" />
+      <CardBody>
+        <Text weight="semibold">Woven, not printed</Text>
+        <Text muted size="sm">The carbon fiber look comes from the weave itself, so it can’t rub off.</Text>
+      </CardBody>
+    </Card>
+  ),
+};
+
+export const WithActions: Story = {
+  name: 'With buttons',
+  render: () => (
+    <Card variant="outlined" style={column}>
+      <CardBody>
+        <Text weight="semibold">Order #1042 is on its way</Text>
+        <Text muted size="sm">Arrives Thursday, March 14. We’ll email you when it’s at your door.</Text>
+      </CardBody>
+      <CardFooter>
+        <Button size="sm">Track it</Button>
+        <Button size="sm" variant="ghost">View order</Button>
+      </CardFooter>
+    </Card>
   ),
 };
 
 /** `noPadding` removes body/footer padding for content that brings its own (a flush list). */
 export const NoPadding: Story = {
+  name: 'A list, edge to edge',
   render: () => (
     <Card variant="outlined" noPadding style={column}>
-      <CardBody>
-        {['Order #1042', 'Order #1041', 'Order #1039'].map((order) => (
-          <Text
+      <CardBody style={{ gap: 0 }}>
+        {([['#1042', 'On its way', '$139.98'], ['#1041', 'Delivered', '$69.99'], ['#1039', 'Delivered', '$75.00']] as const).map(([order, status, total], i) => (
+          <div
             key={order}
-            size="sm"
-            style={{ padding: 'var(--spacing-3) var(--spacing-4)', borderBottom: 'var(--border-width-sm) solid var(--color-border)' }}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 'var(--spacing-4)',
+              padding: 'var(--spacing-4) var(--spacing-5)',
+              borderTop: i ? 'var(--border-width-sm) solid var(--color-border-subtle)' : undefined,
+            }}
           >
-            {order}
-          </Text>
+            <div>
+              <Text weight="medium">Order {order}</Text>
+              <Text size="sm" muted>{status}</Text>
+            </div>
+            <Text>{total}</Text>
+          </div>
         ))}
       </CardBody>
     </Card>
+  ),
+};
+
+/** Every `CardImage` `aspectRatio` preset; omitting it falls back to 4/3. */
+export const ImageAspectRatios: Story = {
+  name: 'Picture shapes',
+  render: () => (
+    <Grid cols={2} colsSm={3} colsMd={5} colsLg={5} alignItems="end" style={{ width: '100%' }}>
+      {([['4/5', 'Portrait'], ['1/1', 'Square'], ['4/3', 'Landscape'], ['3/2', 'Photo'], ['16/9', 'Wide']] as const).map(([ratio, name]) => (
+        <div key={ratio} style={{ display: 'grid', gap: 'var(--spacing-2)' }}>
+          <Card variant="ghost" noPadding>
+            <CardImage {...(ratio === '4/5' || ratio === '1/1' ? { src: PRODUCTS.air.image, alt: PRODUCTS.air.imageAlt } : WIDE.pair)} aspectRatio={ratio} />
+          </Card>
+          <Text size="sm">{name} <Text as="span" size="sm" muted>{ratio.replace('/', ' : ')}</Text></Text>
+        </div>
+      ))}
+    </Grid>
   ),
 };

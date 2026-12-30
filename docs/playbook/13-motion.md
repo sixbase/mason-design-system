@@ -70,4 +70,4 @@ Declare reveals in markup, then wire a root once (`reveal(root)` or `useReveal()
 - Judge motion by sampled numbers (opacity/transform/position per frame), not screenshots — that is how the L-shaped fly-to-cart path and off-screen staggers were found (`07` → `#sample-motion`).
 - Measure cost on a throttled phone: LCP within noise, zero layout shift, no long tasks (round 4 numbers are in `12`).
 
-Open motion decisions (double cart bounce, phone fly-to-cart, sliding Tabs underline) are in `12-audit-2026-09-25.md` → "Still open".
+Open motion decisions (double cart bounce, phone fly-to-cart) are in `12-audit-2026-09-25.md` → "Still open".

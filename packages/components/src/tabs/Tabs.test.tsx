@@ -246,6 +246,39 @@ describe('Tabs', () => {
 
   // ── Regressions (QA break pass) ─────────────────────────
 
+  it('measures the chosen tab for the sliding underline, and follows it', async () => {
+    const box = (prop: 'offsetLeft' | 'offsetWidth', value: (el: HTMLElement) => number) =>
+      vi.spyOn(HTMLElement.prototype, prop, 'get').mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute('role') === 'tab' ? value(this) : 0;
+      });
+    const spies = [
+      box('offsetLeft', (el) => (el.textContent === 'Reviews' ? 105 : 0)),
+      box('offsetWidth', (el) => (el.textContent === 'Reviews' ? 85 : 105)),
+    ];
+    render(
+      <Tabs defaultValue="description">
+        <TabsList aria-label="Product">
+          <TabsTrigger value="description">Description</TabsTrigger>
+          <TabsTrigger value="reviews">Reviews</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+    const list = screen.getByRole('tablist');
+    const line = () => [list.style.getPropertyValue('--tabs-x'), list.style.getPropertyValue('--tabs-width')];
+    expect(list).toHaveAttribute('data-measured');
+    expect(line()).toEqual(['0', '105']);
+    await userEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
+    await waitFor(() => expect(line()).toEqual(['105', '85']));
+    spies.forEach((spy) => spy.mockRestore());
+  });
+
+  it('keeps the tab’s own underline while there is nothing to measure', () => {
+    render(
+      <Tabs defaultValue="a"><TabsList aria-label="Hidden"><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>,
+    );
+    expect(screen.getByRole('tablist')).not.toHaveAttribute('data-measured');
+  });
+
   it('scrolls an off-screen selected tab into the list viewport', () => {
     // jsdom has no layout: fake a 300px-wide list whose selected tab sits
     // at 600–700px, i.e. past the right edge of a narrow phone screen.

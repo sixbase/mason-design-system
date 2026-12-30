@@ -19,7 +19,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       name: 'LayoutGridItem',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Sticky column (product details, cart summary). Static below 768px.'],
+        ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Sticky column (product details, cart summary). Static below 768px and on short screens (a phone held sideways).'],
         ['<code>spanAll</code>', '<code>boolean</code>', '<code>false</code>', 'Span all 12 columns regardless of variant'],
       ],
     },
@@ -49,7 +49,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <p>
     Seven splits, all on the same 12-column grid with <code>--spacing-6</code> (24px) gutters.
     Default to <strong>golden (7+5)</strong> for any two-column section — it keeps the φ
-    proportional DNA. Below 768px everything stacks in one column; on tablets, thirds and quarters show two across and gutters narrow to 16px.
+    proportional DNA. Below 768px everything stacks in one column; on tablets, quarters show two across, thirds stay three across, and gutters narrow to 16px.
   </p>
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Primary (7 cols)</LayoutGridItem>
@@ -59,7 +59,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <h2>Sticky sidebar</h2>
   <p>
     The product page and cart pattern: one column scrolls, the other stays in view, 24px below the sticky header.
-    Sticky positioning turns off automatically when the grid stacks on mobile.
+    Sticky positioning turns off by itself when the grid stacks, and on screens under 480px tall,
+    where the column would cover most of the view.
   </p>
   <pre><code>{`<LayoutGrid variant="golden">
   <LayoutGridItem>Scrollable content</LayoutGridItem>
@@ -94,7 +95,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <h2>Page shell</h2>
   <p>
     Every page wraps its content in exactly one <code>PageContainer</code> — 1200px
-    (<code>--size-container</code>) max-width, centered, with 16, 32, then 48px side padding. Never nest
+    (<code>--size-container</code>) max-width, centered, with 16, 32, then 48px side padding, or more where a notch needs it. Never nest
     page containers; for non-page contexts use <code>Container</code> instead.
   </p>
   <pre><code>{`<PageContainer as="main">

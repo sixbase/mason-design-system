@@ -17,8 +17,9 @@
 .ds-accordion__content--md {
   --accordion-trigger-padding-y: var(--spacing-4);
   --accordion-trigger-font-size: var(--font-size-base);
-  --accordion-content-padding-bottom: var(--spacing-4);
-  --accordion-content-font-size: var(--font-size-sm);
+  --accordion-content-padding-bottom: var(--spacing-5);
+  --accordion-content-font-size: var(--font-size-base); /* answers are body text: 16px, like the question */
+  --accordion-panel-padding: var(--spacing-5);
 }
 
 .ds-accordion--sm,
@@ -26,6 +27,7 @@
 .ds-accordion__content--sm {
   --accordion-trigger-padding-y: var(--spacing-2);
   --accordion-trigger-font-size: var(--font-size-sm);
+  --accordion-panel-padding: var(--spacing-4);
   --accordion-content-padding-bottom: var(--spacing-2);
   --accordion-content-font-size: var(--font-size-sm);
 }
@@ -35,8 +37,9 @@
 .ds-accordion__content--lg {
   --accordion-trigger-padding-y: var(--spacing-5);
   --accordion-trigger-font-size: var(--font-size-lg);
-  --accordion-content-padding-bottom: var(--spacing-5);
+  --accordion-content-padding-bottom: var(--spacing-6);
   --accordion-content-font-size: var(--font-size-base);
+  --accordion-panel-padding: var(--spacing-6);
 }
 
 /* ─── Item ──────────────────────────────────────────────── */
@@ -66,6 +69,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-4);
   width: 100%;
   /* Touch target: triggers are stacked flush against each other, so the
      tap zone must be real height (min-height), not a pseudo-element
@@ -80,10 +84,6 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground);
   transition: color var(--transition-fast);
-
-  /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 @media (hover: hover) {
@@ -131,7 +131,7 @@
 /* ─── Chevron ───────────────────────────────────────────── */
 .ds-accordion__chevron {
   flex-shrink: 0;
-  color: var(--color-foreground-subtle);
+  color: var(--color-foreground-secondary);
   transition: transform var(--transition-duration-normal) var(--transition-easing-out);
 }
 
@@ -245,8 +245,9 @@
 
 /* ─── Bordered variant (panel container) ─────────────── */
 .ds-accordion--bordered {
-  padding: 0 var(--spacing-3);
-  background-color: var(--color-background);
+  --surface-color: var(--color-background-surface);
+  padding: 0 var(--accordion-panel-padding);
+  background-color: var(--surface-color);
   border: var(--border-width-sm) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg); /* the same corners as a Card */
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { describe, expect, it } from 'vitest';
@@ -111,6 +113,13 @@ describe('Card', () => {
     expect(img).toHaveAttribute('srcset', '/a-400.jpg 400w, /a-800.jpg 800w');
     expect(img).toHaveAttribute('sizes', '(min-width: 768px) 33vw, 100vw');
     expect(img).toHaveAttribute('loading', 'eager');
+  });
+
+  it('tells children what they sit on, and lets the page show through an outlined card', () => {
+    const css = readFileSync(resolve(__dirname, 'Card.css'), 'utf8');
+    const rule = (name: string) => css.match(new RegExp(`\\n\\.ds-card${name} \\{([^}]*)\\}`))![1]!;
+    expect(rule('')).toContain('background-color: var(--surface-color)');
+    expect(rule('--outlined')).toMatch(/--surface-color: inherit;\s*background-color: transparent;/);
   });
 
   it('has no accessibility violations', async () => {

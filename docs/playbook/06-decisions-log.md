@@ -59,6 +59,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Checks Split, and Not Repeated After a Merge](#checks-split-and-not-repeated-after-a-merge)
 - [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
 - [Foundations and Basics Pass](#foundations-and-basics-pass)
+- [Layout Components Pass](#layout-components-pass)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
 - [Round 5 — Seams, Safety, Tests, Tokens](#round-5--seams-safety-tests-tokens)
 - [Storybook Removed — Workbench Is the Only App](#storybook-removed--workbench-is-the-only-app) *(changed)*
@@ -211,7 +212,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [CookieConsent: Accordion-Based Preferences Panel](#cookieconsent-accordion-based-preferences-panel) *(changed)*
 - ~~[CookieConsent: Global Heading Style Leak Fix](#cookieconsent-global-heading-style-leak-fix)~~
 - [Accordion Checkbox Variant — Native Primitive Support](#accordion-checkbox-variant--native-primitive-support)
-- [Accordion Bordered Variant](#accordion-bordered-variant)
+- [Accordion Bordered Variant](#accordion-bordered-variant) *(changed)*
 - [Dark Mode Toggle on PDP](#dark-mode-toggle-on-pdp) *(changed)*
 - [Cookie Consent — 3-Button Main Dialog + 2-Button Preferences](#cookie-consent--3-button-main-dialog--2-button-preferences) *(changed)*
 - [StarRating: useId() for SVG clipPath Uniqueness](#starrating-useid-for-svg-clippath-uniqueness)
@@ -246,10 +247,12 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Component Library Expansion — 16 New Components (Wave 2)](#component-library-expansion--16-new-components-wave-2)
 - [Mobile Navigation: Header Composes Drawer; Skip Link Ships in Header](#mobile-navigation-header-composes-drawer-skip-link-ships-in-header)
 - [Mobile Overlay Ergonomics: Bottom Sheet Is a Drawer Variant; Modal Gets fullScreenOnMobile](#mobile-overlay-ergonomics-bottom-sheet-is-a-drawer-variant-modal-gets-fullscreenonmobile)
-- [Table Mobile Strategy: responsive="stack" Card Layout with Conditional ARIA Roles](#table-mobile-strategy-responsivestack-card-layout-with-conditional-aria-roles)
+- [Table Mobile Strategy: responsive="stack" Card Layout with Conditional ARIA Roles](#table-mobile-strategy-responsivestack-card-layout-with-conditional-aria-roles) *(changed)*
 - [One Money Formatter, Explicit Locale, Cents for Every Currency](#one-money-formatter-explicit-locale-cents-for-every-currency)
 - [Textarea `rows` Is the Minimum Height When Auto-Resizing](#textarea-rows-is-the-minimum-height-when-auto-resizing)
 - [Cookie Banner: Decline and Accept Are the Same Button](#cookie-banner-decline-and-accept-are-the-same-button)
+- [Table: Row Headings That Stay Put](#table-row-headings-that-stay-put)
+- [A Panel Tells Its Contents What They Sit On: `--surface-color`](#a-panel-tells-its-contents-what-they-sit-on---surface-color)
 
 ---
 
@@ -940,7 +943,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Options considered:** (1) Keep container styles in CookieConsent, (2) Add a `bordered` prop to Accordion
 **Decision:** Added `bordered` prop to Accordion. Applies `padding`, `background-color`, `border`, and `border-radius` directly on the accordion root. Also removes first/last item borders (implies flush behavior).
 **Rationale:** Bordered/panel accordion is a reusable pattern for settings panels, preference groups, and embedded FAQ sections. Making it a primitive prop eliminates per-consumer container CSS.
-**Status:** Active
+**Status:** Active. Since 2026-12-30 it takes a Card's corners and roomier padding: see [Layout Components Pass](#layout-components-pass).
 
 ---
 
@@ -2247,7 +2250,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Options considered:** (a) Scroll only (status quo); (b) hide low-priority columns; (c) stack rows into label/value cards below 640px.
 **Decision:** New `responsive="stack"` opt-in (default remains `"scroll"`). Below 640px each row becomes a bordered card; each cell renders its column header as a label on a **1fr / 1.618fr golden split**, injected via `data-label` (header text flows Table→context→Row→cloned Cells). Markup stays a semantic `<table>`; explicit ARIA table roles are applied **only in stack mode** to survive the CSS `display` overrides; `<thead>` is sr-hidden, not `display:none`. Scroll mode's region is now keyboard-focusable (`tabIndex=0`), and sortable headers are real buttons with `aria-sort` + `onSort`.
 **Rationale:** CSS-only responsive (per playbook law) — full DOM renders, display changes at the breakpoint. Golden split keeps the stacked cards on the system's proportional foundation.
-**Status:** Active
+**Status:** Active. Since 2026-12-30 the row's heading is the card's title, and scroll mode keeps it in place: see [Table: Row Headings That Stay Put](#table-row-headings-that-stay-put).
 
 ---
 
@@ -2787,3 +2790,41 @@ These stay on `--color-border`:
 **Decision:** (2). On touch screens the whole picture is a link, with "Open full size" under it; Back returns to the same spot. The menu has a close button, holds focus while open, and is closed again when the browser brings a page back. The phone audit covers every docs page (`--docs`), on every pull request.
 **Rationale:** Full size is the size being judged, and scrolling past an example never gets stuck.
 **Status:** Active. Not tried on a real iPhone.
+
+---
+
+### Table: Row Headings That Stay Put
+
+**Date/Phase:** 2026-12-30, layout components audit
+**Context:** On a phone, swiping a size table sideways took the phone names with it, leaving bare numbers. Numbers were aligned like words, so digits did not line up. The sort arrows were text characters that changed the column's width and looked different on each device.
+**Options considered:** (a) stack every table on phones: loses the comparison between rows, which is what a size table is for. (b) A `stickyColumn` prop: one more thing to remember, and forgetting it brings the fault back. (c) A `Table.Head` in the body, already the correct markup for a row's name, stays put by itself.
+**Decision:** (c). The heading never takes more than half a phone; the other columns dissolve as they pass under it. New `numeric` prop on `Table.Head` and `Table.Cell` aligns to the end, with equal-width digits. Column headings are small, grey and unfilled. One sort icon has the same size in every state, and the whole heading is the button. Stripes replace lines instead of adding to them.
+**Rationale:** The right markup gives the right behaviour, and screen readers name the row with each value.
+**Status:** Active. Not tried on a real iPhone.
+
+---
+
+### A Panel Tells Its Contents What They Sit On: `--surface-color`
+
+**Date/Phase:** 2026-12-30, layout components audit
+**Context:** A fixed table column must hide what scrolls under it, so it needs the exact color behind it. Inside a Card or a Modal that is not the page color, and in dark mode every layer differs.
+**Options considered:** (a) a `background` prop on Table: the page has to know and repeat the color; (b) a CSS variable set by whatever paints the background.
+**Decision:** (b). Card, Modal, Drawer and the bordered Accordion set `--surface-color`; Table reads it and falls back to the page color. An outlined Card has no fill of its own, so it passes on what it was given.
+**Rationale:** It inherits like the background appears to, at any depth, in both themes, with nothing to pass along. Anything else that paints a background and may hold a Table should set it too.
+**Status:** Active.
+
+---
+
+### Layout Components Pass
+
+**Date/Phase:** 2026-12-30, layout components audit
+**Context:** Container, Grid, Layout Grid, Card, Accordion, Tabs and Table were checked at 320, 390, 844 and 1280px, in Chromium and in Safari's engine (current, and with its newer features removed), light and dark, right to left, and with text doubled.
+**Options considered:** For each: leave, fix in the page, or fix in the component. Always the last.
+**Decision:**
+- **Tabs:** one underline slides to the chosen tab. The tab keeps its own underline until the list has been measured, so it also works without JavaScript.
+- **Accordion:** answers are 16px at the default size, like the question. A bordered one has a Card's corners.
+- **Card:** three styles that stay distinct in dark mode: raised is filled, outlined is only a line, tinted has a fill and no line. An interactive card gives slightly under a press.
+- **Layout Grid:** thirds stay three across on tablets (they were two, with the third alone below). The page container keeps clear of a notch. A sticky column lets go on a phone held sideways, where it covered most of the view.
+- **Examples** use the shop's own content, so a layout is judged with what it will hold. The docs show cards on the page color, not on another panel.
+**Rationale:** Each was visible in a side-by-side picture.
+**Status:** Active. Not yet reviewed by the owner.
