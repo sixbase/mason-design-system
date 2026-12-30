@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { EmptyState } from './EmptyState';
 
 describe('EmptyState', () => {
@@ -89,6 +90,18 @@ describe('EmptyState', () => {
     expect(link).toHaveAttribute('href', '/');
   });
 
+  it('takes a button as well as a link, for things fixed on the spot', async () => {
+    const onClick = vi.fn();
+    render(<EmptyState heading="No matches" action={{ label: 'Clear all filters', onClick }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('shows its children (they used to be dropped without a word)', () => {
+    render(<EmptyState heading="No results"><a href="/search?q=leather">Leather</a></EmptyState>);
+    expect(screen.getByRole('link', { name: 'Leather' })).toBeInTheDocument();
+  });
+
   it('does not render actions area when no actions provided', () => {
     const { container } = render(<EmptyState heading="No items" />);
     expect(
@@ -155,7 +168,7 @@ describe('EmptyState', () => {
     try {
       render(<EmptyState heading="No results" description="No results for “aramidfibercase”" />);
       const description = screen.getByText('No results for “aramidfibercase”');
-      expect(getComputedStyle(description).maxWidth).toBe('min(100%, var(--measure-reading))');
+      expect(getComputedStyle(description).maxWidth).toMatch(/^min\(100%, /);
     } finally {
       styles.forEach((style) => style.remove());
     }

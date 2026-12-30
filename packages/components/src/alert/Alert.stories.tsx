@@ -30,36 +30,13 @@ type Story = StoryObj<typeof Alert>;
 export const Default: Story = {
   args: {
     variant: 'info',
-    title: 'New collection available',
-    children: 'Cases for iPhone 18 are here. See the full range.',
-  },
-};
-
-export const Success: Story = {
-  args: {
-    variant: 'success',
-    title: 'Back in stock',
-    children: 'The Aramid Fiber iPhone 18 Pro Case is available again.',
-  },
-};
-
-export const Warning: Story = {
-  args: {
-    variant: 'warning',
-    title: 'Low stock',
-    children: 'Only 2 left in Matte Black. Order soon to secure yours.',
-  },
-};
-
-export const Destructive: Story = {
-  args: {
-    variant: 'destructive',
-    title: 'Payment failed',
-    children: 'Your card was declined. Please update your payment method.',
+    title: 'Cases for iPhone 18 are here',
+    children: 'Every material, for all four sizes.',
   },
 };
 
 export const AllVariants: Story = {
+  name: 'Four kinds of message',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
       <Alert variant="info" title="Free shipping">
@@ -72,12 +49,36 @@ export const AllVariants: Story = {
         Only 2 left in Matte Black. Order soon to secure yours.
       </Alert>
       <Alert variant="destructive" title="Payment failed">
-        Your card was declined. Please update your payment method.
+        Your card was declined.
       </Alert>
     </div>
   ),
 };
 
+/** Says what to do next: a link to a page, or a button that does it here. */
+export const WithAction: Story = {
+  name: 'With a way out',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
+      <Alert
+        variant="destructive"
+        title="Payment failed"
+        action={{ label: 'Use another card', href: '/checkout' }}
+      >
+        Your card was declined. You have not been charged.
+      </Alert>
+      <Alert
+        variant="warning"
+        title="Only 1 left"
+        action={{ label: 'Change to 1', onClick: () => {} }}
+      >
+        Your bag has 2 of this case.
+      </Alert>
+    </div>
+  ),
+};
+
+/** One line, no title. */
 export const DescriptionOnly: Story = {
   args: {
     variant: 'info',
@@ -117,13 +118,8 @@ export const Dismissible: Story = {
       }
 
       return (
-        <Alert
-          variant="warning"
-          title="Limited time offer"
-          dismissible
-          onDismiss={() => setVisible(false)}
-        >
-          Use code SAVE20 at checkout for 20% off your order.
+        <Alert title="Holiday orders" dismissible onDismiss={() => setVisible(false)}>
+          Order by December 18 for delivery before the 25th.
         </Alert>
       );
     }
@@ -133,29 +129,12 @@ export const Dismissible: Story = {
 
 export const LongContent: Story = {
   args: {
-    variant: 'info',
-    title: 'Shipping update',
+    variant: 'warning',
+    title: 'Deliveries are taking longer than usual this week',
     children:
-      'Due to increased demand during our seasonal sale, delivery times may be extended by 2-3 business days. We appreciate your patience and are working hard to get your orders to you as quickly as possible. Track your order status in your account dashboard.',
+      'Orders placed since Monday may arrive 2–3 business days late. Nothing you need to do: we’ll email you as soon as yours is on its way, and the tracking page always has the latest.',
+    action: { label: 'Track your order', href: '/account/orders' },
+    dismissible: true,
+    onDismiss: () => {},
   },
-};
-
-export const EcommerceContext: Story = {
-  name: 'In the store (cart and product messages)',
-  render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
-      <Alert variant="success">
-        Item added to your cart.
-      </Alert>
-      <Alert variant="warning" title="Low stock">
-        Only 3 remaining at this price.
-      </Alert>
-      <Alert variant="destructive" title="Out of stock">
-        This item is no longer available for the selected model.
-      </Alert>
-      <Alert variant="info" dismissible onDismiss={() => {}}>
-        Return or exchange within 30 days of delivery.
-      </Alert>
-    </div>
-  ),
 };

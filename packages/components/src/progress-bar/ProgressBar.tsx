@@ -1,6 +1,7 @@
 import { forwardRef, useEffect } from 'react';
 import type { HTMLAttributes } from 'react';
 import { Text } from '../typography/Typography';
+import { CircleCheck } from '../icon';
 import { devWarning } from '../internal/dev-warning';
 import './ProgressBar.css';
 
@@ -27,13 +28,13 @@ export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
    * are put on the bar itself, not the wrapper.
    */
   label?: string;
-  /** Show percentage text below the bar */
+  /** Show the percentage, level with the label */
   showValue?: boolean;
-  /** Custom value text (e.g., "$12 away from free shipping") */
+  /** What the value means in words, under the bar (e.g. "$12 away from free shipping"). Replaces the percentage */
   valueText?: string;
   /** Size of the progress bar track */
   size?: ProgressBarSize;
-  /** Visual variant — success turns green at 100% */
+  /** `success` turns green, with a tick beside the label, at 100% */
   variant?: ProgressBarVariant;
 }
 
@@ -76,6 +77,8 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     const safeValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value as number)) : 0;
     const percentage = (safeValue / safeMax) * 100;
     const isComplete = percentage >= 100;
+    // 99.6% must not read "100%" on a bar that is visibly not full
+    const shownPercentage = isComplete ? 100 : Math.min(99, Math.round(percentage));
 
     // Resolve variant: success at 100% if variant is 'success'
     const resolvedVariant =
@@ -86,25 +89,33 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       `ds-progress-bar--${size}`,
       `ds-progress-bar--${resolvedVariant}`,
       indeterminate && 'ds-progress-bar--indeterminate',
+      percentage > 0 && 'ds-progress-bar--started',
       className,
     ]
       .filter(Boolean)
       .join(' ');
 
-    // Display text: custom valueText, or percentage if showValue
-    const displayText = indeterminate
-      ? valueText
-      : valueText ?? (showValue ? `${Math.round(percentage)}%` : undefined);
-    // Only the auto percentage is a pure numeral — custom valueText may be a
-    // full sentence, so it keeps the body font.
-    const isNumericValue = valueText == null && showValue && !indeterminate;
+    const showPercentage = showValue && valueText == null && !indeterminate;
 
     return (
       <div ref={ref} className={classes} {...props}>
-        {label && (
-          <Text as="span" size="sm" className="ds-progress-bar__label">
-            {label}
-          </Text>
+        {(label || showPercentage) && (
+          <div className="ds-progress-bar__header">
+            {label && (
+              <Text as="span" size="sm" weight="medium" className="ds-progress-bar__label">
+                {resolvedVariant === 'success' && <CircleCheck size="sm" />}
+                {label}
+              </Text>
+            )}
+            {/* This and the sentence under the bar repeat what the bar already
+                exposes (aria-valuenow / aria-valuetext): hidden, so "45%" is
+                not read twice. */}
+            {showPercentage && (
+              <Text as="span" size="sm" aria-hidden="true" className="ds-progress-bar__percentage">
+                {shownPercentage}%
+              </Text>
+            )}
+          </div>
         )}
         {indeterminate ? (
           /* Div-based track: a native <progress> without value is
@@ -128,27 +139,15 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
             max={safeMax}
             aria-label={ariaLabelledBy ? undefined : barLabel}
             aria-labelledby={ariaLabelledBy}
-            aria-valuenow={Math.round(percentage)}
+            aria-valuenow={shownPercentage}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuetext={valueText}
           />
         )}
-        {/* Visual copy of what the bar already exposes (aria-valuenow /
-            aria-valuetext) — hidden so "45%" is not read twice. */}
-        {displayText && (
-          <Text
-            as="span"
-            size="sm"
-            aria-hidden="true"
-            className={[
-              'ds-progress-bar__value-text',
-              isNumericValue && 'ds-progress-bar__value-text--numeric',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {displayText}
+        {valueText && (
+          <Text as="span" size="sm" aria-hidden="true" className="ds-progress-bar__value-text">
+            {valueText}
           </Text>
         )}
       </div>

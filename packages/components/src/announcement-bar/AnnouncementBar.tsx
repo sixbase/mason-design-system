@@ -2,6 +2,7 @@ import { forwardRef, useState, useCallback } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Text } from '../typography/Typography';
 import { X } from '../icon';
+import { BrowserEdge } from '../internal/browser-edge';
 import { safeHref } from '../internal/safe-url';
 import './AnnouncementBar.css';
 
@@ -65,6 +66,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
         aria-label="Store announcement"
         {...props}
       >
+        <BrowserEdge />
         <div className="ds-announcement-bar__inner">
           {linkHref ? (
             <a href={linkHref} className="ds-announcement-bar__link">

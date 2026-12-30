@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Footer, Header } from '@ds/components';
+import { AnnouncementBar, Footer, Header } from '@ds/components';
 import { useCartCount } from '../data/cart-count';
 import '../specimens.css';
 
@@ -19,12 +19,13 @@ const FOOTER_COLUMNS = [
   { heading: 'Support', links: [{ label: 'Contact', href: '#' }, { label: 'Shipping & Returns', href: `${R}/terms` }, { label: 'Account', href: `${R}/account` }] },
 ];
 
-/** The storefront frame every page demo sits in: header, main, footer. */
+/** The storefront frame every page demo sits in: announcement, header, main, footer. */
 export function PageChrome({ children, page }: { children: ReactNode; page?: string }) {
   // Follows the demo cart (data/cart-count) — it was a constant 4
   const cartCount = useCartCount();
   return (
     <>
+      <AnnouncementBar dismissible>Free US shipping over $50</AnnouncementBar>
       <Header
         logoSrc={LOGO}
         logoAlt="Mason Supply Co."

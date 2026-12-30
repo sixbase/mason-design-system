@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ComponentPropsWithoutRef, ElementRef, HTMLAttributes, ReactNode } from 'react';
 import { X } from '../icon';
+import { BrowserEdge } from '../internal/browser-edge';
 import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useKeyboardInset } from '../internal/use-keyboard-inset';
@@ -177,6 +178,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
             }
           }}
         >
+          {fullScreenOnMobile && <BrowserEdge />}
           {children}
           <Dialog.Close type="button" className="ds-overlay-close ds-modal__close" aria-label={closeLabel}>
             <X size="sm" />

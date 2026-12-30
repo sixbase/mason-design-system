@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, render, screen } from '@testing-library/react';
 import { Profiler, StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
@@ -71,11 +73,41 @@ describe('Countdown', () => {
     expect(getValues(container)).toEqual(['00', '01', '00', '00']);
   });
 
-  it('renders colon separators between segments', () => {
-    const { container } = render(<Countdown target={targetIn(DAY)} />);
-    const separators = container.querySelectorAll('.ds-countdown__separator');
-    expect(separators).toHaveLength(3);
-    expect(separators[0]?.textContent).toBe(':');
+  it('shows its label and is named by it', () => {
+    render(<Countdown label="Sale ends in" target={targetIn(DAY)} />);
+    expect(screen.getByText('Sale ends in')).toBeInTheDocument();
+    expect(screen.getByRole('timer', { name: 'Sale ends in' })).toBeInTheDocument();
+  });
+
+  it('reads as one line of text when small', () => {
+    const { container } = render(
+      <p>Order within <Countdown size="sm" target={targetIn(3 * HOUR + 5 * MINUTE)} /></p>,
+    );
+    // No "00d", and "3h" rather than "03h"; a <div> here would be invalid HTML
+    expect(container.querySelector('.ds-countdown__display')).toHaveTextContent('3h 05m 00s');
+    expect(container.querySelector('p div')).toBeNull();
+  });
+
+  it('is inline text when small, so a bar around it grows as it wraps', () => {
+    const css = readFileSync(resolve(__dirname, 'Countdown.css'), 'utf8');
+    expect(css).not.toMatch(/^\.ds-countdown\s*{/m);
+    expect(css.match(/\.ds-countdown--sm[^{]*{[^}]*}/g)!.join('')).not.toMatch(/display:/);
+  });
+
+  it('keeps the empty units of a small one when asked', () => {
+    const { container } = render(<Countdown size="sm" hideZeroUnits={false} target={targetIn(HOUR)} />);
+    expect(getValues(container)).toEqual(['0', '01', '00', '00']);
+  });
+
+  it('gives way to completeText when it ends, and says so', () => {
+    const { container } = render(
+      <Countdown label="Sale ends in" target={targetIn(2000)} completeText="The sale has ended" />,
+    );
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(container.querySelector('.ds-countdown__complete')).toHaveTextContent('The sale has ended');
+    expect(screen.queryByText('Sale ends in')).not.toBeInTheDocument();
+    expect(getValues(container)).toEqual([]);
+    expect(container.querySelector('[aria-live]')).toHaveTextContent('The sale has ended');
   });
 
   // ─── Ticking & drift correction ─────────────────────────

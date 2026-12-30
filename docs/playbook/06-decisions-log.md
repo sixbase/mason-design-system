@@ -61,6 +61,8 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Foundations and Basics Pass](#foundations-and-basics-pass)
 - [Layout Components Pass](#layout-components-pass)
 - [Overlays Pass](#overlays-pass)
+- [Feedback Components Pass](#feedback-components-pass)
+- [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [Form Components Pass](#form-components-pass)
 - [Crisp Elevation](#crisp-elevation)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
@@ -2891,3 +2893,30 @@ These stay on `--color-border`:
 - **CartLineItem `compact`:** CartDrawer uses it, because the one-row layout cuts names short at 520px.
 **Rationale:** Each fault was found in pictures or by tapping through a simulated phone, and re-checked the same way.
 **Status:** Active. Not yet reviewed by the owner. The keyboard and the drag are not tried on a real iPhone.
+
+---
+
+### Feedback Components Pass
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** An audit of Alert, EmptyState, ProgressBar, StockIndicator and Countdown on phones, in light and dark. The main faults: an Alert could say "Payment failed" but offer nothing to press; EmptyState's actions could only be links, so "Clear filters" was impossible, and its children were silently dropped; its icons were blown up to 64px; the percentage sat under the bar, away from its label; the stock dot faded in and out for as long as the page was open; the small Countdown had uneven gaps and 10px labels, was dark on the dark AnnouncementBar, and sat on zeros once a sale was over.
+**Options considered:** For the stock dot: keep it pulsing, stop it, or a few beats then still. For Countdown's small size: a smaller copy of the big one, or one line of text. For its end: zeros, nothing, or words.
+**Decision:**
+- **Alert:** an `action` (link or button) beside the message, or under it when there is no room. Icon and × are level with the first line; 16px text on phones; `dismissLabel`; explicit `aria-live`.
+- **EmptyState:** icons sit in a soft circle like Alert's and Toast's; artwork is shown as it is. Actions are links or buttons, `children` go under them, and on a phone two buttons share the row. CartDrawer's empty bag uses it.
+- **ProgressBar:** the percentage is level with the label, the sentence goes under the bar, and a finished `success` bar gets a tick. It never says 100% early. The track is the Slider's grey, visible in dark mode. Unknown length sweeps the other way in RTL.
+- **StockIndicator:** a solid dot in a pale halo; two beats as it appears, then still (WCAG 2.2.2). Sold out is an empty ring.
+- **Countdown:** `md` is a row of equal tiles; `sm` is one line that takes the size and color of the text around it. New `label` and `completeText`.
+**Rationale:** Each message should say what happened, look the same wherever it appears, and offer the next step. Steps through a checkout are Stepper's job, so ProgressBar's checkout story is gone.
+**Status:** Active. Not yet reviewed by the owner.
+
+---
+
+### The Browser's Bar Matches the Top of the Page
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** On an iPhone, Safari showed an off-white strip behind the clock and then the dark announcement bar under it. The storefront sets `theme-color`, but to the page color, and Safari 26 ignores that tag anyway.
+**Options considered:** (a) Set `theme-color` to the bar's color: Chrome on Android and old Safari only. (b) Make the bar `position: sticky`: one line, but Safari then keeps the strip dark down the whole page. (c) Paint `<body>` in the bar's color: also shows below the footer and flashes on load. (d) An invisible strip inside the bar for Safari 26, plus a `theme-color` tag that comes and goes with it.
+**Decision:** (d), as `<BrowserEdge />`, in AnnouncementBar, Drawer and full-screen Modal. The rule and the browser table are in [`09`](./09-layout-grid.md#the-top-edge).
+**Rationale:** One rule covers every case: the browser's bar matches whatever touches it. The color comes from the component, so nothing has to be kept in step.
+**Status:** Active. Checked in Chrome's and Safari's engines on a computer; the tint itself only shows on a real phone. Port to the storefront: `sections/announcement-bar.liquid`, `sections/header.liquid` (mobile menu) and the cart drawer.

@@ -13,6 +13,7 @@
 5. **The grid is the law.** If a component doesn't fit the grid, the component adapts. Never override grid values to accommodate a component.
 6. **All grid values come from existing tokens.** No hardcoded pixels for gutters, margins, or spacing.
 7. **Multi-column layouts collapse to single column below 768px.** No exceptions.
+8. **The browser's own bar matches whatever touches the top of the page.** See [The top edge](#the-top-edge).
 
 ---
 
@@ -88,6 +89,36 @@ The Shopify storefront (`sixbase/mason-storefront`) deliberately runs a **wider 
 - The design system's own container (`--size-container`, 1200px) governs the React library and the workbench. (The DS AnnouncementBar is the one exception — it uses the wide frame; open item in `12`.)
 - Both widths are tokens, so neither side hardcodes a number. If either value changes, update this section and the decisions log.
 - **Large-desktop tier (≥1600px):** the storefront widens the frame again to `--size-container-ultra` (1680px) with a 64px gutter (`assets/layout.css`), because the 1396px frame left 200px+ of dead margin. Copy sections cap their own measure, so the extra width goes to media and grids, never to longer lines of text. The token lives in `tokens.json`, so a token resync keeps it.
+
+---
+
+## The Top Edge
+
+**The strip behind a phone's clock takes the color of whatever sits at the very top of the page.** No pale strip above a dark announcement bar.
+
+| At the top of the screen | The strip is |
+|---|---|
+| The announcement bar | The bar's color |
+| A full-screen drawer, menu or pop-up | The panel's color |
+| Anything else: the bar was dismissed or scrolled away | The page color |
+
+**How:** put `<BrowserEdge />` (`internal/browser-edge.tsx`) first inside any component that can fill the top edge. AnnouncementBar, Drawer and Modal (with `fullScreenOnMobile`) have it. It copies its parent's background, so there is no color to set, and it follows dark mode.
+
+| Browser | What it reads |
+|---|---|
+| Safari on iPhone, iOS 26 and later | The strip. It ignores `theme-color`. |
+| Safari on iPad and Mac, 26 and later | The strip, once per page. It does not change on scroll, so the strip stays. |
+| Chrome on Android, Safari 15 to 18 | The first `theme-color` tag. BrowserEdge puts one ahead of the page's own, and takes it out again. |
+| Chrome on iPhone and on computers | Neither, as far as we know: Chrome draws its own bar. |
+
+**What Safari 26 needs**, read from WebKit's source (`LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`), the same in 26.0 and in December 2026:
+
+- A real element, `sticky` or `fixed`, found 4px below the top edge at the middle of the screen. A `::before` does not count: the hit lands on its parent.
+- At least 90% of the screen's width, more than 10px tall, not transparent, no `backdrop-filter`. Only `background-color` is read, so `background-clip: text` keeps the strip invisible.
+- It **keeps the old color while the old element is still visible**, even scrolled away. Making the bar itself sticky would leave the strip dark down the whole page. BrowserEdge sets `display: none` once the bar has left; taking an element out also makes Safari look again.
+- A panel as big as the screen inherits the strip's old color. That is why Drawer needs its own BrowserEdge.
+
+**Do not** write a component's color into the page's `theme-color` tag; that tag holds the page color. **Do not** put anything above the announcement bar, or that thing owns the edge.
 
 ---
 

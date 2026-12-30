@@ -1,11 +1,13 @@
 ---
 import Foundation from '../../components/Foundation.astro';
 import Part from '../../components/Part.astro';
+import { AnnouncementBar } from '@ds/components';
 
 const splits: [string, number[]][] = [
   ['Full', [12]], ['Halves', [6, 6]], ['Golden', [7, 5]], ['Golden, reversed', [5, 7]],
   ['Wide and narrow', [8, 4]], ['Thirds', [4, 4, 4]], ['Quarters', [3, 3, 3, 3]],
 ];
+const tops = [['With an announcement', true], ['Dismissed or scrolled away', false]] as const;
 const screens = [['Phone', 'Up to 767 px', 2, 'phone'], ['Tablet', 'From 768 px', 3, 'tablet'], ['Computer', 'From 1024 px', 4, 'computer']] as const;
 ---
 
@@ -17,6 +19,20 @@ const screens = [['Phone', 'Up to 767 px', 2, 'phone'], ['Tablet', 'From 768 px'
       <i></i><i></i><i></i><i></i>
       <i class="frame__bar"></i>
     </div>
+  </Part>
+  <Part title="The top of a phone" note="The strip behind the clock takes the color of whatever sits at the top of the page." bare>
+    <ul class="tops">
+      {tops.map(([name, bar]) => (
+        <li>
+          <div class:list={['tops__phone', bar && 'tops__phone--bar']} inert>
+            <span class="tops__clock">9:41</span>
+            {bar && <AnnouncementBar>Free US shipping over $50</AnnouncementBar>}
+            <img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/mason-supply-co-logo.svg`} alt="" />
+          </div>
+          <b>{name}</b>
+        </li>
+      ))}
+    </ul>
   </Part>
   <Part title="Products per row" bare>
     <ul class="per-row">

@@ -67,10 +67,22 @@ const THUMBS: Record<string, ReactNode> = {
   toast: <DS.Card><div className="thumb-toast"><DS.Check size="sm" /><DS.Text size="sm" weight="medium">Added to your bag</DS.Text></div></DS.Card>,
   'cookie-consent': <Sheet title="Cookies"><div className="ds-gallery-row"><DS.Button size="sm">Accept</DS.Button><DS.Button size="sm" variant="secondary">Reject</DS.Button></div></Sheet>,
   alert: <DS.Alert variant="success" title="Back in stock">Matte Black is available again.</DS.Alert>,
-  'empty-state': <div className="ds-gallery-stack thumb-center"><DS.ShoppingBag size="lg" /><DS.Text weight="medium">Your bag is empty</DS.Text></div>,
+  'empty-state': <DS.EmptyState compact headingLevel="h4" icon={<DS.ShoppingBag />} heading="Your bag is empty" />,
   'progress-bar': <div className="thumb--fill"><DS.ProgressBar value={62} label="Checkout" showValue /></div>,
   'stock-indicator': <div className="ds-gallery-stack"><DS.StockIndicator status="in-stock" /><DS.StockIndicator status="low-stock" /></div>,
-  countdown: <div className="thumb-digits"><b>02</b>:<b>14</b>:<b>36</b></div>,
+  // The real one shows dashes until the page's script runs
+  countdown: (
+    <span className="ds-countdown ds-countdown--md">
+      <span className="ds-countdown__display">
+        {[['02', 'hrs'], ['14', 'mins'], ['36', 'secs']].map(([value, unit]) => (
+          <span key={unit} className="ds-countdown__segment">
+            <span className="ds-countdown__value">{value}</span>
+            <span className="ds-countdown__label">{unit}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  ),
   'product-card': <div className="thumb-product"><DS.ProductCard name="Aramid Fiber Case" price={6999} image={case_} fluid /></div>,
   'price-display': <DS.PriceDisplay price="$75.00" comparePrice="$150.00" />,
   'star-rating': <DS.StarRating rating={4.5} reviewCount={128} />,

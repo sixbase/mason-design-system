@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { forwardRef, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { X } from '../icon';
+import { BrowserEdge } from '../internal/browser-edge';
 import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useKeyboardInset } from '../internal/use-keyboard-inset';
@@ -121,6 +122,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
                 : undefined
             }
           >
+            {!isBottom && <BrowserEdge />}
             <div className="ds-drawer__header" {...(isBottom && drag)}>
               {isBottom && <div className="ds-drawer__handle" aria-hidden="true" />}
               <Dialog.Title className={hideTitle ? 'ds-drawer__hidden' : 'ds-drawer__title'}>

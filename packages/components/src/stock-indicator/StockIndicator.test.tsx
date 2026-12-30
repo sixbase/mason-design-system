@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { describe, expect, it } from 'vitest';
@@ -50,6 +52,19 @@ describe('StockIndicator', () => {
     const { container } = render(<StockIndicator status="out-of-stock" />);
     expect(container.querySelector('.ds-stock-indicator__dot')).toBeInTheDocument();
     expect(container.querySelector('.ds-stock-indicator__dot--pulse')).not.toBeInTheDocument();
+  });
+
+  it('beats twice and stops, and never fades the dot itself (WCAG 2.2.2)', () => {
+    const css = readFileSync(resolve(__dirname, 'StockIndicator.css'), 'utf8');
+    expect(css).not.toMatch(/\binfinite\b/);
+    expect(css).toMatch(/__dot--pulse::after\s*{/);
+  });
+
+  it('gives a changed status its own beats', () => {
+    const { container, rerender } = render(<StockIndicator status="in-stock" />);
+    const first = container.querySelector('.ds-stock-indicator__dot');
+    rerender(<StockIndicator status="low-stock" />);
+    expect(container.querySelector('.ds-stock-indicator__dot')).not.toBe(first);
   });
 
   it('merges custom className', () => {

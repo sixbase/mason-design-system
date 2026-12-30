@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { AddToCartButton } from '../add-to-cart-button';
+import { PriceDisplay } from '../price-display';
 import { StockIndicator } from './StockIndicator';
 
 const meta: Meta<typeof StockIndicator> = {
@@ -21,28 +23,43 @@ export default meta;
 
 type Story = StoryObj<typeof StockIndicator>;
 
-export const InStock: Story = {
-  args: { status: 'in-stock' },
-};
-
-export const LowStock: Story = {
-  args: { status: 'low-stock' },
-};
-
-export const OutOfStock: Story = {
-  args: { status: 'out-of-stock' },
-};
-
-export const CustomLabel: Story = {
-  args: { status: 'low-stock', label: 'Only 2 left — ships tomorrow' },
-};
-
 export const AllStatuses: Story = {
+  name: 'Three statuses',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
+    <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
       <StockIndicator status="in-stock" />
       <StockIndicator status="low-stock" />
       <StockIndicator status="out-of-stock" />
+    </div>
+  ),
+};
+
+export const CustomLabel: Story = {
+  name: 'With your own words',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
+      <StockIndicator status="in-stock" label="Order today, ships tomorrow" />
+      <StockIndicator status="low-stock" label="Only 2 left" />
+      <StockIndicator status="out-of-stock" label="Back in 2 weeks" />
+    </div>
+  ),
+};
+
+/** The dot stays level with the first line. */
+export const LongLabel: Story = {
+  args: {
+    status: 'low-stock',
+    label: 'Only 2 left in Matte Black. More arrive in the second week of January, and we’ll email you if you leave your address.',
+  },
+};
+
+export const OnProductPage: Story = {
+  name: 'On a product page',
+  render: () => (
+    <div style={{ width: 'var(--size-modal-sm)', maxWidth: '100%', display: 'grid', gap: 'var(--spacing-4)' }}>
+      <PriceDisplay price="$69.99" size="lg" />
+      <StockIndicator status="low-stock" label="Only 2 left in Matte Black" />
+      <AddToCartButton fullWidth />
     </div>
   ),
 };

@@ -3,12 +3,13 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { useChangeAnnouncement } from '../internal/use-change-announcement';
 import './Countdown.css';
 
@@ -25,17 +26,21 @@ export interface CountdownLabels {
   seconds: string;
 }
 
-/** Digit size step. */
+/** `md` is a row of tiles; `sm` is one line that takes the look of the text around it. */
 export type CountdownSize = 'sm' | 'md';
 
-export interface CountdownProps extends HTMLAttributes<HTMLDivElement> {
+export interface CountdownProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Target moment the countdown runs toward — Date or ISO 8601 string */
   target: Date | string;
+  /** What it counts to, e.g. "Sale ends in". Shown with the digits; also names the timer */
+  label?: string;
   /** Called exactly once when the target moment passes */
   onComplete?: () => void;
-  /** Custom unit labels. Merged over the defaults (days / hrs / mins / secs). */
+  /** Shown in place of the digits once the target passes, e.g. "Sale ended". Without it they stay at zero */
+  completeText?: ReactNode;
+  /** Custom unit labels. Merged over the defaults (days / hrs / mins / secs; d / h / m / s for `sm`). */
   labels?: Partial<CountdownLabels>;
-  /** Drop leading units whose value is zero (e.g. hide "00 days") */
+  /** Drop leading units whose value is zero (e.g. hide "00 days"). Defaults to true for `sm` */
   hideZeroUnits?: boolean;
   /** Size variant */
   size?: CountdownSize;
@@ -139,11 +144,9 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 /** Shown until mounted — same width as two tabular digits, so no shift. */
 const PLACEHOLDER_DIGITS = '--';
 
-const defaultLabels: CountdownLabels = {
-  days: 'days',
-  hours: 'hrs',
-  minutes: 'mins',
-  seconds: 'secs',
+const defaultLabels: Record<CountdownSize, CountdownLabels> = {
+  md: { days: 'days', hours: 'hrs', minutes: 'mins', seconds: 'secs' },
+  sm: { days: 'd', hours: 'h', minutes: 'm', seconds: 's' },
 };
 
 // ─── Component ──────────────────────────────────────────────
@@ -160,15 +163,19 @@ const defaultLabels: CountdownLabels = {
  * on demand; a separate live region speaks only as a milestone passes (an
  * hour, 15, 5 and 1 minutes left, and the end).
  */
-export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
+export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(
   function Countdown(
     {
       target,
+      label,
       onComplete,
+      completeText,
       labels,
-      hideZeroUnits = false,
       size = 'md',
+      hideZeroUnits = size === 'sm',
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
       ...props
     },
     ref,
@@ -197,9 +204,10 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
     const completedTargetRef = useRef<number | null>(null);
 
     // Own handle on the root (for the on-screen check), merged with the consumer's ref.
-    const rootRef = useRef<HTMLDivElement | null>(null);
+    const labelId = useId();
+    const rootRef = useRef<HTMLSpanElement | null>(null);
     const setRootRef = useCallback(
-      (node: HTMLDivElement | null) => {
+      (node: HTMLSpanElement | null) => {
         rootRef.current = node;
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
@@ -293,7 +301,7 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
       };
     }, [targetMs]);
 
-    const mergedLabels = { ...defaultLabels, ...labels };
+    const mergedLabels = { ...defaultLabels[size], ...labels };
     const units = [
       { key: 'days', value: parts?.days ?? 0, label: mergedLabels.days },
       { key: 'hours', value: parts?.hours ?? 0, label: mergedLabels.hours },
@@ -309,6 +317,8 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
       visibleUnits = units.slice(start);
     }
 
+    const ended = parts !== null && parts.total <= 0 && completeText != null;
+
     const classes = [
       'ds-countdown',
       `ds-countdown--${size}`,
@@ -318,27 +328,53 @@ export const Countdown = forwardRef<HTMLDivElement, CountdownProps>(
       .join(' ');
 
     return (
-      <div ref={setRootRef} role="timer" className={classes} {...props}>
-        {/* Visual digits tick every second — hidden from assistive tech */}
-        <span className="ds-countdown__display" aria-hidden="true">
-          {visibleUnits.map((unit, index) => (
-            <Fragment key={unit.key}>
-              {index > 0 && <span className="ds-countdown__separator">:</span>}
-              <span className="ds-countdown__segment">
-                <span className="ds-countdown__value">
-                  {parts ? String(unit.value).padStart(2, '0') : PLACEHOLDER_DIGITS}
-                </span>
-                <span className="ds-countdown__label">{unit.label}</span>
+      // A span, so it can sit inside a sentence (a <p> may not hold a <div>)
+      <span
+        ref={setRootRef}
+        role="timer"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy ?? (label && !ended && !ariaLabel ? labelId : undefined)}
+        className={classes}
+        {...props}
+      >
+        {ended ? (
+          <span className="ds-countdown__complete">{completeText}</span>
+        ) : (
+          <>
+            {label && (
+              <span id={labelId} className="ds-countdown__title">
+                {label}
               </span>
-            </Fragment>
-          ))}
-        </span>
+            )}{' '}
+            {/* Visual digits tick every second — hidden from assistive tech */}
+            <span className="ds-countdown__display" aria-hidden="true">
+              {visibleUnits.map((unit, index) => (
+                <Fragment key={unit.key}>
+                  {index > 0 && ' '}
+                  <span className="ds-countdown__segment">
+                    <span className="ds-countdown__value">
+                      {/* In a line of text the first number reads "2d", not "02d" */}
+                      {parts
+                        ? String(unit.value).padStart(size === 'sm' && index === 0 ? 1 : 2, '0')
+                        : PLACEHOLDER_DIGITS}
+                    </span>
+                    <span className="ds-countdown__label">{unit.label}</span>
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+            {/* Read on demand, never announced by itself */}
+            <span className="ds-countdown__announcement">{parts ? formatRemaining(parts) : ''}</span>
+          </>
+        )}
 
-        {/* Read on demand, never announced by itself */}
-        <span className="ds-countdown__announcement">{parts ? formatRemaining(parts) : ''}</span>
-
-        {parts && <MilestoneAnnouncer key={targetMs} message={formatMilestone(parts)} />}
-      </div>
+        {parts && (
+          <MilestoneAnnouncer
+            key={targetMs}
+            message={ended && typeof completeText === 'string' ? completeText : formatMilestone(parts)}
+          />
+        )}
+      </span>
     );
   },
 );
