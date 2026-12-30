@@ -140,7 +140,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="whole-pages"></a>**Read whole store pages at phone width, as a shopper.** Four rounds on single components missed a footer taller than the screen and a missing Add to Bag. Use realistic pictures: nobody judges a grey box.
 - <a id="mid-swipe"></a>**Judge scrolling half-way through a swipe, in both themes.** Resting screenshots looked right while every swipe showed a hard cut.
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
-- <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check.
+- <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check. The audit waits for the page to stop growing first; without that, a slow machine measured a link while the pinned bar still covered it.
 - <a id="measure-fixed-bars"></a>**A bar fixed over the page measures itself and publishes its height.** Room reserved from tokens was too small once text was enlarged, and the bar covered the last footer link. CookieConsent and StickyAddToCart both do this.
 
 - <a id="webkit-here"></a>**Check Safari's engine without a Mac:** `apt-get install webkit2gtk-driver xvfb`, then drive `WebKitWebDriver` over HTTP. It is the current Safari engine, not an iPhone: no touch, no toolbar, and it rounds letter widths, so compare layout, not single pixels.

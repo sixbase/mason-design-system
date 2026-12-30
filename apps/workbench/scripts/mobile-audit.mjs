@@ -183,6 +183,23 @@ if (!frame.includes('Workbench frame')) {
 const browser = await chromium.launch();
 const findings = [];
 
+/* On a slow machine the text grows first, and the room kept for a pinned bar a
+   moment later: measured in between, a link was still half under the bar.
+   Wait for ten frames in which the page keeps its height. */
+const settled = () =>
+  new Promise((done) => {
+    let height = 0;
+    let same = 0;
+    const look = () => {
+      const now = document.documentElement.scrollHeight;
+      same = now === height ? same + 1 : 0;
+      height = now;
+      if (same < 10) requestAnimationFrame(look);
+      else done();
+    };
+    look();
+  });
+
 async function visit(context, view, theme, [width, height]) {
   const page = await context.newPage();
   const docs = view.kind === 'docs';
@@ -209,6 +226,7 @@ async function visit(context, view, theme, [width, height]) {
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     if (args.text) await page.addStyleTag({ content: `:root { font-size: ${args.text}% }` });
     await page.waitForTimeout(150);
+    await page.evaluate(settled);
     if (theme === 'light') add(await page.evaluate(measure));
     if (theme === 'light' && docs) {
       await page.click('#nav-toggle');
