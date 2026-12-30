@@ -56,6 +56,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <TabsContent value="specs">...</TabsContent>
 </Tabs>`}</code></pre>
 
+  <h2>The underline</h2>
+  <p>
+    One line under the row slides to the chosen tab. <code>TabsList</code> measures that tab and
+    keeps up as labels, sizes or tabs change. Until it has measured, and with JavaScript off, the
+    tab draws its own underline. With reduced motion the line jumps instead of sliding.
+  </p>
+
   <h2>Starting on another tab</h2>
   <p>Use <code>value</code> and <code>onValueChange</code> for controlled tab state.</p>
   <pre><code>{`const [value, setValue] = useState('reviews');

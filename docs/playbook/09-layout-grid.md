@@ -57,7 +57,8 @@ Is one side clearly the "main" content?
   width: 100%;
   max-width: var(--size-container);     /* 1200px */
   margin-inline: auto;
-  padding-inline: var(--spacing-4);     /* 16px mobile */
+  /* 16px mobile, or more beside a notch; the other two widths do the same */
+  padding-inline: max(var(--spacing-4), var(--safe-area-left)) max(var(--spacing-4), var(--safe-area-right));
 }
 
 @media (min-width: 768px) {
@@ -189,7 +190,7 @@ For PDP and Cart layouts where one column stays visible during scroll:
 }
 ```
 
-Becomes `position: static` below 768px (when layout collapses to single column).
+Becomes `position: static` below 768px (when the layout collapses to a single column) and on screens under 480px tall (a phone held sideways, where it would cover most of the view).
 
 ---
 
@@ -198,7 +199,7 @@ Becomes `position: static` below 768px (when layout collapses to single column).
 | Breakpoint | Width | Grid Behavior |
 |------------|-------|---------------|
 | Mobile | < 768px | **All layouts collapse to a single track** (`minmax(0, 1fr)`, not 12 — twelve empty tracks keep eleven gutters and overflow a narrow parent). Items stack vertically. |
-| Tablet | 768–1023px | Gutters step to 16px. Quarters → 2-up. Thirds → 2-up. |
+| Tablet | 768–1023px | Gutters step to 16px. Quarters → 2-up. Thirds stay 3-up. |
 | Desktop | ≥ 1024px | Full 12-column grid. 24px gutters. |
 
 ### Collapse by Split
@@ -208,7 +209,7 @@ Becomes `position: static` below 768px (when layout collapses to single column).
 | Halves | 1 column | 2 columns | 2 columns |
 | Golden / Reverse | 1 column | 2 columns | 2 columns (7+5 / 5+7) |
 | Wide + Narrow | 1 column | 2 columns | 2 columns (8+4) |
-| Thirds | 1 column | 2-up (third wraps) | 3 columns |
+| Thirds | 1 column | 3 columns | 3 columns |
 | Quarters | 1 column | 2-up | 4 columns |
 
 ---

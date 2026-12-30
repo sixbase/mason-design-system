@@ -12,7 +12,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>variant</code>', "<code>'elevated' | 'outlined' | 'ghost'</code>", "<code>'elevated'</code>", 'Visual style'],
-        ['<code>interactive</code>', '<code>boolean</code>', '<code>false</code>', 'Hover lift + image zoom. Visual only — add the link or click handler yourself'],
+        ['<code>interactive</code>', '<code>boolean</code>', '<code>false</code>', 'Hover lift, image zoom and a small press. Visual only — add the link or click handler yourself'],
         ['<code>noPadding</code>', '<code>boolean</code>', '<code>false</code>', 'Remove the inner padding'],
       ],
     },
@@ -36,9 +36,16 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   ]}
 >
   <h2>Variants</h2>
-  <pre><code>{`<Card variant="elevated">...</Card>   {/* default — border + subtle shadow */}
-<Card variant="outlined">...</Card>   {/* border only, no shadow */}
-<Card variant="ghost">...</Card>      {/* subtle background fill */}`}</code></pre>
+  <pre><code>{`<Card variant="elevated">...</Card>   {/* default — filled, soft shadow */}
+<Card variant="outlined">...</Card>   {/* a line and no fill: the page shows through */}
+<Card variant="ghost">...</Card>      {/* tinted fill, no line */}`}</code></pre>
+
+  <h2>What sits on a card</h2>
+  <p>
+    A card publishes its own background as <code>--surface-color</code>. A part inside it that has to
+    match, such as a <code>Table</code>'s fixed column, reads that instead of guessing.
+    <code>Modal</code> and <code>Drawer</code> do the same.
+  </p>
 
   <h2>Product card</h2>
   <p>
@@ -49,8 +56,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <CardImage src="/aramid-case.jpg" alt="Black aramid fiber phone case" aspectRatio="4/3" />
   <CardBody>
     <Badge variant="default" size="sm">New</Badge>
-    <Text size="sm" weight="semibold">Aramid Fiber Case</Text>
-    <Text size="xs" muted>$85</Text>
+    <Text size="sm" weight="semibold">Aramid Fiber iPhone 18 Pro Case</Text>
+    <Text size="sm" muted>$69.99</Text>
   </CardBody>
   <CardFooter>
     <Button size="sm" fullWidth>Add to Cart</Button>

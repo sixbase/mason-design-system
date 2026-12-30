@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Text } from '../typography/Typography';
+import { Card, CardBody, CardImage } from '../card/Card';
+import { Grid } from '../grid/Grid';
+import { ProductCard } from '../product-card/ProductCard';
+import { PRODUCTS, WIDE } from '../story-fixtures';
+import { Heading, Text } from '../typography/Typography';
 import { Container } from './Container';
 
 const meta: Meta<typeof Container> = {
@@ -14,57 +18,85 @@ const meta: Meta<typeof Container> = {
       },
     },
   },
+  decorators: [(Story) => <div style={{ paddingBlock: 'var(--spacing-10)' }}><Story /></div>],
 };
 
 export default meta;
 type Story = StoryObj<typeof Container>;
 
-const Placeholder = ({ label }: { label: string }) => (
-  <div style={{
-    background: 'var(--color-background-subtle)',
-    border: 'var(--border-width-sm) dashed var(--color-border)',
-    borderRadius: 'var(--radius-md)',
-    padding: 'var(--spacing-8)',
-    textAlign: 'center',
-  }}>
-    <Text as="span" size="sm" muted>{label}</Text>
-  </div>
-);
+const stack = { display: 'grid', gap: 'var(--spacing-3)' };
 
+/** The page behind can be any width. What’s inside stays centered, with room at the sides. */
 export const Default: Story = {
+  name: 'On a page',
   render: () => (
     <Container>
-      <Placeholder label="Default container (xl: 1280px)" />
+      <div style={{ ...stack, marginBottom: 'var(--spacing-8)' }}>
+        <Heading as="h3" size="2xl">New for iPhone 18</Heading>
+        <Text muted>Woven from aerospace-grade aramid fiber, 0.90 mm thin.</Text>
+      </div>
+      <Grid cols={2} colsSm={2} colsMd={4}>
+        {[PRODUCTS.pro, PRODUCTS.max, PRODUCTS.air, PRODUCTS.pro17].map((p) => (
+          <ProductCard key={p.id} fluid name={p.name} price={p.price} image={p.image} imageAlt={p.imageAlt} />
+        ))}
+      </Grid>
     </Container>
   ),
 };
 
+/** They only differ where there is room: large and extra large match until the screen is wider than this example, and on a phone all four do. */
 export const Sizes: Story = {
+  name: 'Four widths',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
-      <Container size="sm"><Placeholder label="sm (640px)" /></Container>
-      <Container size="md"><Placeholder label="md (768px)" /></Container>
-      <Container size="lg"><Placeholder label="lg (960px)" /></Container>
-      <Container><Placeholder label="xl (1280px) — default" /></Container>
+    <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
+      {([
+        ['sm', 'Small', 'Up to 640 px, for short forms'],
+        ['md', 'Medium', 'Up to 768 px, for long reading'],
+        ['lg', 'Large', 'Up to 960 px, for account pages'],
+        ['xl', 'Extra large', 'Up to 1280 px, for product rows'],
+      ] as const).map(([size, name, use]) => (
+        <Container key={size} size={size}>
+          <Card variant="outlined">
+            <CardBody style={{ alignItems: 'center', textAlign: 'center' }}>
+              <Text weight="semibold">{name}</Text>
+              <Text size="sm" muted>{use}</Text>
+            </CardBody>
+          </Card>
+        </Container>
+      ))}
     </div>
   ),
 };
 
 export const Fluid: Story = {
+  name: 'As wide as the screen',
   render: () => (
     <Container fluid>
-      <Placeholder label="Fluid — no max-width, responsive padding only" />
+      <Grid cols={2} colsSm={2} colsMd={4}>
+        {[WIDE.pair, WIDE.weave, WIDE.camera, WIDE.inside].map((photo) => (
+          <Card key={photo.alt} variant="ghost" noPadding>
+            <CardImage {...photo} aspectRatio="4/3" />
+          </Card>
+        ))}
+      </Grid>
     </Container>
   ),
 };
 
 /** `noPadding` drops the side padding — for a container nested inside another one. */
 export const NoPadding: Story = {
-  name: 'Nested, without side padding',
+  name: 'A narrow column inside a wide one',
   render: () => (
     <Container>
-      <Container size="md" noPadding>
-        <Placeholder label="md container inside the default one — no extra side padding" />
+      <Container size="sm" noPadding>
+        <div style={stack}>
+          <Heading as="h3" size="xl">Returns</Heading>
+          <Text>
+            Changed your mind? Send it back unused, in its original packaging, within 30 days of
+            delivery.
+          </Text>
+          <Text muted>We refund the card you paid with once the case reaches us.</Text>
+        </div>
       </Container>
     </Container>
   ),

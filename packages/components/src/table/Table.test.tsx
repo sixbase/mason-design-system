@@ -501,6 +501,47 @@ describe('Table', () => {
 
   /* ─── Empty state ───────────────────────────────────────── */
 
+  it('draws the same icon in every sort state, so headings keep their width', () => {
+    render(
+      <Table aria-label="Sizes">
+        <Table.Header>
+          <Table.Row>
+            <Table.Head onSort={() => {}}>Idle</Table.Head>
+            <Table.Head onSort={() => {}} sorted="asc">Up</Table.Head>
+            <Table.Head sorted="desc">Down</Table.Head>
+            <Table.Head>Plain</Table.Head>
+          </Table.Row>
+        </Table.Header>
+      </Table>,
+    );
+    const icon = (name: string) => screen.getByRole('columnheader', { name }).querySelector('svg');
+    expect(icon('Idle')!.innerHTML).toBe(icon('Up')!.innerHTML);
+    expect(icon('Idle')).not.toHaveAttribute('data-sorted');
+    expect(icon('Up')).toHaveAttribute('data-sorted', 'asc');
+    expect(icon('Down')).toHaveAttribute('data-sorted', 'desc');
+    expect(icon('Plain')).toBeNull();
+  });
+
+  it('lines numbers up with `numeric`, and never leaks the prop to the DOM', () => {
+    render(
+      <Table aria-label="Sizes">
+        <Table.Header>
+          <Table.Row><Table.Head>Phone</Table.Head><Table.Head numeric>Height</Table.Head></Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row><Table.Head>iPhone Air</Table.Head><Table.Cell numeric>156.2</Table.Cell></Table.Row>
+        </Table.Body>
+      </Table>,
+    );
+    const height = screen.getByRole('columnheader', { name: 'Height' });
+    expect(height).toHaveClass('ds-table__head--numeric');
+    expect(height).not.toHaveAttribute('numeric');
+    expect(screen.getByRole('cell', { name: '156.2' })).toHaveClass('ds-table__cell--numeric');
+    // The first column is the row's heading: it gets the element that keeps names on one line
+    expect(screen.getByRole('rowheader', { name: 'iPhone Air' }).firstChild).toHaveClass('ds-table__row-heading');
+    expect(screen.getByRole('columnheader', { name: 'Phone' }).querySelector('.ds-table__row-heading')).toBeNull();
+  });
+
   it('renders empty state message', () => {
     render(
       <Table>

@@ -7,29 +7,36 @@
   flex-direction: column;
   border-radius: var(--card-radius);
   overflow: hidden;
-  background-color: var(--color-background-surface);
+  --surface-color: var(--color-background-surface); /* what children sit on, for parts that must paint over content (Table) */
+  background-color: var(--surface-color);
   transition:
     box-shadow var(--transition-duration-slow) var(--transition-easing-emphasized),
     transform var(--transition-duration-slow) var(--transition-easing-emphasized);
 }
 
 /* ─── Variant: elevated ──────────────────────────────────── */
+/* The shadow does the work and the edge only whispers. With the same border
+   as outlined and a 1px shadow, nobody could tell the two apart. */
 .ds-card--elevated {
-  box-shadow: var(--shadow-sm);
-  border: var(--border-width-sm) solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  border: var(--border-width-sm) solid var(--color-border-subtle);
 }
 
 /* ─── Variant: outlined ──────────────────────────────────── */
+/* Only a line, so the page shows through. Filled like a raised card, the two
+   matched in dark mode, where a shadow barely shows. */
 .ds-card--outlined {
+  --surface-color: inherit;
+  background-color: transparent;
   border: var(--border-width-sm) solid var(--color-border);
   box-shadow: none;
 }
 
 /* ─── Variant: ghost ─────────────────────────────────────── */
 .ds-card--ghost {
+  --surface-color: var(--color-background-subtle);
   border: none;
   box-shadow: none;
-  background-color: var(--color-background-subtle);
 }
 
 /* ─── Interactive state ──────────────────────────────────── */
@@ -41,7 +48,7 @@
    a tap would leave the card stuck "hovered". */
 @media (hover: hover) {
   .ds-card--interactive:hover {
-    box-shadow: var(--elevation-card);
+    box-shadow: var(--elevation-dropdown); /* one step above a resting card */
     transform: translateY(calc(var(--spacing-phi-1) * -1));
   }
 
@@ -68,15 +75,17 @@
   outline-color: transparent;
 }
 
-.ds-card--interactive:active {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
+/* The whole card gives under a finger: on touch this is the only sign the tap
+   landed. Not while a button or link inside it is the thing being pressed. */
+.ds-card--interactive:active:not(:where(:has(:is(a, button):active))) {
+  transform: scale(var(--scale-press));
+  transition-duration: var(--transition-duration-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-card--interactive,
   .ds-card--interactive:hover,
-  .ds-card--interactive:active {
+  .ds-card--interactive:active:not(:where(:has(:is(a, button):active))) {
     transform: none;
   }
   .ds-card--interactive {
@@ -132,6 +141,7 @@
 .ds-card-footer {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* two buttons, enlarged text */
   gap: var(--spacing-2);
   margin-top: auto;
 }

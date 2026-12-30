@@ -33,10 +33,12 @@ const PAIRS = new Set([
   'switch', 'slider', 'segmented-control', 'quantity-selector', 'color-picker', 'variant-selector', 'card', 'alert', 'empty-state',
   'progress-bar', 'stock-indicator', 'countdown', 'price-display', 'star-rating', 'add-to-cart-button', 'popover',
   'tooltip', 'dropdown-menu', 'toast', 'skip-link', 'breadcrumb', 'collection-filters', 'predictive-search', 'modal', 'drawer', 'cart-drawer',
-  'cookie-consent', 'product-card',
+  'cookie-consent', 'product-card', 'grid',
 ]);
 // …and the ones among them that need the whole row
-const WHOLE_ROW = new Set(['product-card/ContainerAdaptive', 'product-card/Grid', 'product-card/OtherCurrencies']);
+const WHOLE_ROW = new Set(['card/ImageAspectRatios', 'grid/Default', 'grid/AutoFit', 'product-card/ContainerAdaptive', 'product-card/Grid', 'product-card/OtherCurrencies']);
+// Cards are judged on the page color they sit on, not on another panel
+const ON_PAGE = new Set(['card', 'grid']);
 const isWide = (e: (typeof examples)[number], i: number) =>
   (i === 0 && !phonesOnly && id !== 'product-card') || WHOLE_ROW.has(`${id}/${e.name}`) || (!phonesOnly && e.screen?.phone);
 ---
@@ -61,7 +63,7 @@ const isWide = (e: (typeof examples)[number], i: number) =>
           {note && <Text size="sm" muted>{note}</Text>}
         </div>
         {!screen ? (
-          <div class={`stage stage--${layout}`}><Story id={id} name={name} client:visible /></div>
+          <div class:list={['stage', `stage--${layout}`, ON_PAGE.has(id) && 'stage--page']}><Story id={id} name={name} client:visible /></div>
         ) : screen.phone ? (
           <div class:list={[!phonesOnly && 'stage']}><Screen view={view(name)} title={`${title}: ${label}`} device="phone" /></div>
         ) : screen.height < 480 ? (

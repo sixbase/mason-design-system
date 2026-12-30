@@ -19,7 +19,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size variant'],
         ['<code>headingLevel</code>', '<code>2 | 3 | 4 | 5 | 6</code>', '<code>3</code>', 'Heading level each trigger sits in — match it to the page outline'],
         ['<code>flush</code>', '<code>boolean</code>', '<code>false</code>', 'Legacy — now a no-op. Inner-only dividers are the default behavior.'],
-        ['<code>bordered</code>', '<code>boolean</code>', '<code>false</code>', 'Wraps in a bordered, rounded panel'],
+        ['<code>bordered</code>', '<code>boolean</code>', '<code>false</code>', 'Wraps in a filled, outlined panel with rounded corners'],
       ],
     },
     {
@@ -89,12 +89,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Accordion>`}</code></pre>
 
   <h2>Sizes</h2>
+  <p>Answers are 14px at <code>sm</code> and 16px, the normal reading size, at <code>md</code> and <code>lg</code>.</p>
   <pre><code>{`<Accordion type="single" collapsible size="sm">…</Accordion>
 <Accordion type="single" collapsible size="md">…</Accordion>  {/* default */}
 <Accordion type="single" collapsible size="lg">…</Accordion>`}</code></pre>
 
   <h2>Bordered</h2>
-  <p>Wraps the accordion in a bordered, rounded panel.</p>
+  <p>Wraps the accordion in a filled, outlined panel with rounded corners.</p>
   <pre><code>{`<Accordion type="single" collapsible bordered>
   <AccordionItem value="faq-1">
     <AccordionTrigger>Question?</AccordionTrigger>

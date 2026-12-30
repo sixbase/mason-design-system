@@ -70,7 +70,8 @@
   width: var(--drawer-width);
   max-width: 100%;
 
-  background-color: var(--color-background-surface);
+  --surface-color: var(--color-background-surface);
+  background-color: var(--surface-color);
   border: none;
   box-shadow: var(--elevation-toast);
 }

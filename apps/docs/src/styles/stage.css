@@ -17,19 +17,21 @@
   padding: var(--spacing-10) var(--spacing-8);
   border: var(--border-width-sm) solid var(--color-border-subtle);
   border-radius: var(--radius-xl);
-  background: var(--color-background-surface);
+  --surface-color: var(--color-background-surface);
+  background: var(--surface-color);
   overflow: clip visible; /* a toast sliding in stays on its card */
 }
+.stage--page { --surface-color: var(--color-background); }
 /* `astro-island` is display: contents, so the story itself is the grid item */
 .stage > astro-island > * { max-width: 100%; }
 :where(.stage--padded > astro-island > :is(div, nav, section)) { width: 100%; } /* unless it sets its own */
 /* A row of small things sits in the middle rather than against the left edge */
 /* The lead example has the whole row; most things look better at their usual size */
-.examples--pairs > .example:first-child .stage--padded > astro-island > * { max-width: min(100%, calc(var(--spacing-24) * 5)); }
+.examples--pairs > .example:first-child .stage--padded > astro-island > :not(.ds-grid) { max-width: min(100%, calc(var(--spacing-24) * 5)); }
 .stage > astro-island > [style*='flex-wrap'] { justify-content: center; }
 
 /* Edge-to-edge components: clipped to the stage's corners */
-.stage--fullscreen { display: block; justify-items: normal; min-height: 0; padding: 0; overflow: clip; background: var(--color-background); }
+.stage--fullscreen { --surface-color: var(--color-background); display: block; justify-items: normal; min-height: 0; padding: 0; overflow: clip; }
 
 /* ─── Whole screens (components/Screen.astro) ─────────── */
 .screen {

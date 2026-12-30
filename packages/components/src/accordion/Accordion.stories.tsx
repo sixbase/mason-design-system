@@ -6,7 +6,6 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from './Accordion';
-import { Text } from '../typography/Typography';
 
 const meta: Meta<typeof Accordion> = {
   title: 'Components/Accordion',
@@ -23,35 +22,70 @@ const meta: Meta<typeof Accordion> = {
     bordered: { control: 'boolean' },
     flush: { table: { disable: true } },
   },
+  decorators: [
+    (Story) => (
+      <div style={{ width: '100%', maxWidth: 'var(--size-content-sm)' }}><Story /></div>
+    ),
+  ],
 };
 export default meta;
 
 type Story = StoryObj<typeof Accordion>;
 
 export const Default: Story = {
+  name: 'One open at a time',
   args: {
     type: 'single',
     collapsible: true,
+    defaultValue: 'shipping',
   },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="shipping">
-        <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
+        <AccordionTrigger>How long does shipping take?</AccordionTrigger>
         <AccordionContent>
-          Free standard shipping on orders over $50. Express shipping available for $9.99.
+          Standard shipping takes 3 to 5 business days and is free over $50. Express gets it to you
+          in 1 to 2, for $9.99.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="returns">
-        <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
+        <AccordionTrigger>Can I send it back?</AccordionTrigger>
         <AccordionContent>
-          We accept returns within 30 days of delivery. Items must be unused and in original packaging.
+          Yes, within 30 days of delivery. It needs to be unused and in its original packaging.
         </AccordionContent>
       </AccordionItem>
-      <AccordionItem value="returns">
-        <AccordionTrigger>Returns</AccordionTrigger>
+      <AccordionItem value="magsafe">
+        <AccordionTrigger>Does it work with MagSafe?</AccordionTrigger>
         <AccordionContent>
-          Changed your mind? Return or exchange it within 30 days of delivery.
+          Yes. The magnets are built in, so chargers, wallets and mounts snap on and hold.
         </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+};
+
+/** `bordered` puts the accordion in its own rounded panel (e.g. inside a card or sidebar). */
+export const Bordered: Story = {
+  name: 'In a panel',
+  args: {
+    type: 'single',
+    collapsible: true,
+    bordered: true,
+    defaultValue: 'materials',
+  },
+  render: (args) => (
+    <Accordion {...args}>
+      <AccordionItem value="materials">
+        <AccordionTrigger>Materials</AccordionTrigger>
+        <AccordionContent>Aerospace-grade 1500D aramid fiber, woven rather than printed.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="fit">
+        <AccordionTrigger>Fit</AccordionTrigger>
+        <AccordionContent>Made for one phone each, 0.90 mm thin, with a raised lip around the camera.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="care">
+        <AccordionTrigger>Care</AccordionTrigger>
+        <AccordionContent>Wipe with a damp cloth. Take the phone out first.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -61,15 +95,15 @@ export const Multiple: Story = {
   name: 'Several open at once',
   args: {
     type: 'multiple',
-    defaultValue: ['features'],
+    defaultValue: ['materials', 'care'],
   },
   render: (args) => (
     <Accordion {...args}>
-      <AccordionItem value="features">
+      <AccordionItem value="materials">
         <AccordionTrigger>Materials</AccordionTrigger>
-        <AccordionContent>Aerospace-grade 1500D aramid fiber with built-in magnets. 0.90 mm thick, 22 g.</AccordionContent>
+        <AccordionContent>Aerospace-grade 1500D aramid fiber, with magnets built in.</AccordionContent>
       </AccordionItem>
-      <AccordionItem value="specs">
+      <AccordionItem value="care">
         <AccordionTrigger>Care</AccordionTrigger>
         <AccordionContent>Wipe with a damp cloth. Take the phone out first.</AccordionContent>
       </AccordionItem>
@@ -77,29 +111,8 @@ export const Multiple: Story = {
   ),
 };
 
-/** `bordered` puts the accordion in its own rounded panel (e.g. inside a card or sidebar). */
-export const Bordered: Story = {
-  args: {
-    type: 'single',
-    collapsible: true,
-    bordered: true,
-  },
-  render: (args) => (
-    <Accordion {...args}>
-      <AccordionItem value="shipping">
-        <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
-        <AccordionContent>Free standard shipping on orders over $50.</AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="returns">
-        <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
-        <AccordionContent>Returns are free within 30 days of delivery.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  ),
-};
-
 export const WithCheckbox: Story = {
-  name: 'With checkboxes (cookie preferences)',
+  name: 'With checkboxes',
   render: function WithCheckboxStory() {
     const [checked, setChecked] = useState<Record<string, boolean>>({
       essential: true,
@@ -164,32 +177,31 @@ export const WithCheckbox: Story = {
 };
 
 export const Sizes: Story = {
+  name: 'Three sizes',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-8)' }}>
+    <div style={{ display: 'grid', gap: 'var(--spacing-10)' }}>
       {([
         ['sm', 'Small'],
-        ['md', 'Medium (default)'],
+        ['md', 'Medium'],
         ['lg', 'Large'],
       ] as const).map(([size, name]) => (
-        <div key={size}>
-          <Text size="sm" muted style={{ marginBottom: 'var(--spacing-2)' }}>{name}</Text>
-          <Accordion type="single" collapsible size={size}>
-            <AccordionItem value="shipping">
-              <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
-              <AccordionContent>Free standard shipping on orders over $50.</AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="returns">
-              <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
-              <AccordionContent>Returns are free within 30 days of delivery.</AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
+        <Accordion key={size} type="single" collapsible size={size} defaultValue="open">
+          <AccordionItem value="open">
+            <AccordionTrigger>{name}: what’s in the box?</AccordionTrigger>
+            <AccordionContent>The case, and a cloth to keep it clean.</AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="closed">
+            <AccordionTrigger>{name}: is it recyclable?</AccordionTrigger>
+            <AccordionContent>The packaging is. Send us the case and we’ll handle it.</AccordionContent>
+          </AccordionItem>
+        </Accordion>
       ))}
     </div>
   ),
 };
 
 export const DisabledItem: Story = {
+  name: 'One switched off',
   args: {
     type: 'single',
     collapsible: true,
@@ -197,22 +209,12 @@ export const DisabledItem: Story = {
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="shipping">
-        <AccordionTrigger>Shipping & Delivery</AccordionTrigger>
-        <AccordionContent>
-          Free standard shipping on orders over $50.
-        </AccordionContent>
+        <AccordionTrigger>Shipping</AccordionTrigger>
+        <AccordionContent>Free standard shipping on orders over $50.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="preorders" disabled>
         <AccordionTrigger>Pre-orders (coming soon)</AccordionTrigger>
-        <AccordionContent>
-          Pre-order details will be published closer to launch.
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="returns">
-        <AccordionTrigger>Returns & Exchanges</AccordionTrigger>
-        <AccordionContent>
-          We accept returns within 30 days of delivery.
-        </AccordionContent>
+        <AccordionContent>Pre-order details will be published closer to launch.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),

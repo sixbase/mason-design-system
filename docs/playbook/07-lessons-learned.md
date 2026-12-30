@@ -64,6 +64,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="safari-scrollbars"></a>**Do not style Safari's scroll bars.** Safari can show a coloured bar or an auto-hiding one, never both. The standard `scrollbar-*` properties colour the others and leave Safari's alone. A permanent bar may just be the macOS setting.
 - <a id="scrollbar-hover"></a>**To quiet a scroll bar, hide it and fade the edges; do not reveal it on hover.** Chromium keeps painting the old state. Headless Chromium also hides scroll bars unless started with `ignoreDefaultArgs: ['--hide-scrollbars']`.
 - <a id="scroll-shadow-standard"></a>**Rows that scroll sideways use the shared `.ds-scroll-fade`.** Three hand-made versions drifted apart.
+- <a id="sticky-cell-borders"></a>**A table with sticky cells needs `border-collapse: separate`, with the lines on the cells.** Collapsed borders belong to the table, so they scroll away from under a cell that stays.
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
 
 ## Motion and speed
@@ -73,6 +74,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="reduced-motion-delays"></a>**The reduced-motion reset must zero delays as well as durations.**
 - <a id="reset-kills-fallback"></a>**A gentle animation that must survive reduced motion carries `.ds-motion-safe`.** The global `!important` reset froze Spinner as a closed ring. The element must then handle reduced motion and `data-motion="off"` itself.
 - <a id="reduced-motion-off-screen"></a>**A looping animation needs its own still state for reduced motion.** The reset parks it on its last frame, which may be off-screen or half-way.
+- <a id="measure-then-animate"></a>**Turn a transition on with the state it needs, not with a class that arrives with the first change.** The Tabs underline jumped on the first switch, because the class allowing it to slide landed after the move. Sample the value frame by frame: a screenshot of the end looks right either way.
 - <a id="skeleton-shimmer"></a>**Move a layer with `transform`; do not animate a gradient's position.** The second repaints every frame.
 - <a id="pause-offscreen"></a>**Stop timers for things nobody can see.** Countdown pauses while off-screen.
 - <a id="animate-behind-dialog"></a>**Do not animate content behind a dialog.** Filter taps took a median 204ms because the grid was animating behind the drawer; now 124ms. Compare builds by alternating them, since one run varies by half.

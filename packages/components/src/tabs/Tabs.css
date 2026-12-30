@@ -26,6 +26,7 @@
    covers the 1px line exactly where it should. */
 .ds-tabs__list {
   display: flex;
+  position: relative;
   box-shadow: inset 0 calc(-1 * var(--border-width-sm)) 0 var(--tabs-border-color);
   overflow-x: auto;
   /* A tab reached by keyboard or selection stops clear of the faded edge */
@@ -91,10 +92,6 @@
   cursor: pointer;
   transition: color var(--transition-fast), border-color var(--transition-normal);
   outline: none;
-
-  /* Optical centering */
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 /* Hover */
@@ -108,6 +105,38 @@
 .ds-tabs__trigger[data-state='active'] {
   color: var(--color-foreground);
   border-bottom-color: var(--tabs-indicator-color);
+}
+
+/* One underline that slides to the chosen tab. TabsList measures the tab and
+   sets --tabs-x and --tabs-width; until then, and without JavaScript, the
+   tab's own border above does the job. A border, not a background, so it
+   survives forced colors. */
+.ds-tabs__list[data-measured]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--border-width-sm); /* one pixel, scaled up */
+  border-bottom: var(--border-width-lg) solid var(--tabs-indicator-color);
+  transform: translateX(calc(var(--tabs-x) * var(--border-width-sm))) scaleX(var(--tabs-width));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.ds-tabs__list[data-measured] .ds-tabs__trigger {
+  border-bottom-color: transparent;
+}
+
+/* Not on page load: the line only exists once measured, and then it is
+   already in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .ds-tabs__list[data-measured] {
+    scroll-behavior: smooth;
+  }
+
+  .ds-tabs__list[data-measured]::after {
+    transition: transform var(--transition-duration-slow) var(--transition-easing-emphasized);
+  }
 }
 
 /* Focus */

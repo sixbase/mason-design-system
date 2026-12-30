@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Card, CardBody, CardImage } from '../card/Card';
+import { ProductCard } from '../product-card/ProductCard';
+import { FEATURES, PHOTOS, PRODUCTS, WIDE } from '../story-fixtures';
 import { Text } from '../typography/Typography';
 import { Grid } from './Grid';
 
@@ -18,86 +21,97 @@ const meta: Meta<typeof Grid> = {
 export default meta;
 type Story = StoryObj<typeof Grid>;
 
-const Cell = ({ n }: { n: number }) => (
-  <div style={{
-    background: 'var(--color-background-subtle)',
-    border: 'var(--border-width-sm) solid var(--color-border)',
-    borderRadius: 'var(--radius-md)',
-    padding: 'var(--spacing-6)',
-    textAlign: 'center',
-  }}>
-    <Text as="span" size="sm" muted>{n}</Text>
-  </div>
+const Photo = ({ src, alt, ratio = '1/1' }: { src: string; alt: string; ratio?: '1/1' | '4/3' }) => (
+  <Card variant="ghost" noPadding>
+    <CardImage src={src} alt={alt} aspectRatio={ratio} />
+  </Card>
 );
 
-const cells = Array.from({ length: 12 }, (_, i) => <Cell key={i} n={i + 1} />);
+const { pro, folio, air, pebble } = PRODUCTS;
 
-export const Default: Story = {
-  render: () => <Grid>{cells}</Grid>,
-};
-
+/** Two across on a phone, three on a tablet, four on a computer. */
 export const ProductGrid: Story = {
-  name: 'Product grid (2→3→4)',
+  name: 'Products',
   render: () => (
     <Grid cols={2} colsSm={2} colsMd={3} colsLg={4}>
-      {cells}
+      {[pro, folio, air, pebble].map((p) => (
+        <ProductCard key={p.id} fluid name={p.name} price={p.price} image={p.image} imageAlt={p.imageAlt} />
+      ))}
+    </Grid>
+  ),
+};
+
+/** Without any settings: one column on a phone, up to four on a computer. */
+export const Default: Story = {
+  name: 'Cards',
+  render: () => (
+    <Grid>
+      {FEATURES.map(({ title, description }) => (
+        <Card key={title} variant="outlined">
+          <CardBody>
+            <Text weight="semibold">{title}</Text>
+            <Text size="sm" muted>{description}</Text>
+          </CardBody>
+        </Card>
+      ))}
     </Grid>
   ),
 };
 
 export const FixedTwoColumns: Story = {
-  name: 'Fixed 2 columns',
-  render: () => <Grid cols={2} colsSm={2} colsMd={2} colsLg={2}>{cells}</Grid>,
+  name: 'Always two columns',
+  render: () => (
+    <Grid cols={2} colsSm={2} colsMd={2} colsLg={2}>
+      <Photo {...WIDE.pair} ratio="4/3" />
+      <Photo {...WIDE.weave} ratio="4/3" />
+    </Grid>
+  ),
 };
 
 export const CustomGap: Story = {
-  name: 'Wider gap',
+  name: 'Wider gaps',
   render: () => (
-    <Grid gap={8}>
-      {cells}
+    <Grid cols={2} colsSm={2} colsMd={2} colsLg={2} gap={8}>
+      <Photo {...WIDE.camera} ratio="4/3" />
+      <Photo {...WIDE.inside} ratio="4/3" />
     </Grid>
   ),
 };
 
 export const PerAxisGaps: Story = {
-  name: 'Per-axis gaps (rowGap / columnGap)',
+  name: 'More space between rows than columns',
   render: () => (
-    <Grid colsMd={3} colsLg={3} rowGap={12} columnGap={4}>
-      {cells}
+    <Grid cols={3} colsSm={3} colsMd={3} colsLg={3} rowGap={8} columnGap={2}>
+      {[...PHOTOS, WIDE.pair, WIDE.weave].map((photo, i) => <Photo key={i} {...photo} />)}
     </Grid>
   ),
 };
-
-const UnEvenCell = ({ n, tall }: { n: number; tall?: boolean }) => (
-  <div style={{
-    background: 'var(--color-background-subtle)',
-    border: 'var(--border-width-sm) solid var(--color-border)',
-    borderRadius: 'var(--radius-md)',
-    padding: tall ? 'var(--spacing-16) var(--spacing-6)' : 'var(--spacing-6)',
-    textAlign: 'center',
-  }}>
-    <Text as="span" size="sm" muted>{n}</Text>
-  </div>
-);
 
 export const Alignment: Story = {
-  name: 'Item alignment (alignItems="center")',
+  name: 'Different heights, centered',
   render: () => (
-    <Grid colsMd={3} colsLg={3} alignItems="center">
-      <UnEvenCell n={1} tall />
-      <UnEvenCell n={2} />
-      <UnEvenCell n={3} tall />
+    <Grid cols={2} colsSm={2} colsMd={2} colsLg={2} alignItems="center">
+      <Photo {...WIDE.camera} ratio="4/3" />
+      <div>
+        <Text weight="semibold">{FEATURES[3]!.title}</Text>
+        <Text size="sm" muted>A raised edge keeps the glass off the table.</Text>
+      </div>
     </Grid>
   ),
 };
 
+/** Fits as many as the space allows, so it needs no column count. */
 export const AutoFit: Story = {
-  name: 'Auto-fit (minChildWidth)',
+  name: 'As many as fit',
   render: () => (
-    // Token gap: no small width token exists yet for card minimums —
-    // flagged in the playbook. Using a ch measure until one lands.
-    <Grid minChildWidth="24ch">
-      {cells}
+    <Grid minChildWidth="calc(15 * var(--measure-character))" gap={3}>
+      {['iPhone 18 Pro', 'iPhone Air', 'iPhone 17 Pro', 'iPhone 17', 'iPhone 16 Pro', 'iPhone 15 Pro', 'iPhone 14 Pro', 'iPhone 13 Pro'].map((model) => (
+        <Card key={model} variant="outlined">
+          <CardBody>
+            <Text size="sm" weight="medium">{model}</Text>
+          </CardBody>
+        </Card>
+      ))}
     </Grid>
   ),
 };

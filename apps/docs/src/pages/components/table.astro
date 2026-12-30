@@ -11,7 +11,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       name: 'Table',
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>variant</code>', "<code>'default' | 'striped'</code>", "<code>'default'</code>", 'Row style — borders or alternating backgrounds'],
+        ['<code>variant</code>', "<code>'default' | 'striped'</code>", "<code>'default'</code>", 'Row style — lines or alternating backgrounds'],
         ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Cell padding density'],
         ['<code>stickyHeader</code>', '<code>boolean</code>', '<code>false</code>', 'Keep the header in view while the body scrolls. Needs <code>maxHeight</code>'],
         ['<code>maxHeight</code>', '<code>string</code>', '—', 'Maximum height before the table scrolls, as a CSS length'],
@@ -25,6 +25,14 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>sorted</code>', "<code>'asc' | 'desc' | false</code>", '<code>false</code>', 'Show the sort direction'],
         ['<code>sortable</code>', '<code>boolean</code>', '<code>false</code>', 'Render the heading as a button'],
         ['<code>onSort</code>', '<code>() =&gt; void</code>', '—', 'Called when the heading is clicked; also makes it a button'],
+        ['<code>numeric</code>', '<code>boolean</code>', '<code>false</code>', 'Aligns to the end, over a column of numbers'],
+      ],
+    },
+    {
+      name: 'Table.Cell',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>numeric</code>', '<code>boolean</code>', '<code>false</code>', 'Aligns to the end, so digits line up'],
       ],
     },
     {
@@ -42,13 +50,14 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>Table.Header</code>', '<code>&lt;thead&gt;</code>', 'Table header section'],
         ['<code>Table.Body</code>', '<code>&lt;tbody&gt;</code>', 'Table body section'],
         ['<code>Table.Row</code>', '<code>&lt;tr&gt;</code>', 'Table row'],
-        ['<code>Table.Head</code>', '<code>&lt;th&gt;</code>', 'Header cell — sets <code>scope</code> to column in the header and row in the body'],
+        ['<code>Table.Head</code>', '<code>&lt;th&gt;</code>', 'Heading cell — for its column in the header, for its row in the body'],
         ['<code>Table.Cell</code>', '<code>&lt;td&gt;</code>', 'Body cell — receives <code>data-label</code> automatically in stack mode'],
         ['<code>Table.Empty</code>', '<code>&lt;tr&gt;</code>', 'Empty state row — requires <code>colSpan</code>'],
       ],
     },
   ]}
   accessibility={[
+    'A <code>Table.Head</code> in the body is a row heading (<code>scope="row"</code>), so screen readers say the row\'s name with each value',
     'Semantic <code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;th scope="col"&gt;</code>, <code>&lt;td&gt;</code>',
     'The scroll wrapper is keyboard focusable, and a named region when the table has <code>aria-label</code>, <code>aria-labelledby</code> or a <code>&lt;caption&gt;</code> — always give one',
     'Sortable headers render a real <code>&lt;button type="button"&gt;</code> inside the <code>&lt;th&gt;</code> with <code>aria-sort</code> — keyboard operable, with a ≥44px hit area on touch devices',
@@ -58,24 +67,41 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   ]}
 >
   <h2>Default</h2>
-  <p>Subtle row borders for clean data display. Ideal for product specifications.</p>
+  <p>Thin lines between rows. Give each row a heading by using <code>Table.Head</code> for its first cell.</p>
   <pre><code>{`<Table aria-label="Product specifications">
   <Table.Header>
     <Table.Row>
-      <Table.Head>Property</Table.Head>
-      <Table.Head>Value</Table.Head>
+      <Table.Head>Detail</Table.Head>
+      <Table.Head>Aramid Fiber Case</Table.Head>
     </Table.Row>
   </Table.Header>
   <Table.Body>
     <Table.Row>
-      <Table.Cell>Material</Table.Cell>
+      <Table.Head>Material</Table.Head>
       <Table.Cell>1500D aramid fiber</Table.Cell>
     </Table.Row>
   </Table.Body>
 </Table>`}</code></pre>
 
+  <h2>Wider than the screen</h2>
+  <p>
+    Row headings stay in place while the other columns scroll under them. A heading wraps rather than
+    take more than half a phone. Mark number columns with <code>numeric</code> on the heading and
+    the cells.
+  </p>
+  <pre><code>{`<Table.Row>
+  <Table.Head>iPhone 17 Pro</Table.Head>
+  <Table.Cell numeric>150.0</Table.Cell>
+  <Table.Cell numeric>71.9</Table.Cell>
+</Table.Row>`}</code></pre>
+  <p>
+    The fixed column needs a solid background, which it takes from <code>--surface-color</code>
+    (set by <code>Card</code>, <code>Modal</code> and <code>Drawer</code>) or else the page color. On any
+    other background, set <code>--surface-color</code> on the element that has it.
+  </p>
+
   <h2>Striped</h2>
-  <p>Alternating row backgrounds for dense data like size charts.</p>
+  <p>Alternating row backgrounds instead of lines, for dense data like size charts.</p>
   <pre><code>{`<Table variant="striped" aria-label="Size chart">
   ...
 </Table>`}</code></pre>
@@ -91,8 +117,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Table>`}</code></pre>
 
   <h2>Stacked on phones</h2>
-  <p>With <code>responsive="stack"</code>, rows render as cards below 640px and each cell shows its column header as a label (injected automatically as <code>data-label</code>). The markup stays a semantic table. Narrow the browser window to see the stacked layout.</p>
-  <pre><code>{`<Table responsive="stack" variant="striped" aria-label="Size chart">
+  <p>With <code>responsive="stack"</code>, rows render as cards below 640px and each cell shows its column header as a label (injected automatically as <code>data-label</code>). The row heading becomes the card's title, and the markup stays a semantic table. Narrow the browser window to see the stacked layout.</p>
+  <pre><code>{`<Table responsive="stack" aria-label="Order history">
   ...same sub-components as any table
 </Table>`}</code></pre>
 
@@ -106,8 +132,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Table.Head>`}</code></pre>
 
   <h2>Showing the sort order</h2>
-  <p>An arrow marks the sorted column when shoppers can't change the order themselves.</p>
-  <pre><code>{`<Table.Head sorted="asc">Chest (cm)</Table.Head>`}</code></pre>
+  <p>Pass <code>sorted</code> alone when shoppers can't change the order: the arrow shows it, and nothing is clickable.</p>
+  <pre><code>{`<Table.Head sorted="asc">Phone</Table.Head>`}</code></pre>
 
   <h2>Empty state</h2>
   <p>A single row with your own message.</p>

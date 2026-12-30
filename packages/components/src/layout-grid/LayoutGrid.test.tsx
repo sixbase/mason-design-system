@@ -71,6 +71,13 @@ function injectCss(file: string): () => void {
 describe('LayoutGrid styles', () => {
   const css = readFileSync(resolve(__dirname, 'layout-grid.css'), 'utf8');
 
+  it('keeps the page clear of a notch at every width', () => {
+    const page = css.slice(css.indexOf('.ds-page-container'), css.indexOf('.ds-section {'));
+    const paddings = page.match(/padding-inline: .*;/g)!;
+    expect(paddings).toHaveLength(3);
+    for (const p of paddings) expect(p).toMatch(/max\(.*--safe-area-left.*max\(.*--safe-area-right/);
+  });
+
   // Regression: splits only styled the first two children; a third
   // child fell back to a single 1/12 column.
   it('repeats two-column splits for every row of children', () => {
@@ -105,7 +112,8 @@ describe('LayoutGrid styles', () => {
     const tablet = css.slice(start, css.indexOf('@media (max-width: 767px)'));
     expect(start).toBeGreaterThan(-1);
     expect(tablet).toMatch(/\.ds-layout--quarters > :not\(\.ds-layout__span-all\)\s*\{\s*grid-column: span 6;/);
-    expect(tablet).toMatch(/\.ds-layout--thirds > :not\(\.ds-layout__span-all\)\s*\{\s*grid-column: span 6;/);
+    // Three across fits a tablet; at 2-up the third item sat alone on a row
+    expect(tablet).not.toMatch(/ds-layout--thirds/);
   });
 });
 
