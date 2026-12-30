@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Button } from '../button';
+import { Heart, Info, Search, ShoppingBag } from '../icon';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -51,6 +52,24 @@ export const Default: Story = {
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+  ),
+};
+
+/** Put an icon before the words; it needs no props of its own. */
+export const WithIcons: Story = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary">Hi, Maya</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem><ShoppingBag size="sm" /> Orders</DropdownMenuItem>
+        <DropdownMenuItem><Heart size="sm" /> Saved cases</DropdownMenuItem>
+        <DropdownMenuItem><Search size="sm" /> Find my model</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem><Info size="sm" /> Help</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   ),
 };
 

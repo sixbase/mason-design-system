@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { revealInRow } from './reveal-in-row';
-import { useScrollFade } from './use-scroll-fade';
+import { markScrollEdges, useScrollFade } from './use-scroll-fade';
 
 function Row() {
   const ref = useRef<HTMLDivElement>(null);
@@ -37,6 +37,18 @@ describe('useScrollFade', () => {
     expect(row.dataset.scrollFade).toBe('start end');
     scrollTo(200);
     expect(row.dataset.scrollFade).toBe('start');
+  });
+
+  it('follows a panel that scrolls up and down', () => {
+    const el = document.createElement('div');
+    Object.defineProperty(el, 'scrollHeight', { value: 300 });
+    Object.defineProperty(el, 'clientHeight', { value: 100 });
+    const stop = markScrollEdges(el, 'y');
+    expect(el.dataset.scrollFade).toBe('end');
+    el.scrollTop = 200;
+    fireEvent.scroll(el);
+    expect(el.dataset.scrollFade).toBe('start');
+    stop();
   });
 
   it('leaves it to CSS where scroll-driven animation is supported', () => {

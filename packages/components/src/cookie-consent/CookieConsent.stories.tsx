@@ -41,7 +41,7 @@ const meta: Meta<typeof CookieConsent> = {
   decorators: [
     // A page for the banner to sit on; each state gets a screen of its own
     (Story) => (
-      <div style={{ transform: 'translateZ(0)', position: 'relative', minHeight: '100dvh', overflow: 'hidden' }}>
+      <div style={{ minHeight: '100dvh' }}>
         <img src={WIDE.pair.src} alt="" style={{ display: 'block', width: '100%' }} />
         <Heading as="h2" size="2xl" style={{ padding: 'var(--spacing-6) var(--spacing-4)', textAlign: 'center' }}>Protection so thin it disappears</Heading>
         <Story />
@@ -70,7 +70,7 @@ export const Default: Story = {
   },
 };
 
-/** Adds the Preferences button; it opens a panel with one switch per cookie type. */
+/** Adds the Preferences button; it opens a panel with one tick box per cookie type. */
 export const WithCategories: Story = {
   name: 'With cookie types to choose from',
   args: {

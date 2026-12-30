@@ -154,7 +154,11 @@ Shared, not exported from the package. Use them — each exists because the hand
 | `direction.ts` — `isRtl(el)` | Arrow keys or scroll maths depend on reading direction | One answer for every component; also works in tests. |
 | `use-scroll-fade.ts` — `useScrollFade(ref)` | A row scrolls sideways and uses `.ds-scroll-fade` | Marks which edges have more, for browsers without scroll-driven animation. |
 | `reveal-in-row.ts` — `revealInRow(row, item)` | The chosen item in a scrolling row must come into view | `scrollIntoView` would move the page too. |
-| `use-overflow-tab-stop.ts` — `useOverflowTabStop()` | A dialog body may scroll | Long plain text otherwise can't be scrolled from the keyboard. |
+| `use-scroll-body.ts` — `useScrollBody()` | The middle of a dialog scrolls | Makes long plain text scrollable from the keyboard, and marks the edges for `.ds-scroll-fade--y`. |
+| `dialog-opener.ts` — `focusOnOpen(event)` | A dialog opens (`onOpenAutoFocus`) | Keyboard: first control. Touch: the panel, so the phone keyboard stays down. Mouse: the panel, unless a text field comes first. |
+| `use-keyboard-inset.ts` — `useKeyboardInset()` | Something fixed must clear the phone keyboard | Ref for the backdrop. Publishes `--keyboard-top` and `--keyboard-inset` on `<html>`. |
+| `use-sheet-drag.ts` — `useSheetDrag(onClose)` | A bottom sheet has a handle | Handlers for the header: follows the finger, closes past a quarter or on a flick. |
+| `overlay-close.css` — `.ds-overlay-close` | An overlay needs a × | One look and a 44px tap area for Modal, Drawer, Popover and Toast. |
 | `use-stable-callback.ts` — `useStableCallback(fn)` | A handler goes to `memo` children | Inline arrows would defeat the memo. |
 
 ---
@@ -417,7 +421,7 @@ Sizes are the desktop maximum; `base` and up shrink with the screen (`03` → Ty
 | Code | 0.9em | normal | inherited | normal |
 
 ### Modal (Radix Dialog)
-- Focus trapped inside. Returns to the opener on close (via `dialog-opener.ts`).
+- Focus trapped inside. Lands by how it was opened (`focusOnOpen`), returns to the opener on close (both in `dialog-opener.ts`).
 - `role="dialog"`, `aria-labelledby`, `aria-describedby`
 - `Escape` closes
 
@@ -519,7 +523,9 @@ Alternating layouts via the `order` property, from 768px. DOM stays image→text
 
 Each category has `learnMoreHref` for per-category privacy policy links.
 
-**Mobile:** the two primary buttons move above Manage Preferences.
+**Mobile:** Decline and Accept share a row, the same width; Manage Preferences goes below.
+
+**Placement:** a card with a gap around it, not a full-width bar. The page beside it stays clickable, and toasts sit above it (`--cookie-consent-height`).
 
 ---
 

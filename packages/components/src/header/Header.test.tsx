@@ -175,8 +175,7 @@ describe('Header', () => {
 
     await user.click(trigger);
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-label', 'Menu');
+    const dialog = screen.getByRole('dialog', { name: 'Menu' });
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     const drawerNav = within(dialog).getByRole('navigation', { name: 'Main' });

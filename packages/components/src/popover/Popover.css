@@ -37,6 +37,13 @@
   outline: none;
 }
 
+/* Same size as the page's own text on a phone */
+@media (pointer: coarse) {
+  .ds-popover {
+    font-size: var(--font-size-tight-base);
+  }
+}
+
 /* With a close button, reserve its column so content never runs under it
    (button inset + size + gap). */
 .ds-popover--has-close {
@@ -133,44 +140,4 @@
   position: absolute;
   top: var(--spacing-2);
   inset-inline-end: var(--spacing-2);
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-foreground-subtle);
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-
-  /* Optical centering: trim em-box to cap height + baseline */
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-/* Invisible hit-area extender — ≥44px touch target, visible button unchanged */
-.ds-popover__close::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--size-hit-area));
-  height: max(100%, var(--size-hit-area));
-  transform: translate(-50%, -50%);
-}
-
-@media (hover: hover) {
-  .ds-popover__close:hover {
-    background-color: var(--color-secondary);
-    color: var(--color-foreground);
-  }
-}
-
-.ds-popover__close:focus-visible {
-  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
-  box-shadow: var(--focus-ring);
 }

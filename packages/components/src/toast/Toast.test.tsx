@@ -571,4 +571,30 @@ describe('Toast', () => {
     expect(renderToast).toHaveBeenCalledTimes(4);
     renderToast.mockRestore();
   });
+
+  it('glides the toasts already there to their new place when one arrives', async () => {
+    const user = userEvent.setup();
+    // Each toast sits below the ones before it, 60px apiece
+    const top = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+      const list = this.classList.contains('ds-toast') ? Array.from(this.parentElement!.children) : [];
+      return this.classList.contains('ds-toast-container') ? 500 - this.children.length * 60 : list.indexOf(this) * 60;
+    });
+    const animate = vi.fn();
+    HTMLElement.prototype.animate = animate;
+    try {
+      render(
+        <ToastProvider>
+          <ToastTrigger options={{ description: 'Saved', duration: 0 }} />
+        </ToastProvider>,
+      );
+      await user.click(screen.getByText('Show toast'));
+      expect(animate).not.toHaveBeenCalled(); // a new one slides in by itself
+      await user.click(screen.getByText('Show toast'));
+      expect(animate).toHaveBeenCalledTimes(1);
+      expect(animate.mock.calls[0]![0][0]).toEqual({ translate: '0 60px' });
+    } finally {
+      top.mockRestore();
+      delete (HTMLElement.prototype as { animate?: unknown }).animate;
+    }
+  });
 });

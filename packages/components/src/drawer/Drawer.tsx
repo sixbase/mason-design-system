@@ -2,9 +2,12 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { forwardRef, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { X } from '../icon';
-import { dialogOpener, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
+import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
-import { useOverflowTabStop } from '../internal/use-overflow-tab-stop';
+import { useKeyboardInset } from '../internal/use-keyboard-inset';
+import { useScrollBody } from '../internal/use-scroll-body';
+import { useSheetDrag } from '../internal/use-sheet-drag';
+import '../internal/overlay-close.css';
 import './Drawer.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -21,21 +24,26 @@ export interface DrawerProps {
   side?: DrawerSide;
   /**
    * Width preset for left/right drawers — maps to the modal size tokens
-   * (`--size-modal-sm/md/lg`). Ignored for `side="bottom"` (always full-width).
-   * When omitted, falls back to the drawer's default width.
+   * (`--size-modal-sm/md/lg`). Ignored for `side="bottom"`. Default `'md'`.
    */
   size?: DrawerSize;
-  /** CSS width value (overrides `size`; ignored below 768px — becomes full-width) */
+  /** CSS width value (overrides `size`; ignored below 640px, where the drawer fills the screen) */
   width?: string;
-  /** Accessible title — rendered as a visually hidden label */
+  /** Shown at the top, beside the close button, and read by screen readers */
   title: string;
+  /** Keep the title for screen readers only, e.g. when the content opens with a picture */
+  hideTitle?: boolean;
   /**
    * Accessible description announced when the drawer opens.
    * When omitted, `aria-describedby` is not set (no redundant text for screen readers).
    */
   description?: string;
-  /** Drawer body content */
+  /** Drawer body content; it scrolls when it is too long */
   children: ReactNode;
+  /** Stays at the bottom while the body scrolls: Checkout, Apply */
+  footer?: ReactNode;
+  /** What screen readers call the × button */
+  closeLabel?: string;
   /** Additional class name on the panel */
   className?: string;
 }
@@ -48,11 +56,14 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       open,
       onOpenChange,
       side = 'right',
-      size,
+      size = 'md',
       width,
       title,
+      hideTitle = false,
       description,
       children,
+      footer,
+      closeLabel = 'Close',
       className,
     },
     ref,
@@ -67,12 +78,14 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     // Safari never focuses the button that was clicked/tapped, so the opener
     // is taken from the last press there (see internal/dialog-opener).
     useEffect(() => trackDialogOpeners(), []);
-    const [setBodyNode, bodyOverflows] = useOverflowTabStop();
+    const [setBodyNode, bodyOverflows] = useScrollBody();
+    const setBackdrop = useKeyboardInset();
+    const drag = useSheetDrag(() => onOpenChange(false));
 
     const classes = [
       'ds-drawer__panel',
       `ds-drawer__panel--${side}`,
-      size && !isBottom && `ds-drawer__panel--size-${size}`,
+      !isBottom && `ds-drawer__panel--size-${size}`,
       className,
     ]
       .filter(Boolean)
@@ -81,18 +94,18 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     return (
       <Dialog.Root open={open} onOpenChange={onOpenChange}>
         <Dialog.Portal>
-          <Dialog.Overlay className="ds-drawer__overlay" />
+          <Dialog.Overlay ref={setBackdrop} className="ds-drawer__overlay" />
           <Dialog.Content
             ref={ref}
             className={classes}
-            aria-label={title}
             // No aria-describedby override: Radix (≥1.1.23) only sets it
             // while a Dialog.Description is mounted, which is exactly when
             // `description` is given.
             onInteractOutside={keepOpenForToast}
             // Fires before focus moves in, so activeElement is still the opener
-            onOpenAutoFocus={() => {
+            onOpenAutoFocus={(event) => {
               returnFocusRef.current = dialogOpener();
+              focusOnOpen(event);
             }}
             onCloseAutoFocus={(event) => {
               const opener = returnFocusRef.current;
@@ -108,33 +121,34 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
                 : undefined
             }
           >
-            <Dialog.Title className="ds-drawer__title">
-              {title}
-            </Dialog.Title>
+            <div className="ds-drawer__header" {...(isBottom && drag)}>
+              {isBottom && <div className="ds-drawer__handle" aria-hidden="true" />}
+              <Dialog.Title className={hideTitle ? 'ds-drawer__hidden' : 'ds-drawer__title'}>
+                {title}
+              </Dialog.Title>
+              <Dialog.Close
+                type="button"
+                className="ds-overlay-close ds-drawer__close"
+                aria-label={closeLabel}
+              >
+                <X size="sm" />
+              </Dialog.Close>
+            </div>
             {description && (
-              <Dialog.Description className="ds-drawer__description">
-                {description}
-              </Dialog.Description>
+              <Dialog.Description className="ds-drawer__hidden">{description}</Dialog.Description>
             )}
-
-            {isBottom && (
-              <div className="ds-drawer__handle" aria-hidden="true" />
-            )}
-
-            <Dialog.Close type="button" className="ds-drawer__close" aria-label="Close">
-              <X size="sm" />
-            </Dialog.Close>
 
             <div
               ref={setBodyNode}
-              className="ds-drawer__body"
+              className="ds-drawer__body ds-scroll-fade ds-scroll-fade--y"
               // A scrollable region must be keyboard-focusable (WCAG 2.1.1,
-              // axe scrollable-region-focusable) — see useOverflowTabStop.
+              // axe scrollable-region-focusable) — see useScrollBody.
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
               tabIndex={bodyOverflows ? 0 : undefined}
             >
               {children}
             </div>
+            {footer && <div className="ds-drawer__footer">{footer}</div>}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

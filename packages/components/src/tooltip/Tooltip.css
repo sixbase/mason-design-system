@@ -14,7 +14,8 @@
   color: var(--tooltip-fg);
   background-color: var(--tooltip-bg);
   border-radius: var(--tooltip-radius);
-  padding: var(--spacing-1) var(--spacing-2);
+  padding: var(--spacing-phi-3) var(--spacing-phi-5);
+  text-wrap: balance; /* two even lines, not one long and one short */
   max-width: var(--tooltip-max-width);
   z-index: var(--z-index-tooltip);
   -webkit-user-select: none; /* Safari ignores the unprefixed property */

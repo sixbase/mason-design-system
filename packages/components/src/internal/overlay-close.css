@@ -1,0 +1,46 @@
+/* The × in the corner of Modal, Drawer, Popover and Toast */
+:where(.ds-overlay-close) {
+  position: relative; /* outweighed by the components that pin it to a corner */
+}
+
+.ds-overlay-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-foreground-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+/* At least 44px to tap, without a bigger button */
+.ds-overlay-close::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-control-sm) - var(--size-hit-area)) / 2);
+}
+
+@media (hover: hover) {
+  .ds-overlay-close:hover {
+    background-color: var(--color-secondary);
+    color: var(--color-foreground);
+  }
+}
+
+.ds-overlay-close:active {
+  background-color: var(--color-secondary-active);
+  color: var(--color-foreground);
+  transform: scale(var(--scale-press));
+}
+
+.ds-overlay-close:focus-visible {
+  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
+  box-shadow: var(--focus-ring);
+}

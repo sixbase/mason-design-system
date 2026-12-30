@@ -31,12 +31,80 @@ describe('Drawer', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('has accessible title via aria-label', () => {
+  it('shows its title and is named by it', () => {
     render(<Drawer {...defaultProps}>Content</Drawer>);
-    expect(screen.getByRole('dialog')).toHaveAttribute(
-      'aria-label',
-      'Test drawer',
-    );
+    expect(screen.getByRole('dialog', { name: 'Test drawer' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Test drawer' })).toHaveClass('ds-drawer__title');
+  });
+
+  it('keeps the name when the title is hidden', () => {
+    render(<Drawer {...defaultProps} hideTitle>Content</Drawer>);
+    expect(screen.getByRole('dialog', { name: 'Test drawer' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Test drawer' })).toHaveClass('ds-drawer__hidden');
+  });
+
+  it('keeps the footer outside the part that scrolls', () => {
+    render(<Drawer {...defaultProps} footer={<button type="button">Apply</button>}>Content</Drawer>);
+    expect(screen.getByRole('button', { name: 'Apply' }).closest('.ds-drawer__body')).toBeNull();
+    expect(screen.getByText('Content').closest('.ds-drawer__body')).not.toBeNull();
+  });
+
+  it('takes a translated name for the close button', () => {
+    render(<Drawer {...defaultProps} closeLabel="Schließen">Content</Drawer>);
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
+  });
+
+  // ── Pulling a bottom sheet down ────────────────────────
+
+  describe('bottom sheet drag', () => {
+    const setup = () => {
+      const onOpenChange = vi.fn();
+      render(<Drawer {...defaultProps} side="bottom" onOpenChange={onOpenChange}>Content</Drawer>);
+      const panel = screen.getByRole('dialog');
+      Object.defineProperty(panel, 'offsetHeight', { value: 400 });
+      const header = panel.querySelector('.ds-drawer__header')!;
+      const at = (type: string, clientY: number, timeStamp: number, target: Element = header) => {
+        const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 });
+        Object.defineProperties(event, { pointerId: { value: 1 }, timeStamp: { value: timeStamp } });
+        fireEvent(target, event);
+      };
+      return { onOpenChange, panel, at };
+    };
+
+    it('follows the finger and closes past a quarter of its height', () => {
+      const { onOpenChange, panel, at } = setup();
+      at('pointerdown', 100, 0);
+      at('pointermove', 220, 1000);
+      expect(panel.style.getPropertyValue('translate')).toBe('0 120px');
+      at('pointerup', 220, 1100);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('slides back after a short, slow pull, and never goes up', () => {
+      const { onOpenChange, panel, at } = setup();
+      at('pointerdown', 100, 0);
+      at('pointermove', 60, 500);
+      expect(panel.style.getPropertyValue('translate')).toBe('0 0px');
+      at('pointermove', 140, 1500);
+      at('pointerup', 140, 1600);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(panel.style.getPropertyValue('translate')).toBe('');
+    });
+
+    it('closes on a quick flick', () => {
+      const { onOpenChange, at } = setup();
+      at('pointerdown', 100, 0);
+      at('pointermove', 150, 50);
+      at('pointerup', 150, 55);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('leaves the close button alone', () => {
+      const { panel, at } = setup();
+      at('pointerdown', 100, 0, screen.getByRole('button', { name: 'Close' }));
+      at('pointermove', 300, 50);
+      expect(panel.style.getPropertyValue('translate')).toBe('');
+    });
   });
 
   // ── Side variants ──────────────────────────────────────
@@ -125,10 +193,10 @@ describe('Drawer', () => {
     },
   );
 
-  it('does not apply a size class when size is omitted', () => {
+  it('is medium when size is omitted', () => {
     render(<Drawer {...defaultProps}>Content</Drawer>);
     const panel = screen.getByRole('dialog');
-    expect(panel.className).not.toContain('ds-drawer__panel--size');
+    expect(panel).toHaveClass('ds-drawer__panel--size-md');
   });
 
   // ── Custom width ───────────────────────────────────────

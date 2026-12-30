@@ -68,7 +68,7 @@ if (args.docs) {
 }
 
 /** Runs in the page. */
-function measure() {
+async function measure() {
   const out = [];
   const story = (el) => el.closest('[data-wb-story]')?.dataset.wbStory ?? '';
   const describe = (el) => {
@@ -103,6 +103,8 @@ function measure() {
       if ((el.parentElement?.textContent.trim().length ?? 0) > own + 3) continue;
     }
     el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    // An open tooltip or menu follows its trigger a frame after the scroll
+    if (document.querySelector('[data-radix-popper-content-wrapper]')) await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const r = el.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;

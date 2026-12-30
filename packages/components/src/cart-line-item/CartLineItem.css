@@ -13,11 +13,13 @@
 
   /* Base styles */
   display: grid;
-  grid-template-columns: var(--cart-line-item-image-size) 1fr auto auto auto;
+  /* Photo down the side; the quantity and remove tuck in under the price */
+  grid-template-columns: var(--cart-line-item-image-size) 1fr auto;
+  grid-template-rows: auto auto;
   gap: var(--cart-line-item-gap);
   padding: var(--cart-line-item-padding) 0;
   border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
-  align-items: center;
+  align-items: start;
 }
 
 /* Inner-only dividers — no border on last item */
@@ -27,6 +29,7 @@
 
 /* ─── Image ──────────────────────────────────────────────── */
 .ds-cart-line-item__image-wrapper {
+  grid-row: 1 / 3;
   width: var(--cart-line-item-image-size);
   flex-shrink: 0;
 }
@@ -62,6 +65,7 @@
 
 /* ─── Info ────────────────────────────────────────────────── */
 .ds-cart-line-item__info {
+  grid-column: 2 / -1;
   display: flex;
   flex-direction: column;
   /* Children hug their content. With the default stretch the "Sale" badge
@@ -150,6 +154,9 @@
 
 /* ─── Quantity ───────────────────────────────────────────── */
 .ds-cart-line-item__quantity {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
   display: flex;
   align-items: center;
 }
@@ -169,66 +176,53 @@
 
 /* ─── Remove ─────────────────────────────────────────────── */
 .ds-cart-line-item__remove {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
   display: flex;
   align-items: center;
 }
 
-/* ─── Responsive: mobile (< 640px) ──────────────────────── */
-/* Mobile: 2-column grid — image + stacked info */
-@media (max-width: 639px) {
-  .ds-cart-line-item {
-    grid-template-columns: var(--cart-line-item-image-size) 1fr auto;
-    grid-template-rows: auto auto;
-    align-items: start;
-  }
-
-  /* Info spans remaining columns on first row */
-  .ds-cart-line-item__info {
-    grid-column: 2 / -1;
-  }
-
-  /* Photo runs down the side; quantity and remove tuck in under the price.
-     They used to take a row of their own below the photo, which left the
-     space beside it empty and made every item a third taller. */
-  .ds-cart-line-item__image-wrapper {
-    grid-row: 1 / 3;
-  }
-
-  .ds-cart-line-item__quantity {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .ds-cart-line-item__remove {
-    grid-column: 3;
-    grid-row: 2;
-    justify-self: end;
-    align-self: center;
-  }
-
-  /* Price column hidden on mobile — unit price in info is visible */
-  .ds-cart-line-item__price {
-    display: none;
-  }
-}
-
-/* ─── Responsive: desktop (>= 640px) ────────────────────── */
+/* ─── The wide row (>= 640px) ───────────────────────────── */
 /* @breakpoint-sm = 640px */
 @media (min-width: 640px) {
-  .ds-cart-line-item {
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) {
     --cart-line-item-image-size: var(--spacing-24);
     grid-template-columns: var(--cart-line-item-image-size) 1fr auto auto auto;
+    grid-template-rows: auto;
     align-items: center;
   }
 
-  /* Hide the unit price on desktop when it would only repeat the line-total
-     column (quantity 1, full price). */
-  .ds-cart-line-item__unit-price:not(.ds-cart-line-item__unit-price--informative) {
-    display: none;
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) > * {
+    grid-area: auto;
+    align-self: auto;
+    justify-self: auto;
+  }
+
+  /* Compact: the line total has room beside the quantity here */
+  .ds-cart-line-item--compact {
+    grid-template-columns: var(--cart-line-item-image-size) 1fr auto auto;
+  }
+
+  .ds-cart-line-item--compact .ds-cart-line-item__price {
+    grid-row: 2;
+    grid-column: 3;
+    align-self: center;
+  }
+
+  .ds-cart-line-item--compact .ds-cart-line-item__remove {
+    grid-column: 4;
   }
 
   .ds-cart-line-item__price {
     display: block;
+  }
+
+  /* Hide the unit price when it would only repeat the line total
+     (quantity 1, full price). */
+  .ds-cart-line-item__unit-price:not(.ds-cart-line-item__unit-price--informative) {
+    display: none;
   }
 }
 

@@ -32,18 +32,48 @@ const PRESSABLE = [
 ].join(', ');
 
 let lastPressed: Element | null = null;
+let lastInput: 'keyboard' | 'touch' | 'mouse' | null = null;
 let tracking = false;
 
-function remember(event: Event) {
+function remember(event: PointerEvent) {
   const target = event.target;
   lastPressed = target instanceof Element ? target.closest(PRESSABLE) : null;
+  lastInput = event.pointerType === 'touch' ? 'touch' : 'mouse';
 }
 
-/** Start remembering presses. Idempotent and SSR-safe; call when a dialog root mounts. */
+function rememberKey(event: KeyboardEvent) {
+  if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) lastInput = 'keyboard';
+}
+
+/** Start remembering presses and keys. Idempotent and SSR-safe; call when a dialog root mounts. */
 export function trackDialogOpeners(): void {
   if (tracking || typeof document === 'undefined') return;
   tracking = true;
   document.addEventListener('pointerdown', remember, true);
+  document.addEventListener('keydown', rememberKey, true);
+}
+
+const FIRST_CONTROL = ['button', 'input:not([type="hidden"])', 'select', 'textarea', '[tabindex]:not([tabindex="-1"])']
+  .map((control) => `${control}:not(:disabled)`)
+  .join(', ');
+const TYPED_INTO = 'textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])';
+
+/**
+ * Where focus lands when a dialog opens; pass it the event of
+ * `onOpenAutoFocus`. Radix always picks the first control. With a keyboard
+ * that is right. After a tap it brought the phone's keyboard up over a form
+ * nobody had read yet, and a dialog the page opened by itself showed a heavy
+ * ring around its × or Cancel. Then the panel takes focus instead: a screen
+ * reader still starts there, and Tab still goes to the first control. A mouse
+ * keeps the one useful case, a text field ready to type in.
+ */
+export function focusOnOpen(event: Event): void {
+  if (event.defaultPrevented || lastInput === 'keyboard') return;
+  const panel = event.currentTarget;
+  if (!(panel instanceof HTMLElement)) return;
+  if (lastInput === 'mouse' && panel.querySelector(FIRST_CONTROL)?.matches(TYPED_INTO)) return;
+  event.preventDefault();
+  panel.focus({ preventScroll: true });
 }
 
 /** Who opened the dialog — call when it opens, before focus moves in. */

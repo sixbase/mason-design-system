@@ -60,6 +60,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Long Button Labels Wrap on Phones](#long-button-labels-wrap-on-phones)
 - [Foundations and Basics Pass](#foundations-and-basics-pass)
 - [Layout Components Pass](#layout-components-pass)
+- [Overlays Pass](#overlays-pass)
 - [Form Components Pass](#form-components-pass)
 - [Crisp Elevation](#crisp-elevation)
 - [Sold-Out Colours, Quantity Limits and Cart Words Are Component Options](#sold-out-colours-quantity-limits-and-cart-words-are-component-options)
@@ -1661,7 +1662,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 2. Flat API (`open`, `onOpenChange`, `side`, `width`, `title`, `children`) — simpler primitive
 **Decision:** Option 2. Flat API. The Drawer is a primitive that composed components will wrap — Cart Drawer will add its own header, line items, footer. A compound API would be redundant since each consumer defines their own internal layout. The `title` prop is rendered as a visually hidden `Dialog.Title` for screen readers.
 **Rationale:** Compound APIs make sense when consumers need flexible section arrangement (like Modal). Drawer consumers always build their own internal layout, so exposing `children` with scrollable padding is sufficient. Width is passed as a CSS custom property `--drawer-width` to keep the style layer clean.
-**Status:** Active
+**Status:** Active — still flat, but the title is visible and there is a `footer` slot. See [Overlays Pass](#overlays-pass).
 
 ---
 
@@ -1765,7 +1766,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 3. Accept that the footer scrolls with content
 **Decision:** Option 2. The footer uses `position: sticky` with a negative `bottom` offset matching the drawer body's padding. Background matches the surface color to cover items scrolling beneath it.
 **Rationale:** This achieves the sticky effect without modifying the Drawer primitive's API. The Drawer remains generic and reusable. If future patterns need a true fixed footer, we can revisit by adding a footer slot to Drawer.
-**Status:** Active
+**Status:** Changed 2026-12-30: Drawer has a `footer` slot now (option 1). See [Overlays Pass](#overlays-pass).
 
 ---
 
@@ -2241,7 +2242,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Context:** Phones need sheet-style overlays (thumb-reachable, notch-safe); the system had only centered modals and side drawers.
 **Decision:** Bottom sheet = `Drawer side="bottom"` (slides up, `--radius-2xl` top corners, `max-height: 85dvh`, visual-only drag handle, `--safe-area-bottom` padding) — not a new component. Modal gained `fullScreenOnMobile` (below 640px: inset 0, 100dvh, no radius, safe-area padding; scale animation swapped for fade). All overlay content areas use `max(spacing-token, var(--safe-area-*))` on their anchored edges.
 **Rationale:** A sheet is positionally a drawer; a separate component would duplicate the Radix Dialog wiring. Safe-area handling belongs to the overlay components, not to pages.
-**Status:** Active
+**Status:** Active — the sheet's handle now drags. See [Overlays Pass](#overlays-pass).
 
 ---
 
@@ -2868,3 +2869,25 @@ These stay on `--color-border`:
 - **ColorSwatch** is listed under Basics: it shows a colour, it is not a form control.
 **Rationale:** Each fault was found in screenshots or by hit-testing, and re-checked the same way afterwards.
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### Overlays Pass
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** An audit of the seven overlays on phones, in light and dark. The main faults: a side drawer spent a strip at the top on a lone ×, with its title hidden, so CartDrawer drew a second one; a bottom sheet showed a handle that did not drag and stretched across a desktop screen; opening a dialog by touch drew a heavy ring around its first button, or brought up the phone's keyboard; that keyboard then covered the buttons; the cookie banner blocked clicks on the page beside it, and toasts covered its buttons.
+**Options considered:** For focus on open: always the first control (Radix), always the panel, or by how it was opened. For the keyboard: `interactive-widget=resizes-content` in the viewport tag (Chrome only, and each page must add it), or read `visualViewport`. For the sheet: remove the handle, or make it work. For CartDrawer's rows: container queries (need a wrapper the page may not have), or a `compact` prop.
+**Decision:**
+- **Drawer:** title and × share one row; `footer` stays put while the body scrolls; `hideTitle` for the odd case. 520px by default, full width below 640px.
+- **Bottom sheet:** pull it down by its header to close it; at most 640px wide, centered.
+- **Focus on open** follows the input: keyboard → first control; touch → the panel; mouse → the panel, unless a text field comes first (`focusOnOpen`).
+- **Phone keyboard:** dialogs and toasts fit the part of the screen it leaves (`useKeyboardInset`).
+- **Long content** fades at the edge it scrolls under, up and down as well as sideways (`.ds-scroll-fade--y`). It replaces Modal's shaded line.
+- **Modal on a phone:** footer buttons share the row, and the description is 16px.
+- **One ×** for Modal, Drawer, Popover and Toast (`overlay-close.css`), in the secondary grey.
+- **CookieConsent** is a card with a gap around it; the page beside it stays clickable. Decline and Accept share a row on phones.
+- **Toasts** glide when one arrives or leaves, and sit above the add-to-bag bar, the cookie card and the keyboard.
+- **Touch text** is 16px in Popover and DropdownMenu.
+- **CartLineItem `compact`:** CartDrawer uses it, because the one-row layout cuts names short at 520px.
+**Rationale:** Each fault was found in pictures or by tapping through a simulated phone, and re-checked the same way.
+**Status:** Active. Not yet reviewed by the owner. The keyboard and the drag are not tried on a real iPhone.

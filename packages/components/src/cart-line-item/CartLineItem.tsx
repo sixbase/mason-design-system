@@ -46,6 +46,11 @@ export interface CartLineItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   currency?: string;
   /** BCP 47 locale for every price on the line (default `'en-US'`) */
   locale?: string;
+  /**
+   * Keep the phone layout, with the quantity under the name, on every screen.
+   * For narrow places like CartDrawer, where one long row cuts names short.
+   */
+  compact?: boolean;
 }
 
 
@@ -82,6 +87,7 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
       href,
       currency = 'USD',
       locale,
+      compact = false,
       className,
       ...props
     },
@@ -105,6 +111,7 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
 
     const classes = [
       'ds-cart-line-item',
+      compact && 'ds-cart-line-item--compact',
       className,
     ]
       .filter(Boolean)

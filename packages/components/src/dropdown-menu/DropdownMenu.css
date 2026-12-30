@@ -85,6 +85,7 @@
 @media (pointer: coarse) {
   .ds-dropdown-menu__item {
     min-height: var(--size-hit-area);
+    font-size: var(--font-size-tight-base); /* same as Select's list */
   }
 }
 

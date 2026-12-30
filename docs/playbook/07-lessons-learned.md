@@ -161,6 +161,11 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="offscreen-slide"></a>**Something that slides in from beyond the edge needs a clipping parent.** `position: fixed` doesn't help: a phone still widens the page to fit it.
 - <a id="nested-round"></a>**A round button inside a round end needs the same gap on every side.** Measure all of them with the hover shape showing: at rest only the icon is visible, so the fault hides.
 - <a id="hover-only-demo"></a>**Anything that comes alive on hover needs a way in by touch.** The docs' whole-screen examples were pictures on a phone, and nobody noticed on a computer.
+- <a id="phone-keyboard"></a>**A phone's keyboard is invisible to CSS.** `100dvh` and `bottom: 0` still reach under it. Only `window.visualViewport` knows; compare it with a full-screen fixed element, not with `innerHeight`, which differs between browsers.
+- <a id="focus-on-open"></a>**Focusing the first field when a dialog opens is a keyboard habit.** By touch it throws the phone's keyboard over a form nobody has read.
+- <a id="fake-affordance"></a>**Never draw a handle that doesn't drag.** People try it.
+- <a id="fixed-strip-clicks"></a>**A fixed full-width wrapper blocks clicks beside the card inside it.** Give the wrapper `pointer-events: none` and the card `auto`.
+- <a id="zero-in-calc"></a>**The "nothing there" default of a length variable is `var(--spacing-0)`, not `0`.** A bare `0` inside `calc()` or `max()` voids the whole declaration.
 - <a id="iframe-flash"></a>**Keep a new iframe hidden until it has loaded.** Dark frames flashed white.
 - <a id="fixed-toolbar-rows"></a>**A toolbar above a preview keeps a fixed height.** Wrapping moved every frame by 46px.
 

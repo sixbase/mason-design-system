@@ -318,7 +318,7 @@ const fadeMask = (cut) => [
 const maskRule = (cut) => [`-webkit-mask-image`, `mask-image`].map((prop) => `    ${prop}: linear-gradient(var(--scroll-fade-direction), ${fadeMask(cut)});`);
 const scrollFade = lines(
   `/* ─── Scroll fade utility ───────────────────────────── */`,
-  `/* For anything that scrolls sideways. Set --scroll-fade-size to change its reach. */`,
+  `/* For a row that scrolls sideways. Set --scroll-fade-size to change its reach. */`,
   ...['start', 'end'].map((side) => `@property --ds-scroll-fade-${side} { syntax: '<length>'; inherits: false; initial-value: 0px; }`),
   ...['start', 'end'].map((side) => `@property --ds-scroll-cut-${side} { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }`),
   `@keyframes ds-scroll-fade-start { from { --ds-scroll-fade-start: 0px; } to { --ds-scroll-fade-start: var(--scroll-fade-size); } }`,
@@ -342,6 +342,12 @@ const scrollFade = lines(
   `  }`,
   `  .ds-scroll-fade[data-scroll-fade~='start'] { --ds-scroll-fade-start: var(--scroll-fade-size); }`,
   `  .ds-scroll-fade[data-scroll-fade~='end'] { --ds-scroll-fade-end: var(--scroll-fade-size); }`,
+  `}`,
+  `/* .ds-scroll-fade--y: the same, for a panel that scrolls up and down. */`,
+  `:where(.ds-scroll-fade--y) { --scroll-fade-size: var(--spacing-phi-21); --scroll-fade-direction: to bottom; }`,
+  `:where(.ds-scroll-fade--y:dir(rtl)) { --scroll-fade-direction: to bottom; }`,
+  `@supports (animation-timeline: scroll()) {`,
+  `  .ds-scroll-fade--y { animation-timeline: scroll(self block); }`,
   `}`,
   `/* .ds-scroll-fade-item: for a row of large items (Carousel). Each item`,
   `   dissolves where the row's edge crosses it, on its way in and out, so the`,

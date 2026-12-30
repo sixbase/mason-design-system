@@ -25,14 +25,23 @@
 
 /* ─── Position variants ───────────────────────────────────── */
 /* Viewport insets respect device safe areas (notches, home
-   indicators): the larger of the design inset and the safe area. */
+   indicators): the larger of the design inset and the safe area. At the
+   bottom, toasts sit above whatever else is there: the add-to-bag bar, the
+   cookie banner (they covered its buttons) or the phone's keyboard. */
+
+.ds-toast-container--bottom-right,
+.ds-toast-container--bottom-center {
+  bottom: calc(
+    max(
+        var(--sticky-add-to-cart-height, var(--spacing-0)),
+        var(--cookie-consent-height, var(--spacing-0)),
+        var(--keyboard-inset, var(--spacing-0))
+      ) + max(var(--spacing-4), var(--safe-area-bottom))
+  );
+}
 
 .ds-toast-container--top-right {
   top: max(var(--spacing-4), var(--safe-area-top));
-}
-
-.ds-toast-container--bottom-right {
-  bottom: calc(var(--sticky-add-to-cart-height, var(--spacing-0)) + max(var(--spacing-4), var(--safe-area-bottom)));
 }
 
 /* As wide as the screen, and cut off at its edges: a toast sliding in from
@@ -51,7 +60,6 @@
 }
 
 .ds-toast-container--bottom-center {
-  bottom: calc(var(--sticky-add-to-cart-height, var(--spacing-0)) + max(var(--spacing-4), var(--safe-area-bottom)));
   left: 50%;
   transform: translateX(-50%);
 }
@@ -320,8 +328,8 @@
 }
 
 /* ─── Touch hit area on actions ───────────────────────────── */
-/* Dismiss and action are sm <Button>s, which already get an invisible
-   ≥44px hit area on coarse pointers (Button.css) — no override here. */
+/* The action is a sm <Button> and the × an overlay close button: both
+   already have an invisible ≥44px hit area. */
 
 /* ─── Reduced motion ──────────────────────────────────────── */
 /* Swiping still works (direct manipulation), but there is no

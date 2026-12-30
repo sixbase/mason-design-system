@@ -22,7 +22,7 @@ import type { CartDrawerItemData } from '@ds/components';`}
         ['<code>onRemoveItem</code>', '<code>(id: string) =&gt; void</code>', '—', 'Called when an item is removed'],
         ['<code>checkoutUrl</code>', '<code>string</code>', "<code>'/checkout'</code>", 'Checkout link'],
         ['<code>emptyMessage</code>', '<code>string</code>', "<code>'Your bag is empty'</code>", 'Shown when there are no items'],
-        ['<code>labels</code>', '<code>Partial&lt;CartDrawerLabels&gt;</code>', '—', "Replaces the drawer's own words: <code>name</code>, <code>title</code>, <code>subtotal</code>, <code>checkout</code>, <code>continueShopping</code>"],
+        ['<code>labels</code>', '<code>Partial&lt;CartDrawerLabels&gt;</code>', '—', "Replaces the drawer's own words: <code>title</code>, <code>subtotal</code>, <code>checkout</code>, <code>continueShopping</code>"],
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Extra content above the subtotal'],
       ],
     },
@@ -44,7 +44,7 @@ import type { CartDrawerItemData } from '@ds/components';`}
   ]}
   accessibility={[
     'Inherits Drawer accessibility: <code>role="dialog"</code>, focus trap, Escape to close, rest of the page hidden from screen readers',
-    '<code>aria-label="Shopping cart"</code> on the dialog',
+    'Named by its visible title, item count included',
     'Item count announced via <code>aria-live="polite"</code> region when it changes while the drawer is open',
     'Each line item has <code>role="group"</code> with product name as label',
     'Remove buttons include <code>aria-label="Remove {product name} from cart"</code>',
@@ -55,7 +55,7 @@ import type { CartDrawerItemData } from '@ds/components';`}
   ]}
 >
   <h2>Default</h2>
-  <p>A cart drawer with items. Quantity can be adjusted and items removed. The footer shows the subtotal, checkout link, and continue shopping button.</p>
+  <p>A cart drawer with items. Quantity can be adjusted and items removed. The subtotal and Checkout stay at the bottom while the items scroll.</p>
   <pre><code>{`const [open, setOpen] = useState(false);
 const [items, setItems] = useState(cartItems);
 const subtotal = computeSubtotal(items);

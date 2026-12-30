@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '../button';
 import { Divider } from '../divider';
 import { Input } from '../input';
+import { Textarea } from '../textarea';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '../popover';
 import { Text } from '../typography/Typography';
 import {
@@ -46,7 +47,7 @@ export const Default: Story = {
         <ModalHeader>
           <ModalTitle>Edit profile</ModalTitle>
           <ModalDescription>
-            Make changes to your profile. Click save when you're done.
+            Used for your orders and receipts.
           </ModalDescription>
         </ModalHeader>
         <ModalBody>
@@ -100,28 +101,45 @@ export const Large: Story = {
         <ModalHeader>
           <ModalTitle>Order #12345</ModalTitle>
           <ModalDescription>
-            Order placed on March 10, 2026 — 3 items
+            Placed on March 10, 2026
           </ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
-            <Text>Aramid Fiber iPhone 18 Pro Case × 1 — $69.99</Text>
-            <Text>Super Thin iPhone 14 Pro Case × 2 — $40.00</Text>
-            <Text>Pebble Leather iPhone 15 Pro Max Case × 1 — $85.00</Text>
+            {[
+              ['Aramid Fiber iPhone 18 Pro Case', '1', '$69.99'],
+              ['Super Thin iPhone 14 Pro Case', '2', '$40.00'],
+              ['Pebble Leather iPhone 15 Pro Max Case', '1', '$85.00'],
+            ].map(([name, quantity, price]) => (
+              <div key={name} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--spacing-6)' }}>
+                <div>
+                  <Text>{name}</Text>
+                  <Text size="sm" muted>
+                    Quantity {quantity}
+                  </Text>
+                </div>
+                <Text>{price}</Text>
+              </div>
+            ))}
             <Divider />
-            <Text weight="semibold">Total: $144.00</Text>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Text weight="semibold">Total</Text>
+              <Text weight="semibold">$194.99</Text>
+            </div>
           </div>
         </ModalBody>
         <ModalFooter>
           <ModalClose asChild>
             <Button variant="secondary">Close</Button>
           </ModalClose>
+          <Button>Track order</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
   ),
 };
 
+/** Fills the whole screen on a phone; a normal window on anything larger. */
 export const FullScreenOnMobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => (
@@ -133,19 +151,19 @@ export const FullScreenOnMobile: Story = {
         <ModalHeader>
           <ModalTitle>Report a problem</ModalTitle>
           <ModalDescription>
-            Tell us what happened and we’ll make it right. On a phone this
-            fills the whole screen.
+            Tell us what happened and we’ll make it right.
           </ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
             <Input label="Order number" defaultValue="#1042" />
             <Input label="Email" type="email" defaultValue="maya@example.com" />
+            <Textarea label="What happened?" />
           </div>
         </ModalBody>
         <ModalFooter>
           <ModalClose asChild>
-            <Button variant="secondary">Close</Button>
+            <Button variant="secondary">Cancel</Button>
           </ModalClose>
           <Button>Send</Button>
         </ModalFooter>
@@ -187,7 +205,7 @@ export const Controlled: Story = {
 };
 
 export const LongContent: Story = {
-  name: 'Long content (body scrolls)',
+  name: 'Long content (only the middle scrolls)',
   render: () => (
     <Modal defaultOpen>
       <ModalTrigger asChild>
@@ -196,7 +214,7 @@ export const LongContent: Story = {
       <ModalContent>
         <ModalHeader>
           <ModalTitle>Returns policy</ModalTitle>
-          <ModalDescription>Header and footer stay put; only the body scrolls.</ModalDescription>
+          <ModalDescription>Last updated December 1, 2026</ModalDescription>
         </ModalHeader>
         <ModalBody>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
