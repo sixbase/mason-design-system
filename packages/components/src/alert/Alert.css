@@ -2,8 +2,7 @@
 
 .ds-alert {
   --alert-radius: var(--radius-lg);
-  --alert-padding-block: var(--spacing-4);
-  --alert-padding-inline: var(--spacing-4);
+  --alert-padding: var(--spacing-4);
   --alert-gap: var(--spacing-3);
   --alert-bg: var(--color-background-surface);
   --alert-border: var(--color-border);
@@ -12,6 +11,16 @@
   --alert-chip-size: var(--spacing-8);
   --alert-chip-bg: var(--color-info-subtle);
   --alert-icon: var(--color-info);
+  --alert-font-size: var(--font-size-sm);
+  /* First text line, for centring the icon and × on it */
+  --alert-line-box: calc(var(--alert-font-size) * var(--line-height-normal));
+}
+
+/* Page text size on a phone. @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  .ds-alert {
+    --alert-font-size: var(--font-size-base);
+  }
 }
 
 /* ─── Base styles ───────────────────────────────────────── */
@@ -20,17 +29,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--alert-gap);
-  padding: var(--alert-padding-block) var(--alert-padding-inline);
+  padding: var(--alert-padding);
   border-radius: var(--alert-radius);
   border: var(--border-width-sm) solid var(--alert-border);
   background-color: var(--alert-bg);
   font-family: var(--font-family-body);
-  position: relative;
-}
-
-/* Single-line alert (no title): center the chip against the one line. */
-.ds-alert--compact {
-  align-items: center;
 }
 
 /* ─── Variants ──────────────────────────────────────────── */
@@ -79,51 +82,52 @@
   justify-content: center;
 }
 
-.ds-alert__content {
+/* The action sits beside the message while there is room, else under it */
+.ds-alert__body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-4);
+}
+
+.ds-alert__content {
+  flex: 1 1 calc(30 * var(--measure-character));
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
+  /* First line level with the middle of the icon */
+  margin-block-start: calc((var(--alert-chip-size) - var(--alert-line-box)) / 2);
   /* min-width: 0 lets the column shrink, but an unbroken string (email,
      order number, URL) still spilled past the card — let it wrap */
   overflow-wrap: anywhere;
 }
 
-.ds-alert__title {
+/* Two classes: each outranks the size class <Text> puts on itself */
+.ds-alert .ds-alert__title {
   color: var(--alert-title);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--alert-font-size);
 }
 
-.ds-alert__description {
+.ds-alert .ds-alert__description {
   color: var(--alert-desc);
-  max-width: var(--measure-reading);
+  font-size: var(--alert-font-size);
 }
 
+/* On its own it is the whole message, not a note under a title */
+.ds-alert .ds-alert__description:first-child {
+  color: var(--alert-title);
+}
+
+.ds-alert__action {
+  flex: none;
+  max-width: 100%;
+}
+
+/* The × is level with the first line, its strokes on the card's padding edge */
 .ds-alert__dismiss {
-  flex-shrink: 0;
-  margin-inline-start: auto;
-  color: var(--color-foreground-secondary);
-  position: relative;
-}
-
-/* Touch target: extend the dismiss tap zone to ≥44px without growing
-   the visible ghost button. The alert card padding absorbs the overflow,
-   so the invisible zone stays inside the card and overlaps nothing. */
-.ds-alert__dismiss::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--size-hit-area));
-  height: max(100%, var(--size-hit-area));
-  transform: translate(-50%, -50%);
-}
-
-/* ─── Reduced motion ────────────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-alert {
-    transition: none;
-  }
+  margin-block: calc((var(--alert-chip-size) - var(--size-control-sm)) / 2);
+  margin-inline: 0 calc((var(--size-icon-sm) - var(--size-control-sm)) / 2);
 }

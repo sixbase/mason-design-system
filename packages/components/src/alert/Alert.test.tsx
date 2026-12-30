@@ -38,14 +38,31 @@ describe('Alert', () => {
     expect(screen.queryByText('.ds-alert__title')).not.toBeInTheDocument();
   });
 
-  it('applies compact class when no title is provided', () => {
-    const { container } = render(<Alert>Single line</Alert>);
-    expect(container.querySelector('.ds-alert--compact')).toBeInTheDocument();
+  it('offers a link or a button, whichever the action is', async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Alert action={{ label: 'Use another card', href: '/checkout' }}>Declined</Alert>);
+    expect(screen.getByRole('link', { name: 'Use another card' })).toHaveAttribute('href', '/checkout');
+
+    rerender(<Alert action={{ label: 'Change to 1', onClick }}>Only 1 left</Alert>);
+    await userEvent.click(screen.getByRole('button', { name: 'Change to 1' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('does not apply compact class when title is provided', () => {
-    const { container } = render(<Alert title="Heads up">Body</Alert>);
-    expect(container.querySelector('.ds-alert--compact')).not.toBeInTheDocument();
+  it('never links to a script address', () => {
+    render(<Alert action={{ label: 'Go', href: 'javascript:alert(1)' }}>Hi</Alert>);
+    expect(screen.getByText('Go').getAttribute('href') ?? '').not.toContain('javascript');
+  });
+
+  it('spells out aria-live, so an open dialog cannot silence it', () => {
+    const { rerender } = render(<Alert variant="destructive">Failed</Alert>);
+    expect(screen.getByRole('alert')).toHaveAttribute('aria-live', 'assertive');
+    rerender(<Alert variant="success">Saved</Alert>);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+  });
+
+  it('names the × with dismissLabel', () => {
+    render(<Alert dismissible dismissLabel="Hinweis schließen">Hallo</Alert>);
+    expect(screen.getByRole('button', { name: 'Hinweis schließen' })).toBeInTheDocument();
   });
 
   it('uses role="alert" for destructive variant', () => {

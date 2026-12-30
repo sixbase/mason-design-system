@@ -53,7 +53,7 @@ Accessibility is a ship gate: a component that fails any rule below is not done.
 - A live region must exist **before** its message: render it empty, fill it on change. Use `internal/use-change-announcement.ts` — it returns `''` on first render and the new text only when it changes (`#live-region-first`).
 - Don't make static status text a live region: Badge is not live by default (opt in with `role="status"`).
 - Toasts announce through persistent polite/assertive regions owned by `ToastProvider`.
-- Announce milestones, not every tick: Countdown speaks at 1 hour, 15, 5 and 1 minutes left, and at the end.
+- Announce milestones, not every tick: Countdown speaks at 1 hour, 15, 5 and 1 minutes left, and at the end (in the words of `completeText`).
 - Never copy a live region into a Radix modal — the page's regions stay exposed and it would announce twice.
 - Sale prices read as "Sale price … Original price …" via visually hidden text.
 

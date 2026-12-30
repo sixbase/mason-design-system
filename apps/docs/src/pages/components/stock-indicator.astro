@@ -4,7 +4,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <ComponentPage
   title="Stock Indicator"
-  description="Displays inventory status with a colored dot and label. Supports three statuses — in stock, low stock, and out of stock — with a gentle pulse while the item can still be bought."
+  description="Displays inventory status with a colored dot and label. Supports three statuses — in stock, low stock, and out of stock — with a short pulse when it appears."
   installCode="import { StockIndicator } from '@ds/components';"
   props={[
     {
@@ -18,7 +18,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   accessibility={[
     'Renders as a <code>&lt;p&gt;</code> element for semantic text content',
     'Color is not the sole indicator — text label always accompanies the dot',
-    'The pulse is off under <code>prefers-reduced-motion</code>',
+    'Sold out is an empty ring, so the shape says it as well as the color',
+    'The dot pulses twice as it appears, then stays still; not at all under <code>prefers-reduced-motion</code>',
   ]}
 >
   <h2>Default</h2>

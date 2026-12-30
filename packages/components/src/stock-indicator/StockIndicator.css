@@ -1,59 +1,88 @@
 /* ─── Stock Indicator — uses <Text> primitive, layout only ── */
 .ds-stock-indicator {
+  --stock-indicator-dot-size: var(--spacing-2);
+  --stock-indicator-dot: var(--color-foreground-subtle);
+  --stock-indicator-halo: transparent;
   /* Ambient pulse: two φ steps past the end of the named duration chain —
      686ms (--transition-duration-slowest) × φ² ≈ 1.8s. A near-2s breathing
      rhythm reads as "live status"; anything under ~1s reads as an alert. */
   --stock-indicator-pulse-duration: calc(
     var(--transition-duration-slowest) * 1.618 * 1.618
   );
+  --stock-indicator-pulse-reach: calc(1.618 * 1.618); /* × the dot */
 
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--spacing-2);
 }
 
+.ds-stock-indicator--in-stock {
+  --stock-indicator-dot: var(--color-success);
+  --stock-indicator-halo: var(--color-success-border);
+}
+
+.ds-stock-indicator--low-stock {
+  --stock-indicator-dot: var(--color-warning);
+  --stock-indicator-halo: var(--color-warning-border);
+}
+
+.ds-stock-indicator--out-of-stock {
+  --stock-indicator-dot: var(--color-destructive);
+}
+
+/* ─── Dot ─────────────────────────────────────────────────── */
+
 .ds-stock-indicator__dot {
-  width: var(--spacing-2);
-  height: var(--spacing-2);
-  border-radius: var(--radius-full);
+  position: relative;
   flex-shrink: 0;
+  width: var(--stock-indicator-dot-size);
+  height: var(--stock-indicator-dot-size);
+  margin-inline: var(--spacing-1); /* the halo's own width */
+  /* Level with the first line, however many follow */
+  margin-block-start: calc(
+    (var(--font-size-sm) * var(--line-height-normal) - var(--stock-indicator-dot-size)) / 2
+  );
+  border-radius: var(--radius-full);
+  background-color: var(--stock-indicator-dot);
+  box-shadow: 0 0 0 var(--spacing-1) var(--stock-indicator-halo);
 }
 
-.ds-stock-indicator--in-stock .ds-stock-indicator__dot {
-  background-color: var(--color-success);
-}
-
-.ds-stock-indicator--low-stock .ds-stock-indicator__dot {
-  background-color: var(--color-warning);
-}
-
+/* Sold out is an empty ring: the shape says it as well as the colour */
 .ds-stock-indicator--out-of-stock .ds-stock-indicator__dot {
-  background-color: var(--color-destructive);
+  border: var(--border-width-lg) solid var(--stock-indicator-dot);
+  background-color: transparent;
 }
 
-/* Forced colors repaints backgrounds to the canvas, so the dot vanished.
-   The label carries the status; the dot keeps its shape in CanvasText
-   (a system colour, which forced colors leaves alone). Same specificity
-   as the status rules above, later in the file. */
-@media (forced-colors: active) {
-  .ds-stock-indicator .ds-stock-indicator__dot {
-    background-color: CanvasText;
-  }
-}
-
-.ds-stock-indicator__dot--pulse {
+/* Two beats as it appears, then still (WCAG 2.2.2: nothing may keep moving
+   for more than five seconds). The dot itself never fades: it used to be
+   dimmed half the time, for as long as the page was open. */
+.ds-stock-indicator__dot--pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--stock-indicator-dot);
+  opacity: 0;
   animation: ds-stock-pulse var(--stock-indicator-pulse-duration)
-    var(--transition-easing-in-out) infinite;
+    var(--transition-easing-emphasized) 2;
 }
 
 @keyframes ds-stock-pulse {
-  0%, 100% { opacity: var(--opacity-full); }
-  50% { opacity: var(--opacity-medium); }
+  from { opacity: var(--opacity-medium); transform: scale(1); }
+  to { opacity: 0; transform: scale(var(--stock-indicator-pulse-reach)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-stock-indicator__dot--pulse {
+  .ds-stock-indicator__dot--pulse::after {
     animation: none;
+  }
+}
+
+/* Forced colors repaints backgrounds to the canvas, so the dot vanished.
+   CanvasText is a system colour, which it leaves alone. */
+@media (forced-colors: active) {
+  .ds-stock-indicator__dot {
+    background-color: CanvasText;
   }
 }
 

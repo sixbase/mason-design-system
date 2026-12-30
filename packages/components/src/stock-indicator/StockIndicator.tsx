@@ -46,6 +46,8 @@ export const StockIndicator = forwardRef<HTMLElement, StockIndicatorProps>(
         {...props}
       >
         <span
+          // Remounted when the status changes, so the new one gets its own beats
+          key={status}
           className={[
             'ds-stock-indicator__dot',
             animate && 'ds-stock-indicator__dot--pulse',

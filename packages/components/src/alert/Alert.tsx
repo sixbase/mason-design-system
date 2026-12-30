@@ -2,7 +2,9 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Text } from '../typography/Typography';
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from '../icon';
-import { Button } from '../button/Button';
+import { ActionButton } from '../internal/action-button';
+import type { MessageAction } from '../internal/action-button';
+import '../internal/overlay-close.css';
 import './Alert.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -16,10 +18,14 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   title?: string;
   /** Description content */
   children: ReactNode;
+  /** The way out: a link (`href`) or a button (`onClick`) */
+  action?: MessageAction;
   /** Show dismiss button */
   dismissible?: boolean;
   /** Called when dismiss button is clicked */
   onDismiss?: () => void;
+  /** Name of the × for screen readers */
+  dismissLabel?: string;
   /** Override the default variant icon */
   icon?: ReactNode;
 }
@@ -49,8 +55,10 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       variant = 'info',
       title,
       children,
+      action,
       dismissible = false,
       onDismiss,
+      dismissLabel = 'Dismiss alert',
       icon,
       className,
       ...props
@@ -60,7 +68,6 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     const classes = [
       'ds-alert',
       `ds-alert--${variant}`,
-      !title && 'ds-alert--compact',
       className,
     ]
       .filter(Boolean)
@@ -73,35 +80,40 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         ref={ref}
         className={classes}
         role={VARIANT_ROLES[variant]}
+        // Spelled out: an open dialog silences a role="alert" that has only its role
+        aria-live={VARIANT_ROLES[variant] === 'alert' ? 'assertive' : 'polite'}
         {...props}
       >
         <span className="ds-alert__icon">
           {icon ?? <VariantIcon />}
         </span>
 
-        <div className="ds-alert__content">
-          {title && (
-            <Text as="p" size="sm" weight="semibold" className="ds-alert__title">
-              {title}
+        <div className="ds-alert__body">
+          <div className="ds-alert__content">
+            {title && (
+              <Text as="p" size="sm" weight="semibold" className="ds-alert__title">
+                {title}
+              </Text>
+            )}
+            {/* A div: the message may hold a list, which is invalid inside a <p> */}
+            <Text as="div" size="sm" className="ds-alert__description">
+              {children}
             </Text>
+          </div>
+          {action && (
+            <ActionButton action={action} variant="secondary" size="sm" className="ds-alert__action" />
           )}
-          {/* A div: the message may hold a list, which is invalid inside a <p> */}
-          <Text as="div" size="sm" className="ds-alert__description">
-            {children}
-          </Text>
         </div>
 
         {dismissible && (
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
+          <button
+            type="button"
             onClick={onDismiss}
-            aria-label="Dismiss alert"
-            className="ds-alert__dismiss"
+            aria-label={dismissLabel}
+            className="ds-overlay-close ds-alert__dismiss"
           >
             <X size="sm" />
-          </Button>
+          </button>
         )}
       </div>
     );

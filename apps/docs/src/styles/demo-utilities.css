@@ -11,7 +11,6 @@
 .thumb-pages { display: flex; gap: var(--spacing-1); font-size: var(--font-size-tight-sm); }
 .thumb-pages > * { display: grid; place-items: center; width: var(--spacing-8); height: var(--spacing-8); border-radius: var(--radius-md); font-weight: var(--font-weight-medium); }
 .thumb-pages b { background: var(--color-primary); color: var(--color-primary-foreground); }
-.thumb-center { align-items: center; }
 .thumb-bars { display: flex; gap: var(--spacing-2); width: 100%; height: var(--spacing-6); }
 .thumb-bars--tall { height: 70%; }
 .thumb-bars i, .thumb-golden i, .thumb-frame i { flex: 1; border-radius: var(--radius-md); background: var(--shape); }
@@ -29,8 +28,6 @@
 .thumb-menu span { padding: var(--spacing-1) var(--spacing-8) var(--spacing-1) var(--spacing-3); border-radius: var(--radius-sm); }
 .thumb-menu span:first-child { background: var(--color-background-subtle); }
 .thumb-toast { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); }
-.thumb-digits { font-family: var(--font-family-numeric); font-size: var(--font-size-tight-2xl); color: var(--color-foreground-secondary); }
-.thumb-digits b { color: var(--color-foreground); font-weight: var(--font-weight-medium); }
 .thumb-product { width: 45%; }
 .thumb-photos { display: flex; flex-direction: column; gap: var(--spacing-2); width: 50%; }
 .thumb-photos img { width: 100%; min-width: 0; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }

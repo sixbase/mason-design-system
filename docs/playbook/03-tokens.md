@@ -506,7 +506,7 @@ Two further duration steps exist for animation loops (no shorthand — pair with
 --transition-duration-slower:  424ms    ← 262 × φ
 --transition-duration-slowest: 686ms    ← 424 × φ  (e.g. Button spinner rotation)
 ```
-Ambient loops slower than this scale (Skeleton and StockIndicator, ≈1.8s) multiply `--transition-duration-slowest` by φ in a component token — they are status breathing, not interaction feedback.
+Ambient motion slower than this scale (Skeleton's sweep, StockIndicator's two beats, ≈1.8s) multiplies `--transition-duration-slowest` by φ in a component token — they are status breathing, not interaction feedback.
 
 **Easing.** `default`, `in`, `out` and `in-out` are the Material-standard curves. Four expressive curves take their control points from φ powers (0.146 = φ⁻⁴, 0.382 = φ⁻², 0.618 = φ⁻¹, 1.618 = φ):
 

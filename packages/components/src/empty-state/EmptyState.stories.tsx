@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Icon } from '../icon/Icon';
-import { Heading } from '../typography/Typography';
+import { Search, ShoppingBag } from '../icon';
+import { Button } from '../button';
+import { Heading, Text } from '../typography';
+import { PRODUCTS } from '../story-fixtures';
 import { EmptyState } from './EmptyState';
 
 const meta: Meta<typeof EmptyState> = {
@@ -22,23 +26,6 @@ const meta: Meta<typeof EmptyState> = {
 export default meta;
 type Story = StoryObj<typeof EmptyState>;
 
-// ─── Icons ─────────────────────────────────────────────────
-
-const ShoppingBagIcon = () => (
-  <Icon decorative>
-    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-    <line x1="3" y1="6" x2="21" y2="6" />
-    <path d="M16 10a4 4 0 0 1-8 0" />
-  </Icon>
-);
-
-const SearchIcon = () => (
-  <Icon decorative>
-    <circle cx="11" cy="11" r="8" />
-    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </Icon>
-);
-
 const PackageIcon = () => (
   <Icon decorative>
     <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
@@ -48,91 +35,104 @@ const PackageIcon = () => (
   </Icon>
 );
 
-const HeartIcon = () => (
-  <Icon decorative>
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-  </Icon>
-);
-
-// ─── Stories ───────────────────────────────────────────────
-
 export const Default: Story = {
   args: {
+    icon: <ShoppingBag />,
     heading: 'Your bag is empty',
-    description: "Looks like you haven't added anything yet.",
-    action: { label: 'Browse collection', href: '/collections' },
-    icon: <ShoppingBagIcon />,
+    description: 'Shipping is free on orders over $50.',
+    action: { label: 'Shop cases', href: '/collections' },
   },
 };
 
-export const EmptyCart: Story = {
-  name: 'With a second action',
-  args: {
-    icon: <ShoppingBagIcon />,
-    heading: 'Your bag is empty',
-    description: "Looks like you haven't added anything yet.",
-    action: { label: 'Browse collection', href: '/collections' },
-    secondaryAction: { label: 'Continue shopping', href: '/' },
-  },
-};
-
-export const NoSearchResults: Story = {
-  args: {
-    icon: <SearchIcon />,
-    heading: 'No results found',
-    description: 'Try adjusting your search or browse our collections.',
-    action: { label: 'Clear search', href: '/search' },
-  },
-};
-
-export const NoOrders: Story = {
+export const TwoActions: Story = {
   args: {
     icon: <PackageIcon />,
     heading: 'No orders yet',
-    description: "When you place an order, it'll appear here.",
+    description: 'When you place an order, it’ll appear here.',
     action: { label: 'Start shopping', href: '/' },
+    secondaryAction: { label: 'Track by email', href: '/track' },
   },
 };
 
-export const EmptyWishlist: Story = {
+/** An action can also be a button that fixes it on the spot. */
+export const ClearFilters: Story = {
+  name: 'With a button that fixes it',
+  render: () => {
+    function FiltersDemo() {
+      const [filtered, setFiltered] = useState(true);
+      if (!filtered) {
+        return (
+          <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-4)' }}>
+            <Text>All 24 cases are back.</Text>
+            <Button variant="secondary" size="sm" onClick={() => setFiltered(true)}>
+              Filter again
+            </Button>
+          </div>
+        );
+      }
+      return (
+        <EmptyState
+          role="status"
+          heading="No cases match your filters"
+          description="Try fewer filters, or start over."
+          action={{ label: 'Clear all filters', onClick: () => setFiltered(false) }}
+        />
+      );
+    }
+    return <FiltersDemo />;
+  },
+};
+
+/** Children go under the actions: here, searches that do find something. */
+export const NoSearchResults: Story = {
   args: {
-    icon: <HeartIcon />,
-    heading: 'Your wishlist is empty',
-    description: 'Save items you love to revisit them later.',
-    action: { label: 'Explore products', href: '/collections' },
+    icon: <Search />,
+    heading: 'No results for “samsung galaxy”',
+    description: 'We only make cases for iPhone.',
+    children: (
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--spacing-2)' }}>
+        {['iPhone 18 Pro', 'Aramid fiber', 'Leather'].map((term) => (
+          <Button key={term} asChild variant="secondary" size="sm">
+            <a href={`/search?q=${encodeURIComponent(term)}`}>{term}</a>
+          </Button>
+        ))}
+      </div>
+    ),
   },
 };
 
-export const InformationalOnly: Story = {
-  args: {
-    heading: 'No items match your filters',
-    description: 'Try removing some filters to see more results.',
-  },
-};
-
-export const WithoutDescription: Story = {
-  args: {
-    icon: <ShoppingBagIcon />,
-    heading: 'Your bag is empty',
-    action: { label: 'Browse collection', href: '/collections' },
-  },
-};
-
+/** For a bag, a menu or any other small space. */
 export const Compact: Story = {
   args: {
-    icon: <ShoppingBagIcon />,
+    icon: <ShoppingBag />,
     heading: 'Your bag is empty',
-    description: "You haven't added anything yet.",
-    action: { label: 'Browse collection', href: '/collections' },
+    description: 'Cases for every iPhone since the 12.',
+    action: { label: 'Shop cases', href: '/collections' },
     compact: true,
   },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: 'var(--size-modal-sm)', border: 'var(--border-width-sm) solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
+      <div style={{ maxWidth: 'var(--size-modal-sm)', marginInline: 'auto', paddingInline: 'var(--spacing-4)', border: 'var(--border-width-sm) solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
         <Story />
       </div>
     ),
   ],
+};
+
+/** Your own artwork is shown as it is, without the circle. */
+export const Illustration: Story = {
+  args: {
+    icon: (
+      <img
+        src={PRODUCTS.clear.image}
+        alt=""
+        style={{ width: 'var(--spacing-24)', borderRadius: 'var(--radius-lg)' }}
+      />
+    ),
+    heading: 'Nothing saved yet',
+    description: 'Tap the heart on a case to keep it here.',
+    action: { label: 'Browse cases', href: '/collections' },
+  },
 };
 
 /**
@@ -146,35 +146,12 @@ export const InsideSection: Story = {
       <Heading as="h2" size="xl">Your orders</Heading>
       <EmptyState
         headingLevel="h3"
+        compact
         icon={<PackageIcon />}
         heading="No orders yet"
         description="When you place an order, it’ll appear here."
         action={{ label: 'Start shopping', href: '/' }}
       />
     </section>
-  ),
-};
-
-export const AllVariations: Story = {
-  render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-10)' }}>
-      <EmptyState
-        icon={<ShoppingBagIcon />}
-        heading="Your bag is empty"
-        description="Looks like you haven't added anything yet."
-        action={{ label: 'Browse collection', href: '/collections' }}
-        secondaryAction={{ label: 'Continue shopping', href: '/' }}
-      />
-      <EmptyState
-        icon={<SearchIcon />}
-        heading="No results found"
-        description="Try adjusting your search or browse our collections."
-        action={{ label: 'Clear search', href: '/search' }}
-      />
-      <EmptyState
-        heading="No items match your filters"
-        description="Try removing some filters to see more results."
-      />
-    </div>
   ),
 };

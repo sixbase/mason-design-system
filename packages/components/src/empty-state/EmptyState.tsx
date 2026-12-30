@@ -3,21 +3,17 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { Heading } from '../typography/Typography';
 import type { HeadingLevel } from '../typography/Typography';
 import { Text } from '../typography/Typography';
-import { Button } from '../button/Button';
-import { safeHref } from '../internal/safe-url';
+import { ActionButton } from '../internal/action-button';
+import type { MessageAction } from '../internal/action-button';
 import './EmptyState.css';
 
 // ─── Types ────────────────────────────────────────────────
 
-export interface EmptyStateAction {
-  /** Button label */
-  label: string;
-  /** Link target */
-  href: string;
-}
+/** A link (`href`) or a button (`onClick`), e.g. "Clear filters" */
+export type EmptyStateAction = MessageAction;
 
 export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
-  /** Optional icon or illustration */
+  /** Optional icon (shown in a soft circle) or illustration (shown as it is) */
   icon?: ReactNode;
   /** Main heading text */
   heading: string;
@@ -35,6 +31,8 @@ export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
    * has its own `h2`.
    */
   headingLevel?: Exclude<HeadingLevel, 'h1'>;
+  /** Anything else that helps, under the actions — popular searches, a contact line */
+  children?: ReactNode;
 }
 
 // ─── Component ────────────────────────────────────────────
@@ -49,6 +47,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       secondaryAction,
       compact = false,
       headingLevel = 'h2',
+      children,
       className,
       ...props
     },
@@ -71,25 +70,19 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
         </Heading>
 
         {description && (
-          <Text as="p" size="sm" className="ds-empty-state__description">
+          <Text as="p" size={compact ? 'sm' : 'base'} className="ds-empty-state__description">
             {description}
           </Text>
         )}
 
         {(action || secondaryAction) && (
           <div className="ds-empty-state__actions">
-            {action && (
-              <Button asChild variant="primary">
-                <a href={safeHref(action.href)}>{action.label}</a>
-              </Button>
-            )}
-            {secondaryAction && (
-              <Button asChild variant="ghost">
-                <a href={safeHref(secondaryAction.href)}>{secondaryAction.label}</a>
-              </Button>
-            )}
+            {action && <ActionButton action={action} variant="primary" />}
+            {secondaryAction && <ActionButton action={secondaryAction} variant="secondary" />}
           </div>
         )}
+
+        {children && <div className="ds-empty-state__extra">{children}</div>}
       </div>
     );
   },

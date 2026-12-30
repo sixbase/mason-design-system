@@ -236,4 +236,24 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     expect(screen.queryByText('NaN%')).not.toBeInTheDocument();
   });
+
+  it('puts the percentage beside the label and the sentence under the bar', () => {
+    const { container, rerender } = render(<ProgressBar value={45} label="Upload" showValue />);
+    expect(container.querySelector('.ds-progress-bar__header')).toHaveTextContent('Upload45%');
+    rerender(<ProgressBar value={45} label="Upload" valueText="$30 to go" />);
+    expect(container.querySelector('.ds-progress-bar')!.lastElementChild).toHaveTextContent('$30 to go');
+  });
+
+  it('never says 100% before it is done', () => {
+    render(<ProgressBar value={99.8} label="Upload" showValue />);
+    expect(screen.getByText('99%')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '99');
+  });
+
+  it('ticks the label only when a success bar is complete', () => {
+    const { container, rerender } = render(<ProgressBar value={60} variant="success" label="Shipping" />);
+    expect(container.querySelector('svg')).toBeNull();
+    rerender(<ProgressBar value={100} variant="success" label="Shipping" />);
+    expect(container.querySelector('svg')).toBeInTheDocument();
+  });
 });

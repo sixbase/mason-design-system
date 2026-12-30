@@ -4,42 +4,46 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <ComponentPage
   title="Countdown"
-  description="A sale and promotion timer that counts down to a target moment. Digits render in the numeric monospace family with tabular figures, so segment widths never jitter as values tick."
+  description="A sale and promotion timer that counts down to a target moment. A row of tiles, or one line inside other text."
   installCode="import { Countdown } from '@ds/components';"
   props={[
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
         ['<code>target</code>', '<code>Date | string</code>', '—', 'Target moment (Date or ISO 8601 string). Required.'],
+        ['<code>label</code>', '<code>string</code>', '—', 'What it counts to, such as "Sale ends in". Shown with the digits, and names the timer'],
+        ['<code>completeText</code>', '<code>ReactNode</code>', '—', 'Replaces the digits once the target passes. Without it they stay at zero'],
         ['<code>onComplete</code>', '<code>() =&gt; void</code>', '—', 'Called exactly once when the target passes.'],
-        ['<code>labels</code>', '<code>Partial&lt;CountdownLabels&gt;</code>', "<code>{ days: 'days', hours: 'hrs', minutes: 'mins', seconds: 'secs' }</code>", 'Custom unit labels, merged over the defaults.'],
-        ['<code>hideZeroUnits</code>', '<code>boolean</code>', '<code>false</code>', 'Drop leading units whose value is zero (e.g. hide "00 days").'],
-        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Size variant.'],
+        ['<code>labels</code>', '<code>Partial&lt;CountdownLabels&gt;</code>', "<code>{ days: 'days', hours: 'hrs', minutes: 'mins', seconds: 'secs' }</code>", 'Custom unit labels, merged over the defaults. For <code>sm</code> the defaults are d, h, m, s.'],
+        ['<code>hideZeroUnits</code>', '<code>boolean</code>', "<code>true</code> for <code>sm</code>, else <code>false</code>", 'Drop leading units whose value is zero (e.g. hide "00 days").'],
+        ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", '<code>md</code> is a row of tiles. <code>sm</code> is one line that takes the size and color of the text around it.'],
       ],
     },
   ]}
   accessibility={[
-    'Root renders with <code>role="timer"</code>',
+    'Root renders with <code>role="timer"</code>, named by <code>label</code> (or your <code>aria-label</code>)',
     'The per-second visible digits are <code>aria-hidden="true"</code> — a ticking timer must not spam screen readers with an announcement every second',
     'Screen readers can read the time left as a phrase at any moment ("2 days, 3 hours remaining"), without seconds',
     'Changes are announced only at 60, 15, 5 and 1 minutes left, and when the countdown ends',
-    
     'The time is recomputed from the clock on every tick, so it never drifts; ticking pauses while the timer is off screen or the tab is hidden',
   ]}
 >
   <h2>Default</h2>
-  <p>Four segments — days, hours, minutes, seconds — separated by colons. Digits use <code>--font-family-numeric</code> with tabular figures for stable widths.</p>
-  <pre><code>{`<Countdown target={saleEnds} />`}</code></pre>
+  <p>Four tiles of one width. Digits use <code>--font-family-numeric</code> with tabular figures, so nothing moves as they tick.</p>
+  <pre><code>{`<Countdown label="Sale ends in" target={saleEnds} />`}</code></pre>
 
-  <h2>Sizes</h2>
-  <pre><code>{`<Countdown target={saleEnds} size="md" />
-<Countdown target={saleEnds} size="sm" />`}</code></pre>
+  <h2>Small, in a line of text</h2>
+  <p><code>sm</code> is a <code>span</code> with no size or color of its own, so it can sit in a sentence or in the dark AnnouncementBar.</p>
+  <pre><code>{`<AnnouncementBar>
+  <Countdown size="sm" label="Overstock sale ends in" target={saleEnds} />
+</AnnouncementBar>
+<Text>Order within <Countdown size="sm" target={cutOff} /> to have it shipped today.</Text>`}</code></pre>
 
   <h2>Custom labels</h2>
   <p>Override any subset of unit labels with the <code>labels</code> prop.</p>
   <pre><code>{`<Countdown
   target={saleEnds}
-  labels={{ days: 'd', hours: 'h', minutes: 'm', seconds: 's' }}
+  labels={{ days: 'Tage', hours: 'Std', minutes: 'Min', seconds: 'Sek' }}
 />`}</code></pre>
 
   <h2>Hide empty units</h2>
@@ -48,10 +52,11 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 <Countdown target={endsIn3Hours} hideZeroUnits />`}</code></pre>
 
   <h2>When it ends</h2>
-  <p>When the target passes, the display settles at zeros and <code>onComplete</code> fires exactly once.</p>
+  <p>Say so with <code>completeText</code>: a sale timer stuck on zeros looks broken. <code>onComplete</code> fires exactly once.</p>
   <pre><code>{`<Countdown
+  label="Sale ends in"
   target={saleEnds}
-  hideZeroUnits
+  completeText="The sale has ended"
   onComplete={() => setSaleEnded(true)}
 />`}</code></pre>
 </ComponentPage>

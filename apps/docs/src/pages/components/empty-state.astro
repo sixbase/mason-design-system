@@ -10,19 +10,20 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>icon</code>', '<code>ReactNode</code>', '—', 'Optional icon or illustration'],
+        ['<code>icon</code>', '<code>ReactNode</code>', '—', 'An icon is drawn in a soft circle; an illustration is shown as it is'],
         ['<code>heading</code>', '<code>string</code>', '—', 'Main heading text (required)'],
         ['<code>headingLevel</code>', "<code>'h2' | 'h3' | 'h4'</code>", "<code>'h2'</code>", 'Heading level — match it to the page outline'],
         ['<code>description</code>', '<code>string</code>', '—', 'Supporting description'],
-        ['<code>action</code>', '<code>EmptyStateAction</code>', '—', 'Primary link: <code>label</code> and <code>href</code>'],
-        ['<code>secondaryAction</code>', '<code>EmptyStateAction</code>', '—', 'Secondary link: <code>label</code> and <code>href</code>'],
-        ['<code>compact</code>', '<code>boolean</code>', '<code>false</code>', 'Smaller padding and heading for constrained contexts'],
+        ['<code>action</code>', '<code>EmptyStateAction</code>', '—', 'Main action: <code>label</code> with <code>href</code> (a link) or <code>onClick</code> (a button)'],
+        ['<code>secondaryAction</code>', '<code>EmptyStateAction</code>', '—', 'Second action, same shape'],
+        ['<code>compact</code>', '<code>boolean</code>', '<code>false</code>', 'Smaller padding, icon and heading for small spaces. CartDrawer uses it'],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'Anything else that helps, under the actions: popular searches, a contact line'],
       ],
     },
   ]}
   accessibility={[
     'Title is an <code>&lt;h2&gt;</code> by default; change it with <code>headingLevel</code>',
-    'Action links use <code>Button asChild</code> for proper link semantics — screen readers announce them as links',
+    'An action with <code>href</code> is a real link; one with <code>onClick</code> is a real button',
     'Add <code>role="status"</code> when empty state appears dynamically (e.g., after clearing a cart) so screen readers announce the change',
     'The design system icons are hidden from screen readers by default; hide your own illustrations with <code>aria-hidden</code> or an empty <code>alt</code>',
   ]}
@@ -32,16 +33,17 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<EmptyState
   icon={<ShoppingBag />}
   heading="Your bag is empty"
-  description="Looks like you haven't added anything yet."
-  action={{ label: 'Browse collection', href: '/collections' }}
-  secondaryAction={{ label: 'Continue shopping', href: '/' }}
+  description="Shipping is free on orders over $50."
+  action={{ label: 'Shop cases', href: '/collections' }}
 />`}</code></pre>
 
-  <h2>Text only</h2>
-  <p>Omit <code>icon</code> and <code>action</code> for a minimal text-only empty state, such as filter results.</p>
+  <h2>With a button that fixes it</h2>
+  <p>Give the action an <code>onClick</code> when the fix is on this page. Add <code>role="status"</code> when the message replaces something the shopper was looking at.</p>
   <pre><code>{`<EmptyState
-  heading="No items match your filters"
-  description="Try removing some filters to see more results."
+  role="status"
+  heading="No cases match your filters"
+  description="Try fewer filters, or start over."
+  action={{ label: 'Clear all filters', onClick: clearFilters }}
 />`}</code></pre>
 
   <h2>Compact</h2>
@@ -49,8 +51,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<EmptyState
   icon={<ShoppingBag />}
   heading="Your bag is empty"
-  description="You haven't added anything yet."
-  action={{ label: 'Browse collection', href: '/collections' }}
+  action={{ label: 'Shop cases', href: '/collections' }}
   compact
 />`}</code></pre>
 </ComponentPage>

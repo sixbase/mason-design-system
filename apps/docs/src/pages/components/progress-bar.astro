@@ -14,10 +14,10 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>indeterminate</code>', '<code>boolean</code>', '<code>false</code>', 'Unknown-duration loading — looping sweep. <code>value</code>, <code>showValue</code> and <code>variant</code> are ignored'],
         ['<code>max</code>', '<code>number</code>', '<code>100</code>', 'Maximum value'],
         ['<code>label</code>', '<code>string</code>', '—', 'Visible label above the bar, also its name for screen readers. Without one, pass <code>aria-label</code> or <code>aria-labelledby</code>'],
-        ['<code>showValue</code>', '<code>boolean</code>', '<code>false</code>', 'Show percentage text below the bar'],
-        ['<code>valueText</code>', '<code>string</code>', '—', 'Custom value text (overrides percentage). Also sets aria-valuetext.'],
+        ['<code>showValue</code>', '<code>boolean</code>', '<code>false</code>', 'Show the percentage, level with the label'],
+        ['<code>valueText</code>', '<code>string</code>', '—', 'What the value means in words, under the bar. Replaces the percentage, and is what screen readers say'],
         ['<code>size</code>', "<code>'sm' | 'md'</code>", "<code>'md'</code>", 'Track height — sm: 4px, md: 8px'],
-        ['<code>variant</code>', "<code>'default' | 'success'</code>", "<code>'default'</code>", 'Success variant turns green when value reaches 100%'],
+        ['<code>variant</code>', "<code>'default' | 'success'</code>", "<code>'default'</code>", '<code>success</code> turns green, with a tick beside the label, at 100%'],
       ],
     },
   ]}
@@ -25,9 +25,10 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Uses native <code>&lt;progress&gt;</code> element for built-in screen reader support',
     '<code>aria-valuenow</code> is always a rounded percentage from 0 to 100, whatever <code>max</code> is',
     '<code>aria-label</code> from the <code>label</code> prop',
-    '<code>aria-valuetext</code> from <code>valueText</code> prop — screen readers announce "$12 away from free shipping" instead of "75 percent"',
+    '<code>aria-valuetext</code> from <code>valueText</code> prop — screen readers say "$12 to go" instead of "75 percent"',
     'Fill animation respects <code>prefers-reduced-motion: reduce</code>',
     'Indeterminate mode reads <code>valueText</code>, or "Loading", with no <code>aria-valuenow</code>; under reduced motion the sweep becomes a static mid-track fill',
+    'Steps through a flow (shipping, payment, review) belong in <a href="../stepper/">Stepper</a>, not here',
     'Values clamped: below 0 → 0%, above max → 100%',
   ]}
 >
@@ -47,7 +48,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 <ProgressBar value={60} size="md" label="Medium" />`}</code></pre>
 
   <h2>Turns green when done</h2>
-  <p>The <code>success</code> variant shows default fill until 100%, then turns green to signal completion.</p>
+  <p>The <code>success</code> variant shows the default fill until 100%, then turns green and gets a tick.</p>
   <pre><code>{`<ProgressBar value={60} variant="success" label="In progress" showValue />
 <ProgressBar value={100} variant="success" label="Complete!" showValue />`}</code></pre>
 
@@ -56,24 +57,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<ProgressBar
   value={36}
   max={48}
-  label="Free shipping progress"
-  valueText="$12 away from free shipping!"
-  size="sm"
-/>`}</code></pre>
-
-  <h2>In a store</h2>
-  <p>Free shipping thresholds and multi-step checkout indicators.</p>
-  <pre><code>{`<ProgressBar
-  value={36} max={48}
-  label="Free shipping progress"
-  valueText="$12 away from free shipping!"
-  size="sm"
-/>
-<ProgressBar
-  value={48} max={48}
+  label="Free shipping over $48"
+  valueText="$12 to go"
   variant="success"
-  label="Free shipping unlocked!"
-  size="sm"
-/>
-<ProgressBar value={33} label="Step 1 of 3: Shipping" showValue />`}</code></pre>
+/>`}</code></pre>
 </ComponentPage>

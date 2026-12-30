@@ -81,6 +81,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="reduced-motion-off-screen"></a>**A looping animation needs its own still state for reduced motion.** The reset parks it on its last frame, which may be off-screen or half-way.
 - <a id="measure-then-animate"></a>**Turn a transition on with the state it needs, not with a class that arrives with the first change.** The Tabs underline jumped on the first switch, because the class allowing it to slide landed after the move. Sample the value frame by frame: a screenshot of the end looks right either way.
 - <a id="skeleton-shimmer"></a>**Move a layer with `transform`; do not animate a gradient's position.** The second repaints every frame.
+- <a id="beats-then-still"></a>**Decoration that moves stops within five seconds** (WCAG 2.2.2). The stock dot pulsed for as long as the page was open; now it beats twice. Loops are for real waiting: Spinner, Skeleton, an unknown-length ProgressBar.
 - <a id="pause-offscreen"></a>**Stop timers for things nobody can see.** Countdown pauses while off-screen.
 - <a id="animate-behind-dialog"></a>**Do not animate content behind a dialog.** Filter taps took a median 204ms because the grid was animating behind the drawer; now 124ms. Compare builds by alternating them, since one run varies by half.
 - <a id="io-over-scrolltrigger"></a>**Use IntersectionObserver to decide when, GSAP to decide how.** ScrollTrigger is 18KB and works on the main thread; keep it for effects tied to scroll position.

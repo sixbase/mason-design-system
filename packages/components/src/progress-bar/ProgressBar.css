@@ -3,9 +3,8 @@
    ========================================================================== */
 
 .ds-progress-bar {
-  /* Border color, same as the Slider track. background-subtle was ~1.1:1
-     against the page in both themes, so a 0% bar showed no bar at all. */
-  --progress-bar-track-color: var(--color-border);
+  /* Same as the Slider track: color-border all but vanished in dark mode */
+  --progress-bar-track-color: var(--color-border-strong);
   --progress-bar-fill-color: var(--color-primary);
   --progress-bar-radius: var(--radius-full);
   --progress-bar-height: var(--spacing-2);
@@ -20,19 +19,33 @@
    Label & value text
    ========================================================================== */
 
-.ds-progress-bar__label {
-  color: var(--color-foreground);
+.ds-progress-bar__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-3);
 }
 
-.ds-progress-bar__value-text {
+.ds-progress-bar__label {
+  min-width: 0;
+}
+
+.ds-progress-bar__label > .ds-icon {
+  margin-inline-end: var(--spacing-1);
+  /* Level with the capitals beside it */
+  vertical-align: text-bottom;
+  color: var(--progress-bar-fill-color);
+}
+
+/* Two classes: outranks the family <Text> sets */
+.ds-progress-bar .ds-progress-bar__percentage {
+  margin-inline-start: auto;
+  font-family: var(--font-family-numeric);
+  font-variant-numeric: tabular-nums;
   color: var(--color-foreground-secondary);
 }
 
-/* Auto percentage ("45%") renders in the numeric family; custom valueText
-   sentences keep the body font. Two-class specificity beats base .ds-text. */
-.ds-progress-bar .ds-progress-bar__value-text--numeric {
-  font-family: var(--font-family-numeric);
-  font-variant-numeric: tabular-nums;
+.ds-progress-bar .ds-progress-bar__value-text {
+  color: var(--color-foreground-secondary);
 }
 
 /* ==========================================================================
@@ -64,14 +77,23 @@
 .ds-progress-bar__track::-webkit-progress-value {
   background-color: var(--progress-bar-fill-color);
   border-radius: var(--progress-bar-radius);
-  transition: width var(--transition-normal);
+  transition: width var(--transition-duration-slower) var(--transition-easing-emphasized);
 }
 
-/* Firefox track background */
+/* Firefox fill */
 .ds-progress-bar__track::-moz-progress-bar {
   background-color: var(--progress-bar-fill-color);
   border-radius: var(--progress-bar-radius);
-  transition: width var(--transition-normal);
+  transition: width var(--transition-duration-slower) var(--transition-easing-emphasized);
+}
+
+/* The first percent or two is a round dot, not a sliver */
+.ds-progress-bar--started .ds-progress-bar__track::-webkit-progress-value {
+  min-width: var(--progress-bar-height);
+}
+
+.ds-progress-bar--started .ds-progress-bar__track::-moz-progress-bar {
+  min-width: var(--progress-bar-height);
 }
 
 /* ==========================================================================
@@ -98,6 +120,11 @@
     calc(var(--transition-duration-slowest) * 1.618)
     var(--transition-easing-in-out)
     infinite;
+}
+
+/* Travels in reading direction */
+[dir='rtl'] .ds-progress-bar__indeterminate-fill {
+  animation-direction: reverse;
 }
 
 @keyframes ds-progress-bar-sweep {

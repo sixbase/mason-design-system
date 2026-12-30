@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Drawer } from '../drawer';
 import { Text } from '../typography';
 import { Button } from '../button';
+import { EmptyState } from '../empty-state';
+import { ShoppingBag } from '../icon';
 import { CartLineItem } from '../cart-line-item';
 import type { CartLineItemOption } from '../cart-line-item';
 import { formatMoney } from '../internal/format-money';
@@ -207,18 +209,14 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
         <div ref={contentRef} className="ds-cart-drawer__content">
           {isEmpty ? (
             /* ── Empty state ───────────────────────────────── */
-            <div className="ds-cart-drawer__empty">
-              <Text size="base" muted>
-                {emptyMessage}
-              </Text>
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => onOpenChange(false)}
-              >
-                {text.continueShopping}
-              </Button>
-            </div>
+            <EmptyState
+              compact
+              headingLevel="h3"
+              icon={<ShoppingBag />}
+              heading={emptyMessage}
+              action={{ label: text.continueShopping, onClick: () => onOpenChange(false) }}
+              className="ds-cart-drawer__empty"
+            />
           ) : (
             <>
               {/* ── Items list ─────────────────────────────── */}

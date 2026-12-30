@@ -4,7 +4,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <ComponentPage
   title="Alert"
-  description="Persistent informational message within page flow. Use for stock status, shipping notices, payment errors, and promotional banners. Not a toast — alerts stay until dismissed or conditions change."
+  description="Persistent informational message within page flow. Use for stock status, shipping notices and payment errors. Not a toast — alerts stay until dismissed or conditions change."
   installCode="import { Alert } from '@ds/components';"
   props={[
     {
@@ -13,8 +13,10 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>variant</code>', "<code>'info' | 'success' | 'warning' | 'destructive'</code>", "<code>'info'</code>", 'Visual style and ARIA role'],
         ['<code>title</code>', '<code>string</code>', '—', 'Optional heading'],
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Description content'],
+        ['<code>action</code>', '<code>{ label, href }</code> or <code>{ label, onClick }</code>', '—', 'What to do next: a link or a button. Beside the message, or under it when there is no room'],
         ['<code>dismissible</code>', '<code>boolean</code>', '<code>false</code>', 'Show dismiss button'],
         ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called when dismiss button is clicked — the alert does not hide itself, so stop rendering it here'],
+        ['<code>dismissLabel</code>', '<code>string</code>', "<code>'Dismiss alert'</code>", 'Name of the × for screen readers'],
         ['<code>icon</code>', '<code>ReactNode</code>', '—', 'Override default variant icon'],
       ],
     },
@@ -22,7 +24,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   accessibility={[
     '<code>warning</code> and <code>destructive</code> variants use <code>role="alert"</code> (assertive live region)',
     '<code>info</code> and <code>success</code> variants use <code>role="status"</code> (polite live region)',
-    'Dismiss button has <code>aria-label="Dismiss alert"</code> and an invisible ≥44px tap zone (<code>--size-hit-area</code>) inside the card padding',
+    'The × is named by <code>dismissLabel</code> and has at least 44px to tap',
     'Icons are <code>aria-hidden="true"</code> — text carries the message',
     'Message text sits on the neutral card surface; only the icon chip carries the variant color, so color is never the only signal',
   ]}
@@ -43,24 +45,23 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Alert>`}</code></pre>
 
   <h2>Description only</h2>
-  <p>Omit <code>title</code> for a compact single-line alert.</p>
+  <p>Omit <code>title</code> for a single-line alert.</p>
   <pre><code>{`<Alert variant="info">Return or exchange within 30 days of delivery.</Alert>
 <Alert variant="success">Item added to your cart.</Alert>`}</code></pre>
 
   <h2>Dismissible</h2>
   <p>Pass <code>dismissible</code> and <code>onDismiss</code> to allow the user to close the alert. Parent controls unmounting.</p>
-  <pre><code>{`<Alert variant="warning" title="Limited time offer" dismissible onDismiss={handleDismiss}>
-  Use code SAVE20 at checkout for 20% off your order.
+  <pre><code>{`<Alert title="Holiday orders" dismissible onDismiss={handleDismiss}>
+  Order by December 18 for delivery before the 25th.
 </Alert>`}</code></pre>
 
-  <h2>In a store</h2>
-  <p>Alerts for cart feedback, stock status, and return policy notices.</p>
-  <pre><code>{`<Alert variant="success">Item added to your cart.</Alert>
-<Alert variant="warning" title="Low stock">Only 3 remaining at this price.</Alert>
-<Alert variant="destructive" title="Out of stock">
-  This item is no longer available for the selected model.
-</Alert>
-<Alert variant="info" dismissible onDismiss={handleDismiss}>
-  Return or exchange within 30 days of delivery.
+  <h2>With a way out</h2>
+  <p>If the shopper can do something about it, say what with <code>action</code>: <code>href</code> for another page, <code>onClick</code> for a button that does it here.</p>
+  <pre><code>{`<Alert
+  variant="destructive"
+  title="Payment failed"
+  action={{ label: 'Use another card', href: '/checkout' }}
+>
+  Your card was declined. You have not been charged.
 </Alert>`}</code></pre>
 </ComponentPage>
