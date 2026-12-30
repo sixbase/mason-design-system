@@ -1,0 +1,21 @@
+/* ─── Browser edge ─────────────────────────────────────── */
+/* The invisible strip that gives a phone browser's own bar its parent's
+   color. Why each line is here: playbook 09, "The top edge". */
+
+.ds-browser-edge {
+  position: sticky; /* Safari 26 reads only sticky and fixed elements… */
+  top: 0;
+  z-index: 1;
+  display: block;
+  flex: none;
+  height: var(--spacing-3); /* …taller than 10px */
+  margin-bottom: calc(-1 * var(--spacing-3));
+  background-color: inherit; /* read by Safari… */
+  -webkit-background-clip: text;
+  background-clip: text; /* …but never painted: there is no text */
+  pointer-events: none;
+}
+
+.ds-browser-edge[hidden] {
+  display: none;
+}

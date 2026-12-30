@@ -280,6 +280,7 @@ Open the component in the workbench (`:4321`). Check every state at Phone and De
 - [ ] Contrast roles respected (`03` text/boundary tables); forced colors checked
 - [ ] Keyboard, focus visible (not under a sticky header), hit areas, disabled rules (`14`)
 - [ ] Announcements via `useChangeAnnouncement`; overlays return focus via `dialog-opener`
+- [ ] Can fill the top of a phone screen? `<BrowserEdge />` first inside it (`09`, The Top Edge)
 - [ ] Reduced motion and `data-motion="off"` honoured (`13`)
 - [ ] Tests with axe pass; regression test for every bug fixed
 - [ ] Stories: one per meaningful state, type-check clean

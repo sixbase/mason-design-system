@@ -157,8 +157,10 @@ Shared, not exported from the package. Use them — each exists because the hand
 | `use-scroll-body.ts` — `useScrollBody()` | The middle of a dialog scrolls | Makes long plain text scrollable from the keyboard, and marks the edges for `.ds-scroll-fade--y`. |
 | `dialog-opener.ts` — `focusOnOpen(event)` | A dialog opens (`onOpenAutoFocus`) | Keyboard: first control. Touch: the panel, so the phone keyboard stays down. Mouse: the panel, unless a text field comes first. |
 | `use-keyboard-inset.ts` — `useKeyboardInset()` | Something fixed must clear the phone keyboard | Ref for the backdrop. Publishes `--keyboard-top` and `--keyboard-inset` on `<html>`. |
+| `browser-edge.tsx` — `<BrowserEdge />` | A component can fill the top edge of the screen | First child. The phone browser's own bar takes the component's color (playbook `09`, The Top Edge). |
 | `use-sheet-drag.ts` — `useSheetDrag(onClose)` | A bottom sheet has a handle | Handlers for the header: follows the finger, closes past a quarter or on a flick. |
-| `overlay-close.css` — `.ds-overlay-close` | An overlay needs a × | One look and a 44px tap area for Modal, Drawer, Popover and Toast. |
+| `overlay-close.css` — `.ds-overlay-close` | An overlay needs a × | One look and a 44px tap area for Modal, Drawer, Popover, Toast and Alert. |
+| `action-button.tsx` — `<ActionButton action>` | A message offers a next step | `{ label, href }` is a link, `{ label, onClick }` a button. Alert and EmptyState share it, so neither can offer a "Clear filters" that is only a link. |
 | `use-stable-callback.ts` — `useStableCallback(fn)` | A handler goes to `memo` children | Inline arrows would defeat the memo. |
 
 ---

@@ -18,6 +18,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     },
   ]}
   accessibility={[
+    'The phone browser\'s own bar takes the banner\'s color while the banner is at the top of the screen. Put nothing above it',
     'Uses <code>&lt;aside role="region" aria-label="Store announcement"&gt;</code> for landmark identification',
     'Dismiss button has <code>aria-label="Dismiss announcement"</code>',
     'Uses <code>--color-primary</code> background with <code>--color-primary-foreground</code> text for WCAG AA contrast',
@@ -41,6 +42,9 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<AnnouncementBar dismissible onDismiss={() => setVisible(false)}>
   Return or exchange within 30 days of delivery.
 </AnnouncementBar>`}</code></pre>
+
+  <h2>The top of the phone</h2>
+  <p>The strip behind the clock matches the bar, and goes back to the page color when the bar is dismissed or scrolled away. It is built in. In Safari it needs iOS 26; in Chrome it works on Android. Chrome on iPhone draws its own bar.</p>
 
   <h2>Dismissible with link</h2>
   <p>Link and dismiss combined. The dismiss button sits outside the link hit area.</p>
