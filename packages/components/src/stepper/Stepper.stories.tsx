@@ -82,6 +82,19 @@ export const ClickableCompleted: Story = {
   },
 };
 
+/** Five names don't fit on a phone, so there only the current one shows. */
+export const FiveSteps: Story = {
+  render: () => (
+    <Stepper activeStep={2} label="Checkout progress">
+      <Step label="Cart" />
+      <Step label="Information" />
+      <Step label="Shipping" />
+      <Step label="Payment" />
+      <Step label="Review" />
+    </Stepper>
+  ),
+};
+
 export const ThreeSteps: Story = {
   render: () => (
     <Stepper activeStep={1} label="Checkout progress">

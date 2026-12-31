@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import logoSrc from '../story-logo.svg?url';
+import { Button } from '../button';
+import { Icon } from '../icon';
+import { Input } from '../input';
 import { Footer } from './Footer';
 
 const meta: Meta<typeof Footer> = {
@@ -57,6 +60,31 @@ export const Default: Story = {
     legalLinks: [
       { label: 'Privacy Policy', href: '/policies/privacy' },
       { label: 'Terms of Service', href: '/policies/terms' },
+    ],
+  },
+};
+
+/** A sign-up form under the logo, and social profiles at the bottom. */
+export const WithNewsletter: Story = {
+  args: {
+    ...Default.args,
+    newsletter: (
+      <form style={{ display: 'flex', gap: 'var(--spacing-2)' }} onSubmit={(event) => event.preventDefault()}>
+        <Input type="email" autoComplete="email" aria-label="Email address" placeholder="you@example.com" />
+        <Button type="submit">Sign up</Button>
+      </form>
+    ),
+    socialLinks: [
+      {
+        label: 'Instagram',
+        href: 'https://www.instagram.com/',
+        icon: <Icon><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.75" /><path d="M16.4 7.6h.01" /></Icon>,
+      },
+      {
+        label: 'YouTube',
+        href: 'https://www.youtube.com/',
+        icon: <Icon><rect x="3" y="5.5" width="18" height="13" rx="3.5" /><path d="M10.25 9.25v5.5L15 12z" /></Icon>,
+      },
     ],
   },
 };

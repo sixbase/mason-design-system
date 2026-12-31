@@ -107,6 +107,10 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="no-results-timing"></a>**Say "No results" only when the results belong to the current query.** PredictiveSearch said it while still waiting to search.
 - <a id="gallery-picture"></a>**After a variant change, a gallery follows the picture, not the position.** Slot 2 became the new colour's back photo.
 - <a id="price-display-collapse"></a>**PriceDisplay sizes its own text, so never add a `.ds-text--{size}` class inside it.** The two tie, and the wrong one may win. A sale price turns red by itself when `comparePrice` is set.
+- <a id="hidden-needs-a-way-back"></a>**Anything hidden to save space needs a way back.** A "…" that was only text hid two levels of a breadcrumb from every phone.
+- <a id="container-not-screen"></a>**Ask how wide the component is, in `rem`, not how wide the screen is.** `@container (max-width: 18rem)` also answers for a sidebar and for doubled text; `@media` in px misses both.
+- <a id="fold-then-remove"></a>**Something above the page folds before it is removed.** Taken out at once, it throws everything under it up. Animate its `height` to 0 with the content held at the bottom, and it leaves like something scrolled away.
+- <a id="solo-stories"></a>**A story that opens over the page sets `parameters: { solo: true }`.** The workbench then leaves it off the page of all states, and the phone audit checks it alone.
 
 ## Accessibility
 

@@ -25,7 +25,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Previous/Next buttons have <code>aria-label="Go to previous/next page"</code>',
     'Previous disabled on first page, Next disabled on last page',
     'Other pages have <code>aria-label="Go to page N"</code>; the current one reads "Page N"',
-    'Below 768px the numbers are replaced by "Page X of Y"',
+    'Below 768px the numbers are replaced by "Page X of Y", with Previous and Next at the two edges',
+    'As links, Previous and Next carry <code>rel="prev"</code> and <code>rel="next"</code>',
     'Ellipsis markers are <code>aria-hidden="true"</code>',
     'On touch screens <code>md</code> controls grow to 44px; <code>sm</code> keeps its size and gains an invisible 44px tap area',
   ]}

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { X } from '../icon';
 import { BrowserEdge } from '../internal/browser-edge';
 import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../internal/dialog-opener';
+import { isRtl } from '../internal/direction';
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useKeyboardInset } from '../internal/use-keyboard-inset';
 import { useScrollBody } from '../internal/use-scroll-body';
@@ -13,7 +14,7 @@ import './Drawer.css';
 
 // ─── Types ────────────────────────────────────────────────
 
-export type DrawerSide = 'left' | 'right' | 'bottom';
+export type DrawerSide = 'start' | 'end' | 'left' | 'right' | 'bottom';
 export type DrawerSize = 'sm' | 'md' | 'lg';
 
 export interface DrawerProps {
@@ -21,7 +22,11 @@ export interface DrawerProps {
   open: boolean;
   /** Callback when the open state changes */
   onOpenChange: (open: boolean) => void;
-  /** Which edge the drawer slides from. `bottom` renders a bottom sheet. */
+  /**
+   * Which edge the drawer slides from (default `'end'`). `start` is where
+   * reading starts: left, or right on a right-to-left page. `bottom` is a
+   * bottom sheet.
+   */
   side?: DrawerSide;
   /**
    * Width preset for left/right drawers — maps to the modal size tokens
@@ -34,6 +39,8 @@ export interface DrawerProps {
   title: string;
   /** Keep the title for screen readers only, e.g. when the content opens with a picture */
   hideTitle?: boolean;
+  /** Shown where the title would be, such as the logo. Screen readers still hear `title` */
+  logo?: ReactNode;
   /**
    * Accessible description announced when the drawer opens.
    * When omitted, `aria-describedby` is not set (no redundant text for screen readers).
@@ -56,11 +63,12 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     {
       open,
       onOpenChange,
-      side = 'right',
+      side: sideProp = 'end',
       size = 'md',
       width,
       title,
       hideTitle = false,
+      logo,
       description,
       children,
       footer,
@@ -69,6 +77,11 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     },
     ref,
   ) {
+    const rtl = open && typeof document !== 'undefined' && isRtl(document.documentElement);
+    const side =
+      sideProp === 'start' ? (rtl ? 'right' : 'left')
+      : sideProp === 'end' ? (rtl ? 'left' : 'right')
+      : sideProp;
     const isBottom = side === 'bottom';
 
     // Drawer is controlled and has no Dialog.Trigger, so Radix's close
@@ -125,9 +138,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
             {!isBottom && <BrowserEdge />}
             <div className="ds-drawer__header" {...(isBottom && drag)}>
               {isBottom && <div className="ds-drawer__handle" aria-hidden="true" />}
-              <Dialog.Title className={hideTitle ? 'ds-drawer__hidden' : 'ds-drawer__title'}>
+              <Dialog.Title className={hideTitle || logo ? 'ds-drawer__hidden' : 'ds-drawer__title'}>
                 {title}
               </Dialog.Title>
+              {logo}
               <Dialog.Close
                 type="button"
                 className="ds-overlay-close ds-drawer__close"

@@ -25,9 +25,18 @@
    stuck 45px of the PDP/cart/filter column underneath it). */
 html:has(.ds-header--sticky) {
   --sticky-header-height: calc(
-    var(--spacing-4) * 2 + var(--size-touch-target) + var(--border-width-sm)
+    var(--spacing-3) * 2 + var(--size-touch-target) + var(--border-width-sm)
   );
   scroll-padding-top: calc(var(--sticky-header-height) + var(--spacing-4));
+}
+
+/* @breakpoint-md = 768px */
+@media (min-width: 768px) {
+  html:has(.ds-header--sticky) {
+    --sticky-header-height: calc(
+      var(--spacing-4) * 2 + var(--size-touch-target) + var(--border-width-sm)
+    );
+  }
 }
 
 /* …but not for the bar's own controls. With that padding, Chromium and
@@ -62,20 +71,23 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   column-gap: var(--spacing-4);
-  padding: var(--spacing-4);
+  padding: var(--spacing-3) max(var(--spacing-4), var(--safe-area-right)) var(--spacing-3)
+    max(var(--spacing-4), var(--safe-area-left));
 }
 
 /* @breakpoint-md = 768px */
 @media (min-width: 768px) {
   .ds-header__inner {
-    padding: var(--spacing-4) var(--spacing-8);
+    padding: var(--spacing-4) max(var(--spacing-8), var(--safe-area-right)) var(--spacing-4)
+      max(var(--spacing-8), var(--safe-area-left));
   }
 }
 
 /* @breakpoint-lg = 1024px */
 @media (min-width: 1024px) {
   .ds-header__inner {
-    padding: var(--spacing-4) var(--spacing-12);
+    padding: var(--spacing-4) max(var(--spacing-12), var(--safe-area-right)) var(--spacing-4)
+      max(var(--spacing-12), var(--safe-area-left));
   }
 }
 
@@ -107,11 +119,20 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   height: max(100%, var(--size-hit-area));
 }
 
-/* Phones with a menu: menu · logo · actions, logo on the centre track. */
-/* @breakpoint-md = 768px */
-@media (max-width: 767px) {
+/* With a menu: menu · logo · cart, logo on the centre track. */
+/* @breakpoint-lg = 1024px */
+@media (max-width: 1023px) {
   .ds-header--has-nav .ds-header__logo {
     justify-self: center;
+  }
+}
+
+/* On phones search and the theme switch are in the menu */
+/* @breakpoint-md = 768px */
+@media (max-width: 767px) {
+  .ds-header--has-nav .ds-header__search,
+  .ds-header--has-nav .ds-header__theme-toggle {
+    display: none;
   }
 }
 
@@ -127,10 +148,10 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
 }
 
 /* ─── Desktop nav ────────────────────────────────────────── */
-/* Wraps onto extra rows rather than overflowing: from 768px the row only
-   fits ~5 short links beside the logo and actions, and a longer menu used
-   to push the actions off-screen (12 links → 1210px-wide page at 768px).
-   It lives on the centre grid track (floor 0), so a long menu wraps there
+/* From 1024px, as in the storefront: on an upright tablet the links didn't
+   fit beside the logo and icons, and the last one wrapped on its own. A long
+   menu wraps onto extra rows rather than pushing the icons off-screen. It
+   lives on the centre grid track (floor 0), so a long menu wraps there
    instead of squeezing the logo or the actions. */
 .ds-header__nav {
   display: none;
@@ -141,8 +162,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   min-width: 0;
 }
 
-/* @breakpoint-md = 768px */
-@media (min-width: 768px) {
+/* @breakpoint-lg = 1024px */
+@media (min-width: 1024px) {
   .ds-header__nav {
     display: flex;
   }
@@ -276,8 +297,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   justify-self: start;
 }
 
-/* @breakpoint-md = 768px */
-@media (max-width: 767px) {
+/* @breakpoint-lg = 1024px */
+@media (max-width: 1023px) {
   .ds-header__menu-btn {
     display: flex;
   }
@@ -291,19 +312,22 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   font-family: var(--font-family-body);
 }
 
+/* The type is the design: at body size, three or four links read as a
+   settings list with most of the screen empty. */
 .ds-header__drawer-nav a {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
   min-height: var(--size-hit-area);
-  /* One step up from body with medium weight: at body size the links read
-     as a settings list lost in an empty panel; this is the menu speaking. */
-  padding: var(--spacing-3) 0;
-  font-size: var(--font-size-xl);
+  padding: var(--spacing-4) 0;
+  font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-tight);
-  line-height: var(--line-height-snug);
+  line-height: var(--line-height-tight);
   color: var(--color-foreground);
   text-decoration: none;
+  overflow-wrap: anywhere;
   border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
   transition: color var(--transition-fast);
   /* Links rise in one tight stagger apart while the drawer slides —
@@ -334,13 +358,66 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   }
 }
 
-.ds-header__drawer-nav a[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-width-sm);
-  text-underline-offset: var(--spacing-2);
+/* You are here: a dot at the end of the row. An underline ran into the
+   hairline under it. (A border, so forced colors paints it.) */
+.ds-header__drawer-nav a[aria-current='page']::after {
+  content: '';
+  flex: none;
+  border: var(--spacing-1) solid currentColor;
+  border-radius: var(--radius-full);
 }
 
 .ds-header__drawer-nav a:focus-visible {
+  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Foot of the phone menu ─────────────────────────────── */
+.ds-header__drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  font-family: var(--font-family-body);
+}
+
+/* Equal halves of the row; one each at doubled text */
+.ds-header__drawer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.ds-header__drawer-tools > * {
+  flex: 1 1 calc(15 * var(--measure-character));
+}
+
+.ds-header__drawer-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-header__drawer-links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-hit-area);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .ds-header__drawer-links a:hover {
+    color: var(--color-foreground);
+  }
+}
+
+.ds-header__drawer-links a:focus-visible {
   outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-sm);
@@ -445,7 +522,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
 @media (prefers-reduced-motion: reduce) {
   .ds-header__icon-btn,
   .ds-header__nav a,
-  .ds-header__drawer-nav a {
+  .ds-header__drawer-nav a,
+  .ds-header__drawer-links a {
     transition: none;
   }
 

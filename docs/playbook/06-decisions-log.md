@@ -63,6 +63,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Overlays Pass](#overlays-pass)
 - [Feedback Components Pass](#feedback-components-pass)
 - [Commerce Components Pass](#commerce-components-pass)
+- [Navigation Components Pass](#navigation-components-pass)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
@@ -2234,7 +2235,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Date/Phase:** 2026-07-06 — System-wide responsive overhaul
 **Context:** Below 768px the Header simply hid its nav — there was no mobile navigation at all.
 **Options considered:** (a) Bespoke hamburger menu markup in Header; (b) compose the existing Drawer component; (c) a new dedicated MobileNav component.
-**Decision:** Option (b). Hamburger (44px hit area) below 768px opens Drawer side="left" containing the same nav links as 44px-tall rows. `aria-expanded` on the trigger; `aria-controls` applied only while the portal content is mounted. Controlled/uncontrolled via `menuOpen`/`onMenuOpenChange`. A skip-to-content link (sr-only until focus) is Header's first focusable element (`skipHref` prop, default `#main-content`); a standalone SkipLink component also exists for non-Header pages. Header also gained `sticky` (uses `--z-index-sticky` + `--elevation-sticky`) and a visual cart-count pill.
+**Decision:** Option (b). Hamburger (44px hit area) below 768px (1024px since the [Navigation Components Pass](#navigation-components-pass)) opens Drawer side="left" containing the same nav links as 44px-tall rows. `aria-expanded` on the trigger; `aria-controls` applied only while the portal content is mounted. Controlled/uncontrolled via `menuOpen`/`onMenuOpenChange`. A skip-to-content link (sr-only until focus) is Header's first focusable element (`skipHref` prop, default `#main-content`); a standalone SkipLink component also exists for non-Header pages. Header also gained `sticky` (uses `--z-index-sticky` + `--elevation-sticky`) and a visual cart-count pill.
 **Rationale:** Drawer already owns focus trap, dismissal, animation, and reduced-motion; duplicating that in Header would drift. Radix modal behavior hides the inert desktop nav, so duplicate `aria-label="Main"` landmarks stay axe-clean.
 **Status:** Active
 
@@ -2952,4 +2953,23 @@ These stay on `--color-border`:
 - **Carousel:** an arrow with nowhere to go disappears. **ProductCard:** phone text runs nearly edge to edge, up to four lines, and the photo gives slightly under a finger. **StickyAddToCart:** the name gets two lines.
 - **`headingLevel`** is `'h2'`–`'h4'` everywhere; Accordion and CollectionFilters took numbers.
 **Rationale:** Each fault was found in pictures or by driving a simulated phone, and re-checked the same way in Chrome's engine; the gallery also in Safari's. Lessons: [masks cut tap areas](./07-lessons-learned.md#mask-cuts-reach), [hidden children widen a parent](./07-lessons-learned.md#hidden-scale-overflow), [names on one line](./07-lessons-learned.md#line-clamp-names).
+**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### Navigation Components Pass
+
+**Date/Phase:** 2026-12-31, requested by the owner
+**Context:** An audit of the seven navigation components on phones, tablets and desktop, in light and dark, against the draft storefront theme. The main faults: the phone menu was three links and an empty screen; the header had no search; dismissing the announcement bar threw the page up by its height; a breadcrumb's "…" hid levels nobody on a phone could reach; Previous and Next moved as the page number grew; a phone showed one step's name, and none at all once every step was done; the footer's last column sat beside a hole.
+**Options considered:** For the menu: the panel with a "Menu" title, or the theme's version with the logo, large links and tools at the foot. For the header's links: from 768px, or from 1024px as in the theme. For the bar: remove it at once, fade it, or fold it. For the breadcrumb: a dropdown, or show the rest in place. For the step names: always one, or as many as fit. Where the theme had already settled a question, the theme won.
+**Decision:**
+- **Header:** the links are in the bar from 1024px. Below that a menu holds them at `3xl`, with the logo on top and a dot at the end of the current one. On phones search and dark mode are at its foot. `searchHref`, `menuLinks`, `onSearchClick` and `onCartClick` are new. The phone bar is 8px shorter.
+- **AnnouncementBar:** × folds the bar up through the top edge in one solid piece, then removes it; with reduced motion it goes at once. `onDismiss` runs after the fold. The × is right above the phone header's cart.
+- **Breadcrumb:** "…" is a button that opens the whole path and moves focus to the first link it reveals.
+- **Pagination:** on phones Previous and Next hold the two edges. Links carry `rel="prev"` and `rel="next"`.
+- **Stepper:** up to four names fit on a phone. With five or more, or very large text, only the current one shows, or the last when all are done.
+- **Footer:** a last odd column takes the whole row; copyright is the last line on phones; `newsletter` and `socialLinks` are new.
+- **Drawer:** `side` takes `start` and `end`, which swap on right-to-left pages (default `end`), and `logo` replaces the visible title.
+- **SkipLink:** clears the notch.
+**Rationale:** Found in pictures and by driving a simulated phone, and re-checked the same way in Chrome's engine; the bar and the menu also in Safari's. Lessons: [hidden content needs a way back](./07-lessons-learned.md#hidden-needs-a-way-back), [ask the component, not the screen](./07-lessons-learned.md#container-not-screen).
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.

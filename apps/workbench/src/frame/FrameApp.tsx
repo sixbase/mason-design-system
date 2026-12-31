@@ -10,7 +10,7 @@ import { applyEnvironment, currentView, LOADING_ATTR, openTriggers, post, report
 type StoryModule = NonNullable<Awaited<ReturnType<typeof loadStoryModule>>>;
 type ComposedStory = ((props?: Record<string, unknown>) => JSX.Element) & {
   storyName?: string;
-  parameters?: { layout?: string };
+  parameters?: { layout?: string; solo?: boolean };
 };
 
 // ─── Error boundary: a broken story shows up as a red card, not a blank frame
@@ -108,7 +108,8 @@ function StorySheet({ id, story }: { id: string; story: string }) {
   if (!mod) return <Loading />;
 
   // '' = the first story (the shell's default for overlays, which open on load)
-  const shown = story === 'all' ? stories : story === '' ? stories.slice(0, 1) : stories.filter((s) => s.name === story);
+  // A `solo` story opens over the page, so it is only shown when asked for by name
+  const shown = story === 'all' ? stories.filter((s) => !s.Story.parameters?.solo) : story === '' ? stories.slice(0, 1) : stories.filter((s) => s.name === story);
   if (!shown.length) return <p className="wb-empty">No state called “{story}”.</p>;
   return (
     <>

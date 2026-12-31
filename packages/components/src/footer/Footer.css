@@ -7,24 +7,25 @@
 .ds-footer__inner {
   max-width: var(--size-container);
   margin: 0 auto;
-  padding: var(--spacing-12) var(--spacing-4) var(--spacing-8);
-  /* Respect the device home-indicator inset on notched phones. */
-  padding-bottom: max(var(--spacing-8), var(--safe-area-bottom));
+  /* Never less than the notch and the home indicator need */
+  padding: var(--spacing-12) max(var(--spacing-4), var(--safe-area-right))
+    max(var(--spacing-8), var(--safe-area-bottom)) max(var(--spacing-4), var(--safe-area-left));
 }
 
 /* @breakpoint-md = 768px */
 @media (min-width: 768px) {
   .ds-footer__inner {
-    padding: var(--spacing-12) var(--spacing-8) var(--spacing-8);
-    padding-bottom: max(var(--spacing-8), var(--safe-area-bottom));
+    padding-right: max(var(--spacing-8), var(--safe-area-right));
+    padding-left: max(var(--spacing-8), var(--safe-area-left));
   }
 }
 
 /* @breakpoint-lg = 1024px */
 @media (min-width: 1024px) {
   .ds-footer__inner {
-    padding: var(--spacing-16) var(--spacing-12) var(--spacing-8);
-    padding-bottom: max(var(--spacing-8), var(--safe-area-bottom));
+    padding-top: var(--spacing-16);
+    padding-right: max(var(--spacing-12), var(--safe-area-right));
+    padding-left: max(var(--spacing-12), var(--safe-area-left));
   }
 }
 
@@ -34,12 +35,27 @@
      the screen on every page. A column needs room for "Shipping & Returns",
      so at large text sizes they go back to one. The brand keeps the full
      width. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(16 * var(--measure-character))), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(13 * var(--measure-character))), 1fr));
   gap: var(--spacing-8) var(--spacing-6);
 }
 
 .ds-footer__brand {
   grid-column: 1 / -1;
+}
+
+/* An odd last column left a hole beside it. It takes the whole row and puts its
+   links two across, under the columns above. (The brand is the first child.) */
+/* @breakpoint-md = 768px */
+@media (max-width: 767px) {
+  .ds-footer__column:last-child:nth-child(even):not(:nth-child(2)) {
+    grid-column: 1 / -1;
+  }
+
+  .ds-footer__column:last-child:nth-child(even):not(:nth-child(2)) .ds-footer__links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(13 * var(--measure-character))), 1fr));
+    column-gap: var(--spacing-6);
+  }
 }
 
 /* @breakpoint-md = 768px */
@@ -99,6 +115,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  width: fit-content; /* a tap beside the logo is not a tap on it */
   text-decoration: none;
 }
 
@@ -135,6 +152,11 @@
   margin-top: var(--spacing-2);
   line-height: var(--line-height-relaxed);
   max-width: var(--measure-reading);
+}
+
+.ds-footer__newsletter {
+  margin-top: var(--spacing-6);
+  max-width: var(--size-modal-sm);
 }
 
 .ds-footer .ds-footer__heading {
@@ -198,13 +220,27 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    column-gap: var(--spacing-6);
+  }
+
+  /* Legal and social stay together at the end */
+  .ds-footer__copyright {
+    margin-inline-end: auto;
+  }
+}
+
+/* On phones the copyright is the last line of the page */
+/* @breakpoint-md = 768px */
+@media (max-width: 767px) {
+  .ds-footer__copyright {
+    order: 1;
   }
 }
 
 .ds-footer .ds-footer__copyright {
   font-size: var(--font-size-xs);
   color: var(--color-foreground-secondary);
-  margin: 0;
+  margin-block: 0;
 }
 
 /* Wraps so a longer legal set (privacy, terms, refunds, shipping, contact)
@@ -214,6 +250,19 @@
   flex-wrap: wrap;
   column-gap: var(--spacing-4);
   row-gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The icons, not their round buttons, line up with the text around them */
+.ds-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  margin: 0 calc((var(--size-control-sm) - var(--size-icon-md)) / -2);
+  padding: 0;
+  list-style: none;
 }
 
 .ds-footer__legal a {

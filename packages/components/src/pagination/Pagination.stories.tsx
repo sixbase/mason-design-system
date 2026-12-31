@@ -6,7 +6,6 @@ const meta: Meta<typeof Pagination> = {
   title: 'Components/Pagination',
   component: Pagination,
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:

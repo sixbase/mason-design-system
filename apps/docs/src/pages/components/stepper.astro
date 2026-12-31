@@ -33,6 +33,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Completed steps include visually hidden "(completed)" text; the check icon is <code>aria-hidden</code>',
     'Clickable completed steps are real <code>&lt;button type="button"&gt;</code> elements with 44px hit areas via a pseudo-element',
     'Upcoming steps are never rendered as buttons — nothing focusable that cannot be used',
+    'Where the names do not fit, all but the current one are hidden visually; screen readers still hear every step',
     'Color transitions respect <code>prefers-reduced-motion: reduce</code>',
   ]}
 >
@@ -44,6 +45,9 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <Step label="Payment" />
   <Step label="Review" />
 </Stepper>`}</code></pre>
+
+  <h2>On phones</h2>
+  <p>Up to four short names fit under their steps. With five or more, or with very large text, only the current step shows its name.</p>
 
   <h2>States</h2>
   <p>First step active (nothing completed) and last step active (everything before completed).</p>

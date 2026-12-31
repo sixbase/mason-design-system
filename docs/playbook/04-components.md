@@ -504,7 +504,7 @@ The current list, grouped the way the workbench shows it, is in `01-planning.md`
 ## Responsive Component Patterns
 
 ### CSS-based collapse (Breadcrumb)
-All items in DOM, CSS hides/shows at breakpoints. Better than JS: no layout shift, works without JS, animatable.
+All items in DOM, CSS hides/shows at breakpoints: no layout shift. Whatever is hidden needs a way back: the "…" is a button that opens the rest.
 
 ### Scroll-snap carousel
 Native CSS `scroll-snap-type: x mandatory`. Native touch physics, no gesture library. Edges dissolve with `.ds-scroll-fade` / `.ds-scroll-fade-item` (`03` → Scroll Fade Utility).
@@ -568,9 +568,9 @@ The eight store pages in `apps/workbench/src/specimens/pages/` follow these rule
 Store pages in the workbench are wrapped by `PageChrome` (`apps/workbench/src/specimens/pages/PageChrome.tsx`): the real `Header` (sticky) + `main.ds-page-container` + `Footer`. Links inside use in-frame routes (`#/page/examples/cart`) so clicking through the store switches every frame.
 
 ### Header
-Logo + nav (desktop) / Drawer menu (mobile) + theme toggle (`showThemeToggle`) + cart link carrying `data-motion-cart-target`. `sticky` publishes `--sticky-header-height` and `scroll-padding-top` so focus never hides under it. Ships the skip link.
+From 1024px: logo, links, search (`searchHref`), theme (`showThemeToggle`), cart. Below that the links are in a menu, a Drawer with the logo at the top; on phones search and theme are at its foot, with `menuLinks` under them. The cart and search are real links; `onCartClick` / `onSearchClick` can call `preventDefault()` and open a panel. The cart carries `data-motion-cart-target`. `sticky` publishes `--sticky-header-height` and `scroll-padding-top` so focus never hides under it. Ships the skip link.
 
 ### Footer
-Brand block + link columns + bottom bar (copyright, legal links). On phones the brand takes a full row with the link columns two across below it; `2fr` + three columns from 768px, the 12-column grid from 1024px (5–6 columns put the brand on its own row). Headings and text use `<Heading>`/`<Text>`.
+Brand block + link columns + bottom bar (copyright, legal links). On phones the brand takes a full row with the link columns two across below it, a last odd column takes the whole row, and the copyright comes last; `2fr` + three columns from 768px, the 12-column grid from 1024px (5–6 columns put the brand on its own row). Headings and text use `<Heading>`/`<Text>`. `newsletter` is a slot for a form; `socialLinks` take their icons from you, since brand marks are not in the icon set.
 
 Dark mode: logo `filter: invert(1)`, all colors via CSS custom properties.

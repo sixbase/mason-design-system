@@ -5,6 +5,8 @@
   --stepper-connector-color: var(--color-border);
   --stepper-connector-gap: var(--spacing-2);
 
+  width: 100%;
+  container: stepper / inline-size;
   font-family: var(--font-family-body);
 }
 
@@ -150,7 +152,8 @@
 
 @media (hover: hover) {
   .ds-stepper__button:hover .ds-stepper__label {
-    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-1);
   }
 }
 
@@ -186,15 +189,36 @@
   border-width: 0;
 }
 
-/* ─── Compact mobile pattern (< 640px) ────────────────────── */
-/* Hide labels except for the active step — dots and connectors
-   remain, keeping the row narrow on small checkout screens.
-   Visually hidden, never display: none — the label is the step's only
-   accessible name (the indicator is aria-hidden). With display: none a
-   clickable completed step was announced as just "(completed)" and
-   upcoming steps as empty list items. */
-@media (max-width: 639px) {
-  .ds-stepper__step:not(.ds-stepper__step--active) .ds-stepper__label {
+/* ─── Narrow ──────────────────────────────────────────────── */
+/* Measured on the Stepper itself, in rem, so a shopper's larger text counts. */
+@container stepper (max-width: 40rem) {
+  .ds-stepper__label {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* Four labels fit on the smallest phone (18rem); five or more don't. Then only
+   the active one shows, or the last when all are done: that is the news. Hidden
+   visually, never display: none — it is the step's only name. */
+@container stepper (max-width: 40rem) {
+  .ds-stepper__list:has(> :nth-child(5))
+    > .ds-stepper__step:not(.ds-stepper__step--active, .ds-stepper__step--completed:last-child)
+    .ds-stepper__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+@container stepper (max-width: 17.9rem) {
+  .ds-stepper__step:not(.ds-stepper__step--active, .ds-stepper__step--completed:last-child)
+    .ds-stepper__label {
     position: absolute;
     width: 1px;
     height: 1px;

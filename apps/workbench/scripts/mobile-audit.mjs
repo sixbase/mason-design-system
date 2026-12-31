@@ -57,8 +57,9 @@ for (const dir of fs.readdirSync(COMPONENTS)) {
     ? fs.readdirSync(path.join(COMPONENTS, dir)).find((f) => f.endsWith('.stories.tsx'))
     : null;
   if (!file || (only && !only.has(dir))) continue;
-  const names = [...fs.readFileSync(path.join(COMPONENTS, dir, file), 'utf8').matchAll(/^export const (\w+)/gm)].map((m) => m[1]);
-  for (const story of SOLO.has(dir) ? names : ['all']) views.push({ kind: 'component', id: dir, story });
+  const stories = fs.readFileSync(path.join(COMPONENTS, dir, file), 'utf8').split(/^export const (?=\w)/m).slice(1);
+  const names = stories.filter((s) => SOLO.has(dir) || /\bsolo: true/.test(s)).map((s) => s.match(/\w+/)[0]);
+  for (const story of SOLO.has(dir) ? names : ['all', ...names]) views.push({ kind: 'component', id: dir, story });
 }
 for (const id of PAGES) if (!only || only.has(id)) views.push({ kind: 'page', id, story: 'all' });
 if (args.docs) {

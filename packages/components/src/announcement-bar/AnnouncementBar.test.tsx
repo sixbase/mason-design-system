@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { describe, it, expect, vi } from 'vitest';
@@ -62,6 +62,25 @@ describe('AnnouncementBar', () => {
     expect(screen.getByText('Dismissible message')).toBeInTheDocument();
     await user.click(screen.getByLabelText('Dismiss announcement'));
     expect(screen.queryByText('Dismissible message')).not.toBeInTheDocument();
+  });
+
+  it('folds away first, then goes and tells the page', async () => {
+    const user = userEvent.setup();
+    const onDismiss = vi.fn();
+    const fold: { onfinish?: () => void } = {};
+    render(<AnnouncementBar dismissible onDismiss={onDismiss}>Folding message</AnnouncementBar>);
+    const bar = screen.getByRole('region', { name: 'Store announcement' });
+    bar.animate = vi.fn(() => fold) as unknown as typeof bar.animate;
+
+    await user.click(screen.getByLabelText('Dismiss announcement'));
+    await user.click(screen.getByLabelText('Dismiss announcement'));
+    expect(bar.animate).toHaveBeenCalledOnce();
+    expect(screen.getByText('Folding message')).toBeInTheDocument();
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    act(() => fold.onfinish!());
+    expect(screen.queryByText('Folding message')).not.toBeInTheDocument();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 
   it('calls onDismiss when dismiss button is clicked', async () => {

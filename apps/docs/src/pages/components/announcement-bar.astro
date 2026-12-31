@@ -13,7 +13,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'Announcement message content'],
         ['<code>href</code>', '<code>string</code>', '—', 'Optional link URL — wraps the message in an anchor'],
         ['<code>dismissible</code>', '<code>boolean</code>', '<code>false</code>', 'Whether the bar can be dismissed'],
-        ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called when the dismiss button is clicked. The bar hides itself; save the choice if it should stay hidden on the next visit'],
+        ['<code>onDismiss</code>', '<code>() =&gt; void</code>', '—', 'Called once the bar has folded away. It hides itself; save the choice if it should stay hidden on the next visit'],
       ],
     },
   ]}
@@ -24,7 +24,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Uses <code>--color-primary</code> background with <code>--color-primary-foreground</code> text for WCAG AA contrast',
     'Dismiss button meets WCAG 2.5.5 touch target size (44×44px hit area)',
     'All interactive elements have visible focus indicators via <code>--focus-ring</code>',
-    'Transitions respect <code>prefers-reduced-motion: reduce</code>',
+    'With reduced motion on, the bar goes at once instead of folding',
   ]}
 >
   <h2>Default</h2>
@@ -38,8 +38,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </AnnouncementBar>`}</code></pre>
 
   <h2>Dismissible</h2>
-  <p>Pass <code>dismissible</code> and <code>onDismiss</code> to show a close button. The component unmounts itself on dismiss — persist the dismissed state via cookie or local storage in your application.</p>
-  <pre><code>{`<AnnouncementBar dismissible onDismiss={() => setVisible(false)}>
+  <p>Pass <code>dismissible</code> and <code>onDismiss</code> to show a close button. Pressing it folds the bar up out of the top of the page, in one solid piece. The bar does not remember: save the choice in a cookie or local storage.</p>
+  <pre><code>{`<AnnouncementBar dismissible onDismiss={() => localStorage.setItem('bar-dismissed', '1')}>
   Return or exchange within 30 days of delivery.
 </AnnouncementBar>`}</code></pre>
 
@@ -48,7 +48,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
   <h2>Dismissible with link</h2>
   <p>Link and dismiss combined. The dismiss button sits outside the link hit area.</p>
-  <pre><code>{`<AnnouncementBar href="/collections/new-arrivals" dismissible onDismiss={() => setVisible(false)}>
+  <pre><code>{`<AnnouncementBar href="/collections/new-arrivals" dismissible onDismiss={() => localStorage.setItem('bar-dismissed', '1')}>
   New arrivals just dropped — explore the collection.
 </AnnouncementBar>`}</code></pre>
 </ComponentPage>

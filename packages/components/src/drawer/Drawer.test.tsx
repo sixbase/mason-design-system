@@ -115,6 +115,23 @@ describe('Drawer', () => {
     expect(panel.className).toContain('ds-drawer__panel--right');
   });
 
+  it('opens from the reading side with start and end, also right to left', () => {
+    const panel = () => screen.getByRole('dialog');
+    const { rerender } = render(<Drawer {...defaultProps} side="start">Content</Drawer>);
+    expect(panel()).toHaveClass('ds-drawer__panel--left');
+    rerender(<Drawer {...defaultProps}>Content</Drawer>);
+    expect(panel()).toHaveClass('ds-drawer__panel--right');
+    document.documentElement.dir = 'rtl';
+    rerender(<Drawer {...defaultProps} side="start">Content</Drawer>);
+    expect(panel()).toHaveClass('ds-drawer__panel--right');
+    document.documentElement.removeAttribute('dir');
+  });
+
+  it('shows a logo in place of the title, which still names the dialog', () => {
+    render(<Drawer {...defaultProps} title="Menu" logo={<img src="/logo.svg" alt="Mason" />}>Content</Drawer>);
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toContainElement(screen.getByAltText('Mason'));
+  });
+
   it('applies left side class', () => {
     render(
       <Drawer {...defaultProps} side="left">

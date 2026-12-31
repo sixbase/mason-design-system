@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AnnouncementBar, Footer, Header } from '@ds/components';
+import { AnnouncementBar, Footer, Header, SkipLink } from '@ds/components';
 import { useCartCount } from '../data/cart-count';
 import '../specimens.css';
 
@@ -25,6 +25,8 @@ export function PageChrome({ children, page }: { children: ReactNode; page?: str
   const cartCount = useCartCount();
   return (
     <>
+      {/* Ahead of the bar: it has to be the first Tab stop on the page */}
+      <SkipLink />
       <AnnouncementBar dismissible>Free US shipping over $50</AnnouncementBar>
       <Header
         logoSrc={LOGO}
@@ -33,6 +35,9 @@ export function PageChrome({ children, page }: { children: ReactNode; page?: str
         navItems={NAV_ITEMS.map(({ id, ...item }) => ({ ...item, current: id === page }))}
         cartHref={`${R}/cart`}
         cartCount={cartCount}
+        searchHref={`${R}/search`}
+        menuLinks={[{ label: 'Account', href: `${R}/account` }, { label: 'Contact', href: '#' }]}
+        skipHref={false}
         sticky
       />
       <main className="ds-page-container wb-page-main" id="main-content" tabIndex={-1}>

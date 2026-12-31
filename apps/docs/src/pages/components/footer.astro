@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <ComponentPage
   title="Footer"
-  description="A responsive site footer with brand section, configurable link columns, copyright, and legal links. On phones the brand takes its own row and the link columns wrap below it."
+  description="The end of every page: logo, link columns, legal links and copyright, with room for a sign-up form and social profiles. On phones the columns sit two across, and a last odd one takes the full row."
   installCode="import { Footer } from '@ds/components';"
   props={[
     {
@@ -16,9 +16,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         ['<code>logoHref</code>', '<code>string</code>', "<code>'/'</code>", 'Logo link destination'],
         ['<code>tagline</code>', '<code>string</code>', '—', 'Brand tagline below the logo'],
         ['<code>columns</code>', '<code>FooterColumn[]</code>', '<code>[]</code>', 'Link columns'],
-        ['<code>copyright</code>', '<code>string</code>', '—', 'Copyright text'],
+        ['<code>newsletter</code>', '<code>ReactNode</code>', '—', 'A sign-up form or similar, under the tagline'],
+        ['<code>copyright</code>', '<code>string</code>', '—', 'Copyright text. The last line of the page on phones'],
         ['<code>headingLevel</code>', "<code>'h2' | 'h3' | 'h4'</code>", "<code>'h2'</code>", 'Heading level of the column titles'],
         ['<code>legalLinks</code>', '<code>&#123; label: string; href: string &#125;[]</code>', '<code>[]</code>', 'Legal links at the bottom'],
+        ['<code>socialLinks</code>', '<code>&#123; label: string; href: string; icon: ReactNode &#125;[]</code>', '<code>[]</code>', 'Social profiles, shown as icons. Screen readers hear the <code>label</code>'],
       ],
     },
     {
@@ -36,7 +38,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     'Column titles are <code>&lt;h2&gt;</code> by default; change them with <code>headingLevel</code>',
     'Logo link has an <code>aria-label</code> for screen readers',
     'All links have visible focus indicators and hover states',
-    'Bottom padding respects the device safe-area inset on notched phones',
+    'Padding grows to clear the notch and the home indicator',
     'Link transitions respect <code>prefers-reduced-motion: reduce</code>',
   ]}
 >
@@ -65,6 +67,21 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   legalLinks={[
     { label: 'Privacy Policy', href: '/privacy' },
     { label: 'Terms of Service', href: '/terms' },
+  ]}
+/>`}</code></pre>
+
+  <h2>With newsletter</h2>
+  <pre><code>{`<Footer
+  logoSrc="/logo.svg"
+  columns={columns}
+  newsletter={
+    <form action="/newsletter" method="post">
+      <Input type="email" name="email" autoComplete="email" aria-label="Email address" />
+      <Button type="submit">Sign up</Button>
+    </form>
+  }
+  socialLinks={[
+    { label: 'Instagram', href: 'https://www.instagram.com/yourstore', icon: <InstagramIcon /> },
   ]}
 />`}</code></pre>
 

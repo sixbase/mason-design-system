@@ -1,8 +1,9 @@
-import { forwardRef, useState, useCallback } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { forwardRef, useState } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Text } from '../typography/Typography';
 import { X } from '../icon';
 import { BrowserEdge } from '../internal/browser-edge';
+import { prefersReducedMotion } from '../internal/reduced-motion';
 import { safeHref } from '../internal/safe-url';
 import './AnnouncementBar.css';
 
@@ -15,7 +16,7 @@ export interface AnnouncementBarProps extends HTMLAttributes<HTMLElement> {
   href?: string;
   /** Whether the bar can be dismissed */
   dismissible?: boolean;
-  /** Called when the dismiss button is clicked */
+  /** Called when the bar has been dismissed and has folded away */
   onDismiss?: () => void;
 }
 
@@ -37,10 +38,24 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
     // A javascript:/data: link from store data renders as plain text (internal/safe-url)
     const linkHref = safeHref(href);
 
-    const handleDismiss = useCallback(() => {
-      setDismissed(true);
-      onDismiss?.();
-    }, [onDismiss]);
+    // It leaves the way it scrolls: solid, up and out of the top. Removed at
+    // once, it threw the page up by its own height.
+    const handleDismiss = (event: MouseEvent<HTMLButtonElement>) => {
+      const bar = event.currentTarget.closest<HTMLElement>('.ds-announcement-bar');
+      if (bar?.dataset.leaving !== undefined) return;
+      const done = () => {
+        setDismissed(true);
+        onDismiss?.();
+      };
+      if (!bar?.animate || prefersReducedMotion()) return done();
+      bar.dataset.leaving = '';
+      const style = getComputedStyle(bar);
+      bar.animate([{ height: style.height }, { height: '0px' }], {
+        duration: parseFloat(style.getPropertyValue('--transition-duration-slow')) || 0,
+        easing: style.getPropertyValue('--transition-easing-glide').trim() || 'ease',
+        fill: 'forwards',
+      }).onfinish = done;
+    };
 
     if (dismissed) return null;
 

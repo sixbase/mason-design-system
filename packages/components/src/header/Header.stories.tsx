@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { WIDE } from '../story-fixtures';
 import logoSrc from '../story-logo.svg?url';
@@ -27,6 +28,11 @@ const navItems = [
   { label: 'Super Thin', href: '/collections/super-thin' },
 ];
 
+const menuLinks = [
+  { label: 'Account', href: '/account' },
+  { label: 'Contact', href: '/pages/contact' },
+];
+
 export const Default: Story = {
   args: {
     logoSrc,
@@ -35,11 +41,14 @@ export const Default: Story = {
   },
 };
 
-export const WithCartItems: Story = {
+/** With `searchHref`. On phones search moves into the menu. */
+export const WithSearchAndCart: Story = {
   args: {
     logoSrc,
     logoAlt: 'Mason Supply Co. home',
     navItems,
+    searchHref: '/search',
+    menuLinks,
     cartCount: 3,
   },
 };
@@ -65,13 +74,12 @@ export const CurrentPage: Story = {
   args: {
     logoSrc,
     logoAlt: 'Mason Supply Co. home',
-    navItems: navItems.map((item) => ({ ...item, current: item.label === 'Hardware' })),
+    navItems: navItems.map((item) => ({ ...item, current: item.label === 'Aramid' })),
     cartCount: 1,
   },
 };
 
-/* A long menu: from 768px the links wrap on the centre track rather than
-   pushing the logo or the actions; below 768px they move into the drawer. */
+/** On a computer a long menu takes a second row. Phones and tablets get the menu button. */
 export const ManyLinks: Story = {
   args: {
     logoSrc,
@@ -105,14 +113,22 @@ export const Sticky: Story = {
   ),
 };
 
+/** The menu fills a phone screen. Search and dark mode wait at the bottom, by the thumb. */
 export const MobileMenu: Story = {
   args: {
     logoSrc,
     logoAlt: 'Mason Supply Co. home',
-    navItems,
+    navItems: navItems.map((item) => ({ ...item, current: item.label === 'Aramid' })),
+    searchHref: '/search',
+    menuLinks,
     cartCount: 3,
   },
   parameters: {
+    solo: true, // opens over everything: not on the workbench's page of all states
     viewport: { defaultViewport: 'mobile1' },
+  },
+  render: function MobileMenuStory(args) {
+    const [open, setOpen] = useState(true);
+    return <Header {...args} menuOpen={open} onMenuOpenChange={setOpen} />;
   },
 };
