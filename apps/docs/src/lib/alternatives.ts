@@ -4,7 +4,7 @@
  */
 export const ALTERNATIVES: Record<string, Array<[when: string, id: string]>> = {
   // Text and labels
-  typography: [['The shop’s staff write the text', 'rich-text']],
+  typography: [['The shop’s staff write the text', 'rich-text'], ['It opens a section', 'section-heading']],
   'rich-text': [['You write the words in the page yourself', 'typography'], ['It is a question people may skip', 'accordion'], ['The table is wide, or can be sorted', 'table']],
   badge: [['People can remove it', 'tag'], ['It says whether a product is in stock', 'stock-indicator']],
   tag: [['It only labels something', 'badge'], ['It chooses a product’s options', 'variant-selector']],
@@ -29,6 +29,7 @@ export const ALTERNATIVES: Record<string, Array<[when: string, id: string]>> = {
   container: [['It holds columns', 'layout-grid']],
   grid: [['The columns are different widths', 'layout-grid'], ['The row slides sideways', 'carousel']],
   'layout-grid': [['Every item is the same size', 'grid']],
+  'section-heading': [['It is a title inside a card, a form or a policy', 'typography'], ['It sits beside a picture', 'feature-block']],
   card: [['It shows a product', 'product-card'], ['It gives a message', 'alert']],
   accordion: [['People compare the parts', 'tabs']],
   tabs: [['People read more than one part', 'accordion'], ['It changes how one list looks', 'segmented-control']],
@@ -50,6 +51,7 @@ export const ALTERNATIVES: Record<string, Array<[when: string, id: string]>> = {
   'image-gallery': [['Each picture is a different product', 'carousel']],
   'feature-block': [['There are three or more points to make', 'highlights']],
   highlights: [['There is one story to tell', 'feature-block']],
+  quote: [['It is part of an article', 'rich-text']],
   pagination: [['The steps have names', 'stepper']],
   stepper: [['People can go to any page', 'pagination'], ['There are no steps, just an amount', 'progress-bar']],
 };

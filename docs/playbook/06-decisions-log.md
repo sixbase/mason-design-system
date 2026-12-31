@@ -132,6 +132,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot) *(changed)*
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
 - [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
+- [SectionHeading and Quote](#sectionheading-and-quote)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
 - [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
@@ -3022,6 +3023,22 @@ These stay on `--color-border`:
 - `--font-family-display` is Ancizar Serif. `<Heading display>`, which existed and was used nowhere, now sets it at Regular on the display scale.
 - It titles pages and sections, FeatureBlock and EmptyState, the full-screen phone menu, and quotes in RichText (italic). Everything read, tapped or compared stays in Plex. The list is in [Which Face Goes Where](03-tokens.md#which-face-goes-where).
 - `size-adjust: 117%` in the font declaration makes it look the same size as Plex at the same token.
-- A stand-in from Georgia, scaled to the same width, so headlines should rarely re-wrap when the font arrives (measured, not watched on a device that has Georgia).
+- A stand-in from Georgia, scaled to the same width. With Georgia's widths in its place, none of 180 headlines (14 views, 320 to 1280px) changed height when the font arrived. Not watched on a device that has Georgia.
 **Rationale:** The headlines now sound like the logo. One prop decides, so the rule is easy to follow and to undo. Cost: one 30KB file, only on pages that have a headline.
 **Status:** Active. Every component and page checked at phone and computer widths, at doubled text and right to left, in Chrome's engine; spot-checked in Safari's. Not on a real iPhone, and not in the storefront yet.
+
+---
+
+### SectionHeading and Quote
+
+**Date/Phase:** 2026-12-31, second round on the headline font
+**Context:** With the serif in place, what surrounded it stood out. Pages built their section titles by hand, so the line underneath was 14px on one page and 16px on the next. The storefront has a testimonials section and the design system had nothing for it. Photos had 34px corners in the gallery and 8px beside a feature. Short centred text ended in two stray words.
+**Options considered:** Documenting a recipe for section titles, or a component; a small label above the title (one more thing to read, and it says what the title says); quote marks typed in the text, or added by the component; `text-wrap: balance` for all text (it makes long paragraphs ragged), or only for the sizes that introduce something.
+**Decision:**
+- **SectionHeading:** title, optional line, optional link. The link sits at the end of the row on the same baseline, and folds underneath only when the words need the room. It is the one component with a margin: the space below (26 → 42px) is part of the title.
+- **Quote:** a `<figure>` in the serif's italic, with optional stars and name. The marks come from CSS in the page's language, and the first one hangs outside so the words line up with the stars and the name.
+- **Large photos have one corner,** `--radius-3xl`: FeatureBlock and RichText now match the gallery, product cards and highlights. A photo inside a panel stays at `--radius-2xl`, thumbnails at `--radius-xl`.
+- `Text` at `lg` and `xl`, and the lines under a title, are balanced.
+- Letter spacing and weight were compared at 22 to 68px and stay as they were.
+**Rationale:** A title now looks the same wherever it is, and the quote gives the italic a job.
+**Status:** Active. Not in the storefront yet.

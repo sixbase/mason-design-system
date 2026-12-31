@@ -51,17 +51,6 @@
   }
 }
 
-/* ─── Featured section ────────────────────────────────────── */
-
-.ds-homepage__section-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-2);
-  text-align: center;
-  margin-bottom: var(--spacing-phi-13);
-}
-
 /* Highlights row is now the <Highlights> component (see
    packages/components/src/highlights). No demo-local styles needed. */
 
@@ -75,15 +64,6 @@
   padding: var(--spacing-12) var(--spacing-4);
   background-color: var(--color-background-subtle);
   border-radius: var(--radius-3xl); /* same as the homepage hero: one radius for page-level panels */
-  gap: var(--spacing-4);
-}
-
-.ds-homepage__newsletter-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-2);
-  max-width: min(100%, var(--size-modal-md));
 }
 
 .ds-homepage__newsletter-form {

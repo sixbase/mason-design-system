@@ -84,7 +84,7 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 **Build order:** tokens → primitives → components (motion needs only tokens). Turborepo handles it. See `05-workflows.md`.
 
-### Components (61 folders: 60 components + LayoutGrid)
+### Components (63 folders: 62 components + LayoutGrid)
 
 Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
@@ -92,10 +92,10 @@ Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Ea
 |-------|-----------|
 | Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch (+ ColorRamp, one color family) |
 | Forms | Input, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, SegmentedControl, QuantitySelector, ColorPicker, VariantSelector |
-| Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
+| Layout | SectionHeading, Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |
 | Feedback | Alert, EmptyState, ProgressBar, StockIndicator, Countdown |
-| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, StickyAddToCart, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, PredictiveSearch |
+| Commerce | ProductCard, PriceDisplay, StarRating, AddToCartButton, StickyAddToCart, CartLineItem, CartDrawer, CollectionFilters, ImageGallery, Carousel, FeatureBlock, Highlights, Quote, PredictiveSearch |
 | Navigation | Header, Footer, AnnouncementBar, Breadcrumb, Pagination, Stepper, SkipLink |
 
 Removed: SidebarNav and an empty `mega-menu/` (2026-07-01, never finished — see the decisions log).

@@ -30,7 +30,7 @@ export interface SampleProduct {
 const ABOUT = {
   aramid: 'Aerospace-grade 1500D aramid fiber, woven rather than printed, with magnets built in.',
   leather: 'Soft, grippy leather that feels as good as it looks.',
-  'super-thin': 'So thin it disappears: 0.30 mm, matte, with no branding.',
+  'super-thin': 'So thin it disappears: 0.30 mm, matte, with no branding.',
 } as const;
 
 function product(
@@ -82,8 +82,15 @@ export const WIDE = {
 
 /** What makes the aramid case worth buying, in the shop's own published facts */
 export const FEATURES = [
-  { title: 'Protected, not padded', description: 'At 0.90 mm thick and 22 g, it leaves your phone feeling like your phone.', tall: PHOTOS[2]!, wide: WIDE.side },
+  { title: 'Protected, not padded', description: 'At 0.90 mm thick and 22 g, it leaves your phone feeling like your phone.', tall: PHOTOS[2]!, wide: WIDE.side },
   { title: 'Woven, not printed', description: 'Aerospace-grade 1500D aramid fiber, with a carbon fiber look that comes from the weave itself.', tall: { src: drawing({ view: 'weave' }), alt: WIDE.weave.alt }, wide: WIDE.weave },
   { title: 'Magnets built in', description: 'MagSafe chargers, wallets and mounts snap on and hold.', tall: PHOTOS[3]!, wide: WIDE.inside },
   { title: 'A lip around the camera', description: 'A raised edge runs around the whole camera, so it doesn’t touch the table when the phone lies on its back.', tall: PHOTOS[1]!, wide: WIDE.camera },
+];
+
+/** Made-up customers, and labelled so: these pages are public. */
+export const REVIEWS = [
+  { words: 'I forgot I had a case on, until I dropped it.', author: 'Maya R.', detail: 'Sample review', rating: 5 },
+  { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', detail: 'Sample review', rating: 5 },
+  { words: 'The weave gives you something to hold on to, and it still slides into a pocket.', author: 'Priya S.', detail: 'Sample review', rating: 4.5 },
 ];

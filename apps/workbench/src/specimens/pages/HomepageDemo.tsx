@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Button, Carousel, CarouselSlide, Heading, Highlight, Highlights,
-  Input, ProductCard, Text,
+  Input, ProductCard, SectionHeading, Text,
 } from '@ds/components';
 import { useReveal } from '@ds/motion/react';
 import { FEATURES, PRODUCTS, WIDE } from '../data/products';
@@ -41,14 +41,12 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
       {/* No aria-labelledby: the Carousel inside is already a region named
           "Featured products" — two landmarks with one name. */}
       <section className="ds-section">
-        <div className="ds-homepage__section-header">
-          <Heading as="h2" size="2xl" display id="home-featured-title" data-motion="split">
-            Featured Products
-          </Heading>
-          <Text size="sm" muted data-motion="reveal">
-            Aramid, leather and super thin, for every recent iPhone.
-          </Text>
-        </div>
+        <SectionHeading
+          align="center"
+          title="Featured Products"
+          description="Aramid, leather and super thin, for every recent iPhone."
+          titleProps={{ 'data-motion': 'split' }}
+        />
 
         <Carousel gap="md" label="Featured products" data-motion="reveal">
           {FEATURED.map((product) => (
@@ -71,14 +69,12 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Highlights ───────────────────────────────────── */}
       <section className="ds-section" aria-labelledby="home-why-title">
-        <div className="ds-homepage__section-header">
-          <Heading as="h2" size="2xl" display id="home-why-title" data-motion="split">
-            Why Mason
-          </Heading>
-          <Text size="sm" muted data-motion="reveal">
-            Strength you can actually feel.
-          </Text>
-        </div>
+        <SectionHeading
+          align="center"
+          title="Why Mason"
+          description="Strength you can actually feel."
+          titleProps={{ id: 'home-why-title', 'data-motion': 'split' }}
+        />
         <Highlights data-motion="stagger">
           {FEATURES.slice(0, 3).map((feature) => (
             <Highlight
@@ -93,14 +89,13 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Newsletter ───────────────────────────────────── */}
       <section className="ds-homepage__newsletter" aria-labelledby="home-newsletter-title" data-motion="reveal">
-        <div className="ds-homepage__newsletter-content">
-          <Heading as="h2" size="xl" display id="home-newsletter-title">
-            Stay in the Loop
-          </Heading>
-          <Text size="sm" muted>
-            New cases and restocks, sent to your inbox. No spam, ever.
-          </Text>
-        </div>
+        <SectionHeading
+          align="center"
+          size="xl"
+          title="Stay in the Loop"
+          description="New cases and restocks, sent to your inbox. No spam, ever."
+          titleProps={{ id: 'home-newsletter-title' }}
+        />
         <form
           className="ds-homepage__newsletter-form"
           onSubmit={(e) => {

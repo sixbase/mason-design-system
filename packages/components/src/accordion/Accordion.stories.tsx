@@ -81,7 +81,7 @@ export const Bordered: Story = {
       </AccordionItem>
       <AccordionItem value="fit">
         <AccordionTrigger>Fit</AccordionTrigger>
-        <AccordionContent>Made for one phone each, 0.90 mm thin, with a raised lip around the camera.</AccordionContent>
+        <AccordionContent>Made for one phone each, 0.90 mm thin, with a raised lip around the camera.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="care">
         <AccordionTrigger>Care</AccordionTrigger>

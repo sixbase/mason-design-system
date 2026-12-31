@@ -80,6 +80,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="sticky-cell-borders"></a>**A table with sticky cells needs `border-collapse: separate`, with the lines on the cells.** Collapsed borders belong to the table, so they scroll away from under a cell that stays.
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
 - <a id="size-adjust-second-face"></a>**Fit a second typeface once, with `size-adjust` in its `@font-face`, not by raising sizes.** Two faces at one `font-size` rarely look the same size: compare their x-heights. Scaled at the source, every size token keeps working for both.
+- <a id="number-and-unit"></a>**Put a no-break space (U+00A0) between a number and its unit.** `text-wrap: balance` moves line ends anywhere it likes, and split "22 g" over two lines. The sample texts use it; it looks like a normal space in the source, so copy it with care.
 
 ## Motion and speed
 

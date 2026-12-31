@@ -53,8 +53,8 @@ const phones = [
 
 const specs = [
   ['Material', '1500D aramid fiber'],
-  ['Thickness', '0.90 mm'],
-  ['Weight', '22 g'],
+  ['Thickness', '0.90 mm'],
+  ['Weight', '22 g'],
   ['MagSafe', 'Yes, magnets built in'],
   ['Fits', 'iPhone 18 Pro Max'],
 ];

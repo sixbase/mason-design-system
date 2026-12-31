@@ -4,7 +4,7 @@ import {
   AddToCartButton, Badge, Breadcrumb, Caption,
   Carousel, CarouselSlide, ColorPicker,
   FeatureBlock, Heading, ImageGallery,
-  PriceDisplay, QuantitySelector, Select, SelectItem,
+  PriceDisplay, QuantitySelector, SectionHeading, Select, SelectItem,
   StarRating, StickyAddToCart, StockIndicator, Text,
 } from '@ds/components';
 import type { AddToCartStatus, ColorOption } from '@ds/components';
@@ -88,7 +88,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
           {/* ── Description ── */}
           <Text size="sm" muted>
             For people who want their iPhone protected, not padded. Woven from
-            aerospace-grade aramid fiber at 0.90 mm and 22 g, with magnets built in.
+            aerospace-grade aramid fiber at 0.90 mm and 22 g, with magnets built in.
           </Text>
 
           {/* ── Options ── */}
@@ -145,8 +145,8 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
                 <AccordionContent>
                   <ul className="ds-pdp__accordion-list">
                     <li><Text as="span" size="sm" muted>1500D aramid fiber, woven not printed</Text></li>
-                    <li><Text as="span" size="sm" muted>Weight: 22 g</Text></li>
-                    <li><Text as="span" size="sm" muted>Thickness: 0.90 mm</Text></li>
+                    <li><Text as="span" size="sm" muted>Weight: 22 g</Text></li>
+                    <li><Text as="span" size="sm" muted>Thickness: 0.90 mm</Text></li>
                     <li><Text as="span" size="sm" muted>MagSafe magnets built in</Text></li>
                     <li><Text as="span" size="sm" muted>Raised lip around the camera</Text></li>
                   </ul>
@@ -177,10 +177,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Close-ups ── */}
       <section className="ds-section">
-        <div className="ds-pdp__section-header">
-          <Heading as="h2" size="2xl" display data-motion="split">A Closer Look</Heading>
-          <Text muted data-motion="reveal">Feels as good as it looks.</Text>
-        </div>
+        <SectionHeading align="center" title="A Closer Look" description="Feels as good as it looks." titleProps={{ 'data-motion': 'split' }} />
         <Carousel label="Close-up photos" data-motion="reveal">
           {closeUps.map((img) => (
             <CarouselSlide key={img.alt}>

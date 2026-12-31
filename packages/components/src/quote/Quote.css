@@ -1,0 +1,62 @@
+/* ─── Quote ─────────────────────────────────────────────── */
+.ds-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+  margin: 0;
+  font-family: var(--font-family-body);
+  color: var(--color-foreground);
+}
+
+.ds-quote--lg {
+  gap: var(--spacing-6);
+}
+
+.ds-quote__words {
+  max-width: min(100%, calc(40 * var(--measure-character)));
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-display-md);
+  font-style: italic;
+  line-height: var(--line-height-snug);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.ds-quote--lg .ds-quote__words {
+  font-size: var(--font-size-display-lg);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+/* Marks in the page's own language: “…” in English, „…“ in German. The first
+   one hangs outside, by its own width, so the words line up with the stars and
+   the name. */
+.ds-quote__words::before { content: open-quote; margin-inline-start: calc(-0.7 * var(--measure-character)); }
+.ds-quote__words::after { content: close-quote; }
+
+.ds-quote__source {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.ds-quote__author {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.ds-quote--center {
+  justify-items: center;
+  text-align: center;
+}
+
+.ds-quote--center .ds-quote__words::before {
+  margin-inline-start: 0;
+}
+
+.ds-quote--center .ds-quote__source {
+  justify-content: center;
+}

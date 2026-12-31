@@ -10,14 +10,15 @@
 2. **Tokens only.** No raw values.
 3. **Same shell everywhere.** `PageChrome.tsx` wraps each page: Header, `<main class="ds-page-container">` (1200px), Footer.
 4. **One `<h1>` per page**, always through `<Heading>`. Text goes through `<Text>`. The exception is text written in the store admin, styled by `.ds-legal-content`.
-5. **Prices are in cents.** 4800 is $48.00; components format it.
-6. **Product cards are links.** Wrap `ProductCard` in `<a class="ds-unstyled-link">`, and pass `fluid` inside a grid and `priority` to the first four, which load at once.
+5. **A section opens with `SectionHeading`**, straight above its content. It sets the size, the line under it and the space below; never build one by hand.
+6. **Prices are in cents.** 4800 is $48.00; components format it.
+7. **Product cards are links.** Wrap `ProductCard` in `<a class="ds-unstyled-link">`, and pass `fluid` inside a grid and `priority` to the first four, which load at once.
 
 ## Pages
 
 | Page | File | Layout | Main components |
 |------|------|--------|-----------------|
-| Home | `HomepageDemo.tsx` | Stacked sections, 64px apart | Carousel, Highlights, newsletter form |
+| Home | `HomepageDemo.tsx` | Stacked sections, 64px apart | SectionHeading, Carousel, Highlights, newsletter form |
 | Product | `PDPDemo.tsx` | Golden split (7+5), details stay in view | ImageGallery, ColorPicker, Select, QuantitySelector, AddToCartButton, Accordion, FeatureBlock, StickyAddToCart |
 | Collection | `CollectionDemo.tsx` | Filters 4, products 8 | Breadcrumb, CollectionFilters, Select, Grid, ProductCard |
 | Cart | `CartDemo.tsx` | Golden split (7+5) | CartLineItem, order summary |

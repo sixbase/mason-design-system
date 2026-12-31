@@ -24,7 +24,7 @@ type Story = StoryObj<typeof FeatureBlock>;
 
 const [, weave, magnets] = FEATURES;
 const picture = (photo: { src: string; alt: string }) => (
-  <img src={photo.src} alt={photo.alt} style={{ display: 'block', width: '100%', borderRadius: 'var(--radius-lg)' }} />
+  <img src={photo.src} alt={photo.alt} />
 );
 
 /* ─── Stories ──────────────────────────────────────────────────── */

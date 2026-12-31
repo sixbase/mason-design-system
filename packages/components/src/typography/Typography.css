@@ -102,6 +102,12 @@
 .ds-heading--bold     { font-weight: var(--font-weight-bold); }
 
 /* ─── Body sizes ───────────────────────────────────────────── */
+/* These sizes introduce something in a line or two, so the lines are evened
+   out like a headline's, not left with two words at the end */
+:is(.ds-text--xl, .ds-text--lg) {
+  text-wrap: balance;
+}
+
 .ds-text--xl {
   font-size: var(--font-size-xl);
   line-height: var(--line-height-snug);

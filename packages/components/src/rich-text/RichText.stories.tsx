@@ -60,7 +60,7 @@ export const Article: Story = {
     <RichText as="article">
       <p>
         Aramid is the fiber in body armor. We weave it at 1500D, a thread fine enough to show the pattern
-        and dense enough to hold its shape at 0.90 mm.
+        and dense enough to hold its shape at 0.90 mm.
       </p>
       <figure>
         <img src={WIDE.weave.src} alt="Close-up of the black aramid weave" />

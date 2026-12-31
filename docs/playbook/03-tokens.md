@@ -399,6 +399,7 @@ Nothing readable goes below 12px on a phone; the phone audit fails on it.
 - **22px and up, always.** It was the body font once and was dropped because it was hard to read small.
 - **Regular weight, always.** Size carries the emphasis. Light goes thin on a phone; bold loses the elegance.
 - **Never mix the two inside one line.**
+- Section titles come from `SectionHeading` and customer words from `Quote`; both set the serif themselves.
 
 ### Fonts
 

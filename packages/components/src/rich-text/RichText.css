@@ -7,7 +7,7 @@
   --rich-text-gap-section: var(--spacing-12);
   --rich-text-indent: var(--spacing-6);
   --rich-text-link-line: var(--color-border-strong);
-  --rich-text-photo-radius: var(--radius-xl);
+  --rich-text-photo-radius: var(--radius-3xl);
 
   max-width: var(--measure-reading);
   font-family: var(--font-family-body);
@@ -77,7 +77,7 @@ html :where(.ds-rich-text) blockquote {
   font-size: var(--font-size-display-md);
   font-style: italic;
   line-height: var(--line-height-snug);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 html :where(.ds-rich-text) cite {
   font-family: var(--font-family-body);
