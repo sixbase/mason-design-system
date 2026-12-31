@@ -65,6 +65,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Commerce Components Pass](#commerce-components-pass)
 - [Navigation Components Pass](#navigation-components-pass)
 - [Whole-Site Pass: RichText, a Choosing Guide, Motion](#whole-site-pass-richtext-a-choosing-guide-motion)
+- [One Look for Color Swatches](#one-look-for-color-swatches)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
@@ -2992,3 +2993,19 @@ These stay on `--color-border`:
 - **Embedded examples give the keyboard back.** A menu that opened on load took focus from the page, so Page Down and Tab did nothing there.
 **Rationale:** Found by reading every page as a visitor, on a phone and a computer. Lessons: [a reset beats `:where()`](./07-lessons-learned.md#reset-beats-where), [a grid without columns](./07-lessons-learned.md#grid-needs-a-column), [frames take the keyboard](./07-lessons-learned.md#frames-take-the-keyboard).
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### One Look for Color Swatches
+
+**Date/Phase:** 2026-12-31, requested by the owner ("Clean up our color swatches")
+**Context:** Two kinds of swatch had grown untidy. *Product colors* (ColorPicker, VariantSelector): the selected ring stuck out 4px past the label above and crowded its neighbor, every dot had a gray rim that read as dirt on brown and navy, and a selected dot was three circles. *The palette* on the Colors page: each family broke into rows of seven and five, codes were hidden until pressed, and the same swatch was written three times (ColorSwatch, the docs, the workbench) with ColorSwatch itself used by nobody.
+**Options considered:** For the ring: outside the dot with room reserved around it, or inside, with the color drawing in. For the rim: one gray for all, none, or one worked out from each color. For the palette: separate tiles, codes printed on the colors, or one strip with the codes beneath. Codes on the colors failed: on slate-500 neither black nor white text reaches 4.5:1, and a brand color was not going to change for a label.
+**Decision:**
+- **ColorPicker:** the ring sits inside the dot's own box and the color draws in to make room. Hovering previews it. On touch `sm` is drawn at `md`.
+- **`internal/swatch.css`** (`.ds-swatch`) gives every patch of color its edge: its own color, held 3:1 away from the page (browsers without relative color keep `--color-border-control`). Cream and black get an outline; brown, gray and green get none.
+- **ColorRamp**, new beside ColorSwatch: one family as a strip, two rows of six on a phone. Pressing a step copies its code, and "Copied" shows in its place.
+- The docs and the workbench use ColorRamp and ColorSwatch; their own copies are gone.
+- Every family on the Colors page shows the same twelve steps. Stone's extra 850 and 875 are named in its note.
+**Rationale:** Nothing moves or sticks out, so labels, dots and rows line up. No color changed.
+**Status:** Active. Checked in Chrome's and Safari's engines, not on a real iPhone.

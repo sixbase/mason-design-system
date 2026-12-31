@@ -1,15 +1,23 @@
 ---
+import { ColorRamp } from '@ds/components';
 import tokens from '../../../../../packages/tokens/src/tokens.json';
 import Foundation from '../../components/Foundation.astro';
 import Part from '../../components/Part.astro';
 import { contrast } from '../../lib/contrast';
 
 const text = [['foreground', 'Main text'], ['foreground-secondary', 'Supporting text'], ['foreground-subtle', 'Icons and large text'], ['foreground-muted', 'Switched off']];
-const actions = [['primary', 'Main button'], ['secondary', 'Second button'], ['destructive', 'Delete']];
-const status = [['success', 'Good news', 'success-foreground'], ['warning', 'Take care', 'warning-foreground'], ['info', 'Good to know', 'info-foreground'], ['destructive', 'Something is wrong', 'destructive']];
+const actions = [['primary', 'Main'], ['secondary', 'Second'], ['destructive', 'Delete']];
+const status = [['success', 'Good news', 'success-foreground'], ['warning', 'Take care', 'warning-foreground'], ['info', 'Good to know', 'info-foreground'], ['destructive', 'Problem', 'destructive']];
 const lines = [['border-subtle', 'Dividers'], ['border', 'Cards'], ['border-strong', 'Hovered'], ['border-control', 'Fields']];
-const ramps = Object.entries(tokens.primitive.color);
-const names: Record<string, string> = { stone: 'Stone, for almost everything', brick: 'Brick, for errors', sage: 'Sage, for success', amber: 'Amber, for warnings', slate: 'Slate, for information' };
+// Every family has the same twelve steps, so the strips line up. Stone's two extra ones are named in its note.
+const stone = Object.fromEntries(Object.entries(tokens.primitive.color.stone).filter(([step]) => step in tokens.primitive.color.brick));
+const ramps = [
+  ['Stone', 'Almost everything. Dark mode adds 850 and 875.', stone],
+  ['Brick', 'Errors and sale prices', tokens.primitive.color.brick],
+  ['Sage', 'Success', tokens.primitive.color.sage],
+  ['Amber', 'Warnings', tokens.primitive.color.amber],
+  ['Slate', 'Information', tokens.primitive.color.slate],
+] as const;
 ---
 
 <Foundation id="colors">
@@ -57,30 +65,12 @@ const names: Record<string, string> = { stone: 'Stone, for almost everything', b
 
   <Part title="Full palette" note="Tap a color to copy its code." bare>
     <div class="ramps">
-      {ramps.map(([name, steps]) => (
+      {ramps.map(([name, use, steps]) => (
         <div>
-          <b>{names[name] ?? name}</b>
-          <ul class="ramp">
-            {Object.entries(steps).map(([step, hex]) => <li><button type="button" data-copy={hex} aria-label={`Copy ${name} ${step}, ${hex}`} style={`background: ${hex}`} /><small>{step}</small></li>)}
-          </ul>
+          <p><b>{name}</b> <small>{use}</small></p>
+          <ColorRamp client:idle name={name} steps={steps} />
         </div>
       ))}
     </div>
-    <p class="copied" id="copied" role="status"></p>
   </Part>
 </Foundation>
-
-<script>
-  const note = document.getElementById('copied')!;
-  let timer = 0;
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) =>
-    button.addEventListener('click', async () => {
-      const code = button.dataset.copy!;
-      const copied = await navigator.clipboard?.writeText(code).then(() => true, () => false);
-      note.textContent = copied ? `Copied ${code}` : code;
-      note.classList.add('copied--on');
-      clearTimeout(timer);
-      timer = window.setTimeout(() => note.classList.remove('copied--on'), 2000);
-    }),
-  );
-</script>

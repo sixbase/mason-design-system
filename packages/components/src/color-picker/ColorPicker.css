@@ -1,177 +1,134 @@
 /* ─── ColorPicker ─────────────────────────────────────── */
 .ds-color-picker {
   --color-picker-size: var(--spacing-8);
-  --color-picker-border-width: var(--spacing-phi-1);
-  /* Hairline on every swatch so white/cream swatches don't dissolve into a
-     light page (and black/navy into a dark one). The edge is what shows the
-     swatch is a control, so it needs 3:1 (WCAG 1.4.11): a 14.6% foreground
-     tint measured 1.36:1 light / 1.54:1 dark — a cream swatch was 1.06:1
-     against the page. The control border is ≥3:1 in every mode. */
-  --color-picker-edge: var(--color-border-control);
 
   display: flex;
-  /* Wrap onto new rows — ten md swatches are ~390px, wider than a phone. */
+  /* Wrap onto new rows — ten md swatches are wider than a phone. */
   flex-wrap: wrap;
   gap: var(--spacing-2);
   min-width: 0;
 }
 
-/* ─── Sizes ─────────────────────────────────────────────── */
 .ds-color-picker--sm {
   --color-picker-size: var(--spacing-6);
-}
-.ds-color-picker--md {
-  --color-picker-size: var(--spacing-8);
 }
 .ds-color-picker--lg {
   --color-picker-size: var(--spacing-10);
 }
 
-/* ─── Swatch button ─────────────────────────────────────── */
-/* The selection ring is an outline OFFSET from the swatch, with the page
-   showing through the gap. It used to be a border painted on the swatch's
-   own edge in --color-foreground — on a black swatch the selected state was
-   indistinguishable from the unselected one. */
+/* ─── Swatch ────────────────────────────────────────────── */
+/* The button is the ring, the span inside is the color. The chosen one draws in to
+   make room for its ring, so nothing ever sticks out past the label above or
+   crowds the swatch beside it. */
 .ds-color-picker__btn {
   --color-picker-ring: transparent;
+  --color-picker-inset: var(--spacing-0);
 
   position: relative;
   width: var(--color-picker-size);
   height: var(--color-picker-size);
-  border-radius: var(--radius-full);
-  border: none;
-  box-shadow: inset 0 0 0 var(--border-width-sm) var(--color-picker-edge);
-  outline: var(--color-picker-border-width) solid var(--color-picker-ring);
-  outline-offset: var(--color-picker-border-width);
-  cursor: pointer;
   padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  box-shadow: inset 0 0 0 var(--border-width-lg) var(--color-picker-ring);
+  cursor: pointer;
   transition:
-    outline-color var(--transition-fast),
+    box-shadow var(--transition-fast),
     transform var(--transition-fast);
+}
+
+.ds-color-picker__color {
+  position: absolute;
+  inset: var(--color-picker-inset);
+  border-radius: inherit;
+  transition: inset var(--transition-fast);
+}
+
+.ds-color-picker__btn--active {
+  --color-picker-ring: var(--color-foreground);
+  --color-picker-inset: var(--spacing-1);
+}
+
+/* Only where a real pointer hovers: iOS keeps :hover after a tap, and a ring
+   is this control's selection mark. */
+@media (hover: hover) {
+  .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
+    --color-picker-ring: var(--color-border-strong);
+    --color-picker-inset: var(--spacing-1);
+  }
 }
 
 .ds-color-picker__btn:active:not(:disabled) {
   transform: scale(var(--scale-enter));
 }
 
-/* ─── Touch hit area ────────────────────────────────────── */
-/* Swatches stay 24–40px visually; the interactive zone expands
-   to --size-hit-area (44px). Guarded by pointer: coarse because
-   adjacent swatches sit closer than 44px and their zones would
-   overlap for precise pointers. */
+.ds-color-picker__btn:focus-visible {
+  outline: var(--border-width-lg) solid transparent;
+  box-shadow:
+    inset 0 0 0 var(--border-width-lg) var(--color-picker-ring),
+    var(--focus-ring);
+}
+
+/* ─── Touch ─────────────────────────────────────────────── */
 @media (pointer: coarse) {
+  /* 24px is too small to see under a thumb */
+  .ds-color-picker--sm {
+    --color-picker-size: var(--spacing-8);
+  }
+
   .ds-color-picker__btn::after {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
-  }
-
-  /* An unavailable swatch's ::after is its slash, so ::before takes over */
-  .ds-color-picker__btn--unavailable::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
     transform: translate(-50%, -50%);
-    width: max(100%, var(--size-hit-area));
-    height: max(100%, var(--size-hit-area));
   }
 
-  /* Open both gaps so neighbouring 44px zones meet instead of overlapping:
-     with 8px between 32px swatches each zone lost 4px to the next one, and
-     a tap near the edge picked the wrong colour. */
+  /* Neighbouring 44px zones meet instead of overlapping: a tap near the edge
+     of one used to pick the next. */
   .ds-color-picker {
     gap: max(var(--spacing-2), calc(var(--size-hit-area) - var(--color-picker-size)));
   }
 }
 
-/* Hover ring only where a real pointer hovers: touch screens (iOS Safari)
-   keep :hover after a tap, and a ring is this control's selection mark. */
-@media (hover: hover) {
-  .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
-    --color-picker-ring: var(--color-border-strong);
-  }
+/* ─── Out of stock ──────────────────────────────────────── */
+/* A dark line with a light one either side (reversed in dark mode), so it
+   shows on every color. */
+.ds-color-picker__btn--unavailable .ds-color-picker__color {
+  --color-picker-line: calc(50% - var(--border-width-sm));
+  --color-picker-line-end: calc(50% + var(--border-width-sm));
+
+  background-image: linear-gradient(
+    to bottom right,
+    transparent calc(50% - var(--border-width-lg)),
+    var(--color-background) calc(50% - var(--border-width-lg)) var(--color-picker-line),
+    var(--color-foreground) var(--color-picker-line) var(--color-picker-line-end),
+    var(--color-background) var(--color-picker-line-end) calc(50% + var(--border-width-lg)),
+    transparent calc(50% + var(--border-width-lg))
+  );
 }
 
-.ds-color-picker__btn--active {
-  --color-picker-ring: var(--color-foreground);
-}
-
-/* ─── Focus ─────────────────────────────────────────────── */
-.ds-color-picker__btn:focus-visible {
-  box-shadow:
-    inset 0 0 0 var(--border-width-sm) var(--color-picker-edge),
-    var(--focus-ring);
-  /* Restated so the global *:focus-visible outline (same specificity)
-     can never replace the selection ring, whatever the load order. */
-  outline: var(--color-picker-border-width) solid var(--color-picker-ring);
-  outline-offset: var(--color-picker-border-width);
-}
-
-/* The selected swatch's ring (outline, 2–4px out) paints over the standard
-   focus ring (box-shadow, same 2–4px band), so focusing the selected swatch
-   changed nothing on screen — and focus always lands on the selected one.
-   Keep the page-coloured gap, then draw the focus ring just outside the
-   selection ring (4–6px). */
-.ds-color-picker__btn--active:focus-visible {
-  box-shadow:
-    inset 0 0 0 var(--border-width-sm) var(--color-picker-edge),
-    0 0 0 var(--color-picker-border-width) var(--color-background),
-    0 0 0 calc(var(--color-picker-border-width) * 2 + var(--border-width-lg)) var(--color-focus-ring);
-}
-
-/* ─── Unavailable ───────────────────────────────────────── */
-/* Two classes, to beat the coarse-pointer ::after above wherever it sits */
-.ds-color-picker__btn.ds-color-picker__btn--unavailable::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100%;
-  height: var(--spacing-phi-1);
-  border-radius: var(--radius-full);
-  /* A dark line with a light one either side (reversed in dark mode): one
-     grey line vanished on mid-tone swatches like Forest Green */
-  background-color: var(--color-foreground);
-  box-shadow: 0 0 0 var(--border-width-sm) var(--color-background);
-  transform: translate(-50%, -50%) rotate(-45deg);
-  pointer-events: none;
-}
-
-/* ─── Disabled ──────────────────────────────────────────── */
 .ds-color-picker__btn:disabled {
   opacity: var(--opacity-medium);
   cursor: not-allowed;
 }
 
 /* ─── Forced colors (Windows High Contrast) ─────────────── */
-/* Forced colors repaint every background to the canvas colour, which
-   turned all swatches into identical blank circles. The colour IS the
-   content here, so opt out, and draw ring + focus with system colours. */
 @media (forced-colors: active) {
   .ds-color-picker__btn {
     forced-color-adjust: none;
-    --color-picker-edge: CanvasText;
   }
 
   .ds-color-picker__btn--active {
     --color-picker-ring: Highlight;
   }
 
-  @media (hover: hover) {
-    .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
-      --color-picker-ring: CanvasText;
-    }
-  }
-
   .ds-color-picker__btn:focus-visible {
-    box-shadow:
-      inset 0 0 0 var(--border-width-sm) CanvasText,
-      0 0 0 calc(var(--color-picker-border-width) * 3) CanvasText;
+    outline-color: CanvasText;
+    outline-offset: var(--border-width-lg);
   }
 }
 
@@ -189,15 +146,4 @@
   color: var(--color-foreground-secondary);
   line-height: var(--line-height-snug);
   overflow-wrap: anywhere;
-}
-
-/* ─── Print ─────────────────────────────────────────────── */
-/* Each swatch IS its fill: every colour printed as an empty circle. Browsers drop backgrounds when printing by default ("economy"), so
-   the state vanished on paper; exact keeps these fills. (-webkit- for
-   Safari < 15.4 and Chrome < 136, which only read the prefixed form.) */
-@media print {
-  .ds-color-picker {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
 }

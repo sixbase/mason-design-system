@@ -42,6 +42,9 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="subtle-equals-surface"></a>**Icon-button hover is `--color-secondary`, never `--color-background-subtle`.** In dark mode that fill is no lighter than the panel behind it. Also keep error fields out of generic `:hover` rules, which outrank the error class.
 - <a id="print-dark-filters"></a>**Dark-mode image filters apply to screens only.** Print always uses light tokens, so an inverted logo printed white on white.
 - <a id="svg-logo-dark"></a>**A one-colour logo loaded as `<img>` needs `filter: invert(1)` in dark mode; a multi-colour one must be inline SVG.** An `<img>` cannot use `currentColor`.
+- <a id="edge-from-own-color"></a>**An edge that must show on any color is worked out from that color: `oklch(from var(--swatch-color) min(l, 0.63) c h)`.** One gray for all outlined cream correctly and put a dirty rim on brown. Capping the lightness changes only colors close to a light page; on a dark one use `max()`.
+- <a id="ring-inside"></a>**Draw a selection ring inside the control's box.** Outside, it breaks the line with the label above and closes the gap to its neighbor.
+- <a id="tap-before-ready"></a>**A control far down a docs page loads with `client:idle`, not `client:visible`.** `client:visible` starts loading its script when the control scrolls into view, so a quick tap on a slow phone lands on a button that does nothing yet.
 
 ## CSS and layout
 

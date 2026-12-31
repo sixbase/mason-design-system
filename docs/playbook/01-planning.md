@@ -89,7 +89,7 @@ Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Ea
 
 | Group | Components |
 |-------|-----------|
-| Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch |
+| Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch (+ ColorRamp, one color family) |
 | Forms | Input, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, SegmentedControl, QuantitySelector, ColorPicker, VariantSelector |
 | Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |
