@@ -92,7 +92,7 @@ export const FEATURES = [
 
 /** Made-up customers, and labelled so: these pages are public. */
 export const REVIEWS = [
-  { words: 'I forgot I had a case on, until I dropped it.', author: 'Maya R.', detail: 'Sample review', rating: 5 },
+  { words: 'I forgot I had a case on, until I dropped it.', author: 'Maya R.', detail: 'Sample review', rating: 5 },
   { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', detail: 'Sample review', rating: 5 },
   { words: 'The weave gives you something to hold on to, and it still slides into a pocket.', author: 'Priya S.', detail: 'Sample review', rating: 4 },
 ];

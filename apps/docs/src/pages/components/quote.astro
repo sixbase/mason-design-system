@@ -13,7 +13,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'The words, without quotation marks'],
         ['<code>author</code>', '<code>ReactNode</code>', '—', 'Who said it'],
         ['<code>detail</code>', '<code>ReactNode</code>', '—', 'More about them, such as “Verified buyer”'],
-        ['<code>rating</code>', '<code>number</code>', '—', 'Stars above the words, 0 to 5'],
+        ['<code>rating</code>', '<code>number</code>', '—', 'Stars beside the name, 0 to 5'],
         ['<code>size</code>', "<code>'md' | 'lg'</code>", "<code>'md'</code>", '<code>lg</code> for one quote that fills a section'],
         ['<code>align</code>', "<code>'start' | 'center'</code>", "<code>'start'</code>", 'Which edge the words line up with'],
       ],
@@ -28,5 +28,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<Quote author="Maya R." detail="Verified buyer" rating={5}>
   I forgot I had a case on, until I dropped it.
 </Quote>`}</code></pre>
-  <p>Quotation marks are added in the page’s language (<code>lang</code>), so leave them out of the text. Only publish words a customer really wrote.</p>
+  <p>Only publish words a customer really wrote.</p>
+  <h2>Quotation marks</h2>
+  <p>Leave them out of the text: they are added in the page’s language (<code>lang</code>), such as “…” or „…“. They hang outside the words, so every line starts on a letter. Leave at least 16px of space on both sides, and 32px inside a card.</p>
 </ComponentPage>

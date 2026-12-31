@@ -1,18 +1,27 @@
 /* ─── Quote ─────────────────────────────────────────────── */
 .ds-quote {
+  /* The space between a mark and the letter beside it, on top of the font's own */
+  --quote-mark-gap: calc(0.12 * var(--measure-character));
+
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-4);
+  /* As wide as the words, so the stars end where a line does. A card sets
+     --quote-columns to fill its whole width. */
+  grid-template-columns: var(--quote-columns, fit-content(100%));
+  align-content: space-between; /* stretched beside a longer quote, the names line up */
+  gap: var(--spacing-6);
   margin: 0;
   font-family: var(--font-family-body);
   color: var(--color-foreground);
 }
 
 .ds-quote--lg {
-  gap: var(--spacing-6);
+  gap: var(--spacing-8);
 }
 
+/* Trimmed to its letters: a card's padding is then the same on every side. */
 .ds-quote__words {
+  position: relative;
+  min-width: 0;
   max-width: min(100%, calc(40 * var(--measure-character)));
   margin: 0;
   font-family: var(--font-family-display);
@@ -21,26 +30,82 @@
   line-height: var(--line-height-snug);
   overflow-wrap: break-word;
   text-wrap: balance;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 .ds-quote--lg .ds-quote__words {
   font-size: var(--font-size-display-lg);
-  letter-spacing: var(--letter-spacing-tight);
 }
 
-/* Marks in the page's own language: “…” in English, „…“ in German. The first
-   one hangs outside, by its own width, so the words line up with the stars and
-   the name. */
-.ds-quote__words::before { content: open-quote; margin-inline-start: calc(-0.7 * var(--measure-character)); }
-.ds-quote__words::after { content: close-quote; }
-
-.ds-quote__source {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--spacing-2);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+/* Marks in the page's own language: “…” in English, „…“ in German. Both hang
+   outside the words and take no room, so every line starts and centers on its
+   letters. No language's mark needs measuring, and the font can't pull it into
+   the letter beside it. */
+.ds-quote__words::before,
+.ds-quote__words::after {
+  white-space: nowrap;
   color: var(--color-foreground-secondary);
+}
+
+/* Pinned to the top of the capitals: Safari puts a floating mark too low */
+.ds-quote__words::before {
+  content: open-quote;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  margin-inline-end: var(--quote-mark-gap);
+  text-box-trim: trim-start;
+  text-box-edge: cap alphabetic;
+}
+
+/* A box of no width that the mark spills out of */
+.ds-quote__words::after,
+.ds-quote--center .ds-quote__words::before {
+  display: inline-flex;
+  inline-size: 0;
+}
+
+.ds-quote__words::after {
+  content: close-quote;
+}
+
+.ds-quote--center .ds-quote__words::before {
+  position: static;
+  justify-content: flex-end;
+  margin-inline: calc(-1 * var(--quote-mark-gap)) var(--quote-mark-gap);
+}
+
+/* Name at one end, stars at the other */
+.ds-quote__source {
+  --quote-row-min: calc(32 * var(--measure-character));
+
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3) var(--spacing-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+}
+
+/* A huge basis when the row is narrower than --quote-row-min, none when wider.
+   So the row's width decides if the stars go under the name, not the length of
+   the name: quotes side by side all do the same. */
+.ds-quote__who {
+  display: flex;
+  flex: 1 1 calc((var(--quote-row-min) - 100%) * 999);
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.ds-quote__who > span {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 .ds-quote__author {
@@ -49,14 +114,22 @@
 }
 
 .ds-quote--center {
+  justify-content: center;
   justify-items: center;
   text-align: center;
 }
 
-.ds-quote--center .ds-quote__words::before {
-  margin-inline-start: 0;
+.ds-quote--center .ds-quote__words {
+  text-align: center;
 }
 
+/* Centered, the stars come between the words and the name */
 .ds-quote--center .ds-quote__source {
+  flex-direction: column-reverse;
+}
+
+.ds-quote--center .ds-quote__who {
+  flex: none;
+  max-width: 100%;
   justify-content: center;
 }

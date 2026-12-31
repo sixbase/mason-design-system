@@ -40,6 +40,14 @@ describe('ReviewWall', () => {
     expect(starts(7, 2)).toEqual([4]);
   });
 
+  it('gives a long review a column to itself when the others are short', () => {
+    const words = ['Good.', 'Good.', 'Good.', 'Good.', 'Long. '.repeat(80)];
+    const { container } = render(<ReviewWall reviews={words.map((w, i) => ({ words: w, author: `P${i}` }))} />);
+    const at = (n: number) => [...container.querySelectorAll('li')].flatMap((li, i) => (li.classList.contains(`ds-review-wall__item--opens-${n}`) ? [i] : []));
+    expect(at(2)).toEqual([4]);
+    expect(at(3)).toEqual([2, 4]);
+  });
+
   it('forwards its ref and class', () => {
     const ref = { current: null as HTMLDivElement | null };
     render(<ReviewWall ref={ref} className="mine" reviews={REVIEWS} />);
