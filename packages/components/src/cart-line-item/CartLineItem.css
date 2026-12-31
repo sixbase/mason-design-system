@@ -12,15 +12,20 @@
   --cart-line-item-transition: color var(--transition-fast),
     background-color var(--transition-fast);
 
-  /* Base styles */
+  /* The line's own width picks its layout: a tablet's cart column is
+     too narrow for the wide row, which broke names letter by letter */
+  container: cart-line-item / inline-size;
+  padding: var(--cart-line-item-padding) 0;
+  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
+}
+
+.ds-cart-line-item__row {
   display: grid;
   /* Photo down the side, × in the top corner, and the quantity with what the
      line comes to on the row below */
   grid-template-columns: var(--cart-line-item-image-size) minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   gap: var(--cart-line-item-gap);
-  padding: var(--cart-line-item-padding) 0;
-  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
   align-items: start;
 }
 
@@ -170,10 +175,9 @@
   margin-inline-end: calc(-1 * var(--cart-line-item-remove-inset));
 }
 
-/* ─── The wide row (>= 640px) ───────────────────────────── */
-/* @breakpoint-sm = 640px */
-@media (min-width: 640px) {
-  .ds-cart-line-item:not(.ds-cart-line-item--compact) {
+/* ─── The wide row, once the line has room for five columns ─ */
+@container cart-line-item (min-width: 38rem) {
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__row {
     --cart-line-item-image-size: var(--spacing-24);
     grid-template-columns: var(--cart-line-item-image-size) minmax(0, 1fr) auto auto auto;
     grid-template-rows: auto;
@@ -181,17 +185,17 @@
     align-items: center;
   }
 
-  .ds-cart-line-item:not(.ds-cart-line-item--compact) > * {
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__row > * {
     grid-area: auto;
   }
 
   /* The quantity and the total become columns of their own */
-  .ds-cart-line-item:not(.ds-cart-line-item--compact) > .ds-cart-line-item__totals {
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__row > .ds-cart-line-item__totals {
     display: contents;
   }
 
   /* Level with the top of the photo: centred, short names hung in the middle */
-  .ds-cart-line-item:not(.ds-cart-line-item--compact) > .ds-cart-line-item__info {
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__row > .ds-cart-line-item__info {
     align-self: start;
   }
 

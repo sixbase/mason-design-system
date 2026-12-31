@@ -22,7 +22,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>onQuantityChange</code>', '<code>(quantity: number) =&gt; void</code>', '—', 'Called when quantity changes'],
         ['<code>currency</code>', '<code>string</code>', "<code>'USD'</code>", 'Currency code for prices'],
         ['<code>locale</code>', '<code>string</code>', "<code>'en-US'</code>", 'Locale for price formatting'],
-        ['<code>compact</code>', '<code>boolean</code>', '<code>false</code>', 'Keep the phone layout on every screen, for narrow places like CartDrawer'],
+        ['<code>compact</code>', '<code>boolean</code>', '<code>false</code>', 'Always use the stacked layout. Without it, the line stacks by itself wherever it is narrower than 608px, such as a tablet’s cart column'],
         ['<code>onRemove</code>', '<code>() =&gt; void</code>', '—', 'Called when the item is removed — by the remove button, or by minus when the quantity is 1'],
         ['<code>href</code>', '<code>string</code>', '—', 'Link to product detail page'],
       ],

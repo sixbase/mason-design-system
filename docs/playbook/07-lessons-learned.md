@@ -81,6 +81,8 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
 - <a id="size-adjust-second-face"></a>**Fit a second typeface once, with `size-adjust` in its `@font-face`, not by raising sizes.** Two faces at one `font-size` rarely look the same size: compare their x-heights. Scaled at the source, every size token keeps working for both.
 - <a id="number-and-unit"></a>**Put a no-break space (U+00A0) between a number and its unit.** `text-wrap: balance` moves line ends anywhere it likes, and split "22 g" over two lines. The sample texts use it; it looks like a normal space in the source, so copy it with care.
+- <a id="ask-the-column"></a>**A component that can sit in a column asks its own width, not the screen's.** The cart line went wide from a 640px screen, but a tablet's cart column is 460px. Use `container: name / inline-size` on the root and lay out an inner element; an element cannot query itself.
+- <a id="anywhere-shrinks"></a>**`overflow-wrap: anywhere` lets a table column or grid track shrink to one letter.** `break-word` breaks only when a word really does not fit. Use `anywhere` for codes and links, and give words that must stay whole `break-word`.
 
 ## Motion and speed
 

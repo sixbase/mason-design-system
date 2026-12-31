@@ -2,7 +2,8 @@
 /*
  * Cards with a 4:5 photo, 34px corners and a sentence below. Phones: a row to
  * swipe, one card at a time with the next one showing at the edge (stacked,
- * three cards ran to over two screens). 2 across from 640px, 3 from 1024px.
+ * three cards ran to over two screens). Side by side from 768px: three, or two
+ * when there are two or four, so no card sits alone on a row.
  */
 
 .ds-highlights {
@@ -16,7 +17,8 @@
   row-gap: var(--spacing-fluid-md);
 }
 
-@media (max-width: 639px) {
+/* @breakpoint-md = 768px */
+@media (max-width: 767px) {
   .ds-highlights {
     display: flex;
     overflow: auto hidden;
@@ -25,7 +27,7 @@
 
   .ds-highlights__item {
     flex: none;
-    width: calc(100% - var(--highlights-peek));
+    width: min(100% - var(--highlights-peek), var(--size-modal-sm)); /* a small tablet shows one and a half */
     scroll-snap-align: start;
   }
 
@@ -43,8 +45,8 @@
   mask-image: none;
 }
 
-/* @breakpoint-sm = 640px */
-@media (min-width: 640px) {
+/* @breakpoint-md = 768px */
+@media (min-width: 768px) {
   /* Nothing scrolls, and a mask cuts off focus rings that reach outside it */
   .ds-highlights.ds-scroll-fade {
     -webkit-mask-image: none;
@@ -52,14 +54,11 @@
   }
 
   .ds-highlights {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* @breakpoint-lg = 1024px */
-@media (min-width: 1024px) {
-  .ds-highlights {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ds-highlights:has(> :first-child:nth-last-child(2), > :first-child:nth-last-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -97,6 +96,14 @@
   margin: var(--spacing-phi-13) var(--spacing-phi-8) 0;
   /* Title + description flow inline as one continuous sentence. */
   line-height: var(--line-height-normal);
+}
+
+/* Three across a tablet, the larger text ran to six short lines */
+/* @breakpoint-md = 768px, @breakpoint-lg = 1024px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ds-highlights__item .ds-highlights__text {
+    font-size: var(--font-size-base);
+  }
 }
 
 .ds-highlights__title {

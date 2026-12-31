@@ -65,13 +65,13 @@ export interface CollectionFiltersProps extends Omit<HTMLAttributes<HTMLDivEleme
    * one more than that shows it: a "Show 1 more" button takes the same row.
    */
   showMoreThreshold?: number;
-  /** Label for the mobile filter button (default: "Filters") */
+  /** Label for the button phones and tablets show (default: "Filters") */
   mobileButtonLabel?: string;
   /** Optional header above the filter groups */
   header?: ReactNode;
   /**
    * How many products match. Announced to screen readers when it changes, and
-   * shown on the phone drawer's button ("Show 12 products").
+   * shown on the drawer's button ("Show 12 products").
    */
   resultsCount?: number;
   /**
@@ -383,7 +383,7 @@ function ActiveFilterPills({
   // update lands and focus is found lost, move it to the pill now in that
   // slot, else (none left) to the filter panel that is on screen.
   const groupRef = useRef<HTMLDivElement | null>(null);
-  const [scrollRow] = useScrollRow(); // phones: one row that scrolls
+  const [scrollRow] = useScrollRow(); // below 1024px: one row that scrolls
   const pendingFocusRef = useRef<{ index: number; root: Element | null } | null>(null);
   const remember = (index: number) => {
     pendingFocusRef.current = {
@@ -513,8 +513,8 @@ interface FilterSectionProps {
 }
 
 /**
- * One accordion section. Both panels (the desktop sidebar, hidden on phones,
- * and the phone drawer) are mounted at once, so without the memo each tap
+ * One accordion section. Both panels (the desktop sidebar, hidden below 1024px,
+ * and the drawer) are mounted at once, so without the memo each tap
  * re-rendered every checkbox twice — a third of a second on a slow phone.
  */
 const FilterSection = memo(
@@ -608,7 +608,7 @@ function ResultsCountAnnouncer({ count }: { count: number }) {
  *
  * Faceted navigation for collection pages. Supports list filters (checkboxes),
  * price range filters (min/max inputs), and boolean filters. Desktop renders
- * as a sidebar; mobile uses a Drawer.
+ * as a sidebar; below 1024px, a button opens it in a Drawer.
  *
  * Composes: Accordion, Checkbox, Button, Badge, Input, Drawer, Text
  *

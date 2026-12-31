@@ -82,8 +82,8 @@
    wraps instead of dragging the whole page sideways. The button still refuses
    to be squeezed in a row, so ordinary labels stay on one line. fit-content,
    not auto: an auto height would stretch to fill a row. */
-/* @breakpoint-sm = 640px; 480px tall = a phone on its side */
-@media (max-width: 639px), (max-height: 480px) {
+/* @breakpoint-lg = 1024px: tablets too, at doubled text */
+@media (max-width: 1023px) {
   :where(.ds-button) {
     flex-shrink: 0;
   }

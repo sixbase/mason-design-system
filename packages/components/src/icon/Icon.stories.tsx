@@ -35,7 +35,7 @@ export const IconSet: Story = {
     <ul
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(var(--spacing-20), 1fr))',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(calc(8 * var(--measure-character)), 1fr))',
         gap: 'var(--spacing-8) var(--spacing-2)',
         margin: 'var(--spacing-0)',
         padding: 'var(--spacing-0)',

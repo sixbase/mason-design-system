@@ -43,9 +43,10 @@
   margin-bottom: var(--cf-gap);
 }
 
-/* Phones: beside the Filters button, in one row that swipes. Wrapped, four
+/* Phones and tablets: beside the Filters button, in one row that swipes. Wrapped, four
    filters pushed the products half a screen down. */
-@media (max-width: 767px) {
+/* @breakpoint-lg = 1024px */
+@media (max-width: 1023px) {
   .ds-collection-filters__bar {
     display: flex;
     align-items: center;
@@ -255,7 +256,9 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+/* @breakpoint-lg = 1024px. A tablet held upright gets the button too: beside a
+   sidebar, its product photos were smaller than a phone's */
+@media (min-width: 1024px) {
   .ds-collection-filters__desktop {
     display: block;
   }

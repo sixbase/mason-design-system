@@ -127,96 +127,98 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
         className={classes}
         {...props}
       >
-        {/* ── Image ──────────────────────────────────────── */}
-        <div className="ds-cart-line-item__image-wrapper">
-          {image ? (
-            <img
-              src={image}
-              alt={imageAlt ?? name}
-              className="ds-cart-line-item__image"
-            />
-          ) : (
-            <div className="ds-cart-line-item__placeholder" aria-hidden="true">
-              <Image size="lg" />
-            </div>
-          )}
-        </div>
-
-        {/* ── Info ───────────────────────────────────────── */}
-        <div className="ds-cart-line-item__info">
-          {linkHref ? (
-            <a href={linkHref} className="ds-cart-line-item__link">
-              {nameContent}
-            </a>
-          ) : (
-            nameContent
-          )}
-
-          {options && options.length > 0 && (
-            <div className="ds-cart-line-item__options">
-              {options.map((opt) => (
-                <Text
-                  key={`${opt.name}-${opt.value}`}
-                  size="sm"
-                  muted
-                  className="ds-cart-line-item__option"
-                >
-                  {opt.name}: {opt.value}
-                </Text>
-              ))}
-            </div>
-          )}
-
-          {/* Visual only: the price below already reads "Sale price …,
-              Original price …", so a spoken badge first was a repeat. */}
-          {isOnSale && (
-            <Badge variant="destructive" size="sm" aria-hidden="true">
-              Save {Math.max(1, Math.round((1 - price / compareAtPrice) * 100))}%
-            </Badge>
-          )}
-
-          {showUnitPrice && (
-            <Text size="sm" muted className="ds-cart-line-item__unit-price">
-              {formatMoney(price, currency, locale)} each
-            </Text>
-          )}
-        </div>
-
-        {/* ── Quantity and what it comes to: one row, two at doubled text ── */}
-        <div className="ds-cart-line-item__totals">
-          <div className="ds-cart-line-item__quantity">
-            <QuantitySelector
-              size="sm"
-              value={quantity}
-              min={1}
-              max={maxQuantity}
-              onChange={onQuantityChange}
-              onZero={onRemove}
-              aria-label={`Quantity for ${name}`}
-            />
+        <div className="ds-cart-line-item__row">
+          {/* ── Image ──────────────────────────────────────── */}
+          <div className="ds-cart-line-item__image-wrapper">
+            {image ? (
+              <img
+                src={image}
+                alt={imageAlt ?? name}
+                className="ds-cart-line-item__image"
+              />
+            ) : (
+              <div className="ds-cart-line-item__placeholder" aria-hidden="true">
+                <Image size="lg" />
+              </div>
+            )}
           </div>
 
-          {/* ── Line total ────────────────────────────────── */}
-          <div className="ds-cart-line-item__price">
-            <PriceDisplay
-              price={formatMoney(lineTotal, currency, locale)}
-              comparePrice={isOnSale ? formatMoney(compareAtPrice * quantity, currency, locale) : undefined}
-              size="sm"
-            />
-          </div>
-        </div>
+          {/* ── Info ───────────────────────────────────────── */}
+          <div className="ds-cart-line-item__info">
+            {linkHref ? (
+              <a href={linkHref} className="ds-cart-line-item__link">
+                {nameContent}
+              </a>
+            ) : (
+              nameContent
+            )}
 
-        {/* ── Remove ────────────────────────────────────── */}
-        <div className="ds-cart-line-item__remove">
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
-            onClick={onRemove}
-            aria-label={`Remove ${name} from cart`}
-          >
-            <X size="sm" />
-          </Button>
+            {options && options.length > 0 && (
+              <div className="ds-cart-line-item__options">
+                {options.map((opt) => (
+                  <Text
+                    key={`${opt.name}-${opt.value}`}
+                    size="sm"
+                    muted
+                    className="ds-cart-line-item__option"
+                  >
+                    {opt.name}: {opt.value}
+                  </Text>
+                ))}
+              </div>
+            )}
+
+            {/* Visual only: the price below already reads "Sale price …,
+                Original price …", so a spoken badge first was a repeat. */}
+            {isOnSale && (
+              <Badge variant="destructive" size="sm" aria-hidden="true">
+                Save {Math.max(1, Math.round((1 - price / compareAtPrice) * 100))}%
+              </Badge>
+            )}
+
+            {showUnitPrice && (
+              <Text size="sm" muted className="ds-cart-line-item__unit-price">
+                {formatMoney(price, currency, locale)} each
+              </Text>
+            )}
+          </div>
+
+          {/* ── Quantity and what it comes to: one row, two at doubled text ── */}
+          <div className="ds-cart-line-item__totals">
+            <div className="ds-cart-line-item__quantity">
+              <QuantitySelector
+                size="sm"
+                value={quantity}
+                min={1}
+                max={maxQuantity}
+                onChange={onQuantityChange}
+                onZero={onRemove}
+                aria-label={`Quantity for ${name}`}
+              />
+            </div>
+
+            {/* ── Line total ────────────────────────────────── */}
+            <div className="ds-cart-line-item__price">
+              <PriceDisplay
+                price={formatMoney(lineTotal, currency, locale)}
+                comparePrice={isOnSale ? formatMoney(compareAtPrice * quantity, currency, locale) : undefined}
+                size="sm"
+              />
+            </div>
+          </div>
+
+          {/* ── Remove ────────────────────────────────────── */}
+          <div className="ds-cart-line-item__remove">
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              onClick={onRemove}
+              aria-label={`Remove ${name} from cart`}
+            >
+              <X size="sm" />
+            </Button>
+          </div>
         </div>
       </div>
     );

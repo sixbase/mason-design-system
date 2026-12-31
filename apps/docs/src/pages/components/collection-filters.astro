@@ -16,7 +16,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>onFilterChange</code>', '<code>(filterId: string, value: string | [number, number], active: boolean) =&gt; void</code>', '—', 'Called when a filter changes. Price ranges arrive as <code>[min, max]</code> in cents; a blank maximum is <code>Infinity</code>'],
         ['<code>onClearAll</code>', '<code>() =&gt; void</code>', '—', 'Called when "Clear all" is clicked'],
         ['<code>showMoreThreshold</code>', '<code>number</code>', '<code>5</code>', 'Values shown before "Show more" toggle'],
-        ['<code>mobileButtonLabel</code>', '<code>string</code>', '<code>"Filters"</code>', 'Mobile trigger button label'],
+        ['<code>mobileButtonLabel</code>', '<code>string</code>', '<code>"Filters"</code>', 'Label of the button that opens the filters below 1024px'],
         ['<code>header</code>', '<code>ReactNode</code>', '—', 'Optional header above filter groups'],
         ['<code>resultsCount</code>', '<code>number</code>', '—', 'Number of matching products, announced to screen readers when it changes'],
         ['<code>headingLevel</code>', "<code>'h2' | 'h3' | 'h4'</code>", "<code>'h3'</code>", 'Heading level of the filter group titles'],
@@ -57,7 +57,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Filter values with 0 products are disabled, unless already active, so they can still be turned off',
     'Mobile drawer inherits all Drawer accessibility: focus trapping, Escape to close',
     'On coarse pointers, active-filter pills expand their tap zone to <code>--size-hit-area</code> (44px) without changing visual size',
-    'Filter panel inside the mobile drawer pads its bottom with <code>--safe-area-bottom</code> so controls clear the device home indicator',
+    'Filter panel inside the drawer pads its bottom with <code>--safe-area-bottom</code> so controls clear the device home indicator',
   ]}
 >
   <h2>Default</h2>

@@ -57,7 +57,9 @@
 .gaps i { background: var(--color-primary); }
 .gaps small { font-variant-numeric: tabular-nums; }
 
-.shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing-16) * 2), 1fr)); gap: var(--spacing-6) var(--spacing-5); }
+.shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-6) var(--spacing-5); }
+/* @breakpoint-xl = 1280px: all six on one row, never five and a leftover */
+@media (min-width: 1280px) { .shapes { grid-template-columns: repeat(6, 1fr); } }
 .shapes li, .per-row li { display: flex; flex-direction: column; }
 .shapes i { height: calc(var(--spacing-16) * 2); margin-bottom: var(--spacing-3); border: var(--border-width-sm) solid var(--color-border); background: var(--color-secondary); }
 

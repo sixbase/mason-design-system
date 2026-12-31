@@ -143,18 +143,11 @@
  *   768–1023 (tablet):  quarters → 2-up; every other split keeps its columns
  *   ≥ 1024   (desktop): full 12-column grid active
  *
- * Gutters step down at smaller breakpoints:
- *   Desktop: --spacing-6  (24px)
- *   Tablet:  --spacing-4  (16px)
- *   Mobile:  --spacing-6  (24px) vertical gap between stacked items
+ * One gutter, --spacing-6 (24px), at every width; stacked, it is the row gap.
  */
 
 /* Tablet: 768px – 1023px */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .ds-layout {
-    gap: var(--spacing-4);              /* 16px gutters on tablet */
-  }
-
   /* Quarters collapse to 2-up on tablet. Span-all rows (a section title)
      stay full width: at `> *` these later rules outranked
      .ds-layout__span-all by order and halved the title row. */

@@ -133,6 +133,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
 - [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
 - [SectionHeading and Quote](#sectionheading-and-quote)
+- [Tablets Get Their Own Layouts](#tablets-get-their-own-layouts)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
 - [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
@@ -3042,3 +3043,21 @@ These stay on `--color-border`:
 - Letter spacing and weight were compared at 22 to 68px and stay as they were.
 **Rationale:** A title now looks the same wherever it is, and the quote gives the italic a job.
 **Status:** Active. Not in the storefront yet.
+
+---
+
+### Tablets Get Their Own Layouts
+
+**Date/Phase:** 2026-12-31
+**Context:** Every check ran at 320, 390 and 844px. Between 640 and 1023px nobody had looked: the cart broke product names letter by letter, three highlights left a hole on the second row, the collection page's photos were smaller than on a phone, and the footer's last column did not line up.
+**Options considered:** More `@media` steps inside each component, or letting a component measure itself; filters as a narrow sidebar on tablets, or behind the button phones have; a 16px gutter on tablets as before, or 24px everywhere.
+**Decision:**
+- **CartLineItem measures itself** (container query): five columns from 608px of its own width, stacked below that. `compact` still forces the stacked layout.
+- **CollectionFilters is a button until 1024px**, the width where the header shows its links. An upright tablet gets three photos of 224px instead of 145px.
+- **Highlights** swipes below 768px and sits side by side above it: three across, or two when there are two or four.
+- **Footer** puts its link columns on one row from 640px. A sign-up form gives the brand a row of its own on a tablet.
+- **One gutter, 24px, on every screen.**
+- Buttons may wrap a label that does not fit below 1024px, not only on phones.
+- **The audit covers tablets** (768 and 640px) on every pull request and has a new rule, `broken`: a word of 2 to 14 letters split over two lines fails. With text at 200% it is reported only.
+**Rationale:** A component inside a column cannot learn its width from the screen. The new rule finds this kind of fault by itself; the old ones all passed on the broken cart.
+**Status:** Active. Highlights and filters are not in the storefront yet.

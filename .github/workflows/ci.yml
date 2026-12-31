@@ -38,8 +38,9 @@ jobs:
           - { name: small, args: --viewports=320x568 }
           - { name: standard, args: --viewports=390x844 }
           - { name: sideways, args: --viewports=844x390 }
+          - { name: tablet, args: "--viewports=768x1024,640x960" }
           - { name: double text, args: "--viewports=320x568,390x844 --text=200" }
-          - { name: double text sideways, args: --viewports=844x390 --text=200 }
+          - { name: double text sideways, args: "--viewports=844x390,768x1024 --text=200" }
           - { name: docs site, args: --docs, docs: true }
     steps:
       - uses: actions/checkout@v4

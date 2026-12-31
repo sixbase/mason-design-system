@@ -20,7 +20,7 @@
 |------|------|--------|-----------------|
 | Home | `HomepageDemo.tsx` | Stacked sections, 64px apart | SectionHeading, Carousel, Highlights, newsletter form |
 | Product | `PDPDemo.tsx` | Golden split (7+5), details stay in view | ImageGallery, ColorPicker, Select, QuantitySelector, AddToCartButton, Accordion, FeatureBlock, StickyAddToCart |
-| Collection | `CollectionDemo.tsx` | Filters 4, products 8 | Breadcrumb, CollectionFilters, Select, Grid, ProductCard |
+| Collection | `CollectionDemo.tsx` | Filters 4, products 8; below 1024px a Filters button above the products | Breadcrumb, CollectionFilters, Select, Grid, ProductCard |
 | Cart | `CartDemo.tsx` | Golden split (7+5) | CartLineItem, order summary |
 | Search | `SearchDemo.tsx` | Full width | Input, Select, Grid, ProductCard |
 | Sale | `SaleDemo.tsx` | Full width | Badge, PriceDisplay, Grid, ProductCard |
@@ -40,7 +40,7 @@ Two gap sizes only, the same for rows and columns ([why](./07-lessons-learned.md
 ## Collection
 
 - Header row: title and count on the left, sort on the right (`.ds-results-header`, in `specimens.css`).
-- `CollectionFilters` is rendered once. It becomes a sidebar on desktop and a drawer on phones by itself.
+- `CollectionFilters` is rendered once. It becomes a sidebar from 1024px, and a button with a drawer below that, by itself.
 - Cards glide to their new places when filters or sorting change (`useFlip`, see [13](./13-motion.md)).
 - No matches: one centred line. For more than that, use `EmptyState`.
 - Not in the demo, but available: `Pagination` for long lists and `Skeleton` while loading.
