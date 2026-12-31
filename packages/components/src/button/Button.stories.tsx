@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ChevronRight, Heart, Search, ShoppingBag } from '../icon';
 import { PRODUCTS } from '../story-fixtures';
@@ -95,14 +96,26 @@ export const OnAPhoto: Story = {
   ),
 };
 
+/** Press one: it waits two seconds and keeps its size. */
 export const Loading: Story = {
-  render: () => (
-    <div style={row}>
-      <Button loading>Saving</Button>
-      <Button loading variant="secondary">Checking stock</Button>
-      <Button loading iconOnly variant="ghost" aria-label="Refreshing" />
-    </div>
-  ),
+  render: function LoadingStory() {
+    const [busy, setBusy] = useState('');
+    const wait = (name: string) => ({
+      loading: busy === name,
+      onClick: () => {
+        setBusy(name);
+        setTimeout(() => setBusy(''), 2000);
+      },
+    });
+    return (
+      <div style={row}>
+        <Button {...wait('save')}>Save</Button>
+        <Button {...wait('stock')} variant="secondary" leadingIcon={<Search size="sm" />}>Check stock</Button>
+        <Button loading loadingText="Saving…" variant="secondary">Save</Button>
+        <Button loading iconOnly variant="ghost" aria-label="Refreshing" />
+      </div>
+    );
+  },
 };
 
 export const Disabled: Story = {

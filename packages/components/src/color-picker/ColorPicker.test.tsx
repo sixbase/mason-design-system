@@ -152,11 +152,12 @@ describe('ColorPicker', () => {
       expect(screen.getByText('Brushed Brass')).toBeInTheDocument();
     });
 
-    it('does not render a label text when nothing is selected', () => {
+    it('has no label text when nothing is selected, but keeps its room', () => {
       const { container } = render(
         <ColorPicker options={options} showLabel aria-label="Finish" />,
       );
-      expect(container.querySelector('.ds-color-picker-label')).not.toBeInTheDocument();
+      expect(container.querySelector('.ds-color-picker-label')).toHaveTextContent(/^$/);
+      expect(container.querySelectorAll('.ds-color-picker-label__sizer')).toHaveLength(options.length);
     });
 
     it('does not render label text by default', () => {

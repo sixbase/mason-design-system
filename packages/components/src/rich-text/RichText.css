@@ -115,6 +115,8 @@ html :where(.ds-rich-text) :is(th, td) {
 }
 html :where(.ds-rich-text) :is(th, td):where(:last-child) { padding-inline-end: 0; }
 html :where(.ds-rich-text) th { font-weight: var(--font-weight-medium); }
+/* `anywhere` lets a column shrink to one letter; the name of a row keeps whole words */
+html :where(.ds-rich-text) tbody th { overflow-wrap: break-word; }
 html :where(.ds-rich-text) thead th { color: var(--color-foreground-secondary); }
 
 /* Code and rules */

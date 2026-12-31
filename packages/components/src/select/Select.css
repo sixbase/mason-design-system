@@ -49,11 +49,29 @@
 /* The value takes the free space and truncates; the chevron never moves. */
 .ds-select-value {
   flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   text-align: start;
+}
+
+.ds-select-value__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sized to the chosen word, the box grew and shrank with every choice and
+   pushed whatever stood beside it */
+.ds-select-value__sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: normal; /* so the box may still be narrower where there is no room */
+}
+
+.ds-select-value__sizer::before {
+  content: attr(data-label);
 }
 
 .ds-select-trigger--full-width {

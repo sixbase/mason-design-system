@@ -21,8 +21,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   /** Render the button as a child element (e.g. a link) using Radix Slot */
   asChild?: boolean;
-  /** Show a loading spinner and prevent interaction */
+  /**
+   * Show a loading spinner and prevent interaction. The button keeps its
+   * width: the spinner takes the leading icon's place, or else the label's.
+   */
   loading?: boolean;
+  /** Words to show beside the spinner while loading, such as “Saving…”. The width then follows them */
+  loadingText?: ReactNode;
   /** Icon-only button — removes horizontal padding, requires an aria-label */
   iconOnly?: boolean;
   /** Stretch to fill parent container width */
@@ -50,6 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     size = 'md',
     asChild = false,
     loading = false,
+    loadingText,
     iconOnly = false,
     fullWidth = false,
     leadingIcon,
@@ -90,16 +96,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // When asChild, Slot requires exactly one child element — skip spinner/icons.
   // Icon-only + loading: the spinner replaces the icon (two glyphs don't fit
   // the square); the required aria-label still names the button.
-  const content = asChild
-    ? children
-    : (
-      <>
-        {loading && <span className="ds-button__spinner ds-motion-safe" aria-hidden="true" />}
-        {!loading && leadingIcon}
-        {!(loading && iconOnly) && children}
-        {!loading && trailingIcon}
-      </>
-    );
+  const spinner = loading && <span className="ds-button__spinner ds-motion-safe" aria-hidden="true" />;
+  let content = children;
+  if (!asChild) {
+    if (loading && iconOnly) content = spinner;
+    else if (loading && loadingText != null) content = <>{spinner}{loadingText}</>;
+    else if (loading && leadingIcon) {
+      content = <><span className="ds-button__spot"><span className="ds-button__held">{leadingIcon}</span>{spinner}</span>{children}{trailingIcon}</>;
+    } else if (loading) {
+      // The label stays, unseen: it holds the width and still names the button
+      content = <><span className="ds-button__held">{children}{trailingIcon}</span>{spinner}</>;
+    } else content = <>{leadingIcon}{children}{trailingIcon}</>;
+  }
 
   // A slotted element (e.g. <a>) has no native disabled state: `disabled`
   // is invalid on it and the link would stay focusable and navigable. Take

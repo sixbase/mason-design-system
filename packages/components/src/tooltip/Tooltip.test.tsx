@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { describe, expect, it, vi } from 'vitest';
@@ -120,6 +120,24 @@ describe('Tooltip', () => {
     );
     await screen.findByRole('tooltip');
     expect(await axe(baseElement)).toHaveNoViolations();
+  });
+
+  it('opens at once when the pointer comes over from its neighbor, and closes that one', async () => {
+    await new Promise((done) => setTimeout(done, 450)); // the last test's tooltip still counts as a neighbor
+    const user = userEvent.setup();
+    render(
+      <>
+        <Tooltip content="Search the shop"><button type="button">Search</button></Tooltip>
+        <Tooltip content="Your bag"><button type="button">Bag</button></Tooltip>
+      </>,
+    );
+    const open = () => [...document.querySelectorAll('.ds-tooltip:not([data-state="closed"])')].map((el) => el.firstChild?.textContent);
+    await user.hover(screen.getByText('Search'));
+    expect(open()).toEqual([]); // the first one waits
+    await waitFor(() => expect(open()).toEqual(['Search the shop']));
+    await user.hover(screen.getByText('Bag'));
+    expect(open()).toEqual(['Your bag']);
+    expect(document.querySelector('.ds-tooltip--next')).toBeInTheDocument();
   });
 
   it('has no accessibility violations when closed', async () => {

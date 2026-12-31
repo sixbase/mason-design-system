@@ -12,7 +12,7 @@ const meta: Meta<typeof CollectionFilters> = {
     docs: {
       description: {
         component:
-          'The filter panel beside a product list — color, model, price, availability. On phones it opens as a drawer.',
+          'The filter panel beside a product list — color, model, price, availability. On phones and tablets a button opens it as a drawer.',
       },
     },
   },

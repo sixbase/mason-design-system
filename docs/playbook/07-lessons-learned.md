@@ -81,6 +81,8 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
 - <a id="size-adjust-second-face"></a>**Fit a second typeface once, with `size-adjust` in its `@font-face`, not by raising sizes.** Two faces at one `font-size` rarely look the same size: compare their x-heights. Scaled at the source, every size token keeps working for both.
 - <a id="number-and-unit"></a>**Put a no-break space (U+00A0) between a number and its unit.** `text-wrap: balance` moves line ends anywhere it likes, and split "22 g" over two lines. The sample texts use it; it looks like a normal space in the source, so copy it with care.
+- <a id="ask-the-column"></a>**A component that can sit in a column asks its own width, not the screen's.** The cart line went wide from a 640px screen, but a tablet's cart column is 460px. Use `container: name / inline-size` on the root and lay out an inner element; an element cannot query itself.
+- <a id="anywhere-shrinks"></a>**`overflow-wrap: anywhere` lets a table column or grid track shrink to one letter.** `break-word` breaks only when a word really does not fit. Use `anywhere` for codes and links, and give words that must stay whole `break-word`.
 
 ## Motion and speed
 
@@ -90,6 +92,8 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="reset-kills-fallback"></a>**A gentle animation that must survive reduced motion carries `.ds-motion-safe`.** The global `!important` reset froze Spinner as a closed ring. The element must then handle reduced motion and `data-motion="off"` itself.
 - <a id="reduced-motion-off-screen"></a>**A looping animation needs its own still state for reduced motion.** The reset parks it on its last frame, which may be off-screen or half-way.
 - <a id="measure-then-animate"></a>**Turn a transition on with the state it needs, not with a class that arrives with the first change.** The Tabs underline jumped on the first switch, because the class allowing it to slide landed after the move. Sample the value frame by frame: a screenshot of the end looks right either way.
+- <a id="reset-makes-transitions"></a>**The reduced-motion reset gives every element a (very short) transition, including ones that had none.** Radix hides a tooltip's tail with `visibility` until it is measured; the reset turned that into a transition, and the tail came in after the bubble. Where a library flips a property by script, set `transition-property: none`.
+- <a id="stretched-line"></a>**Slide a marker with `left` and `width`, not by stretching a 1px box with `scaleX`.** Safari draws the box first and stretches the picture, so the tab underline went soft and its ends wobbled. One 2px line costs nothing to lay out.
 - <a id="skeleton-shimmer"></a>**Move a layer with `transform`; do not animate a gradient's position.** The second repaints every frame.
 - <a id="beats-then-still"></a>**Decoration that moves stops within five seconds** (WCAG 2.2.2). The stock dot pulsed for as long as the page was open; now it beats twice. Loops are for real waiting: Spinner, Skeleton, an unknown-length ProgressBar.
 - <a id="pause-offscreen"></a>**Stop timers for things nobody can see.** Countdown pauses while off-screen.
@@ -117,6 +121,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="hidden-needs-a-way-back"></a>**Anything hidden to save space needs a way back.** A "…" that was only text hid two levels of a breadcrumb from every phone.
 - <a id="container-not-screen"></a>**Ask how wide the component is, in `rem`, not how wide the screen is.** `@container (max-width: 18rem)` also answers for a sidebar and for doubled text; `@media` in px misses both.
 - <a id="fold-then-remove"></a>**Something above the page folds before it is removed.** Taken out at once, it throws everything under it up. Animate its `height` to 0 with the content held at the bottom, and it leaves like something scrolled away.
+- <a id="hold-the-longest"></a>**Give text that changes the room of its longest version.** Put every version in one grid cell and show one: hidden copies in `data-` attributes and `::after` stay out of the accessibility tree and out of copied text. A width in pixels breaks with the next translation. Let the hidden copies wrap (`white-space: normal`): they still ask for a full line, but no longer insist on it at double text size.
 - <a id="solo-stories"></a>**A story that opens over the page sets `parameters: { solo: true }`.** The workbench then leaves it off the page of all states, and the phone audit checks it alone.
 
 ## Accessibility
@@ -156,6 +161,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="whole-pages"></a>**Read whole store pages at phone width, as a shopper.** Four rounds on single components missed a footer taller than the screen and a missing Add to Bag. Use realistic pictures: nobody judges a grey box.
 - <a id="mid-swipe"></a>**Judge scrolling half-way through a swipe, in both themes.** Resting screenshots looked right while every swipe showed a hard cut.
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
+- <a id="shift-audit"></a>**Look for movement by measuring every box before and after a click.** 1,600 controls in two widths took minutes and found faults no still picture shows: a row of page numbers that changed length, a button that grew while it loaded. `pnpm --filter @ds/workbench audit:shift` prints the list.
 - <a id="text-200"></a>**Check at double text size: `pnpm audit:mobile --text=200`.** Type grows and boxes do not. Look at the screenshots too; a needless "…" passes the check. The audit waits for the page to stop growing first; without that, a slow machine measured a link while the pinned bar still covered it.
 - <a id="measure-fixed-bars"></a>**A bar fixed over the page measures itself and publishes its height.** Room reserved from tokens was too small once text was enlarged, and the bar covered the last footer link. CookieConsent and StickyAddToCart both do this.
 
@@ -200,6 +206,10 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="output-to-input"></a>**When a port swaps `<output>` for `<input>`, set both `width` and `min-width`.** An input has a built-in width of about 20 characters.
 - <a id="liquid-empty-vs-blank"></a>**Test for "nothing here" in Liquid with `== blank`, not `== empty`.** An unset metafield is `nil`, and `nil == empty` is false.
 - <a id="figure-default-margin"></a>**Reset `margin: 0` on any `<figure>` used as a box.** Browsers add `1em 40px`.
+- <a id="container-needs-width"></a>**Give a size container `width: 100%`.** `container-type: inline-size` ignores its own content, so inside a flex parent it shrinks to nothing and text stacks letter by letter. It looks fine in a block or a grid.
+- <a id="column-margin-safari"></a>**Space items in CSS `columns` with padding, not margins.** Chrome drops a margin at the end of a column; Safari puts it at the top of the next one, so the columns start at different heights. With few items, choose the breaks too (`break-before: column`): left alone, seven cards became 3, 3 and 1.
+- <a id="negative-margin-max-width"></a>**A negative margin on something with `max-width: 100%` makes it wrap.** The 100% is the column without the margin, so a ghost button nudged to the edge broke "Helpful (14)" in two. Put the margin on a wrapper.
+- <a id="line-clamp-between-paragraphs"></a>**`line-clamp` can end on a blank line,** and then "…" stands alone. For text with paragraphs, cap the height and fade the end with a mask.
 - <a id="inline-svg-sizing"></a>**An inline SVG needs `ds-icon ds-icon--{size}` or a width and height.** Without them it can be invisible or 300×150.
 - <a id="shopify-focal-point"></a>**Pass Shopify's `image.presentation.focal_point` to `object-position` on cropped images.**
 

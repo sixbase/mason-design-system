@@ -4,6 +4,7 @@
   ["Layout", ["container", "grid", "layout-grid", "section-heading", "card", "accordion", "tabs", "table"]],
   ["Overlays", ["modal", "drawer", "popover", "tooltip", "dropdown-menu", "toast", "cookie-consent"]],
   ["Feedback", ["alert", "empty-state", "progress-bar", "stock-indicator", "countdown"]],
-  ["Commerce", ["product-card", "price-display", "star-rating", "add-to-cart-button", "sticky-add-to-cart", "cart-line-item", "cart-drawer", "collection-filters", "image-gallery", "carousel", "feature-block", "highlights", "quote", "predictive-search"]],
+  ["Commerce", ["product-card", "price-display", "add-to-cart-button", "sticky-add-to-cart", "cart-line-item", "cart-drawer", "collection-filters", "image-gallery", "carousel", "feature-block", "highlights", "predictive-search"]],
+  ["Reviews", ["reviews", "review-wall", "star-rating", "quote"]],
   ["Navigation", ["header", "footer", "announcement-bar", "breadcrumb", "pagination", "stepper", "skip-link"]]
 ]

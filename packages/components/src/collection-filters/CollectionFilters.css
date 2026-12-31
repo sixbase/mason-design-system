@@ -35,21 +35,32 @@
 }
 
 /* ─── Active filter pills ─────────────────────────────── */
+/* One row that swipes, always as tall. Wrapped, four filters pushed the
+   products half a screen down on a phone, and on a computer every tick moved
+   the list out from under the pointer. */
 .ds-collection-filters__active-pills {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--cf-pill-gap);
-  margin-bottom: var(--cf-gap);
+  min-height: var(--size-hit-area); /* the row clips at its own box: room for the tap areas and focus rings */
+  margin-bottom: var(--spacing-2);
+  padding-inline: var(--spacing-1);
+  overflow: auto hidden;
 }
 
-/* Phones: beside the Filters button, in one row that swipes. Wrapped, four
-   filters pushed the products half a screen down. */
-@media (max-width: 767px) {
+.ds-collection-filters__pill,
+.ds-collection-filters__clear {
+  flex: none;
+}
+
+/* Phones and tablets: beside the Filters button */
+/* @breakpoint-lg = 1024px */
+@media (max-width: 1023px) {
   .ds-collection-filters__bar {
     display: flex;
     align-items: center;
     gap: var(--cf-pill-gap);
+    min-height: var(--size-hit-area);
   }
 
   .ds-collection-filters__mobile-trigger {
@@ -58,17 +69,12 @@
 
   .ds-collection-filters__active-pills {
     flex: 1;
-    flex-wrap: nowrap;
     min-width: 0;
-    min-height: var(--size-hit-area); /* the row clips at its own box: room for the tap areas and focus rings */
     margin: 0;
-    padding-inline: var(--spacing-1);
-    overflow: auto hidden;
   }
 
-  .ds-collection-filters__pill,
-  .ds-collection-filters__clear {
-    flex: none;
+  .ds-collection-filters__active-pills--none {
+    display: none;
   }
 }
 
@@ -125,10 +131,6 @@
     width: max(100%, var(--size-hit-area));
     height: max(100%, var(--size-hit-area));
     transform: translate(-50%, -50%);
-  }
-
-  .ds-collection-filters__active-pills {
-    row-gap: var(--spacing-5);
   }
 }
 
@@ -255,7 +257,9 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+/* @breakpoint-lg = 1024px. A tablet held upright gets the button too: beside a
+   sidebar, its product photos were smaller than a phone's */
+@media (min-width: 1024px) {
   .ds-collection-filters__desktop {
     display: block;
   }
@@ -264,11 +268,20 @@
     display: none;
   }
 
-  /* Nothing to fade where the pills wrap, and a mask cuts off tap areas and
-     focus rings that reach outside its box */
+  /* A mouse can't swipe, so the way out stays in view and the pills pass under it */
   .ds-collection-filters__bar > .ds-collection-filters__active-pills {
     -webkit-mask-image: none;
     mask-image: none;
+    margin-inline-start: calc(-1 * var(--spacing-1)); /* level with the list below */
+    padding-inline-end: 0;
+  }
+
+  .ds-collection-filters__active-pills > .ds-collection-filters__clear {
+    position: sticky;
+    inset-inline-end: 0;
+    margin-inline-start: auto;
+    background-color: var(--color-background);
+    box-shadow: 0 0 var(--spacing-2) var(--spacing-2) var(--color-background);
   }
 }
 

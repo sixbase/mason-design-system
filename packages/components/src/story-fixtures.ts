@@ -9,6 +9,8 @@
  */
 import { drawing } from './story-drawings';
 import type { Drawing } from './story-drawings';
+import type { ReviewData } from './reviews';
+import type { WallReview } from './review-wall';
 
 export interface SampleProduct {
   id: string;
@@ -92,5 +94,36 @@ export const FEATURES = [
 export const REVIEWS = [
   { words: 'I forgot I had a case on, until I dropped it.', author: 'Maya R.', detail: 'Sample review', rating: 5 },
   { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', detail: 'Sample review', rating: 5 },
-  { words: 'The weave gives you something to hold on to, and it still slides into a pocket.', author: 'Priya S.', detail: 'Sample review', rating: 4.5 },
+  { words: 'The weave gives you something to hold on to, and it still slides into a pocket.', author: 'Priya S.', detail: 'Sample review', rating: 4 },
+];
+
+/** Goes under the title wherever these show, so nobody takes them for real ones. */
+export const SAMPLE_NOTE = 'Sample reviews, written to show the layout.';
+
+const REVIEW_PHOTOS = [
+  { src: drawing({ view: 'camera', tone: 2 }), alt: 'The raised lip around the camera' },
+  { src: drawing({ view: 'side', tone: 1 }), alt: 'The case from the side' },
+  { src: drawing({ view: 'weave' }), alt: 'The weave up close' },
+];
+
+/** A product's reviews: long and short, good and bad, with and without photos. */
+export const PRODUCT_REVIEWS: ReviewData[] = [
+  { id: 'r1', rating: 5, title: 'I forget it’s there', body: 'Three weeks in and I still check that the case is on. It adds almost nothing in the hand, and the weave stops it sliding off my knee.', author: 'Maya R.', verified: true, variant: 'iPhone 18 Pro', date: '2026-11-18', helpful: 14, photos: REVIEW_PHOTOS },
+  { id: 'r2', rating: 5, title: 'Magnets hold', body: 'Stays put on the car mount over a very bad road.', author: 'Daniel K.', verified: true, variant: 'iPhone 18 Pro', date: '2026-11-11', helpful: 6 },
+  { id: 'r3', rating: 3, title: 'Great case, slow post', body: 'The case is lovely. It took nine days to arrive, and I had expected five.', author: 'Tomás V.', verified: true, variant: 'iPhone 17 Pro', date: '2026-11-04', helpful: 9, reply: { from: 'Mason Supply Co.', body: 'Sorry about the wait, Tomás. That is longer than it should take. We have sent you a note.' } },
+  { id: 'r4', rating: 5, title: 'Six months of pockets, keys and one staircase', body: 'I bought this after two cases that yellowed and one that cracked at the corner. I am not gentle with phones: this one shares a pocket with keys, gets put face down on stone counters, and has gone down a flight of stairs.\n\nAfter six months the weave looks the way it did on the first day. The edges have a little shine where my thumb rests, and that is all. The buttons still click, which was the first thing to go on the last case I had.\n\nThe lip around the camera is higher than it looks in photos. It rocks slightly on a table if you tap the top corner. That has never bothered me, but it is worth knowing if you type with the phone lying flat.\n\nIt is thin, so it will not save a phone from everything. It has saved mine from me.', author: 'Priya S.', verified: true, variant: 'iPhone 17 Pro', date: '2026-10-22', helpful: 31 },
+  { id: 'r5', rating: 4, title: 'Wish it came in more colors', body: 'Exactly what I wanted, in exactly one color.', author: 'Hannah W.', verified: true, variant: 'iPhone Air', date: '2026-10-15', helpful: 3 },
+  { id: 'r6', rating: 5, author: 'Omar B.', verified: true, variant: 'iPhone 18 Pro Max', date: '2026-10-09' },
+  { id: 'r7', rating: 4, title: 'Slim, with a proper edge', body: 'The screen sits just below the rim, so face down is fine.', author: 'Lena F.', variant: 'iPhone 18 Pro', date: '2026-09-30', helpful: 2, photos: REVIEW_PHOTOS.slice(1, 2) },
+  { id: 'r8', rating: 2, title: 'Too thin for me', body: 'Well made, but I drop my phone a lot and wanted more padding.', author: 'Chris A.', verified: true, variant: 'iPhone 17', date: '2026-09-21', helpful: 5 },
+  { id: 'r9', rating: 5, title: 'Feels like the phone', body: 'Not like a case.', author: 'Joon P.', verified: true, variant: 'iPhone 18 Pro', date: '2026-09-12', helpful: 8 },
+];
+
+/** Short favorites, for the home page. */
+export const WALL_REVIEWS: WallReview[] = [
+  ...REVIEWS,
+  { words: 'It has been down a flight of stairs. The weave looks the way it did on the first day.', author: 'Tomás V.', detail: 'Sample review', rating: 5 },
+  { words: 'Exactly what I wanted, in exactly one color.', author: 'Hannah W.', detail: 'Sample review', rating: 4 },
+  { words: 'Stays put on the car mount, over a very bad road.', author: 'Joon P.', detail: 'Sample review', rating: 5 },
+  { words: 'The first case I haven’t taken off to show someone the phone.', author: 'Lena F.', detail: 'Sample review', rating: 5 },
 ];

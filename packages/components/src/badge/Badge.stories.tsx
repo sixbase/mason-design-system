@@ -89,12 +89,15 @@ export const LiveStatus: Story = {
     const [variant, label] = steps[step]!;
     return (
       <div style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-        <Badge role="status" variant={variant} dot>
-          {label}
-        </Badge>
+        {/* The button first: the badge changes width with its word */}
         <Button size="sm" variant="secondary" onClick={() => setStep((s) => (s + 1) % steps.length)}>
           Next status
         </Button>
+        <div style={{ width: 'calc(12 * var(--measure-character))' }}>
+          <Badge role="status" variant={variant} dot>
+            {label}
+          </Badge>
+        </div>
       </div>
     );
   },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * mobile-audit — opens every component state and store page on an emulated
- * phone (touch pointer, no hover) and measures what a thumb and an eye meet.
+ * phone or tablet (touch pointer, no hover) and measures what a thumb and an eye meet.
  *
  *   pnpm --filter @ds/workbench dev          # in one terminal
  *   pnpm --filter @ds/workbench audit:mobile # in another
@@ -14,13 +14,15 @@
  *   zoom       a text field under 16px — iOS Safari zooms the page on focus
  *   tiny       readable text under 12px
  *   cut        words sliced off by their box, or spilling out of a control
+ *   broken     a short word split over two lines: its column is too narrow
+ *              (with --text, reported but not failed: nothing is lost)
  *   error      a console error or a crashed story
  *   axe        an accessibility violation (light and dark, with --axe)
  *
  * Reported but not failed: `clip`, text cut off with an ellipsis.
  *
  * Options: --url=<origin> --only=button,modal --json=<file> --axe
- *          --viewports=320x568,390x844,844x390 --rtl
+ *          --viewports=320x568,390x844,844x390,768x1024 --rtl
  *          --text=200 enlarges text to 200%, as low-vision shoppers do
  *          --docs checks the docs site instead (built into dist/docs), with
  *          its menu and its "For developers" section opened too
@@ -42,7 +44,7 @@ const args = Object.fromEntries(
   }),
 );
 const URL_BASE = args.url ?? 'http://localhost:4321';
-const VIEWPORTS = String(args.viewports ?? '320x568,390x844,844x390')
+const VIEWPORTS = String(args.viewports ?? '320x568,390x844,844x390,768x1024')
   .split(',')
   .map((v) => v.split('x').map(Number));
 const PARALLEL = Number(args.parallel ?? 6);
@@ -145,6 +147,7 @@ async function measure() {
       const cs = getComputedStyle(a);
       if (cs.display === 'inline' || cs.display === 'contents') continue;
       if (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none') return null;
+      if (cs.maskImage !== 'none' && a.nextElementSibling?.matches('[aria-expanded=false]')) return null; // fades into its "Read more"
       const b = a.getBoundingClientRect();
       if (b.width <= 1 || b.height <= 1) return null; // screen-reader-only
       const box = a.matches(BOX);
@@ -157,6 +160,18 @@ async function measure() {
     }
     return null;
   };
+  /** A word of 2 to 14 letters with its end on the next line */
+  const broken = (node) => {
+    const range = document.createRange();
+    for (const m of node.nodeValue.matchAll(/(?<![\p{L}\p{N}])[\p{L}\p{N}]{2,14}(?![\p{L}\p{N}])/gu)) {
+      if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(m[0])) continue; // breaks anywhere
+      range.setStart(node, m.index);
+      range.setEnd(node, m.index + m[0].length);
+      const lines = [...range.getClientRects()].filter((r) => r.width > 1);
+      if (lines.some((r) => r.top > lines[0].bottom - 2)) return m[0];
+    }
+    return null;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const seen = new Set();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -166,6 +181,8 @@ async function measure() {
     const cs = getComputedStyle(el);
     if (cs.clipPath !== 'none' || el.closest('[aria-hidden=true]')) continue;
     if (parseFloat(cs.fontSize) < 11.9) out.push({ rule: 'tiny', story: story(el), what: describe(el), value: cs.fontSize });
+    const b = el.closest('code, .ds-code') ? null : [...el.childNodes].map((c) => c.nodeType === 3 && broken(c)).find(Boolean);
+    if (b) out.push({ rule: 'broken', story: story(el), what: describe(el), value: `“${b}”` });
     // Off-screen carousel slides are cut on purpose
     const c = el.closest('[class*="carousel"], .ds-announcement-bar') ? null : cut(n, el);
     if (c) out.push({ rule: 'cut', story: story(el), what: describe(el), value: c });
@@ -296,9 +313,9 @@ for (const vp of VIEWPORTS) {
 }
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]);
 
-const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'cut', 'error', 'axe'];
+const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'cut', 'error', 'axe', ...(args.text ? [] : ['broken'])];
 const count = (r) => findings.filter((f) => f.rule === r).length;
-console.log(`${views.length} views × ${VIEWPORTS.length} phones: ${[...FAIL, 'clip'].map((r) => `${r} ${count(r)}`).join(' · ')}`);
+console.log(`${views.length} views × ${VIEWPORTS.length} screens: ${[...new Set([...FAIL, 'broken', 'clip'])].map((r) => `${r} ${count(r)}`).join(' · ')}`);
 if (args.json) fs.writeFileSync(String(args.json), JSON.stringify(findings, null, 1));
 const grouped = new Map();
 for (const f of findings) {

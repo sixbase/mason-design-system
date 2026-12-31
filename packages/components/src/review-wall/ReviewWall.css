@@ -1,0 +1,57 @@
+/* ─── Review Wall ───────────────────────────────────────── */
+/* Columns, not a grid: a grid makes every card as tall as the tallest in its
+   row, and short reviews sat in empty boxes. */
+.ds-review-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-10);
+}
+
+.ds-review-wall__cards {
+  columns: 1;
+  column-gap: var(--spacing-6);
+  margin: 0 0 calc(-1 * var(--spacing-6)); /* takes back the space under the last card */
+  padding: 0;
+  list-style: none;
+}
+
+/* Padding, not a margin: Safari carries a margin over to the top of the next column */
+.ds-review-wall__item {
+  break-inside: avoid;
+  padding-bottom: var(--spacing-6);
+}
+
+.ds-review-wall__item:focus {
+  outline: none; /* a place for screen readers to land, not a control */
+}
+
+.ds-review-wall__card {
+  padding: var(--spacing-phi-13);
+  border: var(--border-width-sm) solid var(--color-border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--color-background-surface);
+}
+
+.ds-review-wall .ds-review-wall__more {
+  justify-self: center;
+}
+
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  .ds-review-wall__item--later { display: none; }
+}
+
+@media (min-width: 640px) {
+  .ds-review-wall__cards { columns: 2; }
+  .ds-review-wall .ds-review-wall__more { display: none; }
+}
+
+/* @breakpoint-sm = 640px, @breakpoint-lg = 1024px */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ds-review-wall__item--opens-2 { break-before: column; }
+}
+
+@media (min-width: 1024px) {
+  .ds-review-wall__cards { columns: 3; }
+  .ds-review-wall__item--opens-3 { break-before: column; }
+}

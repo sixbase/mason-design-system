@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../button';
-import { Heart } from '../icon';
+import { Heart, Moon, Search, ShoppingBag } from '../icon';
 import { Tooltip } from './Tooltip';
 
 const meta: Meta<typeof Tooltip> = {
@@ -42,14 +42,37 @@ export const Default: Story = {
 };
 
 export const AllSides: Story = {
-  parameters: { docs: { story: { iframeHeight: 500 } } },
+  parameters: { docs: { story: { iframeHeight: 380 } } },
   render: () => (
-    // One per row with room between, so no label covers the next button
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-16)', padding: 'var(--spacing-8) 0' }}>
-      {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+    // Top first and bottom last, so no label covers the next button
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-5)', padding: 'var(--spacing-10) 0' }}>
+      {(['top', 'right', 'left', 'bottom'] as const).map((side) => (
         <Tooltip key={side} defaultOpen content={`On the ${side}`} side={side}>
           <Button variant="secondary" iconOnly aria-label={`Save (label on the ${side})`}>
             <Heart size="sm" />
+          </Button>
+        </Tooltip>
+      ))}
+    </div>
+  ),
+};
+
+/** Rest on one, then move along the row: only the first one makes you wait. */
+export const Row: Story = {
+  name: 'Along a row of buttons',
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--spacing-2)', padding: 'var(--spacing-12) 0' }}>
+      {(
+        [
+          ['Search', Search],
+          ['Save for later', Heart],
+          ['Dark mode', Moon],
+          ['Your bag', ShoppingBag],
+        ] as const
+      ).map(([label, Icon], i) => (
+        <Tooltip key={label} content={label} defaultOpen={i === 1}>
+          <Button variant="secondary" iconOnly aria-label={label}>
+            <Icon size="sm" />
           </Button>
         </Tooltip>
       ))}

@@ -271,13 +271,28 @@ describe('Button', () => {
       expect(screen.getByTestId('icon')).toBeInTheDocument();
     });
 
-    it('hides icons when loading', () => {
-      render(
-        <Button loading leadingIcon={<span data-testid="icon" />}>
+    // It grew by the spinner's width the moment it was pressed.
+    it('keeps the icon’s place under the spinner while loading', () => {
+      const { container } = render(
+        <Button loading leadingIcon={<span data-testid="icon" />} trailingIcon={<span data-testid="after" />}>
           Label
         </Button>,
       );
-      expect(screen.queryByTestId('icon')).not.toBeInTheDocument();
+      expect(screen.getByTestId('icon').closest('.ds-button__held')).toBeInTheDocument();
+      expect(container.querySelector('.ds-button__spot > .ds-button__spinner')).toBeInTheDocument();
+      expect(screen.getByTestId('after').closest('.ds-button__held')).toBeNull();
+    });
+
+    it('keeps the label’s place under the spinner, and its name', () => {
+      const { container } = render(<Button loading>Save</Button>);
+      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+      expect(container.querySelector('.ds-button__held')).toHaveTextContent('Save');
+    });
+
+    it('shows loadingText beside the spinner instead', () => {
+      const { container } = render(<Button loading loadingText="Saving…">Save</Button>);
+      expect(screen.getByRole('button', { name: 'Saving…' })).toBeInTheDocument();
+      expect(container.querySelector('.ds-button__held')).toBeNull();
     });
   });
 

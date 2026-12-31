@@ -116,6 +116,12 @@
   }
 }
 
+/* In a dialog the photo sits close to a tighter corner than its own */
+[role='dialog'] .ds-image-gallery {
+  --gallery-radius: var(--radius-lg);
+  --gallery-thumb-radius: var(--radius-lg);
+}
+
 /* ─── Thumbnails ─────────────────────────────────────────── */
 .ds-image-gallery__thumbs {
   display: flex;

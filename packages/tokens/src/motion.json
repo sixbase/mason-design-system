@@ -15,7 +15,8 @@
     "emphasized": "cubic-bezier(0.146, 1, 0.382, 1)",
     "emphasized-in": "cubic-bezier(0.618, 0, 0.854, 0)",
     "glide": "cubic-bezier(0.618, 0, 0.382, 1)",
-    "spring": "cubic-bezier(0.382, 1.618, 0.618, 1)"
+    "spring": "cubic-bezier(0.382, 1.618, 0.618, 1)",
+    "bounce": "cubic-bezier(0.382, 2.618, 0.618, 1)"
   },
   "stagger": {
     "tight": "38ms",

@@ -12,7 +12,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>variant</code>', "<code>'primary' | 'secondary' | 'ghost' | 'destructive' | 'overlay'</code>", "<code>'primary'</code>", 'Visual style'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size'],
-        ['<code>loading</code>', '<code>boolean</code>', '<code>false</code>', 'Show a spinner and ignore clicks; the button stays focusable'],
+        ['<code>loading</code>', '<code>boolean</code>', '<code>false</code>', 'Show a spinner and ignore clicks; the button keeps its width and stays focusable'],
+        ['<code>loadingText</code>', '<code>ReactNode</code>', '—', 'Words beside the spinner while loading. The width then follows them'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable interaction'],
         ['<code>asChild</code>', '<code>boolean</code>', '<code>false</code>', 'Render as child element'],
         ['<code>fullWidth</code>', '<code>boolean</code>', '<code>false</code>', '100% width'],
@@ -45,7 +46,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 <Button size="lg">Large</Button>`}</code></pre>
 
   <h2>States</h2>
-  <pre><code>{`<Button loading>Saving…</Button>
+  <pre><code>{`<Button loading>Save</Button>                          {/* spinner over the label, same width */}
+<Button loading loadingText="Saving…">Save</Button>   {/* words beside the spinner */}
 <Button disabled>Disabled</Button>
 <Button fullWidth>Full width</Button>`}</code></pre>
 

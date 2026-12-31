@@ -24,7 +24,7 @@ export const Default: Story = {
 /** Named for what they do, so they change in dark mode. */
 export const NamedColors: Story = {
   render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(var(--spacing-24), 1fr))', gap: 'var(--spacing-4)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(calc(10 * var(--measure-character)), 1fr))', gap: 'var(--spacing-4)' }}>
       {['background', 'background-subtle', 'foreground', 'foreground-subtle', 'border', 'primary', 'secondary', 'success', 'warning', 'destructive'].map((name) => (
         <ColorSwatch key={name} color={`var(--color-${name})`} name={name} />
       ))}

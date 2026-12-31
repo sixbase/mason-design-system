@@ -10,8 +10,8 @@ const TERMINAL_PUNCTUATION = /[.!?…]$/u;
 export interface HighlightsProps extends HTMLAttributes<HTMLDivElement> {}
 
 /**
- * A row of highlight cards: one at a time to swipe through on phones, two
- * side by side from 640px, three from 1024px. Compose with {@link Highlight}.
+ * A row of highlight cards: one at a time to swipe through on phones, three
+ * (or two, for two or four) side by side from 768px. Compose with {@link Highlight}.
  */
 export const Highlights = forwardRef<HTMLDivElement, HighlightsProps>(
   function Highlights({ className, children, ...props }, ref) {

@@ -7,7 +7,8 @@
   justify-content: center;
   text-align: center;
   /* Height comes from fluid padding (68→110px) rather than a raw 60vh */
-  padding: var(--spacing-fluid-xl) var(--spacing-4);
+  /* The picture sits the same 16px from the panel's three edges */
+  padding: var(--spacing-fluid-xl) var(--spacing-4) var(--spacing-4);
   background-color: var(--color-background-subtle);
   border-radius: var(--radius-3xl);
   gap: var(--spacing-fluid-lg);

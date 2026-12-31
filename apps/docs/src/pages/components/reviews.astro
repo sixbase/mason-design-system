@@ -1,0 +1,62 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+---
+
+<ComponentPage
+  title="Reviews"
+  description="The review section of a product page: the average, how it splits by stars, and what each customer wrote."
+  installCode="import { Reviews, Review } from '@ds/components';"
+  props={[
+    {
+      name: 'Reviews',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>reviews</code>', '<code>ReviewData[]</code>', '—', 'The reviews on this page, in any order'],
+        ['<code>title</code>', '<code>ReactNode</code>', "<code>'Reviews'</code>", 'The section’s title'],
+        ['<code>description</code>', '<code>ReactNode</code>', '—', 'A short line under the title'],
+        ['<code>action</code>', '<code>ReactNode</code>', '—', 'Usually a “Write a review” button'],
+        ['<code>average</code>, <code>count</code>', '<code>number</code>', 'worked out', 'Pass both when the page holds only some of the reviews'],
+        ['<code>breakdown</code>', '<code>[5, 4, 3, 2, 1]</code>', 'worked out', 'How many have each number of stars. The rows stop filtering, because the page can’t show them all'],
+        ['<code>batch</code>', '<code>number</code>', '<code>6</code>', 'How many show at first, and with each “Show more”'],
+        ['<code>emptyText</code>', '<code>string</code>', "<code>'No reviews yet.'</code>", 'Shown when there is no rating'],
+        ['<code>onHelpful</code>', '<code>(id, helpful) =&gt; void</code>', '—', 'Adds a “Helpful” button to every review'],
+        ['<code>locale</code>', '<code>string</code>', "<code>'en-US'</code>", 'Locale for dates and numbers'],
+      ],
+    },
+    {
+      name: 'ReviewData, and the props of Review',
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>rating</code>', '<code>number</code>', '—', 'Stars, 0 to 5'],
+        ['<code>title</code>, <code>body</code>', '<code>string</code>', '—', 'What they wrote. Line breaks are kept'],
+        ['<code>author</code>', '<code>string</code>', "<code>'Customer'</code>", 'Who wrote it'],
+        ['<code>verified</code>', '<code>boolean</code>', '—', 'Adds “Verified buyer”'],
+        ['<code>variant</code>', '<code>string</code>', '—', 'What they bought, such as “iPhone 18 Pro”'],
+        ['<code>date</code>', '<code>string</code>', '—', 'ISO date, such as <code>2026-11-02</code>'],
+        ['<code>photos</code>', '<code>{ src, alt }[]</code>', '—', 'Their photos. Pressing one opens it larger'],
+        ['<code>helpful</code>', '<code>number</code>', '<code>0</code>', 'How many found it helpful'],
+        ['<code>reply</code>', '<code>{ from, body }</code>', '—', 'The shop’s public answer'],
+      ],
+    },
+  ]}
+  accessibility={[
+    'A <code>&lt;section&gt;</code> named by its title, holding an ordered list of <code>&lt;article&gt;</code>s, each with its own heading',
+    'Each row of stars is a toggle button, read as “5 stars, 88 reviews, pressed”',
+    'Filtering and sorting are announced: “2 reviews with 4 stars, newest”',
+    '“Show more” moves focus to the first new review, without scrolling the page',
+    'A long review folds on screen only. Screen readers get all of it',
+  ]}
+>
+  <h2>On a product page</h2>
+  <pre><code>{`<Reviews
+  id="reviews"
+  reviews={reviews}
+  action={<Button variant="secondary" size="sm">Write a review</Button>}
+  onHelpful={(id, helpful) => saveVote(id, helpful)}
+/>`}</code></pre>
+  <p>Link the stars at the top of the page to <code>#reviews</code>. The section stops clear of a sticky header.</p>
+
+  <h2>When there are too many to load</h2>
+  <pre><code>{`<Reviews reviews={latest} average={4.6} count={1158} breakdown={[902, 164, 48, 21, 23]} />`}</code></pre>
+  <p>Only show reviews that customers really wrote, and show the bad ones too. The samples here are made up and say so.</p>
+</ComponentPage>

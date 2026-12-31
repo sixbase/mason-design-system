@@ -39,6 +39,9 @@
   /* minmax(0, 1fr), not 1fr: a long label ("Accessories") would otherwise
      set every column's minimum and push the track past a 320px screen. */
   grid-auto-columns: minmax(0, 1fr);
+  /* As wide as its labels, wherever it sits. A flex column stretched it to its
+     widest neighbor, so it moved whenever the words below it changed. */
+  width: fit-content;
   max-width: 100%;
   padding: var(--segmented-control-padding);
   background-color: var(--segmented-control-track-color);

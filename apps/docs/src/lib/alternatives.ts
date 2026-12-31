@@ -51,7 +51,11 @@ export const ALTERNATIVES: Record<string, Array<[when: string, id: string]>> = {
   'image-gallery': [['Each picture is a different product', 'carousel']],
   'feature-block': [['There are three or more points to make', 'highlights']],
   highlights: [['There is one story to tell', 'feature-block']],
-  quote: [['It is part of an article', 'rich-text']],
+  // Reviews
+  reviews: [['A few favorites are enough', 'review-wall'], ['Only the score matters, as on a product card', 'star-rating']],
+  'review-wall': [['People want to read all of them', 'reviews'], ['There is only one', 'quote']],
+  'star-rating': [['People will ask why', 'reviews']],
+  quote: [['It is part of an article', 'rich-text'], ['There are several', 'review-wall']],
   pagination: [['The steps have names', 'stepper']],
   stepper: [['People can go to any page', 'pagination'], ['There are no steps, just an amount', 'progress-bar']],
 };

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Toast, ToastProvider, useToast } from './Toast';
 import type { ToastData, ToastPosition, ToastVariant } from './Toast';
 import { Button } from '../button/Button';
@@ -70,17 +70,24 @@ function TriggerButton({
 
 function StaticToast({ data }: { data: Omit<ToastData, 'id' | 'duration'> }) {
   const id = useId();
-  const [shown, setShown] = useState(true);
-  if (!shown) {
-    return (
-      <Button variant="secondary" size="sm" onClick={() => setShown(true)}>
-        Show again
-      </Button>
-    );
-  }
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null); // set once dismissed: its place stays free
   return (
-    <div style={{ width: '100%', contain: 'inline-size' }}>
-      <Toast data={{ ...data, id, duration: 0 }} position="top-right" onRemove={() => setShown(false)} />
+    <div
+      ref={box}
+      style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', width: '100%', contain: 'inline-size', height: height ?? undefined }}
+    >
+      {height === null ? (
+        <Toast
+          data={{ ...data, id, duration: 0 }}
+          position="top-right"
+          onRemove={() => setHeight(box.current?.offsetHeight ?? 0)}
+        />
+      ) : (
+        <Button variant="secondary" size="sm" onClick={() => setHeight(null)}>
+          Show again
+        </Button>
+      )}
     </div>
   );
 }

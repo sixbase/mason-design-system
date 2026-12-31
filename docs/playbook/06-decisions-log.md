@@ -133,6 +133,10 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
 - [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
 - [SectionHeading and Quote](#sectionheading-and-quote)
+- [Tablets Get Their Own Layouts](#tablets-get-their-own-layouts)
+- [Reviews: One Section to Read, One Wall to Glance At](#reviews-one-section-to-read-one-wall-to-glance-at)
+- [Nothing Moves Unless You Asked It To](#nothing-moves-unless-you-asked-it-to)
+- [A Livelier Press, and a Tooltip in One Piece](#a-livelier-press-and-a-tooltip-in-one-piece)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
 - [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
@@ -1088,7 +1092,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 **Decision:** Unified all press scales to `transform: scale(0.98)`.
 **Rationale:** 0.98 provides subtle but perceptible press feedback for all element sizes. 0.92 was jarring on small controls — the 8% reduction was visually excessive.
 **Components affected:** Checkbox, Modal close button (both changed from 0.92 → 0.98)
-**Status:** Active
+**Status:** Changed 2026-12-31 for buttons, chips, arrows and close buttons, which press to 0.95 ([A Livelier Press, and a Tooltip in One Piece](#a-livelier-press-and-a-tooltip-in-one-piece)). Wide things and form marks stay at 0.98.
 
 ---
 
@@ -2629,7 +2633,7 @@ These stay on `--color-border`:
 - **Status colours whisper.** Badges get a pale `*-border` instead of the full-strength colour. Toast matches Alert: neutral card, coloured icon chip.
 - **Loading is not disabled.** A loading button keeps its full colour.
 - **Words with a number in them use the body face** (review counts, "Page 5 of 20"). The monospace numeric face stays for prices and quantities.
-- **Press goes down fast (100ms) and settles back slowly (262ms).**
+- **Press goes down fast (100ms) and settles back slowly (262ms).** Since 2026-12-31 it springs back over 424ms.
 - **ProductCard:** name in medium weight; a photo that fails to load becomes the no-photo tile, keeping its description.
 - **Tabs** fade out at a scrollable edge. Text selection and native controls take brand colours.
 **Rationale:** calmer surfaces leave the product as the loudest thing on the page. Measured: control edges stay ≥3.08:1, brick text ≥4.64:1 on the lightest dark surface.
@@ -3041,4 +3045,74 @@ These stay on `--color-border`:
 - `Text` at `lg` and `xl`, and the lines under a title, are balanced.
 - Letter spacing and weight were compared at 22 to 68px and stay as they were.
 **Rationale:** A title now looks the same wherever it is, and the quote gives the italic a job.
+**Status:** Active. Not in the storefront yet.
+
+---
+
+### Tablets Get Their Own Layouts
+
+**Date/Phase:** 2026-12-31
+**Context:** Every check ran at 320, 390 and 844px. Between 640 and 1023px nobody had looked: the cart broke product names letter by letter, three highlights left a hole on the second row, the collection page's photos were smaller than on a phone, and the footer's last column did not line up.
+**Options considered:** More `@media` steps inside each component, or letting a component measure itself; filters as a narrow sidebar on tablets, or behind the button phones have; a 16px gutter on tablets as before, or 24px everywhere.
+**Decision:**
+- **CartLineItem measures itself** (container query): five columns from 608px of its own width, stacked below that. `compact` still forces the stacked layout.
+- **CollectionFilters is a button until 1024px**, the width where the header shows its links. An upright tablet gets three photos of 224px instead of 145px.
+- **Highlights** swipes below 768px and sits side by side above it: three across, or two when there are two or four.
+- **Footer** puts its link columns on one row from 640px. A sign-up form gives the brand a row of its own on a tablet.
+- **One gutter, 24px, on every screen.**
+- Buttons may wrap a label that does not fit below 1024px, not only on phones.
+- **The audit covers tablets** (768 and 640px) on every pull request and has a new rule, `broken`: a word of 2 to 14 letters split over two lines fails. With text at 200% it is reported only.
+**Rationale:** A component inside a column cannot learn its width from the screen. The new rule finds this kind of fault by itself; the old ones all passed on the broken cart.
+**Status:** Active. Highlights and filters are not in the storefront yet.
+
+---
+
+### Reviews: One Section to Read, One Wall to Glance At
+
+**Date/Phase:** 2026-12-31
+**Context:** The storefront shows reviews in two places and the design system had neither: product pages carry the review app's own block (our plain list is the fallback behind it), and the home page has a wall of customer quotes.
+**Options considered:** Copying the app's block, or designing what we would want it to look like; one component with a `layout` prop, or two; carousel, equal-height grid or columns for the wall; reviews as cards, or as rows with a hairline; ending a folded review in "…", or in a fade.
+**Decision:**
+- **Two components, by job.** `Reviews` is where people check before buying: average, a bar per star, sort, every review. `ReviewWall` is a few favorites for the home page. A "Reviews" group in the docs holds both, with StarRating and Quote.
+- **Rows, not cards,** in `Reviews`. The words come first and who wrote them after. With 640px of its own width a review puts the name in a column beside the words; with 896px the section puts the summary there too, and it stays in view.
+- **A bar shows its share of all reviews**, not of the longest bar: 5 of 9 must not look full.
+- **Bars filter only when the page holds every review.** Pressing "88" and getting the six that were loaded is a broken promise, so with a `breakdown` they are plain rows.
+- **A long review fades out** after nine lines. An ellipsis landed alone on a line whenever the fold fell between paragraphs.
+- **ReviewWall uses columns.** Cards of equal height left short reviews in half-empty boxes, the same finding as in the storefront. It reuses Quote.
+- `ImageGallery` uses `--radius-lg` inside a dialog: its own 34px corner was rounder than the dialog around it.
+- **Samples are labelled** in the section itself ("Sample reviews, written to show the layout."), and include a two- and a three-star one.
+**Rationale:** The design can be judged now, without waiting for the app. The class names match the storefront's fallback list, so it can follow later.
+**Status:** Active. Not in the storefront: its product pages show the review app's block, which takes our colors and fonts but keeps its own layout.
+
+---
+
+### Nothing Moves Unless You Asked It To
+
+**Date/Phase:** 2026-12-31
+**Context:** The owner saw the segmented control's demo jump sideways with each choice and asked for every shift like it to go. A script pressed about 1,600 controls at 1200 and 390px and listed what else moved.
+**Options considered:** Fixed widths and heights, or room for the longest content; hiding a changing row, or keeping it empty; one tab panel's height, or the tallest one's.
+**Decision:** Using a control never moves its neighbors. Opening something (accordion, "Show more") and removing something (a cart item, a banner) may, because that is what was asked for.
+- **Tabs** hold the height of the tallest panel (`steadyHeight`, on by default).
+- **Select**, **ColorPicker** and the "Helpful" count of a review hold the width of their longest text.
+- **Button** keeps its size while loading: the spinner sits on the icon or over the label. `loadingText` swaps the words on purpose.
+- **Pagination** always shows the same number of places, so Next stays under the pointer.
+- **CollectionFilters** keeps one line for active filters, with "No filters on" when empty. "Clear all" is always at its end.
+- **CartLineItem** writes "$x each" beside the stepper, in room that is always there.
+- **SegmentedControl** is as wide as its segments, never stretched by its parent.
+**Rationale:** A target that moves under the finger gets the wrong tap, and the page feels unfinished.
+**Status:** Active. A form error still adds a line under a field without a hint: give such a field a `hint`, whose line the error takes. Not in the storefront yet.
+
+---
+
+### A Livelier Press, and a Tooltip in One Piece
+
+**Date/Phase:** 2026-12-31
+**Context:** The owner found the button press too subtle, the tooltip's tail late, and the tab underline buggy as it slid.
+**Options considered:** For the press: 0.98 with more overshoot (invisible at that size), 0.95, or 0.92 (dropped in March as jarring). For the tooltip: fading only, sliding away from the button, or growing from the tail.
+**Decision:**
+- **Press to 0.95 in 100ms, spring back over 424ms** to about 1.02 before resting. Buttons, option chips, carousel arrows and close buttons. Full-width buttons and cards stay at 0.98, because the same scale moves their edges much further.
+- **The tooltip grows from the tip of its tail,** bubble and tail as one shape. It leaves in 100ms.
+- **Along a row of buttons the next tooltip opens at once,** with no entrance, for 424ms after the last one closed. One small store per page; no provider to set up.
+- **The tab underline is a real 2px line** that moves and resizes, on the `glide` curve.
+**Rationale:** Each was checked frame by frame in Chrome's and Safari's engines: the tail's tip does not move by a tenth of a pixel while the bubble grows.
 **Status:** Active. Not in the storefront yet.

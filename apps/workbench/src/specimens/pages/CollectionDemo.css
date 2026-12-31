@@ -7,7 +7,7 @@
  * The CollectionFilters component handles its own desktop/mobile split
  * internally — on mobile, the sidebar slot still renders, but the
  * component shows only its mobile trigger button (sidebar content is
- * display: none below 768px).
+ * display: none below 1024px).
  */
 
 .ds-collection-layout {
@@ -16,8 +16,8 @@
   gap: var(--spacing-8);
 }
 
-/* @breakpoint-md = 768px */
-@media (min-width: 768px) {
+/* @breakpoint-lg = 1024px */
+@media (min-width: 1024px) {
   .ds-collection-layout--with-filters {
     grid-template-columns: 4fr 8fr;
   }
@@ -27,7 +27,7 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .ds-collection-layout__sidebar {
     position: sticky;
     /* Same offset as .ds-layout__sticky: clear the sticky header */

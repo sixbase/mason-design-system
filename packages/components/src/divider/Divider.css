@@ -44,6 +44,7 @@
   color: var(--color-foreground-secondary);
   text-align: center;
   text-wrap: balance;
+  max-width: calc(26 * var(--measure-character)); /* a wrapped label keeps its full line's width, and left gaps beside it */
 }
 
 /* ─── Variant: subtle (deprecated) ──────────────────────── */

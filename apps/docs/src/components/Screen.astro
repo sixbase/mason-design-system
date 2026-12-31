@@ -20,7 +20,7 @@ const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`
 ---
 
 <div class={`screen screen--${device}`} style={height && `--h: ${height}px`}>
-  <div class="screen__glass" role="img" aria-label={title} data-src={`${full}&motion=0`}>
+  <div class="screen__glass" role="img" aria-label={title} data-src={full} data-still={device !== 'plain'}>
     <iframe title={title} loading="lazy" inert></iframe>
   </div>
   {device !== 'plain' && <a class="screen__open" href={full} data-src={full} aria-label={`Open full size: ${title}`}>Open full size</a>}
@@ -31,13 +31,26 @@ const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`
   const theme = () => (root.classList.contains('dark') ? 'dark' : 'light');
   let shown = theme();
   const screens = [...document.querySelectorAll<HTMLElement>('.screen__glass')].map((el) => ({ el, frame: el.querySelector('iframe')! }));
+  // Still while it is a picture, moving once someone uses it: with motion off,
+  // everything that opened in here did so without its animation.
+  const address = ({ el, frame }: (typeof screens)[number]) =>
+    `${el.dataset.src}&theme=${shown}${frame.inert && el.dataset.still === 'true' ? '&motion=0' : ''}`;
   const links = document.querySelectorAll<HTMLAnchorElement>('a[data-src]');
+  // Only the part after # changes, so a loaded frame switches in place. replace():
+  // setting src again added a stop to the Back button each time.
+  const go = (screen: (typeof screens)[number]) => {
+    if (screen.frame.src) screen.frame.contentWindow?.location.replace(address(screen));
+    else screen.frame.src = address(screen);
+  };
   const point = () => {
-    for (const { el, frame } of screens) frame.src = `${el.dataset.src}&theme=${shown}`;
+    for (const screen of screens) go(screen);
     for (const a of links) a.href = `${a.dataset.src}&theme=${shown}`;
   };
-  const wake = ({ el, frame }: (typeof screens)[number]) => {
+  const wake = (screen: (typeof screens)[number]) => {
+    const { el, frame } = screen;
+    if (!frame.inert) return;
     frame.removeAttribute('inert');
+    if (el.dataset.still === 'true') go(screen);
     el.removeAttribute('role');
     el.removeAttribute('aria-label');
   };
@@ -83,6 +96,6 @@ const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`
   new MutationObserver(() => {
     if (theme() === shown) return;
     shown = theme();
-    point(); // only the part after # changes, so a loaded frame switches in place
+    point();
   }).observe(root, { attributeFilter: ['class'] });
 </script>

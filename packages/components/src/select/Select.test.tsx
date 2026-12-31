@@ -29,6 +29,25 @@ describe('Select', () => {
     expect(screen.getByText('Size')).toBeInTheDocument();
   });
 
+  // It grew and shrank with every choice, and pushed what stood beside it.
+  it('keeps the width of its longest choice, through groups', () => {
+    const { container, rerender } = render(
+      <Select aria-label="Sort by" defaultValue="new">
+        <SelectItem value="new">Newest</SelectItem>
+        <SelectGroup label="Price">
+          <SelectItem value="low">Price: low to <b>high</b></SelectItem>
+        </SelectGroup>
+      </Select>,
+    );
+    const held = () => [...container.querySelectorAll('.ds-select-value__sizer')].map((el) => el.getAttribute('data-label'));
+    expect(held()).toContain('Price: low to high');
+    expect(screen.getByRole('combobox')).toHaveTextContent(/^Newest$/);
+    const css = readFileSync(resolve(__dirname, 'Select.css'), 'utf8');
+    expect(css.match(/\.ds-select-value__sizer \{[^}]*\}/)![0]).toContain('white-space: normal'); // or it pushes out of a narrow screen
+    rerender(<Select aria-label="Sort by" fullWidth><SelectItem value="new">Newest</SelectItem></Select>);
+    expect(held()).toEqual([]);
+  });
+
   it('wraps the value in the truncating .ds-select-value span (Radix drops className on Select.Value)', () => {
     render(
       <Select placeholder="Versandkostenfreigrenze überschritten — bitte wählen" aria-label="Versand">

@@ -45,8 +45,8 @@
 
 /* An odd last column left a hole beside it. It takes the whole row and puts its
    links two across, under the columns above. (The brand is the first child.) */
-/* @breakpoint-md = 768px */
-@media (max-width: 767px) {
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
   .ds-footer__column:last-child:nth-child(even):not(:nth-child(2)) {
     grid-column: 1 / -1;
   }
@@ -58,10 +58,18 @@
   }
 }
 
+/* A small tablet: every link column on one row, the brand still above */
+/* @breakpoint-sm = 640px */
+@media (min-width: 640px) {
+  .ds-footer__grid {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr)); /* whole words at doubled text */
+  }
+}
+
 /* @breakpoint-md = 768px */
 @media (min-width: 768px) {
   .ds-footer__grid {
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(min-content, 1fr));
     gap: var(--spacing-8);
   }
 
@@ -69,15 +77,31 @@
     grid-column: auto;
   }
 
-  /* Four or more link columns don't fit beside the brand at tablet width
-     (they used to wrap in under it). Brand takes its own row; the columns
-     share the one below, four across. */
-  .ds-footer__grid:has(> .ds-footer__column:nth-child(5)) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .ds-footer__grid:has(> .ds-footer__column:nth-child(5)) > .ds-footer__brand {
     grid-column: 1 / -1;
+  }
+}
+
+/* A sign-up form needs more than a tablet's brand column: the email field had
+   room for ten letters. The brand takes its own row. */
+/* @breakpoint-md = 768px, @breakpoint-lg = 1024px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ds-footer__grid:has(.ds-footer__newsletter) {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr)); /* whole words at doubled text */
+  }
+
+  .ds-footer__brand:has(.ds-footer__newsletter) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Four or more link columns don't fit beside the brand at tablet width (they
+   used to wrap in under it). Brand takes its own row; the columns share the
+   one below, four across. */
+/* @breakpoint-sm = 640px */
+@media (min-width: 640px) {
+  .ds-footer__grid:has(> .ds-footer__column:nth-child(5)) {
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
   }
 }
 

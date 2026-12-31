@@ -8,7 +8,7 @@
 
 1. **Every page section lives inside `.ds-page-container`.** 1200px max-width, centered. No exceptions.
 2. **No full-bleed sections.** Nothing exceeds the container.
-3. **One gutter width everywhere.** `--spacing-6` (24px) desktop, `--spacing-4` (16px) tablet. Do not vary between sections.
+3. **One gutter width everywhere.** `--spacing-6` (24px), on every screen. Do not vary between sections.
 4. **Section spacing is `--spacing-16` (64px) via `.ds-section`.** No other value for section-level gaps. Do not use `--spacing-phi-*` for section rhythm — that convention has been superseded.
 5. **The grid is the law.** If a component doesn't fit the grid, the component adapts. Never override grid values to accommodate a component.
 6. **All grid values come from existing tokens.** No hardcoded pixels for gutters, margins, or spacing.
@@ -147,8 +147,7 @@ Two-column splits repeat per row (odd/even children), so a third and fourth chil
 
 | Breakpoint | Gutter | Token |
 |------------|--------|-------|
-| Desktop (1024px+) | 24px | `--spacing-6` |
-| Tablet (768–1023px) | 16px | `--spacing-4` |
+| Tablet and desktop (768px+) | 24px | `--spacing-6` |
 | Mobile (<768px) | 24px vertical | `--spacing-6` (stacked items) |
 
 **Why 24px?** At 1200px with 48px margins per side, content area is ~1104px. 11 gutters at 24px (264px) leave ~840px for column content — ~70px per column. Clear separation without fragmenting the page. Matches `--spacing-6` on the 4px grid.
@@ -239,7 +238,7 @@ Becomes `position: static` below 768px (when the layout collapses to a single co
 | Breakpoint | Width | Grid Behavior |
 |------------|-------|---------------|
 | Mobile | < 768px | **All layouts collapse to a single track** (`minmax(0, 1fr)`, not 12 — twelve empty tracks keep eleven gutters and overflow a narrow parent). Items stack vertically. |
-| Tablet | 768–1023px | Gutters step to 16px. Quarters → 2-up. Thirds stay 3-up. |
+| Tablet | 768–1023px | Quarters → 2-up. Thirds stay 3-up. |
 | Desktop | ≥ 1024px | Full 12-column grid. 24px gutters. |
 
 ### Collapse by Split

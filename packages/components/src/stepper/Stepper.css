@@ -231,6 +231,18 @@
   }
 }
 
+/* The one name left may reach past its own column, so it keeps whole words */
+@container stepper (max-width: 17.9rem) {
+  .ds-stepper .ds-stepper__step--active .ds-stepper__label,
+  .ds-stepper .ds-stepper__step--completed:last-child .ds-stepper__label {
+    width: max-content;
+    max-width: 60cqi;
+  }
+
+  .ds-stepper .ds-stepper__step:first-child .ds-stepper__label { align-self: flex-start; text-align: start; }
+  .ds-stepper .ds-stepper__step:last-child .ds-stepper__label { align-self: flex-end; text-align: end; }
+}
+
 /* ─── Reduced motion ──────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ds-stepper__indicator,

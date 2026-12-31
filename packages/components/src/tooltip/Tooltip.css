@@ -26,30 +26,32 @@
      repainted in a system color under forced colors. */
   outline: var(--border-width-sm) solid transparent;
 
-  /* Animation */
+  /* It grows out of the tip of its tail (Radix gives that point), bubble and
+     tail as one, so it never seems to come from anywhere but the button. */
   transform-origin: var(--radix-tooltip-content-transform-origin);
-  animation: ds-tooltip-open var(--transition-duration-normal) var(--transition-easing-emphasized);
+  animation:
+    ds-tooltip-show var(--transition-duration-fast) var(--transition-easing-default),
+    ds-tooltip-grow var(--transition-duration-slow) var(--transition-easing-spring);
 }
-
-/* Opens from the side it's anchored to: a few pixels of drift toward
-   the content plus a slight grow, then leaves faster than it came. */
-.ds-tooltip[data-side='top']    { --tooltip-drift-y: var(--motion-distance-sm); }
-.ds-tooltip[data-side='bottom'] { --tooltip-drift-y: calc(var(--motion-distance-sm) * -1); }
-.ds-tooltip[data-side='left']   { --tooltip-drift-x: var(--motion-distance-sm); }
-.ds-tooltip[data-side='right']  { --tooltip-drift-x: calc(var(--motion-distance-sm) * -1); }
 
 .ds-tooltip[data-state='closed'] {
-  animation: ds-tooltip-close var(--transition-duration-fast) var(--transition-easing-emphasized-in) forwards;
+  animation: ds-tooltip-hide var(--transition-duration-fast) var(--transition-easing-default) forwards;
 }
 
-@keyframes ds-tooltip-open {
-  from {
-    opacity: 0;
-    transform: translate(var(--tooltip-drift-x, 0), var(--tooltip-drift-y, 0)) scale(var(--scale-enter));
-  }
+/* The pointer moved over from the button next door: the label is just there */
+.ds-tooltip--next:not([data-state='closed']) {
+  animation: none;
 }
 
-@keyframes ds-tooltip-close {
+@keyframes ds-tooltip-show {
+  from { opacity: 0; }
+}
+
+@keyframes ds-tooltip-grow {
+  from { transform: scale(var(--scale-bubble)); }
+}
+
+@keyframes ds-tooltip-hide {
   to {
     opacity: 0;
     transform: scale(var(--scale-enter));
@@ -62,8 +64,18 @@
 }
 
 /* ─── Arrow ──────────────────────────────────────────────── */
+/* It runs a hair into the bubble, so no line of page shows between the two */
 .ds-tooltip__arrow {
+  display: block;
+  overflow: visible;
   fill: var(--tooltip-bg);
+}
+
+/* Radix hides the tail until it has measured the bubble. With motion switched
+   off, the reset in tokens.css turned that into a transition, and the tail
+   showed up a moment after the bubble. */
+.ds-tooltip > span {
+  transition-property: none;
 }
 
 /* SVG fills aren't forced: the arrow kept the theme's dark/light token, so

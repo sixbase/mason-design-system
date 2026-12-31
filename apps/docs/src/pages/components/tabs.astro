@@ -14,6 +14,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>defaultValue</code>', '<code>string</code>', '—', 'Initial active tab (uncontrolled)'],
         ['<code>value</code>', '<code>string</code>', '—', 'Active tab value (controlled)'],
         ['<code>onValueChange</code>', '<code>(value: string) =&gt; void</code>', '—', 'Callback when the active tab changes'],
+        ['<code>steadyHeight</code>', '<code>boolean</code>', '<code>true</code>', 'Keeps the height of the tallest panel, so nothing below the tabs moves when you switch. Turn it off when one panel is much longer than the rest'],
       ],
     },
     {
@@ -61,6 +62,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     One line under the row slides to the chosen tab. <code>TabsList</code> measures that tab and
     keeps up as labels, sizes or tabs change. Until it has measured, and with JavaScript off, the
     tab draws its own underline. With reduced motion the line jumps instead of sliding.
+  </p>
+
+  <h2>Nothing below moves</h2>
+  <p>
+    All panels share one space, as tall as the longest. The closed ones are hidden from everyone,
+    screen readers included. With one very long panel, that leaves a gap under the short ones:
+    pass <code>steadyHeight={'{false}'}</code> there.
   </p>
 
   <h2>Starting on another tab</h2>

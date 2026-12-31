@@ -75,6 +75,22 @@
   background-color: var(--color-secondary-active);
 }
 
+/* The button fills the frame, so its sign is what gives under the finger */
+.ds-quantity-selector__btn > .ds-icon {
+  transition: transform var(--transition-release);
+}
+
+.ds-quantity-selector__btn:active:not(:disabled) > .ds-icon {
+  transform: scale(var(--scale-bubble));
+  transition: transform var(--transition-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-quantity-selector__btn:active:not(:disabled) > .ds-icon {
+    transform: none;
+  }
+}
+
 .ds-quantity-selector__btn:disabled {
   color: var(--color-foreground-muted);
   cursor: not-allowed;

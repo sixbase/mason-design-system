@@ -476,6 +476,7 @@ it('has no accessibility violations', async () => {
 
 `apps/workbench` renders every story directly, so **stories are the specimens we review**. The docs site (`apps/docs`) shows the same stories, so a state is written once; see `05-workflows.md` → Step 8.
 
+- **Nothing else moves when a control is used** (see [Nothing Moves Unless You Asked It To](./06-decisions-log.md#nothing-moves-unless-you-asked-it-to)). Text that changes keeps the width of its longest version, a row that comes and goes keeps its height, and a loading button keeps its size. After touching a component, run `pnpm --filter @ds/workbench audit:shift --only=<component>` and read the list.
 - **One story per meaningful state, in reading order.** The workbench lists states in file order: default first, then variants, sizes, states (disabled, loading, error), then edge cases.
 - **Include the edge cases you'd want to eyeball** — long labels, empty, many items. The workbench's *Long text* and *RTL* modes stress every story automatically; don't write a story just to double a label.
 - **Stories that open overlays on mount** (a banner, a toast) are shown one at a time — add the component id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.

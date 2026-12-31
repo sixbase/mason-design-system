@@ -384,6 +384,7 @@ Single quotes and trailing commas match the style of most large React codebases 
 | CSS lint guard | `packages/components/scripts/check-css.mjs` |
 | Story typecheck | `apps/workbench/tsconfig.stories.json` |
 | Phone audit | `apps/workbench/scripts/mobile-audit.mjs` |
+| Shift report (what moves when you click) | `apps/workbench/scripts/shift-audit.mjs` |
 | Checks and deploy | `.github/workflows/` |
 | Prettier config | `.prettierrc` |
 | Changesets config | `.changeset/config.json` |

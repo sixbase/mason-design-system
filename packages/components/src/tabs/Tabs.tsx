@@ -1,5 +1,5 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Badge } from '../badge';
 import { revealInRow } from '../internal/reveal-in-row';
@@ -8,7 +8,14 @@ import './Tabs.css';
 
 // ─── Types ────────────────────────────────────────────────
 
-export interface TabsProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.Root> {}
+export interface TabsProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.Root> {
+  /**
+   * Keep the height of the tallest panel, so the page below never jumps when
+   * the tab changes (default). Turn it off when one panel is far longer than
+   * the others, such as a full list of reviews beside a short description.
+   */
+  steadyHeight?: boolean;
+}
 
 export interface TabsListProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.List> {}
 
@@ -22,6 +29,9 @@ export interface TabsTriggerProps extends ComponentPropsWithoutRef<typeof TabsPr
 }
 
 export interface TabsContentProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.Content> {}
+
+/** The open tab when every panel stays on the page (`steadyHeight`), else null. */
+const SteadyContext = createContext<{ value: string | undefined } | null>(null);
 
 // ─── Root ─────────────────────────────────────────────────
 
@@ -44,7 +54,7 @@ export interface TabsContentProps extends ComponentPropsWithoutRef<typeof TabsPr
  * ```
  */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
-  function Tabs({ className, onValueChange, ...props }, ref) {
+  function Tabs({ className, onValueChange, steadyHeight = true, ...props }, ref) {
     // Panels rise in when the tab changes, not on page load: the first panel
     // (often above the fold — product details) just shows. A switch is a
     // tab picked here, or a controlled `value` that moved since mount (a
@@ -54,23 +64,29 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
     const valueMoved = useRef(false); // sticky: a/b/a still counts as switched
     if (props.value !== initialValue.current) valueMoved.current = true;
     const switched = picked || valueMoved.current;
+    const [ownValue, setOwnValue] = useState(props.defaultValue);
+    const value = props.value ?? ownValue;
+    const steady = useMemo(() => (steadyHeight ? { value } : null), [steadyHeight, value]);
     const handleValueChange = useCallback(
-      (value: string) => {
+      (next: string) => {
         setPicked(true);
-        onValueChange?.(value);
+        setOwnValue(next);
+        onValueChange?.(next);
       },
       [onValueChange],
     );
-    const classes = ['ds-tabs', switched && 'ds-tabs--switched', className]
+    const classes = ['ds-tabs', steadyHeight && 'ds-tabs--steady', switched && 'ds-tabs--switched', className]
       .filter(Boolean)
       .join(' ');
     return (
-      <TabsPrimitive.Root
-        ref={ref}
-        className={classes}
-        onValueChange={handleValueChange}
-        {...props}
-      />
+      <SteadyContext.Provider value={steady}>
+        <TabsPrimitive.Root
+          ref={ref}
+          className={classes}
+          onValueChange={handleValueChange}
+          {...props}
+        />
+      </SteadyContext.Provider>
     );
   },
 );
@@ -113,8 +129,8 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         const active = activeTab();
         list.toggleAttribute('data-measured', Boolean(active?.offsetWidth));
         if (!active?.offsetWidth) return;
-        list.style.setProperty('--tabs-x', String(active.offsetLeft));
-        list.style.setProperty('--tabs-width', String(active.offsetWidth));
+        list.style.setProperty('--tabs-x', `${active.offsetLeft}px`);
+        list.style.setProperty('--tabs-width', `${active.offsetWidth}px`);
       };
       // Reveal first: the row only scrolls smoothly once it is measured, so an
       // off-screen default tab is simply there on page load.
@@ -175,7 +191,16 @@ TabsTrigger.displayName = 'TabsTrigger';
 export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
   function TabsContent({ className, ...props }, ref) {
     const classes = ['ds-tabs__content', className].filter(Boolean).join(' ');
-    return <TabsPrimitive.Content ref={ref} className={classes} {...props} />;
+    const steady = useContext(SteadyContext);
+    return (
+      <TabsPrimitive.Content
+        ref={ref}
+        className={classes}
+        forceMount={steady ? true : undefined}
+        aria-hidden={(steady && steady.value !== props.value) || undefined}
+        {...props}
+      />
+    );
   },
 );
 TabsContent.displayName = 'TabsContent';

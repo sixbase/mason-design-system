@@ -134,9 +134,13 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     return (
       <div className="ds-color-picker-root">
         {group}
-        {selected && (
-          <span className="ds-color-picker-label">{selected.label}</span>
-        )}
+        <span className="ds-color-picker-label">
+          {selected && <span>{selected.label}</span>}
+          {/* In an attribute, not as text: only there for their width */}
+          {options.map((option) => (
+            <span key={option.value} className="ds-color-picker-label__sizer" data-label={option.label} aria-hidden="true" />
+          ))}
+        </span>
       </div>
     );
   },

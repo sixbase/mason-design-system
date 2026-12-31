@@ -338,6 +338,20 @@ describe('Pagination', () => {
       expect(screen.getByRole('navigation').querySelector('.ds-pagination__info')).toHaveTextContent('Page 20 of 20');
     });
 
+    // Next moved up to 92px from one page to the next, out from under the pointer.
+    it.each([[1, 20], [0, 9], [2, 40]])('has as many slots on every page (siblingCount %i, %i pages)', (siblingCount, totalPages) => {
+      const { container, rerender } = render(<Pagination currentPage={1} totalPages={totalPages} siblingCount={siblingCount} onPageChange={() => {}} />);
+      for (let page = 1; page <= totalPages; page++) {
+        rerender(<Pagination currentPage={page} totalPages={totalPages} siblingCount={siblingCount} onPageChange={() => {}} />);
+        const slots = [...desktopOf(container).querySelectorAll('.ds-pagination__pages > *')].map((el) => el.textContent!.replace('Page ', ''));
+        expect(slots).toHaveLength(siblingCount * 2 + 5);
+        expect(slots).toContain(String(page));
+        slots.forEach((slot, i) => {
+          if (slot === '…') expect(Number(slots[i + 1]) - Number(slots[i - 1])).toBeGreaterThan(2);
+        });
+      }
+    });
+
     it('never uses an ellipsis to stand in for a single page', () => {
       const { container } = render(
         <Pagination currentPage={4} totalPages={10} onPageChange={() => {}} />,

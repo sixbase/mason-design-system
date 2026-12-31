@@ -17,7 +17,7 @@
   background: transparent;
   color: var(--color-foreground-secondary);
   cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--overlay-close-press, var(--transition-release));
 }
 
 /* At least 44px to tap, without a bigger button */
@@ -37,10 +37,15 @@
 .ds-overlay-close:active {
   background-color: var(--color-secondary-active);
   color: var(--color-foreground);
-  transform: scale(var(--scale-press));
+  --overlay-close-press: var(--transition-press);
+  transform: scale(var(--scale-press-deep));
 }
 
 .ds-overlay-close:focus-visible {
   outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
   box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-overlay-close:active { transform: none; }
 }
