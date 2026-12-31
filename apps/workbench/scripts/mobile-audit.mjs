@@ -200,11 +200,11 @@ const settled = () =>
     look();
   });
 
-async function visit(context, view, theme, [width, height]) {
-  const page = await context.newPage();
+async function look(page, view, theme, [width, height]) {
+  const found = [];
   const docs = view.kind === 'docs';
   const where = { view: `${view.kind}/${view.id}${view.story === 'all' ? '' : `:${view.story}`}`, theme, viewport: `${width}x${height}` };
-  const add = (list) => findings.push(...list.map((f) => ({ ...where, ...f })));
+  const add = (list) => found.push(...list.map((f) => ({ ...where, ...f })));
   page.on('pageerror', (e) => add([{ rule: 'error', what: e.message.slice(0, 200), value: '' }]));
   page.on('console', (m) => {
     if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) add([{ rule: 'error', what: m.text().slice(0, 200), value: '' }]);
@@ -250,9 +250,26 @@ async function visit(context, view, theme, [width, height]) {
     }
   } catch (e) {
     add([{ rule: 'error', what: String(e).slice(0, 200), value: '' }]);
-  } finally {
-    await page.close();
   }
+  return found;
+}
+
+/* A tab can stop answering without an error; one did, for the whole ten
+   minutes CI allows. Each view gets a minute, then one more try in a new tab. */
+async function visit(context, view, theme, viewport) {
+  for (const tries of [1, 2]) {
+    const page = await context.newPage();
+    let timer;
+    const found = await Promise.race([
+      look(page, view, theme, viewport),
+      new Promise((r) => (timer = setTimeout(r, 60000))),
+    ]);
+    clearTimeout(timer);
+    page.close().catch(() => {}); // not waited for: a stuck tab may never close
+    if (found) return findings.push(...found);
+    console.log(`${view.kind}/${view.id} stopped answering (try ${tries})`);
+  }
+  return findings.push({ view: `${view.kind}/${view.id}`, theme, viewport: viewport.join('x'), rule: 'error', what: 'no answer within a minute, twice', value: '' });
 }
 
 for (const vp of VIEWPORTS) {
@@ -266,9 +283,9 @@ for (const vp of VIEWPORTS) {
       for (let j = jobs.shift(); j; j = jobs.shift()) await visit(context, j[0], j[1], vp);
     }),
   );
-  await context.close();
+  await Promise.race([context.close(), new Promise((r) => setTimeout(r, 5000))]);
 }
-await browser.close();
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]);
 
 const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'cut', 'error', 'axe'];
 const count = (r) => findings.filter((f) => f.rule === r).length;
