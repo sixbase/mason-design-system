@@ -12,7 +12,7 @@ const page = FOUNDATIONS.find((p) => p.id === id)!;
 <BaseLayout title={page.label} description={page.about}>
   <header class="page-head">
     <Text size="sm" muted className="page-head__group">{page.group}</Text>
-    <Heading as="h1" size="4xl">{page.label}</Heading>
+    <Heading as="h1" size="3xl" display>{page.label}</Heading>
     <Text size="lg" muted className="page-head__about">{page.about}</Text>
   </header>
   <div class="examples"><slot /></div>

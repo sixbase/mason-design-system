@@ -13,8 +13,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>as</code>', "<code>'h1' | 'h2' | 'h3' | 'h4'</code>", "<code>'h2'</code>", 'HTML element, which also sets the default size'],
         ['<code>size</code>', "<code>'lg' | 'xl' | '2xl' | '3xl' | '4xl'</code>", 'mapped from <code>as</code>', 'Visual size, decoupled from the semantic level'],
-        ['<code>weight</code>', "<code>'normal' | 'medium' | 'semibold' | 'bold'</code>", "<code>'semibold'</code>", 'Font weight'],
-        ['<code>display</code>', '<code>boolean</code>', '<code>false</code>', 'Fluid editorial/hero scale — see mapping below'],
+        ['<code>weight</code>', "<code>'normal' | 'medium' | 'semibold' | 'bold'</code>", "<code>'semibold'</code>; <code>'normal'</code> with <code>display</code>", 'Font weight'],
+        ['<code>display</code>', '<code>boolean</code>', '<code>false</code>', 'Headline: Ancizar Serif on the fluid display scale, see the mapping below'],
         ['<code>muted</code>', '<code>boolean</code>', '<code>false</code>', 'Lighter color'],
         ['<code>truncate</code>', '<code>boolean</code>', '<code>false</code>', 'Single-line ellipsis if too long'],
       ],
@@ -42,12 +42,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <Heading as="h2" muted>Muted heading</Heading>`}</code></pre>
 
-  <h2>Display headings</h2>
+  <h2>Headlines</h2>
   <p>
-    The <code>display</code> prop switches a heading from the product-UI scale (√φ steps) to the
-    fluid, <code>clamp()</code>-based display scale (φ steps) for editorial and hero use —
-    campaign headlines, hero sections, lookbook titles. Sizes scale smoothly with the viewport;
-    no breakpoint jumps.
+    The <code>display</code> prop turns a heading into a headline: Ancizar Serif
+    (<code>--font-family-display</code>) at its regular weight, on the fluid,
+    <code>clamp()</code>-based display scale (φ steps) instead of the product-UI scale (√φ steps).
+    Use it for the title of a page or a section, at <code>xl</code> or larger. Form, card, modal and policy
+    headings stay in IBM Plex Sans, and so does everything that is tapped, read at length or compared.
   </p>
   <p>Each heading size maps to one display token:</p>
   <table>

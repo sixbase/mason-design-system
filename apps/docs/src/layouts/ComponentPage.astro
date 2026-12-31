@@ -51,7 +51,7 @@ const isWide = (e: (typeof examples)[number], i: number) =>
 <BaseLayout title={title} description={page?.about}>
   <header class="page-head">
     <Text size="sm" muted className="page-head__group">{page?.group}</Text>
-    <Heading as="h1" size="4xl">{title}</Heading>
+    <Heading as="h1" size="3xl" display>{title}</Heading>
     <Text size="lg" muted className="page-head__about">{page?.about}</Text>
     {examples.length > 2 && (
       <nav class="jump" aria-label="Examples on this page">

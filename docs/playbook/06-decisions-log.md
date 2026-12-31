@@ -65,6 +65,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Commerce Components Pass](#commerce-components-pass)
 - [Navigation Components Pass](#navigation-components-pass)
 - [Whole-Site Pass: RichText, a Choosing Guide, Motion](#whole-site-pass-richtext-a-choosing-guide-motion)
+- [One Look for Color Swatches](#one-look-for-color-swatches)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
@@ -130,6 +131,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - ~~[Font: Back to Source Serif 4 (documentation reconciliation)](#font-back-to-source-serif-4-documentation-reconciliation)~~
 - [Font: IBM Plex Sans (serif → sans pivot)](#font-ibm-plex-sans-serif--sans-pivot) *(changed)*
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
+- [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
 - [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
@@ -2032,7 +2034,7 @@ Also replaced Footer.css hardcoded `1280px` with `var(--size-content-xl)`.
 **Decision:** IBM Plex Sans via Google Fonts. Token value: `'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif`. We load weights 300/400/500/600/700 + italics (IBM Plex Sans is a static family on Google Fonts — no `opsz` variable axis, so the `opsz` range was dropped from the font URL). Storybook previously loaded no webfont at all (fell back to system); added `.storybook/preview-head.html` so components render in the real face there too.
 **Rationale:** IBM Plex Sans is a humanist sans — clearer at small UI sizes than a serif, modern and precise, open-source (SIL OFL). The change is isolated to one token (`--font-family-body`); every component consumes `var(--font-family-body)`, so no component CSS changed. This is a brand-direction shift: the original brief positioned serif as a luxury/editorial signal (see "Design Language: High-End Ecommerce" above), so downstream copy/positioning that leans on "literary serif" should be revisited.
 **Follow-ups (not yet done):** (1) The `0.05em` `@supports not (text-box-trim)` fallback nudge was tuned for a serif — re-check optically in Firefox. (2) Heading `letter-spacing` is `normal` (a deliberate serif accommodation); a sans at display sizes may take slight negative tracking — evaluate. (3) Mirror the font swap in the storefront theme repo. (4) Full component visual-regression pass (Chromatic).
-**Status:** Active — the files are now self-hosted, not loaded from Google. See [Fonts Ship With the Design System](#fonts-ship-with-the-design-system), 2026-12-23.
+**Status:** Active for everything but headlines, which are serif again since [Headlines in Ancizar Serif](#headlines-in-ancizar-serif). The files are now self-hosted, not loaded from Google. See [Fonts Ship With the Design System](#fonts-ship-with-the-design-system), 2026-12-23.
 
 ---
 
@@ -2992,3 +2994,34 @@ These stay on `--color-border`:
 - **Embedded examples give the keyboard back.** A menu that opened on load took focus from the page, so Page Down and Tab did nothing there.
 **Rationale:** Found by reading every page as a visitor, on a phone and a computer. Lessons: [a reset beats `:where()`](./07-lessons-learned.md#reset-beats-where), [a grid without columns](./07-lessons-learned.md#grid-needs-a-column), [frames take the keyboard](./07-lessons-learned.md#frames-take-the-keyboard).
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### One Look for Color Swatches
+
+**Date/Phase:** 2026-12-31, requested by the owner ("Clean up our color swatches")
+**Context:** Two kinds of swatch had grown untidy. *Product colors* (ColorPicker, VariantSelector): the selected ring stuck out 4px past the label above and crowded its neighbor, every dot had a gray rim that read as dirt on brown and navy, and a selected dot was three circles. *The palette* on the Colors page: each family broke into rows of seven and five, codes were hidden until pressed, and the same swatch was written three times (ColorSwatch, the docs, the workbench) with ColorSwatch itself used by nobody.
+**Options considered:** For the ring: outside the dot with room reserved around it, or inside, with the color drawing in. For the rim: one gray for all, none, or one worked out from each color. For the palette: separate tiles, codes printed on the colors, or one strip with the codes beneath. Codes on the colors failed: on slate-500 neither black nor white text reaches 4.5:1, and a brand color was not going to change for a label.
+**Decision:**
+- **ColorPicker:** the ring sits inside the dot's own box and the color draws in to make room. Hovering previews it with a finer ring. The ring is the only outline a chosen or hovered color has: the owner found the first version, which kept the swatch's gray edge inside the ring and hovered in gray, muddled. On touch `sm` is drawn at `md`.
+- **`internal/swatch.css`** (`.ds-swatch`) gives every patch of color its edge: its own color, held 3:1 away from the page (browsers without relative color keep `--color-border-control`). Cream and black get an outline; brown, gray and green get none.
+- **ColorRamp**, new beside ColorSwatch: one family as a strip, two rows of six on a phone. Pressing a step copies its code, and "Copied" shows in its place.
+- The docs and the workbench use ColorRamp and ColorSwatch; their own copies are gone.
+- Every family on the Colors page shows the same twelve steps. Stone's extra 850 and 875 are named in its note.
+**Rationale:** Nothing moves or sticks out, so labels, dots and rows line up. No color changed.
+**Status:** Active. Checked in Chrome's and Safari's engines, not on a real iPhone.
+
+---
+
+### Headlines in Ancizar Serif
+
+**Date/Phase:** 2026-12-31, requested by the owner ("find the most elegant and refined way to incorporate it")
+**Context:** Every word on the site was IBM Plex Sans except the logo, which is a serif. Headlines were bold because nothing else set them apart. Ancizar Serif had been the body font once and was dropped for being hard to read at small sizes, not for how it looks large.
+**Options considered:** One serif italic word inside sans headlines (a fashion, and two voices in one line); the serif for all headings (forms and policies became fussy); for headlines only. Weights 300 to 600. Raising every display size by 17%, or scaling the font once where it is declared.
+**Decision:**
+- `--font-family-display` is Ancizar Serif. `<Heading display>`, which existed and was used nowhere, now sets it at Regular on the display scale.
+- It titles pages and sections, FeatureBlock and EmptyState, the full-screen phone menu, and quotes in RichText (italic). Everything read, tapped or compared stays in Plex. The list is in [Which Face Goes Where](03-tokens.md#which-face-goes-where).
+- `size-adjust: 117%` in the font declaration makes it look the same size as Plex at the same token.
+- A stand-in from Georgia, scaled to the same width, so headlines should rarely re-wrap when the font arrives (measured, not watched on a device that has Georgia).
+**Rationale:** The headlines now sound like the logo. One prop decides, so the rule is easy to follow and to undo. Cost: one 30KB file, only on pages that have a headline.
+**Status:** Active. Every component and page checked at phone and computer widths, at doubled text and right to left, in Chrome's engine; spot-checked in Safari's. Not on a real iPhone, and not in the storefront yet.

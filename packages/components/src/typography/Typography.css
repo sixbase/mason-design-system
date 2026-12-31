@@ -75,11 +75,18 @@
 
 /* ─── Display scale (editorial/hero) ──────────────────────── */
 /*
- * Fluid clamp()-based φ scale for campaign/hero headings.
+ * The brand's voice: Ancizar Serif, a serif like the logo's, at its regular
+ * weight. Size carries the emphasis, so it needs no bold.
+ * Fluid clamp()-based φ scale for headlines.
  * Applied via <Heading display>. Rank-preserving mapping from
  * heading sizes: xl→display-md, 2xl→display-lg, 3xl→display-xl,
  * 4xl→display-2xl. Class names match the display token names.
  */
+:is(.ds-heading--display-md, .ds-heading--display-lg, .ds-heading--display-xl, .ds-heading--display-2xl) {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-normal);
+}
+
 .ds-heading--display-md  { font-size: var(--font-size-display-md); }
 .ds-heading--display-lg  { font-size: var(--font-size-display-lg); }
 .ds-heading--display-xl  { font-size: var(--font-size-display-xl); }

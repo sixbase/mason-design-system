@@ -13,16 +13,17 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
   as?: HeadingLevel;
   /** Visual size — decouples from semantic level. Defaults to the size mapped to `as`. */
   size?: HeadingSize;
-  /** Font weight override. Defaults to semibold. */
+  /** Font weight override. Defaults to semibold, or normal with `display`. */
   weight?: HeadingWeight;
   /** Secondary foreground colour (`--color-foreground-secondary`) */
   muted?: boolean;
   /** Single-line ellipsis truncation. */
   truncate?: boolean;
   /**
-   * Editorial/hero register: swaps the product-UI type scale (√φ steps)
-   * for the fluid display scale (φ steps, clamp()-based). Each size maps
-   * to the display token of the same rank:
+   * The brand's voice, for headlines: Ancizar Serif on the fluid display
+   * scale (φ steps, clamp()-based) instead of IBM Plex Sans on the
+   * product-UI scale (√φ steps). Each size maps to the display token of
+   * the same rank:
    *
    * | size  | normal token       | display token               |
    * |-------|--------------------|-----------------------------|

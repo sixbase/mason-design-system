@@ -359,20 +359,21 @@ Use this table to determine which scale applies in a given context. When in doub
 | Context | Scale | Examples |
 |---------|-------|----------|
 | **Component UI text** | **Tight** | Form labels, input text, table cells, badge text, caption text, breadcrumb text, select options, checkbox labels, tooltip text |
-| **Page content** | **Default** | Body paragraphs, headings (h1–h4), card titles, product names, prices, accordion triggers, modal titles, navigation links |
-| **Marketing / editorial** | **Display** | Hero headings, campaign text, pull quotes, landing page headlines, promotional banners |
+| **Page content** | **Default** | Body paragraphs, headings inside a page, card titles, product names, prices, accordion triggers, modal titles, navigation links |
+| **Headlines** | **Display** | Page and section titles, hero headings, quotes, empty states |
 
 **Decision rule for ambiguous cases:**
 - If the text lives *inside* a reusable component → **Tight**
 - If the text is part of *page content* that a user reads → **Default**
 - If the text is designed to *make an impression* before being read → **Display**
 
-**PDP example:** A product page section heading ("You May Also Like") uses the **Default** scale — it's page content, not component UI. The product card's price text inside the grid uses the **Default** scale too (it's the primary content). The breadcrumb above it uses **Tight** (component UI).
+**PDP example:** The product title and a section heading ("A Closer Look") are headlines, so they use **Display**. A product card's name and price use **Default**: they are content people compare. The breadcrumb above them uses **Tight** (component UI).
 
 ### Typography
 
 ```
-Font families:   body (IBM Plex Sans), code (JetBrains Mono), numeric (JetBrains Mono)
+Font families:   body (IBM Plex Sans), display (Ancizar Serif, headlines only),
+                 code (JetBrains Mono), numeric (JetBrains Mono)
                  Named by role, not classification — see 06-decisions-log.md
                  numeric = numerals/amounts (prices, quantities, page numbers, %),
                  monospace for tabular alignment. Applied via --font-family-numeric.
@@ -386,9 +387,24 @@ Letter spacing:  tighter → tight → normal → wide → wider
 
 Nothing readable goes below 12px on a phone; the phone audit fails on it.
 
+### Which Face Goes Where
+
+| Ancizar Serif (`<Heading display>`) | IBM Plex Sans (everything else) |
+|---|---|
+| The title of a page or a section | Form, card, dialog, drawer and policy headings |
+| FeatureBlock and EmptyState titles | Product names in cards, prices, buttons, labels |
+| The full-screen phone menu | Body text, hints, tables |
+| Quotes, in italic | |
+
+- **22px and up, always.** It was the body font once and was dropped because it was hard to read small.
+- **Regular weight, always.** Size carries the emphasis. Light goes thin on a phone; bold loses the elegance.
+- **Never mix the two inside one line.**
+
 ### Fonts
 
-`@ds/tokens/fonts.css` declares IBM Plex Sans (roman and italic) and JetBrains Mono as self-hosted variable woff2 files, from `packages/tokens/fonts/`. It is separate from `tokens.css` so a consumer that already serves the fonts (the storefront) doesn't load them twice. The browser downloads italics and the latin-ext files only when a page uses them.
+`@ds/tokens/fonts.css` declares IBM Plex Sans and Ancizar Serif (roman and italic) and JetBrains Mono as self-hosted variable woff2 files, from `packages/tokens/fonts/`. It is separate from `tokens.css` so a consumer that already serves the fonts (the storefront) doesn't load them twice. The browser downloads italics, the serif and the latin-ext files only when a page uses them.
+
+**Ancizar Serif carries `size-adjust: 117%`.** Its lowercase is 15% shorter than Plex's (x-height 0.453 to 0.531), so at one `font-size` it looked a size smaller. Scaled in the font declaration, one token looks the same size in both faces, and a headline is as wide as it was in Plex Semibold. A consumer that serves its own fonts needs the same line. Safari before 17 ignores it and shows headlines a little smaller.
 
 ### Border Width
 
@@ -658,10 +674,11 @@ either — the measure must follow the text size.
 
 ```
 --font-family-body:    'IBM Plex Sans', 'IBM Plex Sans Fallback', ui-sans-serif, system-ui, …
+--font-family-display: 'Ancizar Serif', 'Ancizar Serif Fallback', ui-serif, Georgia, serif
 --font-family-numeric: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, …
 ```
 
-`tokens.css` also carries `@font-face` rules for the two `… Fallback` families, generated
+`tokens.css` also carries `@font-face` rules for the three `… Fallback` families, generated
 from `font.fallback` in `tokens.json`. Each wraps a font the device already has and scales
 it (`size-adjust`) so the same words take the same room as in the web font; when the web
 font lands, lines keep their breaks and the page does not hop.
@@ -673,6 +690,8 @@ font lands, lines keep their breaks and the page does not hop.
 | 500 | Arial | 102.17% | Arial Bold would be 4.5% too wide |
 | 600 | Arial Bold | 96.53% | |
 | 700 | Arial Bold | 97.69% | |
+| serif, all | Georgia | 109.36% | 10,571 characters of the workbench's own copy at 400, after the 117%; 80% of strings within ±2.5%. Measured against Gelasio, which has Georgia's widths |
+| serif italic | Georgia Italic | 93.68% | same; within ±2.7% |
 | mono, all | Menlo | 99.66% | JetBrains Mono's digit is 0.6em, Menlo's 0.6022em |
 
 Each rule carries the web font's own `unicode-range` (the union of Google's subsets), so

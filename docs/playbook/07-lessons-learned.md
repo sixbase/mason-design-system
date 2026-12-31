@@ -42,6 +42,9 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="subtle-equals-surface"></a>**Icon-button hover is `--color-secondary`, never `--color-background-subtle`.** In dark mode that fill is no lighter than the panel behind it. Also keep error fields out of generic `:hover` rules, which outrank the error class.
 - <a id="print-dark-filters"></a>**Dark-mode image filters apply to screens only.** Print always uses light tokens, so an inverted logo printed white on white.
 - <a id="svg-logo-dark"></a>**A one-colour logo loaded as `<img>` needs `filter: invert(1)` in dark mode; a multi-colour one must be inline SVG.** An `<img>` cannot use `currentColor`.
+- <a id="edge-from-own-color"></a>**An edge that must show on any color is worked out from that color: `oklab(from var(--swatch-color) min(l, 0.63) a b)`.** Not `oklch`: Chrome treats the hue of a near-gray as missing, and cream's edge came out pink. One gray for all outlined cream correctly and put a dirty rim on brown. Capping the lightness changes only colors close to a light page; on a dark one use `max()`.
+- <a id="ring-inside"></a>**Draw a selection ring inside the control's box.** Outside, it breaks the line with the label above and closes the gap to its neighbor. Once the ring is there, drop the control's own edge: two outlines read as a mistake.
+- <a id="tap-before-ready"></a>**A control far down a docs page loads with `client:idle`, not `client:visible`.** `client:visible` starts loading its script when the control scrolls into view, so a quick tap on a slow phone lands on a button that does nothing yet.
 
 ## CSS and layout
 
@@ -76,6 +79,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="line-clamp-names"></a>**Never cut a product name to one line.** The end of the name is the phone model: "18 Pro" and "18 Pro Max" became the same words in the cart, the search list and the add-to-bag bar.
 - <a id="sticky-cell-borders"></a>**A table with sticky cells needs `border-collapse: separate`, with the lines on the cells.** Collapsed borders belong to the table, so they scroll away from under a cell that stays.
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
+- <a id="size-adjust-second-face"></a>**Fit a second typeface once, with `size-adjust` in its `@font-face`, not by raising sizes.** Two faces at one `font-size` rarely look the same size: compare their x-heights. Scaled at the source, every size token keeps working for both.
 
 ## Motion and speed
 

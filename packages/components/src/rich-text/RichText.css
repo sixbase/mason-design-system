@@ -72,11 +72,19 @@ html :where(.ds-rich-text) dd { color: var(--color-foreground-secondary); }
 /* Quotes */
 html :where(.ds-rich-text) blockquote {
   padding-inline-start: var(--spacing-5);
-  border-inline-start: var(--border-width-lg) solid var(--color-foreground);
-  font-size: var(--font-size-lg);
+  border-inline-start: var(--border-width-sm) solid var(--color-border-strong);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-display-md);
+  font-style: italic;
   line-height: var(--line-height-snug);
+  text-wrap: pretty;
 }
-html :where(.ds-rich-text) cite { font-style: normal; color: var(--color-foreground-secondary); }
+html :where(.ds-rich-text) cite {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+  font-style: normal;
+  color: var(--color-foreground-secondary);
+}
 
 /* Pictures and video keep their shape and never pass the text's edges */
 html :where(.ds-rich-text) :is(img, video, iframe) {

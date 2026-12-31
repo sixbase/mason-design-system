@@ -403,7 +403,7 @@ Never write the ring's shadow expression directly — always use the composite t
 
 ### Typography
 - `Heading` renders `h1`–`h4` via `as` (default `h2`). There is **no `level` prop** — an unknown prop becomes an HTML attribute and you silently get `<h2>`.
-- **Semantic level ≠ visual size.** `as` controls the element, `size` (`xl` | `2xl` | `3xl` | `4xl`) the visual scale; `display` swaps to the display scale. `<Heading as="h1" size="2xl">` is correct for an h1 in a narrow column. There is no size below `xl` yet (open item in `12`).
+- **Semantic level ≠ visual size.** `as` controls the element, `size` (`xl` | `2xl` | `3xl` | `4xl`) the visual scale; `display` makes it a headline: Ancizar Serif on the display scale, for page and section titles (see [Which Face Goes Where](03-tokens.md#which-face-goes-where)). `<Heading as="h1" size="2xl">` is correct for an h1 in a narrow column. There is no size below `xl` yet (open item in `12`).
 - Heading supports `weight` (normal, medium, semibold, bold; default semibold), `muted` and `truncate`.
 - `Text`: `as` (`p` default, `span`, `div`, `label`, `strong`, `em`), `size` (`xs`–`xl`), `weight`, `muted`, `truncate`/`lineClamp`.
 

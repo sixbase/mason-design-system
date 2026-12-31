@@ -313,7 +313,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
 }
 
 /* The type is the design: at body size, three or four links read as a
-   settings list with most of the screen empty. */
+   settings list with most of the screen empty. The headline serif, because
+   this screen holds nothing but the brand and where to go. */
 .ds-header__drawer-nav a {
   display: flex;
   align-items: center;
@@ -321,8 +322,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   gap: var(--spacing-4);
   min-height: var(--size-hit-area);
   padding: var(--spacing-4) 0;
+  font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   color: var(--color-foreground);

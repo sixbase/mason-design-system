@@ -1,12 +1,12 @@
 ---
 import tokens from '../../../../../packages/tokens/src/tokens.json';
-import { Text } from '@ds/components';
+import { Button, Heading, Text } from '@ds/components';
 import Foundation from '../../components/Foundation.astro';
 import Part from '../../components/Part.astro';
 
-const headings = [['4xl', 'Page title'], ['3xl', 'Section title'], ['2xl', 'Large heading'], ['xl', 'Heading']];
+const headings = [['2xl', 'Large heading'], ['xl', 'Heading'], ['lg', 'Small heading']];
 const reading = [['lg', 'Introduction'], ['base', 'Body text'], ['sm', 'Labels and details'], ['xs', 'Fine print']];
-const display = [['display-2xl', 'Barely there'], ['display-xl', 'Thinner than a dime'], ['display-lg', 'Woven, not molded']];
+const display = [['display-2xl', 'Barely there'], ['display-xl', 'Made to last'], ['display-lg', 'Woven, not molded'], ['display-md', 'Your bag is empty']];
 const weights = [['light', 'Light'], ['normal', 'Regular'], ['medium', 'Medium'], ['semibold', 'Semibold'], ['bold', 'Bold']];
 
 const range = (name: string) => {
@@ -17,11 +17,29 @@ const range = (name: string) => {
 ---
 
 <Foundation id="typography">
-  <Part title="IBM Plex Sans">
-    <div class="type-hero"><b aria-hidden="true">Aa</b><span>ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz 0123456789 $&amp;?!</span></div>
+  <Part title="Ancizar Serif" note="For headlines. Its letters have small feet, like our logo’s.">
+    <div class="type-hero type-hero--serif"><b aria-hidden="true">Aa</b><span>ABCDEFGHIJKLM<br />NOPQRSTUVWXYZ<br />abcdefghijklm<br />nopqrstuvwxyz<br />0123456789 $&amp;?!</span></div>
   </Part>
 
-  <Part title="Headings" note="They grow with the screen, so nothing is too big for a phone." bare>
+  <Part title="IBM Plex Sans" note="For everything you read, tap or compare.">
+    <div class="type-hero"><b aria-hidden="true">Aa</b><span>ABCDEFGHIJKLM<br />NOPQRSTUVWXYZ<br />abcdefghijklm<br />nopqrstuvwxyz<br />0123456789 $&amp;?!</span></div>
+  </Part>
+
+  <Part title="Together" note="One headline speaks. The rest stays quiet and clear.">
+    <div class="type-pair">
+      <Heading as="h3" size="3xl" display>Thinner than a dime</Heading>
+      <Text muted>Woven from aramid fiber, the material in body armor. At 0.90 mm, you’ll forget it’s on.</Text>
+      <Button>Shop the collection</Button>
+    </div>
+  </Part>
+
+  <Part title="Headlines" note="For the title of a page or a section. They grow with the screen." bare>
+    <ul class="type-scale type-scale--headlines">
+      {display.map(([size, words]) => <li><span style={`font-size: var(--font-size-${size})`}>{words}</span><small>{range(size!)}</small></li>)}
+    </ul>
+  </Part>
+
+  <Part title="Headings" note="For titles inside a page: a form, a policy, a card." bare>
     <ul class="type-scale type-scale--headings">
       {headings.map(([size, use]) => <li><span style={`font-size: var(--font-size-${size})`}>{use}</span><small>{range(size!)}</small></li>)}
     </ul>
@@ -33,13 +51,7 @@ const range = (name: string) => {
     </ul>
   </Part>
 
-  <Part title="Big headlines" note="For the one line at the top of a page." bare>
-    <ul class="type-scale type-scale--headings">
-      {display.map(([size, words]) => <li><span style={`font-size: var(--font-size-${size})`}>{words}</span><small>{range(size!)}</small></li>)}
-    </ul>
-  </Part>
-
-  <Part title="Weights">
+  <Part title="Weights" note="Headlines are always regular. They stand out by size.">
     <ul class="type-weights">
       {weights.map(([weight, name]) => <li><b style={`font-weight: var(--font-weight-${weight})`} aria-hidden="true">Aa</b><small>{name}</small></li>)}
     </ul>

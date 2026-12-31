@@ -10,10 +10,10 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>options</code>', '<code>ColorOption[]</code>', '—', 'Available color options. Each has <code>value</code>, <code>color</code> (CSS), <code>label</code>, and optional <code>unavailable</code> (out of stock but still selectable: struck through and announced).'],
+        ['<code>options</code>', '<code>ColorOption[]</code>', '—', 'Available color options. Each has <code>value</code>, <code>color</code> (CSS), <code>label</code>, and optional <code>unavailable</code> (out of stock but still selectable: struck through and announced) or <code>disabled</code> (not made in this combination: dimmed, skipped by the arrow keys).'],
         ['<code>value</code>', '<code>string</code>', '—', 'Selected value (required — the parent holds the selection)'],
         ['<code>onChange</code>', '<code>(value: string) =&gt; void</code>', '—', 'Called when a color is selected'],
-        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size of the swatches'],
+        ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size of the swatches. On touch, <code>sm</code> is drawn at <code>md</code>'],
         ['<code>aria-label</code>', '<code>string</code>', '—', 'Name for the group, e.g. "Case color" — always pass one'],
         ['<code>showLabel</code>', '<code>boolean</code>', '<code>false</code>', 'Show the selected option’s name next to the swatch group'],
       ],
@@ -25,7 +25,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     '<code>aria-checked</code> indicates the selected swatch',
     'Roving tabindex — the group is a single tab stop; <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move and select like a native radio group',
     'Color is not the sole indicator — the active ring visually marks the selection, and <code>showLabel</code> can display the name as text',
-    'Swatches keep their visual size but expand to a 44px touch hit area on coarse pointers',
+    'On touch, each swatch answers to a 44px area around it',
+    'A color close to the page, such as cream or black, gets an edge of at least 3:1. Once chosen, its ring takes over',
   ]}
 >
   <h2>Default</h2>

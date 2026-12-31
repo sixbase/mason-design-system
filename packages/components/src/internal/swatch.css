@@ -1,0 +1,38 @@
+/* A patch of color: ColorPicker's dots and ColorSwatch's samples.
+   Set --swatch-color on it. */
+.ds-swatch {
+  --swatch-edge: var(--color-border-control);
+
+  background-color: var(--swatch-color);
+  box-shadow: inset 0 0 0 var(--border-width-sm) var(--swatch-edge);
+}
+
+/* The edge is the swatch's own color, held 3:1 away from the page. Cream on a
+   light page and black on a dark one get an outline; brown needs none, so it
+   gets none. oklab, not oklch: Chrome drops the hue of a near-gray, which
+   turned cream's edge pink. Older browsers keep the gray edge on every swatch. */
+@supports (color: light-dark(oklab(from red min(l, 0.63) a b), red)) {
+  .ds-swatch {
+    --swatch-edge: light-dark(
+      oklab(from var(--swatch-color) min(l, 0.63) a b),
+      oklab(from var(--swatch-color) max(l, 0.55) a b)
+    );
+  }
+}
+
+/* Forced colors turned every swatch into the same blank box, and paper
+   dropped them. The color IS the content. */
+@media (forced-colors: active) {
+  .ds-swatch {
+    --swatch-edge: CanvasText;
+
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .ds-swatch {
+    -webkit-print-color-adjust: exact; /* Safari before 15.4 */
+    print-color-adjust: exact;
+  }
+}

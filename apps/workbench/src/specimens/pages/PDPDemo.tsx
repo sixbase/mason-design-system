@@ -75,7 +75,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
         <div className="ds-pdp__details ds-layout__sticky">
           {/* ── Header: title, price, rating ── */}
           <div className="ds-pdp__header">
-            <Heading as="h1" size="2xl" weight="normal" className="ds-pdp__title">
+            <Heading as="h1" size="2xl" display className="ds-pdp__title">
               Aramid Fiber iPhone 18 Pro Case
             </Heading>
             <div className="ds-pdp__price-row">
@@ -178,7 +178,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Close-ups ── */}
       <section className="ds-section">
         <div className="ds-pdp__section-header">
-          <Heading as="h2" size="2xl" data-motion="split">A Closer Look</Heading>
+          <Heading as="h2" size="2xl" display data-motion="split">A Closer Look</Heading>
           <Text muted data-motion="reveal">Feels as good as it looks.</Text>
         </div>
         <Carousel label="Close-up photos" data-motion="reveal">

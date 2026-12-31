@@ -1,6 +1,7 @@
 import { forwardRef, useRef } from 'react';
-import type { HTMLAttributes, KeyboardEvent } from 'react';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent } from 'react';
 import { isRtl } from '../internal/direction';
+import '../internal/swatch.css';
 import './ColorPicker.css';
 
 export interface ColorOption {
@@ -114,7 +115,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             ]
               .filter(Boolean)
               .join(' ')}
-            style={{ backgroundColor: option.color }}
             aria-label={option.unavailable ? `${option.label} (out of stock)` : option.label}
             aria-checked={value === option.value}
             role="radio"
@@ -122,7 +122,9 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             tabIndex={index === tabStopIndex ? 0 : -1}
             onClick={() => onChange?.(option.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-          />
+          >
+            <span className="ds-swatch ds-color-picker__color" style={{ '--swatch-color': option.color } as CSSProperties} />
+          </button>
         ))}
       </div>
     );

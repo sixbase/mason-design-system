@@ -27,8 +27,9 @@ export const HeadingScale: StoryObj = {
   ),
 };
 
-/** For the one big line at the top of a page. Each size grows with the screen. */
+/** Ancizar Serif, a serif like our logo's. For the title of a page or section, never for buttons, prices or reading. */
 export const DisplayScale: StoryObj = {
+  name: 'Headlines',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
       <Heading as="h3" size="4xl" display>Barely there</Heading>

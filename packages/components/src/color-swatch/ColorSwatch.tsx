@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
+import '../internal/swatch.css';
 import './ColorSwatch.css';
 
 export interface ColorSwatchProps extends HTMLAttributes<HTMLDivElement> {
@@ -12,34 +13,26 @@ export interface ColorSwatchProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * ColorSwatch
- *
- * Displays a color token visually — used in the docs token page.
- *
- * Accessibility: the color sample is an image of the color, so it gets
- * `role="img"` with an `aria-label` that names the token AND its resolved
- * color value — a screen reader user hears the actual color, not just
- * an abstract token name.
+ * One color from the design system with its name, for the color sheets.
+ * Children go under the name. The sample is announced as an image that names
+ * the token and its value, so a screen reader hears the actual color.
  */
 export const ColorSwatch = forwardRef<HTMLDivElement, ColorSwatchProps>(function ColorSwatch(
-  { color, name, value, className, ...props },
+  { color, name, value, className, children, ...props },
   ref,
 ) {
-  // Prefer the display value (resolved hex) when provided; fall back to
-  // the CSS color expression itself.
-  const resolvedValue = value ?? color;
-
   return (
     <div ref={ref} className={['ds-color-swatch', className].filter(Boolean).join(' ')} {...props}>
       <div
-        className="ds-color-swatch__sample"
-        style={{ backgroundColor: color }}
+        className="ds-swatch ds-color-swatch__sample"
+        style={{ '--swatch-color': color } as CSSProperties}
         role="img"
-        aria-label={`${name}: ${resolvedValue}`}
+        aria-label={`${name}: ${value ?? color}`}
       />
       <div className="ds-color-swatch__info">
         <span className="ds-color-swatch__name">{name}</span>
         {value && <span className="ds-color-swatch__value">{value}</span>}
+        {children}
       </div>
     </div>
   );

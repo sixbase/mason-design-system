@@ -13,7 +13,7 @@ export function TermsDemo({ basePath = '' }: { basePath?: string }) {
 
       <div className="wb-terms">
         <div className="wb-terms__header">
-          <Heading as="h1" size="2xl">Terms &amp; Conditions</Heading>
+          <Heading as="h1" size="2xl" display>Terms &amp; Conditions</Heading>
           <Text size="sm" muted>Last updated: March 15, 2026</Text>
         </div>
 

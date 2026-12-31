@@ -65,7 +65,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       <div ref={ref} className={classes} {...props}>
         {icon && <div className="ds-empty-state__icon">{icon}</div>}
 
-        <Heading as={headingLevel} size={compact ? 'xl' : '2xl'} className="ds-empty-state__heading">
+        <Heading as={headingLevel} size={compact ? 'xl' : '2xl'} display className="ds-empty-state__heading">
           {heading}
         </Heading>
 

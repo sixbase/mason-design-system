@@ -22,7 +22,13 @@ describe('ColorSwatch', () => {
   it('applies the color to the sample', () => {
     const { container } = render(<ColorSwatch color="rgb(38, 36, 31)" name="--color-stone-900" />);
     const sample = container.querySelector('.ds-color-swatch__sample');
-    expect(sample).toHaveStyle({ backgroundColor: 'rgb(38, 36, 31)' });
+    expect(sample).toHaveClass('ds-swatch');
+    expect((sample as HTMLElement).style.getPropertyValue('--swatch-color')).toBe('rgb(38, 36, 31)');
+  });
+
+  it('puts children under the name', () => {
+    render(<ColorSwatch color="#26241F" name="foreground">18.0:1</ColorSwatch>);
+    expect(screen.getByText('18.0:1')).toBeInTheDocument();
   });
 
   it('merges custom className', () => {

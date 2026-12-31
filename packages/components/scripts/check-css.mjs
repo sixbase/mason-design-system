@@ -35,6 +35,7 @@
  *   - z-index -1 / 0 / 1: stacking inside one component
  *   - 1px / -1px on width, height, margin in the visually-hidden pattern
  *     (a rule that also sets clip-path: inset(50%) or clip: rect(…))
+ *   - oklch(from var(--x) …): a color worked out from another one
  *   - @container conditions: container queries can't read custom
  *     properties, so component-local breakpoints are written as lengths
  *   - FILE_ALLOW below: named one-offs, each with its reason
@@ -171,7 +172,7 @@ function rawValues(decl, rel) {
     .replace(/var\(\s*--[\w-]+\s*(,)?/g, (_m, comma) => (comma ? 'var(' : 'var('));
 
   for (const m of v.matchAll(/#[0-9a-f]{3,8}\b/gi)) found.push(m[0]);
-  for (const m of v.matchAll(/(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi)) found.push(`${m[1]}()`);
+  for (const m of v.matchAll(/(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?!from var\()/gi)) found.push(`${m[1]}()`);
   const named = v.match(NAMED_COLORS);
   if (named) found.push(named[0]);
   for (const m of v.matchAll(/(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|ch|pt|pc|cm|mm|in|q|ex|ic|cap|lh|rlh)\b/gi)) {

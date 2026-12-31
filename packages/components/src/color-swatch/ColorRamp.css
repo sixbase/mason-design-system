@@ -1,0 +1,119 @@
+/* ─── ColorRamp ───────────────────────────────────────── */
+.ds-color-ramp {
+  container-type: inline-size;
+  font-family: var(--font-family-body);
+}
+
+.ds-color-ramp__steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing-4) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ─── Step ──────────────────────────────────────────────── */
+.ds-color-ramp__step {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-phi-1);
+  justify-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+/* The colors touch, so a family reads as one strip. The line is the faint one:
+   it only shows where a color is the same as the page. */
+.ds-color-ramp__step::before {
+  content: '';
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--spacing-16);
+  margin-bottom: var(--spacing-1);
+  border-block: var(--border-width-sm) solid var(--color-border-subtle);
+  background-color: var(--swatch-color);
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact; /* Safari before 15.4 */
+  print-color-adjust: exact;
+}
+
+.ds-color-ramp__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.ds-color-ramp__code {
+  color: var(--color-foreground-secondary);
+}
+
+.ds-color-ramp__step--copied .ds-color-ramp__code {
+  color: var(--color-foreground);
+}
+
+.ds-color-ramp__step:focus-visible {
+  z-index: var(--z-index-raised);
+  outline: var(--border-width-lg) solid transparent;
+  border-radius: var(--radius-md);
+  box-shadow: var(--focus-ring);
+}
+
+.ds-color-ramp__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On the smallest phones a step is narrower than its code, so only the step
+   shows, and "Copied" takes its place. In rem: larger text gets there sooner. */
+@container (max-width: 20.9rem) {
+  .ds-color-ramp__step:not(.ds-color-ramp__step--copied) .ds-color-ramp__code,
+  .ds-color-ramp__step--copied .ds-color-ramp__name {
+    display: none;
+  }
+}
+
+/* Two rows of six, each with its own round ends… */
+@container (max-width: 41.9rem) {
+  .ds-color-ramp__steps > :nth-child(6n + 1) > ::before {
+    border-inline-start: var(--border-width-sm) solid var(--color-border-subtle);
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  .ds-color-ramp__steps > :is(:nth-child(6n), :last-child) > ::before {
+    border-inline-end: var(--border-width-sm) solid var(--color-border-subtle);
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+}
+
+/* …or one strip */
+@container (min-width: 42rem) {
+  .ds-color-ramp__steps {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .ds-color-ramp__steps > :nth-child(12n + 1) > ::before {
+    border-inline-start: var(--border-width-sm) solid var(--color-border-subtle);
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  .ds-color-ramp__steps > :is(:nth-child(12n), :last-child) > ::before {
+    border-inline-end: var(--border-width-sm) solid var(--color-border-subtle);
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+}

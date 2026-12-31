@@ -33,7 +33,7 @@ Apps: `apps/workbench` (the visual test bench — renders every `*.stories.tsx`)
 ## Use it in an app
 
 ```ts
-import '@ds/tokens/fonts.css';                  // IBM Plex Sans + JetBrains Mono (skip if you serve them yourself)
+import '@ds/tokens/fonts.css';                  // IBM Plex Sans, Ancizar Serif, JetBrains Mono (skip if you serve them yourself)
 import '@ds/tokens/css';                        // tokens + page globals — once, before component CSS
 import '@ds/components/styles';                 // all component CSS…
 // import '@ds/components/styles/button.css';   // …or one file, if you use a single component
@@ -71,7 +71,7 @@ Build order: tokens → primitives → components. The workbench reads component
 
 ## Tech Stack
 
-TypeScript (strict) · React · pnpm workspaces · Turborepo · tsup · Radix UI · GSAP · Vite · Astro · Vitest + jest-axe · Changesets · IBM Plex Sans
+TypeScript (strict) · React · pnpm workspaces · Turborepo · tsup · Radix UI · GSAP · Vite · Astro · Vitest + jest-axe · Changesets · IBM Plex Sans + Ancizar Serif
 
 ## License
 

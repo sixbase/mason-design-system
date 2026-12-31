@@ -22,7 +22,7 @@ This is the aesthetic DNA of the entire system. Every visual decision should tra
 | Dimension | Direction | Specifics |
 |-----------|-----------|-----------|
 | **Color** | Warm earth tones | Primary palette is `stone` (warm off-white through near-black). Supporting palettes: `brick` (error), `sage` (success), `amber` (warning), `slate` (info). All muted and earthy. |
-| **Typography** | Humanist sans | IBM Plex Sans. Clear, engineered, and modern — precise without being cold. Reads as considered product design. |
+| **Typography** | A sans that works, a serif that speaks | IBM Plex Sans for everything read, tapped or compared: clear and precise without being cold. Ancizar Serif for headlines only, in the voice of the logo, which is a serif. |
 | **Shape** | Restrained radius | Fibonacci-derived. Not pill buttons, not sharp corners — a refined middle ground. |
 | **Proportion** | Golden ratio (φ) | Every scale decision — type, spacing, radius, shadows, opacity, timing, layout splits — is derived from φ (1.618), its inverse (0.618), and Fibonacci sequences. |
 
@@ -44,9 +44,10 @@ See `03-tokens.md` for the complete mathematical reference. See `06-decisions-lo
 | v2 | EB Garamond | Too ornate and heavy at small UI sizes |
 | v3 | Ancizar Serif | Scholarly serif, but reverted for readability |
 | v4 | Source Serif 4 | Warm literary serif — replaced in the move to sans |
-| **Final** | **IBM Plex Sans** | Humanist sans — clearer at UI sizes, modern product character |
+| v5 | IBM Plex Sans | Humanist sans — clearer at UI sizes, modern product character |
+| **Final** | **IBM Plex Sans, with Ancizar Serif for headlines** | v3 failed as small text and was never the problem at large sizes. As an accent it ties headlines to the logo |
 
-IBM Plex Sans is self-hosted (`@ds/tokens/fonts.css`). Designed by IBM (Bold Monday), open source (SIL OFL). One variable file covers every weight; the tokens use Light (300), Regular (400), Medium (500), Semibold (600) and Bold (700), with italics. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves its own copy. See `03-tokens.md` → Fonts.
+IBM Plex Sans is self-hosted (`@ds/tokens/fonts.css`). Designed by IBM (Bold Monday), open source (SIL OFL). One variable file covers every weight; the tokens use Light (300), Regular (400), Medium (500), Semibold (600) and Bold (700), with italics. Headlines use Ancizar Serif (Universidad Nacional de Colombia, SIL OFL) through `--font-family-display`, at Regular only. Numerals (prices, quantities, page numbers) use JetBrains Mono through `--font-family-numeric`. The storefront theme serves its own copy. See `03-tokens.md` → Fonts.
 
 **Do not change the font without a decisions log entry and a full audit of every component for visual regressions.**
 
@@ -89,7 +90,7 @@ Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Ea
 
 | Group | Components |
 |-------|-----------|
-| Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch |
+| Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch (+ ColorRamp, one color family) |
 | Forms | Input, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, SegmentedControl, QuantitySelector, ColorPicker, VariantSelector |
 | Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |

@@ -6,7 +6,7 @@
  * without N classes. Values are always token references, never raw.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Heading, Text } from '@ds/components';
+import { ColorRamp, ColorSwatch, Heading, Text } from '@ds/components';
 import tokens from '@ds/tokens/json';
 import './specimens.css';
 
@@ -94,14 +94,10 @@ export function ColorsSheet() {
         </Text>
         <div className="wb-grid wb-grid--wide">
           {TEXT_ROLES.map(([name, need, use]) => (
-            <div key={name} className="wb-swatch">
-              <div className="wb-swatch__chip" style={{ background: `var(--color-${name})` }} />
-              <div className="wb-swatch__meta">
-                <strong>{name}</strong>
-                <span>{use}</span>
-                <ContrastTag token={name} need={need} />
-              </div>
-            </div>
+            <ColorSwatch key={name} color={`var(--color-${name})`} name={name}>
+              <Text size="xs" muted>{use}</Text>
+              <Text size="xs" muted as="div"><ContrastTag token={name} need={need} /></Text>
+            </ColorSwatch>
           ))}
         </div>
       </section>
@@ -112,12 +108,7 @@ export function ColorsSheet() {
         </Heading>
         <div className="wb-grid">
           {Object.keys(semanticLight).map((name) => (
-            <div key={name} className="wb-swatch">
-              <div className="wb-swatch__chip" style={{ background: `var(--color-${name})` }} />
-              <div className="wb-swatch__meta">
-                <strong>{name}</strong>
-              </div>
-            </div>
+            <ColorSwatch key={name} color={`var(--color-${name})`} name={name} />
           ))}
         </div>
       </section>
@@ -127,20 +118,11 @@ export function ColorsSheet() {
           Palettes
         </Heading>
         {Object.entries(primitive.color).map(([name, ramp]) => (
-          <div key={name} className="wb-swatch">
+          <div key={name} className="wb-family">
             <Text size="sm" weight="medium">
               {name}
             </Text>
-            <div className="wb-ramp">
-              {Object.keys(ramp).map((step) => (
-                <div key={step} className="wb-ramp__step" style={{ background: `var(--color-${name}-${step})` }} />
-              ))}
-            </div>
-            <div className="wb-ramp-labels">
-              {Object.keys(ramp).map((step) => (
-                <span key={step}>{step}</span>
-              ))}
-            </div>
+            <ColorRamp name={name} steps={ramp} />
           </div>
         ))}
       </section>

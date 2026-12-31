@@ -88,7 +88,7 @@ export function CartDemo({ basePath = '' }: { basePath?: string }) {
     return (
       <div className="ds-cart ds-layout ds-layout--full">
         <div className="ds-cart__empty">
-          <Heading as="h1" size="xl" ref={headingRef} tabIndex={-1}>
+          <Heading as="h1" size="xl" display ref={headingRef} tabIndex={-1}>
             Your Cart Is Empty
           </Heading>
           <Text size="sm" muted>
@@ -108,7 +108,7 @@ export function CartDemo({ basePath = '' }: { basePath?: string }) {
     <div>
       {/* ── Header ─────────────────────────────────────────── */}
       <div className="ds-cart__header">
-        <Heading as="h1" size="2xl">
+        <Heading as="h1" size="2xl" display>
           Your Cart
         </Heading>
         <Text size="sm" muted>
