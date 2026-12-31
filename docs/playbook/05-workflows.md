@@ -250,7 +250,7 @@ export * from './component-name'
 
 1. Add its folder name to the right group in `apps/component-groups.json`. Both sidebars read this file. Without it, the workbench lists the component under "Other" and the docs leave it out.
 2. **Workbench:** nothing else to write; it renders the stories. If a story opens an overlay on mount, add the id to `SOLO` in `apps/workbench/src/lib/catalog.ts`.
-3. **Docs:** copy a small page such as `apps/docs/src/pages/components/badge.astro`, named after the new component, for its props and accessibility notes. The examples are the stories and appear by themselves. Add a small specimen to `THUMBS` in `apps/docs/src/components/Thumbs.tsx` for the overview. The sidebar link and one-line description appear by themselves.
+3. **Docs:** copy a small page such as `apps/docs/src/pages/components/badge.astro`, named after the new component, for its props and accessibility notes. The examples are the stories and appear by themselves. Add a small specimen to `THUMBS` in `apps/docs/src/components/Thumbs.tsx` for the overview. If people could pick the wrong component, add a line to `apps/docs/src/lib/alternatives.ts` ("When to use something else"). "See it in the shop" fills itself from the store pages. The sidebar link and one-line description appear by themselves.
 
 ### Step 9 — Build and verify
 

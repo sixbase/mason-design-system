@@ -1,0 +1,34 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+---
+
+<ComponentPage
+  title="Rich Text"
+  description="Long text the shop writes itself: policies, product descriptions and articles."
+  installCode="import { RichText } from '@ds/components';"
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>as</code>', "<code>'div' | 'article' | 'section'</code>", "<code>'div'</code>", 'The element to render'],
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'Plain HTML tags, with or without components among them'],
+        ['<code>dangerouslySetInnerHTML</code>', '<code>{ __html: string }</code>', '—', 'Text saved by a store’s editor. Only for text your own staff wrote'],
+      ],
+    },
+  ]}
+  accessibility={[
+    'Links are always underlined, so they never rely on color alone',
+    'Tables stay real tables at every width: cells wrap instead of the table becoming a scrolling box, which can hide its rows from a screen reader',
+    'Start at the heading level the page has reached: usually <code>h2</code>, because the page title is the <code>h1</code>',
+  ]}
+>
+  <h2>Styled by tag</h2>
+  <p>
+    A store’s editor saves plain HTML with no classes, so this is the one component that styles tags.
+    Every rule is as weak as a tag selector: a <code>Button</code>, <code>Table</code> or <code>Text</code>
+    placed inside keeps its own look and only takes its spacing from here.
+  </p>
+  <pre><code>{`<RichText dangerouslySetInnerHTML={{ __html: page.body }} />`}</code></pre>
+  <h2>In a Shopify theme</h2>
+  <pre><code>{`<div class="ds-rich-text">{{ page.content }}</div>`}</code></pre>
+</ComponentPage>

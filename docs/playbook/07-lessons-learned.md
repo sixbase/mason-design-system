@@ -48,6 +48,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="center-with-margins"></a>**Center a fixed panel with `inset: 0; margin: auto`, not `translate(-50%, -50%)`.** A transform can leave the panel between two pixels, and the browser then blurs every edge and letter. With margins it draws on whole pixels. Measured on a standard screen, Modal's edge went from three in-between shades to one clean step.
 - <a id="css-media-vars"></a>**Write the breakpoint's pixel value in `@media`, with a comment naming the token.** CSS variables do not work there. `check-css` rejects any other width.
 - <a id="flex-overflow"></a>**When an ellipsis does not appear, look for the first ancestor without `min-width: 0`.** Every flex or grid parent up the chain needs it.
+- <a id="grid-needs-a-column"></a>**A `display: grid` that only sets a `gap` still needs `grid-template-columns: minmax(0, 1fr)`.** The column it makes by itself is as wide as its widest child, so one row of links widened a 320px page by 60px.
 - <a id="centred-column-overflow"></a>**In a centred flex column, cap children at `max-width: min(100%, …)`.** A child is as wide as its longest word, and one long word pushed a 320px page 230px sideways. `.ds-text` and `.ds-heading` do this; wrapper boxes need it too.
 - <a id="icon-button-flex-shrink"></a>**An icon button beside something that can grow needs `flex-shrink: 0`.** Otherwise its declared width is ignored.
 - <a id="fixed-width-card-grid"></a>**A component that may sit in a fluid grid needs a `fluid` option.** A 220px card in a `1fr` column leaves phantom gaps.
@@ -60,6 +61,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="form-font-inheritance"></a>**Form elements do not inherit fonts; the global reset in `tokens.css` handles it.**
 - <a id="global-css-safety-nets"></a>**Check the global layer in `tokens.css` before adding focus, motion or font rules to a component.** An audit once "found" 20 missing rules that the global layer already covered.
 - <a id="where-base"></a>**Base styles that other components restyle belong in `:where()`.** `.ds-icon` had the same weight as the header's hidden theme icon, so load order decided whether sun and moon both showed.
+- <a id="reset-beats-where"></a>**Styles for plain tags must be two tags strong: `html :where(.ds-rich-text) ul`.** Fully inside `:where()` they lost to the page's own reset, and every list lost its bullets. One class would be too strong: it restyled the components placed in the text.
 - <a id="typography-specificity"></a>**A component that styles a `<Text>` or `<Heading>` child needs a two-class selector: `.ds-block .ds-block__el`.** One class ties with `.ds-text`, and import order picks the winner.
 - <a id="redundant-declarations"></a>**Delete a declaration that repeats what the inner component already sets.** It is a hidden override that breaks when the inner component changes.
 - <a id="dead-css-classes"></a>**Every class name has a style, or it goes.** A class with no CSS is either dead code or a missing style.
@@ -139,11 +141,13 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 
 - <a id="jest-axe-setup"></a>**axe needs `expect.extend(toHaveNoViolations)` in the setup file.**
 - <a id="configure-axe"></a>**Test overlays with axe on `baseElement`, and set axe options through `globalOptions`.** `configureAxe()` returns a new function nobody was using, and nine tests scanned an empty box.
+- <a id="axe-half-truth"></a>**When axe is wrong, test the thing it cannot see; do not switch the rule off.** An open Select hides the page and holds Tab in its list. axe sees only the hiding, so the phone audit now presses Tab and drops the finding only if focus stays put.
 - <a id="node-localstorage-stub"></a>**Browser shims live in `packages/components/vitest.setup.ts`, not in individual tests.** Node 22 and later ship a broken `localStorage` that hides jsdom's.
 - <a id="mutation"></a>**Plant bugs to find tests that prove nothing.** 24% of 163 planted bugs survived the suite; 4% after the fixes. Test money with values like 19.99.
 - <a id="stub-shape"></a>**A stub has the same shape as the real thing.** A plain object standing in for `document.fonts` broke later tests.
 - <a id="gsap-vars-mutated"></a>**Copy the options before checking what was passed to GSAP.** GSAP writes its defaults into your object.
 - <a id="visual-pass"></a><a id="icon-audit-render-check"></a>**Look at the rendered result; tests cannot see layout.** Screenshots found about 60 bugs that 1,177 tests had passed. Three code reviews called an invisible icon correct because its path was.
+- <a id="full-page-shots"></a>**Do not judge pop-ups in a full-page screenshot.** Taking one resizes the page, and an open menu jumps or closes. Scroll to it and take the visible screen.
 - <a id="whole-pages"></a>**Read whole store pages at phone width, as a shopper.** Four rounds on single components missed a footer taller than the screen and a missing Add to Bag. Use realistic pictures: nobody judges a grey box.
 - <a id="mid-swipe"></a>**Judge scrolling half-way through a swipe, in both themes.** Resting screenshots looked right while every swipe showed a hard cut.
 - <a id="sample-motion"></a>**Judge animation by numbers sampled every frame, not by screenshots.** That is how an L-shaped flight path was found.
@@ -168,6 +172,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="sample-catalogue"></a>**Sample products come from one shared list that matches the shop.** Mugs, dresses and tote bags made it impossible to judge a phone-case shop.
 - <a id="overlay-specimens"></a>**Show an overlay open, on a whole screen.** A page of buttons that open things looks like a page of identical buttons.
 - <a id="embedded-frames"></a>**Keep an embedded frame `inert` until someone points at it.** Otherwise whatever opens inside takes focus and scrolls the page. Radix menus also close when their window loses focus, which an embedded one always has.
+- <a id="frames-take-the-keyboard"></a>**A frame whose menu opens on load takes the keyboard, `inert` or not.** The page looked fine, but Page Down and Tab did nothing until a click. Check `document.activeElement` after loading, and `blur()` a frame nobody chose.
 - <a id="percent-max-width"></a>**In a grid, `max-width: 100%` needs a `minmax(0, 1fr)` column.** An `auto` column grows to the content first, so 100% is already too wide.
 - <a id="offscreen-slide"></a>**Something that slides in from beyond the edge needs a clipping parent.** `position: fixed` doesn't help: a phone still widens the page to fit it.
 - <a id="nested-round"></a>**A round button inside a round end needs the same gap on every side.** Measure all of them with the hover shape showing: at rest only the icon is visible, so the fault hides.

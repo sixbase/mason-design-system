@@ -1,5 +1,5 @@
 [
-  ["Basics", ["typography", "button", "badge", "tag", "avatar", "icon", "divider", "spinner", "skeleton", "color-swatch"]],
+  ["Basics", ["typography", "rich-text", "button", "badge", "tag", "avatar", "icon", "divider", "spinner", "skeleton", "color-swatch"]],
   ["Forms", ["input", "textarea", "select", "checkbox", "radio-group", "switch", "slider", "segmented-control", "quantity-selector", "color-picker", "variant-selector"]],
   ["Layout", ["container", "grid", "layout-grid", "card", "accordion", "tabs", "table"]],
   ["Overlays", ["modal", "drawer", "popover", "tooltip", "dropdown-menu", "toast", "cookie-consent"]],

@@ -65,7 +65,7 @@ const meta: Meta<typeof PredictiveSearch> = {
   },
   decorators: [
     (Story) => (
-      <div style={{ width: 'var(--size-modal-sm)', minHeight: 'var(--size-modal-sm)' }}>
+      <div style={{ width: 'var(--size-modal-sm)', maxWidth: '100%', minHeight: 'var(--size-modal-sm)' }}>
         <Story />
       </div>
     ),

@@ -36,6 +36,20 @@ export const Default: Story = {
   ),
 };
 
+/** The list is as wide as its longest choice. The chosen one has a tick. */
+export const Open: Story = {
+  parameters: { solo: true, docs: { story: { inline: false, iframeHeight: 340 } } },
+  render: () => (
+    <Select label="Model" defaultValue="18-pro" defaultOpen>
+      <SelectItem value="18-pro-max">iPhone 18 Pro Max</SelectItem>
+      <SelectItem value="18-pro">iPhone 18 Pro</SelectItem>
+      <SelectItem value="air">iPhone Air</SelectItem>
+      <SelectItem value="17-pro">iPhone 17 Pro</SelectItem>
+      <SelectItem value="17" disabled>iPhone 17 (sold out)</SelectItem>
+    </Select>
+  ),
+};
+
 export const SortOrder: Story = {
   name: 'With a value chosen',
   render: () => (

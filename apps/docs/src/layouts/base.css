@@ -144,12 +144,33 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
+/* ─── Where to go from a component ────────────────────── */
+.related { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-12); margin-top: var(--spacing-16); }
+.related ul { margin-top: var(--spacing-3); }
+.related li span { min-width: 0; }
+.related li + li { border-top: var(--border-width-sm) solid var(--color-border-subtle); }
+.related li a { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6); min-height: var(--spacing-12); padding-block: var(--spacing-2); color: var(--color-foreground); text-decoration: none; border-radius: var(--radius-md); }
+.related li span { color: var(--color-foreground-secondary); }
+.related li b { flex-shrink: 0; font-weight: var(--font-weight-medium); text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: var(--spacing-1); }
+.related .jump { margin-top: var(--spacing-5); }
+
 /* ─── Overview tiles ──────────────────────────────────── */
 .page-head--home .ds-heading { max-width: calc(20 * var(--measure-character)); text-wrap: balance; }
 .gallery { margin-top: var(--spacing-16); }
 .gallery > .ds-heading { margin-bottom: var(--spacing-5); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-24) * 2), 1fr)); gap: var(--spacing-8) var(--spacing-5); }
-.tile { position: relative; min-width: 0; }
+/* The first tile is two wide, and so are the last ones when a row would
+   otherwise end in a hole: every group fills its rows, whatever its size. */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-8) var(--spacing-5); }
+.tile { position: relative; display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+.tile:first-child { grid-column: span 2; }
+.tile:first-child .tile__stage { aspect-ratio: 8 / 3; }
+/* @breakpoint-xl = 1280px. Short of a wide screen, the pictures step back to fit */
+@media (max-width: 1439px) { .tile__stage > * { zoom: 0.85; } }
+/* @breakpoint-md = 768px */
+@media (min-width: 768px) {
+  .tile:first-child:nth-last-child(4n + 1) ~ .tile:nth-last-child(-n + 2), .tile:first-child:nth-last-child(4n + 2) ~ .tile:last-child { grid-column: span 2; }
+  .tile:first-child:nth-last-child(4n + 1) ~ .tile:nth-last-child(-n + 2) .tile__stage, .tile:first-child:nth-last-child(4n + 2) ~ .tile:last-child .tile__stage { aspect-ratio: 8 / 3; }
+}
 
 .tile__stage {
   display: flex;
@@ -157,6 +178,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   justify-content: center;
   gap: var(--spacing-3);
   aspect-ratio: 4 / 3;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   padding: var(--spacing-5);
   overflow: clip;
@@ -283,7 +307,9 @@ kbd { font-family: var(--font-family-code); font-size: var(--font-size-tight-xs)
   .page-head { margin-bottom: var(--spacing-8); }
   .gallery { margin-top: var(--spacing-12); }
   .tiles { grid-template-columns: 1fr 1fr; gap: var(--spacing-5) var(--spacing-3); }
+  .tile:nth-child(even):last-child { grid-column: span 2; }
   .tile__stage { aspect-ratio: 1; padding: var(--spacing-3); }
+  .tile:first-child .tile__stage, .tile:nth-child(even):last-child .tile__stage { aspect-ratio: 2; }
   .tile__stage > * { zoom: 0.8; }
   /* One line of chips that slides, instead of a wall of them */
   .jump {

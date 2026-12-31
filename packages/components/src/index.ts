@@ -1,5 +1,6 @@
 // Primitives
 export * from './typography';
+export * from './rich-text';
 export * from './button';
 export * from './badge';
 export * from './tag';

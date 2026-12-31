@@ -23,7 +23,7 @@
 }
 .stage--page { --surface-color: var(--color-background); }
 /* `astro-island` is display: contents, so the story itself is the grid item */
-.stage > astro-island > * { max-width: 100%; }
+.stage > astro-island > :not(.ds-rich-text) { max-width: 100%; } /* text keeps its own line length */
 :where(.stage--padded > astro-island > :is(div, nav, section)) { width: 100%; } /* unless it sets its own */
 /* A row of small things sits in the middle rather than against the left edge */
 /* The lead example has the whole row; most things look better at their usual size */
@@ -117,6 +117,7 @@
 }
 
 @media (max-width: 767px) {
+  .computer-only.computer-only { display: none; }
   .examples { gap: var(--spacing-12); }
   .stage { min-height: var(--spacing-24); padding: var(--spacing-8) var(--spacing-4); }
   .stage--fullscreen { padding: 0; }

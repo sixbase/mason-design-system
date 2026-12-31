@@ -70,7 +70,7 @@ body {
 .wb-bare::-webkit-scrollbar { display: none; }
 .wb-bare .wb-story__label, .wb-bare [data-wb-loading] { display: none; }
 .wb-bare .wb-story__canvas--fullscreen { padding: 0; }
-.wb-bare .wb-story__canvas:not(.wb-story__canvas--fullscreen) { display: grid; justify-items: center; padding: var(--spacing-6) var(--spacing-4); }
+.wb-bare .wb-story__canvas:not(.wb-story__canvas--fullscreen) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: var(--spacing-6) var(--spacing-4); }
 
 /* ─── Crash + empty ──────────────────────────────────────── */
 .wb-crash {

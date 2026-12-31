@@ -247,7 +247,15 @@ async function look(page, view, theme, [width, height]) {
             .map((n) => ({ rule: 'axe', what: `${x.id}: ${n.target.join(' ').slice(0, 120)}`, value: x.impact })),
         );
       });
-      add(v);
+      // An open Select hides the page behind it and holds Tab inside its list.
+      // axe sees the first half only, so press Tab and look before believing it.
+      const inList = () => page.evaluate(() => !!document.activeElement?.closest('[role="listbox"][data-state="open"]'));
+      let held = v.some((f) => f.what.startsWith('aria-hidden-focus')) && (await inList());
+      for (const key of held ? ['Tab', 'Tab', 'Shift+Tab'] : []) {
+        await page.keyboard.press(key);
+        held &&= await inList();
+      }
+      add(v.filter((f) => !held || !f.what.startsWith('aria-hidden-focus')));
     }
   } catch (e) {
     add([{ rule: 'error', what: String(e).slice(0, 200), value: '' }]);
