@@ -2929,4 +2929,4 @@ These stay on `--color-border`:
 **Options considered:** (a) Tell Safari sooner: the 0.1s fade is Safari's own and stays. (b) Attach a block of the bar's color above the page. Shipped first, and it failed: on the owner's iPhone the area stayed light. (c) Give the page's own background the bar's color while the bar is near.
 **Decision:** (c), on phones, when the bar is first on the page. How it works: [`09`](./09-layout-grid.md#the-top-edge).
 **Rationale:** Nothing is painted over the page, so nothing can fade, and the color changes only where nobody can see it.
-**Status:** Active. It fits both light results the owner saw, WebKit's source, and published tests on real iPhones. Not yet confirmed on the owner's. In the storefront: `assets/base.css`, "The top edge".
+**Status:** Active. The owner tested it on their iPhone the same day: "working much better". It also fits both light results they saw before, WebKit's source, and published tests on real iPhones. In the storefront: `assets/base.css`, "The top edge".
