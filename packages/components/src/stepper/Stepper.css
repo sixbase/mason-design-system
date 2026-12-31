@@ -84,6 +84,13 @@
   cursor: pointer;
   border-radius: var(--radius-md);
   outline: none;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-stepper__button:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 /* 44px hit area — pseudo-element extends the click target

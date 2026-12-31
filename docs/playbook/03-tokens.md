@@ -520,6 +520,13 @@ full = 1.0    high = 0.618    medium = 0.382    low = 0.236    subtle = 0.146   
 
 A press has its own pair: `--transition-press` (100ms, `emphasized`) on `:active`, and `--transition-release` (424ms, `bounce`) at rest, so a button goes down at once and springs back.
 
+**A tap always answers.** A phone has no hover and the browser's own tap flash is off, so every control changes on `:active`, with no delay in and a soft way back. One of three ways:
+- **Links, tabs, rows of text:** dim to `--opacity-high` (`transition-duration: 0s` on `:active`, `opacity var(--transition-slow)` at rest).
+- **Rows of a list or menu:** the same tint the mouse gives them.
+- **Buttons, round icon buttons, chips:** the press and release pair, usually with a tint.
+
+`audit:mobile` fails a control that looks the same while pressed. On an iPhone `:active` only works on a page that listens for touches: React does, a plain page needs `addEventListener('touchstart', () => {}, { passive: true })`.
+
 Two further duration steps exist for animation loops (no shorthand — pair with an easing explicitly):
 ```
 --transition-duration-slower:  424ms    ← 262 × φ
@@ -532,7 +539,7 @@ Ambient motion slower than this scale (Skeleton's sweep, StockIndicator's two be
 | Token | Value | Role |
 |-------|-------|------|
 | `--transition-easing-emphasized` | `cubic-bezier(0.146, 1, 0.382, 1)` | Arrivals — reveals, hero, overlays opening. ≈ expo-out |
-| `--transition-easing-emphasized-in` | `cubic-bezier(0.618, 0, 0.854, 0)` | Exits — the mirror of emphasized |
+| `--transition-easing-emphasized-in` | `cubic-bezier(0.382, 0.236, 0.854, 0.618)` | Exits — moves on the first frame, then speeds up |
 | `--transition-easing-glide` | `cubic-bezier(0.618, 0, 0.382, 1)` | Moves between two resting places — FLIP, sliding indicators |
 | `--transition-easing-spring` | `cubic-bezier(0.382, 1.618, 0.618, 1)` | Small confirmations and the tooltip — overshoots ~10%, then settles. Never on large surfaces |
 | `--transition-easing-bounce` | `cubic-bezier(0.382, 2.618, 0.618, 1)` | Letting go of a press, and nothing else. It overshoots far, so it only suits a move of a few percent |

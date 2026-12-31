@@ -99,6 +99,26 @@ describe('Drawer', () => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
+    it('does not take a finger that rested before letting go for a flick', () => {
+      const { onOpenChange, at } = setup();
+      at('pointerdown', 100, 0);
+      at('pointermove', 150, 50);
+      at('pointerup', 150, 400);
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('lightens the backdrop with the finger, then leaves at its speed', () => {
+      const { panel, at } = setup();
+      const overlay = document.querySelector<HTMLElement>('.ds-drawer__overlay')!;
+      at('pointerdown', 100, 1000);
+      at('pointermove', 200, 1050);
+      expect(overlay.style.opacity).toBe('0.75');
+      at('pointerup', 200, 1055);
+      expect(overlay.style.opacity).toBe('');
+      expect(overlay).not.toHaveAttribute('data-dragging');
+      expect(panel.style.getPropertyValue('--drawer-exit-time')).toBe('150ms'); // 300px left at 2px/ms
+    });
+
     it('leaves the close button alone', () => {
       const { panel, at } = setup();
       at('pointerdown', 100, 0, screen.getByRole('button', { name: 'Close' }));

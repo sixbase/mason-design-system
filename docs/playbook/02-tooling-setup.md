@@ -284,7 +284,7 @@ The Storybook app was removed on 2026-09-27 (`06-decisions-log.md` → "Storyboo
 
 **Rejected alternative:** Storybook alone (dense developer UI, no side-by-side devices/themes, no review tracking).
 
-**Phone audit:** `pnpm --filter @ds/workbench audit:mobile` drives a running workbench with Playwright at phone sizes and measures every story: sideways overflow, tap targets, text size and more. `--only=button,modal` limits it, `--text=200` doubles the text size, `--url=` points it at another host. `--docs` checks every page of the built docs site instead, with its menu open and closed.
+**Phone audit:** `pnpm --filter @ds/workbench audit:mobile` drives a running workbench with Playwright at phone sizes and measures every story: sideways overflow, tap targets, text size, controls that don't react to a press, and more. `--only=button,modal` limits it, `--text=200` doubles the text size, `--url=` points it at another host. `--docs` checks every page of the built docs site instead, with its menu open and closed.
 
 ### ⚠️ Gotchas
 - **Install frame-level listeners outside React.** StrictMode mounts effects twice; listeners registered in an effect without cleanup doubled every message (axe ran twice and threw "Axe is already running").

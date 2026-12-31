@@ -125,11 +125,17 @@
   -webkit-user-select: none; /* Safari ignores the unprefixed property */
   user-select: none;
   outline: none;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
 
   /* Optical centering */
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-segmented-control__item:active:not(:disabled) {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 /* Hover */

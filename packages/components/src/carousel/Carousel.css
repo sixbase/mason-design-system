@@ -282,6 +282,7 @@
 
 .ds-carousel__control:not([aria-disabled='true']):active {
   --carousel-press-timing: var(--transition-press);
+  background-color: var(--color-secondary);
   transform: scale(var(--scale-press-deep));
 }
 
@@ -328,6 +329,13 @@
   border-radius: var(--radius-full);
   background: transparent;
   cursor: pointer;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-carousel__indicator:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 .ds-carousel__indicator::before {

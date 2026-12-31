@@ -82,6 +82,13 @@
   text-decoration: underline;
   text-underline-offset: var(--spacing-phi-1);
   cursor: pointer;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-review__more:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 .ds-review__more:focus-visible,
@@ -281,6 +288,13 @@
   font-variant-numeric: tabular-nums;
   color: inherit;
   text-align: start;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+button.ds-reviews__bar:active:not(:disabled) {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 .ds-reviews__track {

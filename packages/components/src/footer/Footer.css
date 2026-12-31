@@ -205,7 +205,13 @@
   font-size: var(--font-size-sm);
   color: var(--color-foreground-secondary);
   text-decoration: none;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-footer__links a:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {
@@ -293,7 +299,13 @@
   font-size: var(--font-size-xs);
   color: var(--color-foreground-secondary);
   text-decoration: none;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-footer__legal a:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {

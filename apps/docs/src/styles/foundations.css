@@ -108,6 +108,7 @@
 /* ─── Motion ──────────────────────────────────────────── */
 .runs { display: grid; gap: var(--spacing-2); width: 100%; justify-items: start; }
 .run { --dot: var(--spacing-5); display: grid; grid-template-columns: 1fr auto; gap: var(--spacing-3) var(--spacing-4); align-items: baseline; width: 100%; padding: var(--spacing-4) 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-foreground); font: inherit; text-align: start; cursor: pointer; }
+.run:active { opacity: var(--opacity-high); }
 .run small { font-variant-numeric: tabular-nums; }
 .run i { position: relative; grid-column: 1 / -1; height: var(--dot); border-radius: var(--radius-full); background: linear-gradient(var(--color-border), var(--color-border)) center / 100% var(--border-width-sm) no-repeat; }
 .run i::before { content: ''; position: absolute; left: 0; width: var(--dot); height: var(--dot); border-radius: var(--radius-full); background: var(--color-primary); transition: left var(--run); }

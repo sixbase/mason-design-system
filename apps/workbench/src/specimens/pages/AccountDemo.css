@@ -95,6 +95,10 @@
   }
 }
 
+.ds-account__link-btn:active {
+  opacity: var(--opacity-high);
+}
+
 @media (hover: hover) {
   .ds-account__link-btn:hover {
     text-decoration: underline;

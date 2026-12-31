@@ -1,0 +1,10 @@
+/* Overlays open and close with transitions, which turn around from wherever
+   they are: keyframes jumped to "fully open" when one closed mid-way. Radix
+   removes an element when its animation ends and ignores transitions, so this
+   animation, as long as the exit, keeps it on the page. */
+@keyframes ds-leave {
+  from,
+  to {
+    pointer-events: none;
+  }
+}

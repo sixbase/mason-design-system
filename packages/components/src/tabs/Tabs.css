@@ -90,8 +90,14 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground-secondary);
   cursor: pointer;
-  transition: color var(--transition-fast), border-color var(--transition-normal);
+  transition: color var(--transition-fast), border-color var(--transition-normal), opacity var(--transition-slow);
   outline: none;
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-tabs__trigger:active:not([data-disabled]) {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 /* Hover */

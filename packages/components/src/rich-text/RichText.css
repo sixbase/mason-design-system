@@ -51,8 +51,11 @@ html :where(.ds-rich-text) a {
   text-decoration-color: var(--rich-text-link-line);
   text-underline-offset: var(--spacing-1);
   border-radius: var(--radius-sm);
-  transition: text-decoration-color var(--transition-fast);
+  transition: text-decoration-color var(--transition-fast), opacity var(--transition-slow);
 }
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+html :where(.ds-rich-text) a:where(:active) { opacity: var(--opacity-high); transition-duration: 0s; }
 
 @media (hover: hover) {
   html :where(.ds-rich-text) a:where(:hover) { text-decoration-color: currentColor; }

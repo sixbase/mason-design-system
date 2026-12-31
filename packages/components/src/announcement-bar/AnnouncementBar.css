@@ -70,7 +70,13 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: var(--spacing-1);
-  transition: opacity var(--transition-fast);
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-announcement-bar__link:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {
@@ -134,7 +140,8 @@
   cursor: pointer;
   border-radius: var(--radius-sm);
   padding: 0;
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast),
+    transform var(--announcement-bar-press, var(--transition-release));
 }
 
 /* 44px tap area around the smaller button */
@@ -151,6 +158,18 @@
 @media (hover: hover) {
   .ds-announcement-bar__dismiss:hover {
     background-color: var(--color-primary-hover);
+  }
+}
+
+.ds-announcement-bar__dismiss:active {
+  --announcement-bar-press: var(--transition-press);
+  background-color: var(--color-primary-active);
+  transform: scale(var(--scale-press-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-announcement-bar__dismiss:active {
+    transform: none;
   }
 }
 

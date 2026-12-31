@@ -175,7 +175,13 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   white-space: nowrap;
   color: var(--color-foreground-secondary);
   text-decoration: none;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-header__nav a:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {
@@ -247,7 +253,8 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   cursor: pointer;
   color: var(--color-foreground);
   border-radius: var(--radius-md);
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast),
+    transform var(--header-icon-press, var(--transition-release));
   padding: 0;
   /* No text-box trim: these are icon-only controls (the cart count is an
      absolutely positioned badge), so there is no text to centre optically. */
@@ -283,6 +290,18 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
      1.07:1 against the header — the hover barely showed. */
   .ds-header__icon-btn:hover {
     background-color: var(--color-secondary);
+  }
+}
+
+.ds-header__icon-btn:active {
+  --header-icon-press: var(--transition-press);
+  background-color: var(--color-secondary-active);
+  transform: scale(var(--scale-press-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-header__icon-btn:active {
+    transform: none;
   }
 }
 
@@ -330,12 +349,18 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   text-decoration: none;
   overflow-wrap: anywhere;
   border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
   /* Links rise in one tight stagger apart while the drawer slides —
      the list arrives just behind its panel. nth-child delays, not a
      per-link inline style; capped at 8 so a long menu never waits. */
   animation: ds-header-nav-in var(--transition-duration-slower) var(--transition-easing-emphasized) both;
   animation-delay: calc(var(--transition-duration-fast) + var(--motion-stagger-tight) * 7);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-header__drawer-nav a:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 .ds-header__drawer-nav a:nth-child(1) { animation-delay: var(--transition-duration-fast); }
@@ -409,7 +434,13 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   font-size: var(--font-size-sm);
   color: var(--color-foreground-secondary);
   text-decoration: none;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-header__drawer-links a:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {
@@ -446,6 +477,10 @@ html:has(.ds-header--sticky :focus:not(.ds-skip-link)) {
   .ds-header__cart:hover {
     --header-badge-ring: var(--color-secondary);
   }
+}
+
+.ds-header__cart:active {
+  --header-badge-ring: var(--color-secondary-active);
 }
 
 .ds-header__cart-count {

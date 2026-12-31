@@ -10,7 +10,7 @@
      beside the rounded cards in the same drawer. */
   --cart-line-item-radius: var(--radius-lg);
   --cart-line-item-transition: color var(--transition-fast),
-    background-color var(--transition-fast);
+    background-color var(--transition-fast), opacity var(--transition-slow);
 
   /* The line's own width picks its layout: a tablet's cart column is
      too narrow for the wide row, which broke names letter by letter */
@@ -95,6 +95,12 @@
   text-decoration: none;
   color: inherit;
   transition: var(--cart-line-item-transition);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-cart-line-item__link:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {

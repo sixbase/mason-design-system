@@ -73,6 +73,7 @@ html:has(.ds-cookie-consent) body {
   box-shadow: var(--elevation-modal);
   display: flex;
   flex-direction: column;
+  justify-content: space-between; /* the buttons stay put while the card grows */
   gap: var(--spacing-4);
 
   /* Never taller than the screen. On short viewports (landscape phones,
@@ -100,7 +101,13 @@ html:has(.ds-cookie-consent) body {
   color: var(--color-foreground);
   text-decoration: underline;
   text-underline-offset: var(--spacing-phi-1);
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-cookie-consent__link:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {

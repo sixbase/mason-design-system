@@ -83,7 +83,13 @@
   cursor: pointer;
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground);
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-accordion__trigger:active:not([data-disabled]) {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 @media (hover: hover) {
@@ -132,7 +138,7 @@
 .ds-accordion__chevron {
   flex-shrink: 0;
   color: var(--color-foreground-secondary);
-  transition: transform var(--transition-duration-normal) var(--transition-easing-out);
+  transition: transform var(--transition-duration-slow) var(--transition-easing-emphasized); /* turns as the row opens */
 }
 
 [data-state="open"] > .ds-accordion__trigger-text + .ds-accordion__chevron,
@@ -157,7 +163,7 @@
    lost its left side. Widen the clip box on both inline sides instead: an
    equal negative margin and padding move the edge out by the ring's width
    while the content stays exactly where it was. (Block axis untouched —
-   the height animation measures this box.) */
+   its height is what opens and closes.) */
 @supports not (overflow-clip-margin: var(--spacing-1)) {
   .ds-accordion__content {
     margin-inline: calc(var(--spacing-1) * -1);
@@ -165,24 +171,44 @@
   }
 }
 
+/* The row between 0 and 1fr is the height, whatever is inside. Opening and
+   closing share one timing: when one item closes as another opens, the page
+   under them moves once, not down and back up. */
+.ds-accordion__content {
+  --accordion-reveal: var(--transition-duration-slow) var(--transition-easing-emphasized);
+}
+
+.ds-accordion__reveal {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
+  transition: grid-template-rows var(--accordion-reveal);
+}
+
+.ds-accordion__content[data-state="closed"] {
+  animation: ds-leave var(--accordion-reveal);
+}
+
+.ds-accordion__content[data-state="closed"] > .ds-accordion__reveal {
+  grid-template-rows: minmax(0, 0fr);
+}
+
+@starting-style {
+  .ds-accordion__reveal--enter {
+    grid-template-rows: minmax(0, 0fr);
+  }
+}
+
 .ds-accordion__content-inner {
+  min-width: 0;
   padding: 0 0 var(--accordion-content-padding-bottom);
   font-size: var(--accordion-content-font-size);
 }
 
-.ds-accordion__content[data-state="open"] {
-  animation: ds-accordion-expand var(--transition-duration-slow) var(--transition-easing-emphasized);
-}
-
-.ds-accordion__content[data-state="closed"] {
-  animation: ds-accordion-collapse var(--transition-duration-normal) var(--transition-easing-emphasized-in);
-}
-
 /* Text fades in a beat behind the height, so it never appears to be
    sliced by the growing edge. Only on an open after the page rendered
-   (--enter, Accordion.tsx): a panel open from the start just shows, the
-   same way Radix skips the height animation on mount. */
-.ds-accordion__content[data-state="open"] > .ds-accordion__content-inner--enter {
+   (--enter, Accordion.tsx): a panel open from the start just shows. */
+.ds-accordion__reveal--enter > .ds-accordion__content-inner {
   animation: ds-accordion-fade var(--transition-duration-slower) var(--transition-easing-emphasized)
     var(--transition-duration-fast) both;
 }
@@ -191,16 +217,6 @@
   from {
     opacity: 0;
   }
-}
-
-@keyframes ds-accordion-expand {
-  from { height: 0; }
-  to { height: var(--radix-accordion-content-height); }
-}
-
-@keyframes ds-accordion-collapse {
-  from { height: var(--radix-accordion-content-height); }
-  to { height: 0; }
 }
 
 /* ─── Trigger row (checkbox variant) ──────────────────── */
@@ -237,6 +253,7 @@
    indented the outer item's content too. */
 .ds-accordion__item:has(> .ds-accordion__trigger-row)
   > .ds-accordion__content
+  > .ds-accordion__reveal
   > .ds-accordion__content-inner {
   padding-inline-start: calc(var(--accordion-checkbox-size) + var(--accordion-checkbox-gap));
 }

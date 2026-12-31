@@ -89,6 +89,7 @@
   }
 }
 
+.ds-dropdown-menu__item:active,
 .ds-dropdown-menu__item[data-highlighted] {
   background-color: var(--color-secondary);
   color: var(--color-foreground);
@@ -122,6 +123,7 @@
   color: var(--color-destructive);
 }
 
+.ds-dropdown-menu__item--destructive:active,
 .ds-dropdown-menu__item--destructive[data-highlighted] {
   background-color: var(--color-destructive-subtle);
   color: var(--color-destructive);

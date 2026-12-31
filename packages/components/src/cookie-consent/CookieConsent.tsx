@@ -1,12 +1,16 @@
-import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { AnimationEvent, HTMLAttributes } from 'react';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../accordion/Accordion';
 import { Button } from '../button/Button';
 import { Text } from '../typography/Typography';
 import { dialogOpener, trackDialogOpeners } from '../internal/dialog-opener';
 import { safeHref } from '../internal/safe-url';
+import { prefersReducedMotion } from '../internal/reduced-motion';
 import { useScrollBody } from '../internal/use-scroll-body';
 import './CookieConsent.css';
+
+// Layout effects warn on the server, where they never run anyway.
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // ─── Types ────────────────────────────────────────────────
 
@@ -154,6 +158,26 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
     // during the exit animation) can't fire onAccept / onReject twice.
     const decidedRef = useRef(false);
 
+    // ─── The card grows and shrinks between its two views ───
+    // In one step it jumped by its own height again, over the page.
+    const heightBefore = useRef(0);
+    const turnTo = useCallback((preferences: boolean) => {
+      heightBefore.current = bannerRef.current?.offsetHeight ?? 0;
+      setShowPreferences(preferences);
+    }, []);
+    useIsomorphicLayoutEffect(() => {
+      const card = bannerRef.current;
+      const from = heightBefore.current;
+      heightBefore.current = 0;
+      if (!card?.animate || !from || prefersReducedMotion()) return;
+      card.getAnimations().forEach((a) => a.cancel());
+      const css = getComputedStyle(card);
+      card.animate([{ height: `${from}px` }, { height: `${card.offsetHeight}px` }], {
+        duration: parseFloat(css.getPropertyValue('--transition-duration-slow')) || 0,
+        easing: css.getPropertyValue('--transition-easing-emphasized').trim() || 'ease',
+      });
+    }, [showPreferences]);
+
     // ─── Handlers ───────────────────────────────────────────
 
     const finishClose = useCallback(() => {
@@ -209,10 +233,6 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
 
     const handleCategoryChange = useCallback((categoryId: string, checked: boolean) => {
       setToggledCategories((prev) => new Map(prev).set(categoryId, checked));
-    }, []);
-
-    const handleBack = useCallback(() => {
-      setShowPreferences(false);
     }, []);
 
     // ─── Reduced-motion fallback ─────────────────────────────
@@ -381,7 +401,7 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
           <div className="ds-cookie-consent__actions">
             {hasCategories && showPreferences ? (
               <>
-                <Button variant="secondary" size="md" onClick={handleBack}>
+                <Button variant="secondary" size="md" onClick={() => turnTo(false)}>
                   {closeLabel}
                 </Button>
                 <Button variant="primary" size="md" onClick={handleSavePreferences}>
@@ -394,7 +414,7 @@ export const CookieConsent = forwardRef<HTMLDivElement, CookieConsentProps>(
                   <Button
                     variant="secondary"
                     size="md"
-                    onClick={() => setShowPreferences(true)}
+                    onClick={() => turnTo(true)}
                   >
                     {preferencesLabel}
                   </Button>

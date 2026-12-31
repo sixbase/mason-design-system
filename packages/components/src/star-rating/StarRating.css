@@ -91,6 +91,19 @@
   position: relative;
   border-radius: var(--radius-sm);
   color: inherit;
+  transition: transform var(--star-press, var(--transition-release)), opacity var(--transition-slow);
+}
+
+.ds-star-rating__radio:active {
+  --star-press: var(--transition-press);
+  opacity: var(--opacity-high);
+  transform: scale(var(--scale-press-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-star-rating__radio:active {
+    transform: none;
+  }
 }
 
 .ds-star-rating__radio:focus-visible {

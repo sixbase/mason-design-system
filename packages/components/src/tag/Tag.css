@@ -132,13 +132,27 @@
   cursor: pointer;
   border-radius: var(--radius-full);
   opacity: var(--opacity-high);
-  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+  transition: background-color var(--transition-fast), opacity var(--transition-fast),
+    transform var(--tag-press, var(--transition-release));
 }
 
 @media (hover: hover) {
   .ds-tag__remove:hover {
     opacity: var(--opacity-full);
     background-color: var(--color-secondary-hover);
+  }
+}
+
+.ds-tag__remove:active {
+  --tag-press: var(--transition-press);
+  opacity: var(--opacity-full);
+  background-color: var(--color-secondary-hover);
+  transform: scale(var(--scale-press-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tag__remove:active {
+    transform: none;
   }
 }
 
