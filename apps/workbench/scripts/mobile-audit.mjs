@@ -14,6 +14,8 @@
  *   zoom       a text field under 16px — iOS Safari zooms the page on focus
  *   tiny       readable text under 12px
  *   cut        words sliced off by their box, or spilling out of a control
+ *   silent     a control that looks the same while it is pressed: a phone has no
+ *              hover, so nothing says the tap was felt (first screen size only)
  *   broken     a short word split over two lines: its column is too narrow
  *              (with --text, reported but not failed: nothing is lost)
  *   error      a console error or a crashed story
@@ -246,6 +248,7 @@ async function look(page, view, theme, [width, height]) {
     await page.waitForTimeout(150);
     await page.evaluate(settled);
     if (theme === 'light') add(await page.evaluate(measure));
+    if (theme === 'light' && width === VIEWPORTS[0][0]) add(await silent(page));
     if (theme === 'light' && docs) {
       await page.click('#nav-toggle');
       await page.waitForTimeout(100);
@@ -277,6 +280,56 @@ async function look(page, view, theme, [width, height]) {
   } catch (e) {
     add([{ rule: 'error', what: String(e).slice(0, 200), value: '' }]);
   }
+  return found;
+}
+
+/* Holds each kind of control down (one per class name) and compares what it
+   looks like. Labels are left out: pressing one presses its box. */
+async function silent(page) {
+  const kinds = await page.evaluate(() => {
+    const seen = new Map();
+    for (const el of document.querySelectorAll('button, a[href], summary, [role^="menuitem"], [role="option"]')) {
+      if (el.matches('.ds-skip-link, .skip')) continue; // keyboards only
+      if (el.matches(':disabled, [data-disabled], [aria-disabled="true"]') || !el.checkVisibility?.({ visibilityProperty: true })) continue;
+      const kind = (el.getAttribute('class') ?? '').split(' ')[0] || `${el.parentElement.closest('[class]')?.classList[0]} ${el.localName}`;
+      if (seen.has(kind)) continue;
+      el.dataset.press = seen.set(kind, kind).size - 1;
+      (el.querySelector(':not(:has(*))') ?? el).dataset.finger = el.dataset.press;
+    }
+    return [...seen.keys()];
+  });
+  if (!kinds.length) return [];
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument');
+  const found = [];
+  for (const [i, kind] of kinds.entries()) {
+    const looks = () =>
+      page.evaluate((n) => {
+        const el = document.querySelector(`[data-press="${n}"]`);
+        if (!el) return null;
+        const around = el.closest('article, li') ?? el.parentElement; // a card answers for the link inside it
+        const props = ['color', 'backgroundColor', 'opacity', 'transform', 'boxShadow', 'borderColor', 'textDecorationColor'];
+        return [around, ...around.querySelectorAll('*')]
+          .flatMap((e) => ['', '::before', '::after'].map((p) => props.map((k) => getComputedStyle(e, p || null)[k]).join()))
+          .join();
+      }, i);
+    // A finger lands on what is inside, and presses everything around it too
+    const sel = `[data-finger="${i}"]`;
+    const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: `${sel}, body :has(${sel})` });
+    const press = (on) => Promise.all(nodeIds.map((nodeId) => cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: on ? ['active'] : [] })));
+    const before = await looks();
+    await press(true);
+    let same = true;
+    for (let wait = 0; same && before && wait < 10; wait++) {
+      await page.waitForTimeout(20 * (wait + 1)); // reduced motion still takes a frame to arrive
+      same = (await looks()) === before;
+    }
+    if (same && before) found.push({ rule: 'silent', what: kind, value: '' });
+    await press(false);
+  }
+  await cdp.detach();
   return found;
 }
 
@@ -313,7 +366,7 @@ for (const vp of VIEWPORTS) {
 }
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]);
 
-const FAIL = ['overflow', 'tap', 'zoom', 'tiny', 'cut', 'error', 'axe', ...(args.text ? [] : ['broken'])];
+const FAIL = ['overflow', 'tap', 'silent', 'zoom', 'tiny', 'cut', 'error', 'axe', ...(args.text ? [] : ['broken'])];
 const count = (r) => findings.filter((f) => f.rule === r).length;
 console.log(`${views.length} views × ${VIEWPORTS.length} screens: ${[...new Set([...FAIL, 'broken', 'clip'])].map((r) => `${r} ${count(r)}`).join(' · ')}`);
 if (args.json) fs.writeFileSync(String(args.json), JSON.stringify(findings, null, 1));

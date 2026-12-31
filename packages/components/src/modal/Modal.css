@@ -4,21 +4,7 @@
   inset: 0;
   background-color: var(--color-overlay);
   z-index: var(--z-index-modal);
-  animation: ds-modal-overlay-in var(--transition-duration-slow) var(--transition-easing-default) forwards;
-}
-
-.ds-modal__overlay[data-state='closed'] {
-  animation: ds-modal-overlay-out var(--transition-duration-normal) var(--transition-easing-emphasized-in) forwards;
-}
-
-@keyframes ds-modal-overlay-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes ds-modal-overlay-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  transition: opacity var(--transition-duration-slow) var(--transition-easing-default);
 }
 
 /* ─── Content panel ───────────────────────────────────────── */
@@ -29,7 +15,7 @@
   /* Arrive on the long emphasized landing; leave quickly, accelerating —
      an exit one step shorter than its enter (see 03-tokens → Easing). */
   --modal-enter: var(--transition-duration-slow) var(--transition-easing-emphasized);
-  --modal-exit: var(--transition-duration-normal) var(--transition-easing-emphasized-in);
+  --modal-away: translateY(var(--motion-distance-sm)) scale(var(--scale-enter));
 
   position: fixed;
   /* Centered by its margins, not translate(-50%, -50%): that left the panel on
@@ -63,43 +49,34 @@
   flex-direction: column;
   overflow-y: auto;
 
-  animation: ds-modal-content-in var(--modal-enter) forwards;
+  transition: opacity var(--modal-enter), transform var(--modal-enter);
+}
+
+.ds-modal__overlay[data-state='closed'],
+.ds-modal__content[data-state='closed'] {
+  --modal-exit: var(--transition-duration-normal) var(--transition-easing-emphasized-in);
+  opacity: 0;
+  transition: opacity var(--modal-exit), transform var(--modal-exit);
+  animation: ds-leave var(--modal-exit);
 }
 
 .ds-modal__content[data-state='closed'] {
-  animation: ds-modal-content-out var(--modal-exit) forwards;
+  transform: var(--modal-away);
+}
+
+@starting-style {
+  .ds-modal__overlay,
+  .ds-modal__content {
+    opacity: 0;
+  }
+
+  .ds-modal__content {
+    transform: var(--modal-away);
+  }
 }
 
 .ds-modal__content:focus-visible {
   outline: none;
-}
-
-@keyframes ds-modal-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-sm)) scale(var(--scale-enter));
-  }
-}
-
-@keyframes ds-modal-content-out {
-  to {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-sm)) scale(var(--scale-enter));
-  }
-}
-
-@keyframes ds-modal-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-lg));
-  }
-}
-
-@keyframes ds-modal-sheet-out {
-  to {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-lg));
-  }
 }
 
 /* ─── Size variants ───────────────────────────────────────── */
@@ -120,13 +97,8 @@
     border: none;
     border-radius: 0;
 
-    /* Centered scale animation doesn't apply to an inset-0 sheet — it
-       rises into place instead, and sinks away on close */
-    animation: ds-modal-sheet-in var(--modal-enter) forwards;
-  }
-
-  .ds-modal__content--full-screen-mobile[data-state='closed'] {
-    animation: ds-modal-sheet-out var(--modal-exit) forwards;
+    /* A full screen doesn't grow; it rises into place and sinks away */
+    --modal-away: translateY(var(--motion-distance-lg));
   }
 
   /* Section padding respects device safe areas (notch, home indicator) */
@@ -288,9 +260,8 @@
   .ds-modal__overlay,
   .ds-modal__overlay[data-state='closed'],
   .ds-modal__content,
-  .ds-modal__content[data-state='closed'],
-  .ds-modal__content--full-screen-mobile,
-  .ds-modal__content--full-screen-mobile[data-state='closed'] {
+  .ds-modal__content[data-state='closed'] {
     animation: none;
+    transition: none;
   }
 }

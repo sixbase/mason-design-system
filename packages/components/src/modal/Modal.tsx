@@ -14,6 +14,7 @@ import { dialogOpener, focusOnOpen, returnFocus, trackDialogOpeners } from '../i
 import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useKeyboardInset } from '../internal/use-keyboard-inset';
 import { useScrollBody } from '../internal/use-scroll-body';
+import '../internal/leave.css';
 import '../internal/overlay-close.css';
 import './Modal.css';
 

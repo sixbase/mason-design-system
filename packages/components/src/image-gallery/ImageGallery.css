@@ -39,6 +39,7 @@
   aspect-ratio: var(--gallery-ratio, var(--aspect-portrait));
   border-radius: var(--gallery-radius);
   overflow: hidden;
+  isolation: isolate;
   background-color: var(--color-background-subtle);
   /* Vertical scroll AND pinch-zoom stay with the browser: bare pan-y
      blocked pinch-zooming into the product photo. */
@@ -62,8 +63,8 @@
 
 /* The photos are stacked and only the chosen one shows. It fades in while
    settling from a hair over full size, like a photo being set on the table.
-   The one leaving only fades, and gets its size back once it is out of
-   sight. The first photo never animates: nothing changes on load. */
+   The one leaving stays underneath until the new one covers it (two fades at
+   once let the page show through), and gets its size back out of sight. The first photo never animates: nothing changes on load. */
 .ds-image-gallery__img {
   position: absolute;
   inset: 0;
@@ -74,11 +75,12 @@
   opacity: 0;
   transform: scale(calc(2 - var(--scale-press)));
   transition:
-    opacity var(--transition-duration-slower) var(--transition-easing-emphasized),
+    opacity var(--transition-fast) var(--transition-duration-normal),
     transform 0s linear var(--transition-duration-slower);
 }
 
 .ds-image-gallery__img--active {
+  z-index: var(--z-index-raised);
   opacity: 1;
   transform: none;
   transition:
@@ -172,6 +174,13 @@
   overflow: hidden;
   background: transparent;
   cursor: pointer;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-image-gallery__thumb:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 /* The chosen photo is already on screen, so its thumbnail steps back. The

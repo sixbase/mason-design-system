@@ -134,6 +134,11 @@
   }
 }
 
+.ds-collection-filters__pill:active {
+  background-color: var(--color-secondary);
+  border-color: var(--color-border-strong);
+}
+
 @media (hover: hover) {
   .ds-collection-filters__pill:hover {
     background-color: var(--color-secondary);

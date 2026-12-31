@@ -8,7 +8,7 @@
 
 | Layer | Owns | Lives in | Needs JS? |
 |-------|------|----------|-----------|
-| **CSS** | Micro-interactions: hover, press, focus, overlay open/close, checkbox tick, switch spring, tab-panel rise, accordion fade | Each component's `.css` | No |
+| **CSS** | Micro-interactions: hover, press, focus, overlay open/close, checkbox tick, switch spring, tab-panel rise, accordion | Each component's `.css` | No |
 | **`@ds/motion`** | Choreography CSS can't do: scroll reveals, FLIP (filter/sort/remove), split headlines, parallax, fly-to-cart | `packages/motion` | Yes — GSAP, loaded lazily |
 
 Plus two CSS-only page effects in `@ds/motion/css` (`packages/motion/src/motion.css`): the **hero entrance** (`data-motion="hero"`) and **native page transitions** (cross-document view transitions). They run at first paint, before any script.
@@ -31,8 +31,10 @@ Rule: if it must work without JavaScript or happens on every interaction, it is 
 7. **A looping animation needs its own reduced-motion state** if its final keyframe is off-screen or mid-sweep (indeterminate progress, shimmer) — the reset parks it on that frame (`07` → `#reduced-motion-off-screen`).
 8. **Animate `transform` and `opacity`.** Move a layer, don't repaint (Skeleton shimmer moved from `background-position` to a transformed pseudo-element). Pause off-screen timers.
 9. **`@ds/motion` is a guest on the page.** It never changes GSAP's global defaults and only kills its own tweens.
-10. **A bubble and its tail are one shape.** It grows from the tail's tip, the point it speaks for. No separate fade, delay or drift for the tail.
-11. **Motion is never the only signal.** Cart state, counts and screen-reader announcements happen without the animation; `flyToCart`/`bump` resolve as no-ops when motion is off.
+10. **Opening and closing can turn around half-way.** Panels, dialogs and accordions use transitions, not keyframes, so a change of mind starts from where the thing is. A gesture hands over its own speed.
+11. **A tap always answers.** Every control changes at once on `:active` (`03-tokens.md` → A tap always answers).
+12. **A bubble and its tail are one shape.** It grows from the tail's tip, the point it speaks for. No separate fade, delay or drift for the tail.
+13. **Motion is never the only signal.** Cart state, counts and screen-reader announcements happen without the animation; `flyToCart`/`bump` resolve as no-ops when motion is off.
 
 ---
 

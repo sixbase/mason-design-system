@@ -492,15 +492,15 @@ describe('Accordion', () => {
         </AccordionItem>
       </Accordion>,
     );
-    expect(screen.getByText('Content A')).toHaveClass('ds-accordion__content-inner');
-    expect(screen.getByText('Content A')).not.toHaveClass('ds-accordion__content-inner--enter');
+    const reveal = (text: string) => screen.getByText(text).closest('.ds-accordion__reveal');
+    expect(reveal('Content A')).not.toHaveClass('ds-accordion__reveal--enter');
 
     await user.click(screen.getByRole('button', { name: 'Section B' }));
-    expect(screen.getByText('Content B')).toHaveClass('ds-accordion__content-inner--enter');
+    expect(reveal('Content B')).toHaveClass('ds-accordion__reveal--enter');
 
     // Closing and reopening a panel that started open fades it too.
     await user.click(screen.getByRole('button', { name: 'Section A' }));
     await user.click(screen.getByRole('button', { name: 'Section A' }));
-    expect(screen.getByText('Content A')).toHaveClass('ds-accordion__content-inner--enter');
+    expect(reveal('Content A')).toHaveClass('ds-accordion__reveal--enter');
   });
 });

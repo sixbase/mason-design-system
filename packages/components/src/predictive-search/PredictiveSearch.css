@@ -149,12 +149,26 @@
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast),
+    transform var(--search-clear-press, var(--transition-release));
 }
 
 @media (hover: hover) {
   .ds-predictive-search__clear:hover {
     color: var(--color-foreground);
+  }
+}
+
+.ds-predictive-search__clear:active {
+  --search-clear-press: var(--transition-press);
+  color: var(--color-foreground);
+  background-color: var(--color-secondary);
+  transform: scale(var(--scale-press-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-predictive-search__clear:active {
+    transform: none;
   }
 }
 
@@ -312,6 +326,7 @@
   }
 }
 
+.ds-predictive-search__result:active,
 .ds-predictive-search__result--active {
   background-color: var(--color-secondary);
   /* Invisible normally; forced-colors mode repaints transparent outlines in
@@ -409,6 +424,10 @@
   text-align: center;
   overflow-wrap: anywhere;
   transition: background-color var(--transition-fast);
+}
+
+.ds-predictive-search__view-all:active {
+  background-color: var(--color-secondary);
 }
 
 @media (hover: hover) {

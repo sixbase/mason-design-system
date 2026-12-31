@@ -20,7 +20,7 @@ import './MotionDemo.css';
 
 const EASINGS: Array<{ name: MotionEasing; use: string }> = [
   { name: 'emphasized', use: 'Arrivals — reveals, the hero, overlays opening' },
-  { name: 'emphasized-in', use: 'Exits — overlays closing, items leaving' },
+  { name: 'emphasized-in', use: 'Exits — overlays closing, items leaving: off at once, then faster' },
   { name: 'glide', use: 'Moves — layout (FLIP) changes, a thumb sliding' },
   { name: 'spring', use: 'Confirmations — a badge bump, a check landing' },
   { name: 'default', use: 'Micro-interactions — hover, focus, color' },

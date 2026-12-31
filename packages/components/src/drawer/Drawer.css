@@ -5,7 +5,7 @@
 .ds-drawer__overlay,
 .ds-drawer__panel {
   --drawer-enter: var(--transition-duration-slower) var(--transition-easing-emphasized);
-  --drawer-exit: var(--transition-duration-slow) var(--transition-easing-emphasized-in);
+  --drawer-exit: var(--drawer-exit-time, var(--transition-duration-slow)) var(--transition-easing-emphasized-in); /* the time: a flick's own (useSheetDrag) */
 }
 
 .ds-drawer__panel {
@@ -29,21 +29,16 @@
      modal undimmed above its own backdrop. Overlay precedes the panel in
      the portal, so DOM order keeps the panel on top. */
   z-index: var(--z-index-modal);
-  animation: ds-drawer-overlay-in var(--transition-duration-slow) var(--transition-easing-default) forwards;
+  transition: opacity var(--transition-duration-slow) var(--transition-easing-default);
 }
 
 .ds-drawer__overlay[data-state='closed'] {
-  animation: ds-drawer-overlay-out var(--drawer-exit) forwards;
+  opacity: 0;
+  transition: opacity var(--drawer-exit);
 }
 
-@keyframes ds-drawer-overlay-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes ds-drawer-overlay-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+.ds-drawer__overlay[data-dragging] {
+  transition: none; /* it lightens with the finger */
 }
 
 /* ─── Panel ────────────────────────────────────────────── */
@@ -68,6 +63,33 @@
   background-color: var(--surface-color);
   border: none;
   box-shadow: var(--elevation-modal);
+
+  transition: translate var(--drawer-enter);
+}
+
+/* --drawer-away: off the edge it came from */
+.ds-drawer__panel[data-state='closed'] {
+  translate: var(--drawer-away);
+  transition: translate var(--drawer-exit);
+}
+
+.ds-drawer__overlay[data-state='closed'],
+.ds-drawer__panel[data-state='closed'] {
+  animation: ds-leave var(--drawer-exit);
+}
+
+.ds-drawer__panel[data-dragging] {
+  transition: none;
+}
+
+@starting-style {
+  .ds-drawer__overlay {
+    opacity: 0;
+  }
+
+  .ds-drawer__panel {
+    translate: var(--drawer-away);
+  }
 }
 
 .ds-drawer__panel:focus-visible {
@@ -87,22 +109,14 @@
   --drawer-right: max(var(--drawer-padding), var(--safe-area-right));
   right: 0;
   border-left: var(--border-width-sm) solid transparent; /* the edge is in the elevation; forced colors paints this one */
-  animation: ds-drawer-slide-in-right var(--drawer-enter) forwards;
-}
-
-.ds-drawer__panel--right[data-state='closed'] {
-  animation: ds-drawer-slide-out-right var(--drawer-exit) forwards;
+  --drawer-away: 100% 0;
 }
 
 .ds-drawer__panel--left {
   --drawer-left: max(var(--drawer-padding), var(--safe-area-left));
   left: 0;
   border-right: var(--border-width-sm) solid transparent;
-  animation: ds-drawer-slide-in-left var(--drawer-enter) forwards;
-}
-
-.ds-drawer__panel--left[data-state='closed'] {
-  animation: ds-drawer-slide-out-left var(--drawer-exit) forwards;
+  --drawer-away: -100% 0;
 }
 
 /* A phone: the drawer fills the screen */
@@ -133,47 +147,7 @@
   border-top: var(--border-width-sm) solid transparent;
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   box-shadow: var(--elevation-docked);
-  animation: ds-drawer-slide-in-up var(--drawer-enter) forwards;
-  transition: translate var(--transition-slow); /* let go too early, it slides back up (useSheetDrag) */
-}
-
-.ds-drawer__panel--bottom[data-dragging] {
-  transition: none;
-}
-
-.ds-drawer__panel--bottom[data-state='closed'] {
-  animation: ds-drawer-slide-out-down var(--drawer-exit) forwards;
-}
-
-/* ─── Slide animations ─────────────────────────────────── */
-@keyframes ds-drawer-slide-in-right {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
-}
-
-@keyframes ds-drawer-slide-out-right {
-  from { transform: translateX(0); }
-  to   { transform: translateX(100%); }
-}
-
-@keyframes ds-drawer-slide-in-left {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-
-@keyframes ds-drawer-slide-out-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-100%); }
-}
-
-@keyframes ds-drawer-slide-in-up {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-
-@keyframes ds-drawer-slide-out-down {
-  from { transform: translateY(0); }
-  to   { transform: translateY(100%); }
+  --drawer-away: 0 100%;
 }
 
 /* ─── Header ───────────────────────────────────────────── */

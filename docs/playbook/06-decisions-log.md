@@ -3116,3 +3116,21 @@ These stay on `--color-border`:
 - **The tab underline is a real 2px line** that moves and resizes, on the `glide` curve.
 **Rationale:** Each was checked frame by frame in Chrome's and Safari's engines: the tail's tip does not move by a tenth of a pixel while the bubble grows.
 **Status:** Active. Not in the storefront yet.
+
+---
+
+### Panels Turn Around Half-Way, and Every Tap Answers
+
+**Date/Phase:** 2026-12-31
+**Context:** Recordings of everything that opens and closes showed two faults. Closing sat almost still for about 0.1 seconds, then snapped away. Closing something still opening jumped to fully open first. A script that held down every control then found about 30 that looked the same while pressed.
+**Options considered:** For panels: a gentler exit curve only, or transitions in place of keyframes. For the accordion: animating Radix's measured height, or a grid row from `0fr` to `1fr`. For taps: the browser's own gray flash, one rule for all, or one of three by kind of control.
+**Decision:**
+- **Drawer, Modal and Accordion use transitions,** with `@starting-style` for the way in. `internal/leave.css` holds an empty animation that keeps Radix from removing them early. Popovers, menus and tooltips keep keyframes: they are small and gone in 100ms.
+- **`emphasized-in` moves on the first frame,** then speeds up.
+- **A dragged sheet keeps the finger's speed,** and its backdrop lightens with it. A finger that rested before letting go did not flick.
+- **The accordion opens as one movement:** its height, and the page under it, move once.
+- **Gallery photos cover each other.** Two fades at once let the page show through.
+- **The cookie card grows between its two views** instead of jumping by its own height.
+- **Every control reacts to a press** in one of three ways (`03-tokens.md` → A tap always answers). The phone audit fails one that doesn't.
+**Rationale:** Something that ignores a change of mind, or a tap, feels slow however short its animation is.
+**Status:** Active. Browsers without `@starting-style` (Safari before 17.5) show a panel at once and still animate it away. Not in the storefront yet.

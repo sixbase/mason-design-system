@@ -106,6 +106,27 @@ describe('CookieConsent', () => {
     expect(screen.queryByText('Decline All')).not.toBeInTheDocument();
   });
 
+  it('grows between its two views instead of jumping', async () => {
+    const user = userEvent.setup();
+    const animate = vi.fn();
+    const heights = [200, 380];
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() =>
+      screen.queryByText('Back') ? heights[1] : heights[0],
+    );
+    Object.assign(HTMLElement.prototype, { animate, getAnimations: () => [] });
+    try {
+      render(<CookieConsent categories={defaultCategories} />);
+      await user.click(screen.getByText('Manage Preferences'));
+      expect(animate.mock.calls[0][0]).toEqual([{ height: '200px' }, { height: '380px' }]);
+      await user.click(screen.getByText('Back'));
+      expect(animate.mock.calls[1][0]).toEqual([{ height: '380px' }, { height: '200px' }]);
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    }
+  });
+
   it('essential category checkbox is disabled', async () => {
     const user = userEvent.setup();
     render(<CookieConsent categories={defaultCategories} />);

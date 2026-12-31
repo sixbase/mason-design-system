@@ -9,6 +9,7 @@ import { keepOpenForToast } from '../internal/keep-open-for-toast';
 import { useKeyboardInset } from '../internal/use-keyboard-inset';
 import { useScrollBody } from '../internal/use-scroll-body';
 import { useSheetDrag } from '../internal/use-sheet-drag';
+import '../internal/leave.css';
 import '../internal/overlay-close.css';
 import './Drawer.css';
 

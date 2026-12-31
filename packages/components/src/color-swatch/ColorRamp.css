@@ -29,6 +29,13 @@
   line-height: var(--line-height-snug);
   color: var(--color-foreground);
   cursor: pointer;
+  transition: opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+.ds-color-ramp__step:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 /* The colors touch, so a family reads as one strip. The line is the faint one:

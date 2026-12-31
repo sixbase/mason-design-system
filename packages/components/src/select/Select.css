@@ -135,6 +135,10 @@
 }
 
 /* Active (pressed) */
+.ds-select-trigger:active:not([data-disabled]) {
+  background-color: var(--color-background-subtle);
+}
+
 .ds-select-trigger:active:not([data-disabled]):not(.ds-select-trigger--error) {
   border-color: var(--color-primary);
 }
@@ -254,8 +258,15 @@
   transition: background-color var(--transition-fast);
 }
 
-.ds-select-item[data-highlighted] {
+.ds-select-item:active {
+  background-color: var(--color-secondary-active);
+}
+
+.ds-select-item[data-highlighted]:not(:active) {
   background-color: var(--color-secondary);
+}
+
+.ds-select-item[data-highlighted] {
   color: var(--color-foreground);
   /* Forced colors erase the highlight background — the outline stands in
      (inset, so the content's overflow: hidden can't clip it). */

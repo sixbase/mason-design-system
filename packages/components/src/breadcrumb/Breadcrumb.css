@@ -40,7 +40,14 @@
   color: var(--color-foreground-secondary);
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-slow);
+}
+
+/* Pressed: dims at once, comes back gently (03-tokens → A tap always answers) */
+a.ds-breadcrumb__link:active,
+.ds-breadcrumb__ellipsis:active {
+  opacity: var(--opacity-high);
+  transition-duration: 0s;
 }
 
 .ds-breadcrumb__label {

@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, MutableRefObject, ReactNode } from 'reac
 import { Checkbox } from '../checkbox/Checkbox';
 import { ChevronDown } from '../icon';
 import type { HeadingLevel } from '../typography';
+import '../internal/leave.css';
 import './Accordion.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -228,8 +229,10 @@ AccordionContent.displayName = 'AccordionContent';
 function AccordionContentInner({ children }: { children?: ReactNode }) {
   const rootMounted = useContext(AccordionMountedContext);
   const [fadeIn] = useState(() => rootMounted.current);
-  const classes = ['ds-accordion__content-inner', fadeIn && 'ds-accordion__content-inner--enter']
-    .filter(Boolean)
-    .join(' ');
-  return <div className={classes}>{children}</div>;
+  const classes = ['ds-accordion__reveal', fadeIn && 'ds-accordion__reveal--enter'].filter(Boolean).join(' ');
+  return (
+    <div className={classes}>
+      <div className="ds-accordion__content-inner">{children}</div>
+    </div>
+  );
 }

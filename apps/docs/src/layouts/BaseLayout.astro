@@ -93,6 +93,8 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
     <script is:inline>
       (function () {
         var root = document.documentElement;
+        /* An iPhone only shows :active on a page that listens for touches */
+        addEventListener('touchstart', function () {}, { passive: true });
         var $ = function (id) { return document.getElementById(id) };
         var toggle = $('nav-toggle'), scroll = $('nav-scroll'), filter = $('nav-filter');
 
