@@ -18,8 +18,8 @@
 
 | Page | File | Layout | Main components |
 |------|------|--------|-----------------|
-| Home | `HomepageDemo.tsx` | Stacked sections, 64px apart | SectionHeading, Carousel, Highlights, newsletter form |
-| Product | `PDPDemo.tsx` | Golden split (7+5), details stay in view | ImageGallery, ColorPicker, Select, QuantitySelector, AddToCartButton, Accordion, FeatureBlock, StickyAddToCart |
+| Home | `HomepageDemo.tsx` | Stacked sections, 64px apart | SectionHeading, Carousel, Highlights, ReviewWall, newsletter form |
+| Product | `PDPDemo.tsx` | Golden split (7+5), details stay in view | ImageGallery, ColorPicker, Select, QuantitySelector, AddToCartButton, Accordion, FeatureBlock, Reviews, StickyAddToCart |
 | Collection | `CollectionDemo.tsx` | Filters 4, products 8; below 1024px a Filters button above the products | Breadcrumb, CollectionFilters, Select, Grid, ProductCard |
 | Cart | `CartDemo.tsx` | Golden split (7+5) | CartLineItem, order summary |
 | Search | `SearchDemo.tsx` | Full width | Input, Select, Grid, ProductCard |

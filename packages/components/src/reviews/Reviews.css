@@ -1,0 +1,433 @@
+/* ─── One review ────────────────────────────────────────── */
+.ds-review {
+  /* Long reviews fold after this many lines; the script reads it too */
+  --reviews-lines: 9;
+
+  container: review / inline-size;
+  width: 100%; /* a container has no width of its own inside a flex parent */
+  font-family: var(--font-family-body);
+  color: var(--color-foreground);
+}
+
+/* Words, then who wrote them. No row gap: a missing part would leave a hole */
+.ds-review__layout {
+  display: grid;
+  grid-template-areas: 'main main' 'who helpful' 'reply reply';
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-3);
+}
+
+.ds-review__main {
+  display: grid;
+  grid-area: main;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--spacing-phi-8);
+}
+
+.ds-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-phi-5) var(--spacing-3);
+}
+
+/* Two classes: a step under the smallest <Heading> */
+.ds-review .ds-review__title {
+  flex-basis: 100%;
+  font-size: var(--font-size-base);
+  overflow-wrap: break-word;
+}
+
+.ds-review__date,
+.ds-review__byline {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.ds-review__words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--spacing-1);
+}
+
+.ds-review .ds-review__body {
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere; /* a pasted link never pushes the column */
+  white-space: pre-line;
+}
+
+/* Fades out rather than ending in "…", which sat alone on a line between paragraphs */
+.ds-review .ds-review__body--folded {
+  max-height: calc(var(--reviews-lines) * var(--font-size-sm) * var(--line-height-relaxed));
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(var(--color-foreground) 70%, transparent);
+  mask-image: linear-gradient(var(--color-foreground) 70%, transparent);
+}
+
+/* A text link, not a button: it belongs to the paragraph */
+.ds-review__more {
+  position: relative;
+  min-height: var(--spacing-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-phi-1);
+  cursor: pointer;
+}
+
+.ds-review__more:focus-visible,
+.ds-review__photo:focus-visible,
+.ds-reviews__bar:focus-visible {
+  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
+  box-shadow: var(--focus-ring);
+}
+
+@media (pointer: coarse) {
+  .ds-review__more::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--size-hit-area));
+    height: var(--size-hit-area);
+    transform: translate(-50%, -50%);
+  }
+}
+
+.ds-review__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-review__photo {
+  display: block;
+  width: var(--spacing-20);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-background-subtle);
+  cursor: zoom-in;
+}
+
+.ds-review__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--aspect-square);
+  object-fit: cover;
+}
+
+.ds-review__photo:active img {
+  opacity: var(--opacity-medium);
+}
+
+.ds-review__byline {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: who;
+  align-content: start;
+  align-items: center;
+  gap: var(--spacing-phi-1) var(--spacing-3);
+  margin-top: var(--spacing-phi-8);
+}
+
+.ds-review__author {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.ds-review__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.ds-review__variant {
+  flex-basis: 100%;
+}
+
+/* The word lines up with the edge; the button's own padding hangs outside */
+.ds-review__helpful {
+  grid-area: helpful;
+  align-self: center;
+  margin: var(--spacing-phi-8) calc(-1 * var(--spacing-3)) 0 0;
+}
+
+.ds-review__reply {
+  display: grid;
+  grid-area: reply;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-phi-8);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-background-subtle);
+}
+
+/* Room beside the words: who wrote it moves there */
+@container review (min-width: 40rem) {
+  .ds-review__layout {
+    grid-template-areas: 'who main' 'who helpful' 'who reply';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.618fr);
+    column-gap: var(--spacing-8);
+  }
+
+  .ds-review__byline {
+    flex-direction: column;
+    align-items: start;
+    margin-top: 0;
+  }
+
+  .ds-review__variant { flex-basis: auto; }
+
+  .ds-review__helpful {
+    justify-self: start;
+    margin-inline: calc(-1 * var(--spacing-3)) 0;
+  }
+}
+
+/* ─── The section ───────────────────────────────────────── */
+.ds-reviews {
+  container: reviews / inline-size;
+  width: 100%;
+  scroll-margin-top: calc(var(--sticky-header-height, var(--spacing-0)) + var(--spacing-6)); /* a link lands clear of the header */
+  font-family: var(--font-family-body);
+  color: var(--color-foreground);
+}
+
+.ds-reviews__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+}
+
+.ds-reviews__count {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground-secondary);
+}
+
+/* The number beside its bars, on a phone too */
+.ds-reviews__summary {
+  display: grid;
+  max-width: var(--size-content-sm);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-4) var(--spacing-8);
+}
+
+.ds-reviews__average {
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+.ds-reviews__average > div {
+  display: grid;
+  gap: var(--spacing-1);
+}
+
+.ds-reviews__number {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-display-xl);
+  line-height: var(--line-height-none);
+  letter-spacing: var(--letter-spacing-tight);
+  text-box: trim-both cap alphabetic;
+}
+
+.ds-reviews__bars {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-reviews__bar {
+  display: grid;
+  grid-template-columns: var(--measure-character) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: 100%;
+  min-height: var(--spacing-8);
+  padding: 0 var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-align: start;
+}
+
+.ds-reviews__track {
+  height: var(--spacing-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.ds-reviews__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-foreground);
+}
+
+.ds-reviews__tally {
+  min-width: calc(2 * var(--measure-character));
+  color: var(--color-foreground-secondary);
+  text-align: end;
+}
+
+button.ds-reviews__bar {
+  cursor: pointer;
+}
+
+button.ds-reviews__bar:disabled {
+  opacity: var(--opacity-medium);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  button.ds-reviews__bar:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--color-background-subtle);
+  }
+}
+
+button.ds-reviews__bar[aria-pressed='true'] {
+  background: var(--color-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Rows sit flush, so each grows rather than reaching over its neighbour */
+@media (pointer: coarse) {
+  button.ds-reviews__bar {
+    min-height: var(--size-hit-area);
+  }
+}
+
+.ds-reviews__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding-bottom: var(--spacing-4);
+  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
+}
+
+.ds-reviews__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-reviews__item {
+  padding-block: var(--spacing-fluid-md);
+}
+
+.ds-reviews__item + .ds-reviews__item {
+  border-top: var(--border-width-sm) solid var(--color-border-subtle);
+}
+
+.ds-reviews__item:focus {
+  outline: none; /* a place for screen readers to land, not a control */
+}
+
+.ds-reviews__item--added {
+  animation: ds-reviews-in var(--transition-slow);
+}
+
+@keyframes ds-reviews-in {
+  from { opacity: 0; }
+}
+
+.ds-reviews__end {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-phi-8);
+  padding-top: var(--spacing-fluid-md);
+  border-top: var(--border-width-sm) solid var(--color-border-subtle);
+}
+
+.ds-reviews__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-3);
+}
+
+.ds-reviews__empty > .ds-button {
+  margin-top: var(--spacing-3);
+}
+
+.ds-reviews__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─── By the section's own width ────────────────────────── */
+/* Large text: the bars go under the number */
+@container reviews (max-width: 17rem) {
+  .ds-reviews__summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container reviews (min-width: 34rem) {
+  .ds-reviews__layout { gap: var(--spacing-10); }
+  .ds-reviews__summary { column-gap: var(--spacing-16); }
+}
+
+/* Room for a column: the summary stays in sight beside the list */
+@container reviews (min-width: 56rem) {
+  .ds-reviews__layout:not(.ds-reviews__layout--summary) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.618fr);
+    align-items: start;
+    gap: var(--spacing-16);
+  }
+
+  .ds-reviews__layout:not(.ds-reviews__layout--summary) .ds-reviews__summary {
+    position: sticky;
+    top: calc(var(--sticky-header-height, var(--spacing-0)) + var(--spacing-6));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6);
+  }
+
+  .ds-reviews__layout:not(.ds-reviews__layout--summary) .ds-reviews__average {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .ds-reviews__layout:not(.ds-reviews__layout--summary) .ds-reviews__bars {
+    margin-inline: calc(-1 * var(--spacing-2)); /* the numbers line up with the title */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-reviews__item--added { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .ds-reviews__track { border: var(--border-width-sm) solid CanvasText; }
+  .ds-reviews__track > span { background: CanvasText; }
+  button.ds-reviews__bar[aria-pressed='true'] { outline: var(--border-width-md) solid Highlight; }
+}

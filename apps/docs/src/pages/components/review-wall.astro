@@ -1,0 +1,34 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+---
+
+<ComponentPage
+  title="Review Wall"
+  description="A handful of favorite reviews for the home page, in cards as tall as their words."
+  installCode="import { ReviewWall } from '@ds/components';"
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>reviews</code>', '<code>WallReview[]</code>', '—', 'Your favorites, best first: <code>words</code>, <code>author</code>, and optionally <code>detail</code> and <code>rating</code>'],
+        ['<code>initial</code>', '<code>number</code>', '<code>4</code>', 'A phone shows this many, then a button for the rest. Wider screens show all of them'],
+      ],
+    },
+  ]}
+  accessibility={[
+    'A list of quotes, each a <code>&lt;figure&gt;</code> with its name in the caption',
+    'Read down each column, then across. Put the best ones first',
+    'The button moves focus to the first new review',
+  ]}
+>
+  <h2>With a title</h2>
+  <pre><code>{`<section>
+  <SectionHeading title="What people say" />
+  <ReviewWall
+    reviews={[
+      { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', detail: 'Verified buyer', rating: 5 },
+    ]}
+  />
+</section>`}</code></pre>
+  <p>Short ones work best: one or two sentences. Only use words a customer really wrote. The samples here are made up and say so.</p>
+</ComponentPage>

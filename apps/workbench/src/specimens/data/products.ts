@@ -2,7 +2,7 @@ import { PRODUCTS as CATALOGUE } from '../../../../../packages/components/src/st
 import type { SampleProduct } from '../../../../../packages/components/src/story-fixtures';
 
 // The same sample catalogue the stories and the docs site use, as a list
-export { FEATURES, PHOTOS, WIDE } from '../../../../../packages/components/src/story-fixtures';
+export { FEATURES, PHOTOS, PRODUCT_REVIEWS, SAMPLE_NOTE, WALL_REVIEWS, WIDE } from '../../../../../packages/components/src/story-fixtures';
 export type Product = SampleProduct;
 export const PRODUCTS: Product[] = Object.values(CATALOGUE);
 

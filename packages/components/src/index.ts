@@ -47,6 +47,8 @@ export * from './stock-indicator';
 export * from './feature-block';
 export * from './highlights';
 export * from './quote';
+export * from './reviews';
+export * from './review-wall';
 export * from './cart-line-item';
 export * from './cart-drawer';
 export * from './add-to-cart-button';

@@ -96,6 +96,8 @@ const THUMBS: Record<string, ReactNode> = {
   'image-gallery': <div className="thumb-photos"><img src={PHOTOS[0]!.src} alt="" /><span>{PHOTOS.slice(1).map((p) => <img key={p.src} src={p.src} alt="" />)}</span></div>,
   carousel: <div className="thumb-slides">{[PRODUCTS.pro, PRODUCTS.max, PRODUCTS.folio].map((p) => <img key={p.id} src={p.image} alt="" />)}</div>,
   'feature-block': <div className="thumb-golden"><img src={WIDE.weave.src} alt="" /><DS.Skeleton variant="text" lines={3} animate={false} /></div>,
+  reviews: <div className="thumb-rating"><b>4.6</b><span>{[86, 34, 12, 6, 4].map((n) => <i key={n}><i style={{ width: `${n}%` }} /></i>)}</span></div>,
+  'review-wall': <div className="thumb-wall">{[2, 1, 1, 2].map((n, i) => <i key={i}><b>“</b><DS.Skeleton variant="text" lines={n} animate={false} /></i>)}</div>,
   quote: <div className="thumb-words"><DS.Quote align="center" author="Maya R.">Thin enough to forget</DS.Quote></div>,
   highlights: <div className="thumb-photos thumb-photos--row">{FEATURES.slice(0, 3).map((f) => <img key={f.title} src={f.tall.src} alt="" />)}</div>,
   'predictive-search': <DS.Input type="search" aria-label="Search" defaultValue="iphone 18" leadingAdornment={<DS.Search size="sm" />} />,

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
   Button, Carousel, CarouselSlide, Heading, Highlight, Highlights,
-  Input, ProductCard, SectionHeading, Text,
+  Input, ProductCard, ReviewWall, SectionHeading, Text,
 } from '@ds/components';
 import { useReveal } from '@ds/motion/react';
-import { FEATURES, PRODUCTS, WIDE } from '../data/products';
+import { FEATURES, PRODUCTS, SAMPLE_NOTE, WALL_REVIEWS, WIDE } from '../data/products';
 import './HomepageDemo.css';
 
 // ─── Data ─────────────────────────────────────────────────
@@ -85,6 +85,17 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
             />
           ))}
         </Highlights>
+      </section>
+
+      {/* ── Reviews ──────────────────────────────────────── */}
+      <section className="ds-section" aria-labelledby="home-reviews-title">
+        <SectionHeading
+          align="center"
+          title="What People Say"
+          description={SAMPLE_NOTE}
+          titleProps={{ id: 'home-reviews-title', 'data-motion': 'split' }}
+        />
+        <ReviewWall reviews={WALL_REVIEWS} data-motion="reveal" />
       </section>
 
       {/* ── Newsletter ───────────────────────────────────── */}

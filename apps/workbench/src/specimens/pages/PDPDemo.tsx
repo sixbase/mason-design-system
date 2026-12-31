@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import {
   Accordion, AccordionItem, AccordionTrigger, AccordionContent,
-  AddToCartButton, Badge, Breadcrumb, Caption,
+  AddToCartButton, Badge, Breadcrumb, Button, Caption,
   Carousel, CarouselSlide, ColorPicker,
   FeatureBlock, Heading, ImageGallery,
-  PriceDisplay, QuantitySelector, SectionHeading, Select, SelectItem,
+  PriceDisplay, QuantitySelector, Reviews, SectionHeading, Select, SelectItem,
   StarRating, StickyAddToCart, StockIndicator, Text,
 } from '@ds/components';
 import type { AddToCartStatus, ColorOption } from '@ds/components';
 import { flyToCart, useReveal } from '@ds/motion/react';
-import { FEATURES, PHOTOS, WIDE } from '../data/products';
+import { FEATURES, PHOTOS, PRODUCT_REVIEWS, SAMPLE_NOTE, WIDE } from '../data/products';
 import { addToCartCount } from '../data/cart-count';
 import './PDPDemo.css';
 
@@ -82,7 +82,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
               <PriceDisplay price="$69.99" />
               <Badge size="sm">New</Badge>
             </div>
-            <StarRating rating={4.5} reviewCount={128} size="sm" />
+            <StarRating rating={4.2} reviewCount={PRODUCT_REVIEWS.length} size="sm" />
           </div>
 
           {/* ── Description ── */}
@@ -212,6 +212,8 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
           image={<img src={thin!.wide.src} alt={thin!.wide.alt} className="ds-demo-cover-image" data-motion="parallax" />}
         />
       </div>
+
+      <Reviews className="ds-section" description={SAMPLE_NOTE} reviews={PRODUCT_REVIEWS} action={<Button variant="secondary" size="sm">Write a review</Button>} />
 
       <StickyAddToCart watch={buyRef} name="Aramid Fiber iPhone 18 Pro Case" price="$69.99">
         <AddToCartButton size="md" announce={false} status={cartStatus} onClick={addToBag} />

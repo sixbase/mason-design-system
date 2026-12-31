@@ -147,6 +147,7 @@ async function measure() {
       const cs = getComputedStyle(a);
       if (cs.display === 'inline' || cs.display === 'contents') continue;
       if (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none') return null;
+      if (cs.maskImage !== 'none' && a.nextElementSibling?.matches('[aria-expanded=false]')) return null; // fades into its "Read more"
       const b = a.getBoundingClientRect();
       if (b.width <= 1 || b.height <= 1) return null; // screen-reader-only
       const box = a.matches(BOX);

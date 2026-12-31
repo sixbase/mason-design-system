@@ -202,6 +202,10 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="output-to-input"></a>**When a port swaps `<output>` for `<input>`, set both `width` and `min-width`.** An input has a built-in width of about 20 characters.
 - <a id="liquid-empty-vs-blank"></a>**Test for "nothing here" in Liquid with `== blank`, not `== empty`.** An unset metafield is `nil`, and `nil == empty` is false.
 - <a id="figure-default-margin"></a>**Reset `margin: 0` on any `<figure>` used as a box.** Browsers add `1em 40px`.
+- <a id="container-needs-width"></a>**Give a size container `width: 100%`.** `container-type: inline-size` ignores its own content, so inside a flex parent it shrinks to nothing and text stacks letter by letter. It looks fine in a block or a grid.
+- <a id="column-margin-safari"></a>**Space items in CSS `columns` with padding, not margins.** Chrome drops a margin at the end of a column; Safari puts it at the top of the next one, so the columns start at different heights. With few items, choose the breaks too (`break-before: column`): left alone, seven cards became 3, 3 and 1.
+- <a id="negative-margin-max-width"></a>**A negative margin on something with `max-width: 100%` makes it wrap.** The 100% is the column without the margin, so a ghost button nudged to the edge broke "Helpful (14)" in two. Put the margin on a wrapper.
+- <a id="line-clamp-between-paragraphs"></a>**`line-clamp` can end on a blank line,** and then "…" stands alone. For text with paragraphs, cap the height and fade the end with a mask.
 - <a id="inline-svg-sizing"></a>**An inline SVG needs `ds-icon ds-icon--{size}` or a width and height.** Without them it can be invisible or 300×150.
 - <a id="shopify-focal-point"></a>**Pass Shopify's `image.presentation.focal_point` to `object-position` on cropped images.**
 

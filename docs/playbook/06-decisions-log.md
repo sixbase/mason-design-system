@@ -134,6 +134,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
 - [SectionHeading and Quote](#sectionheading-and-quote)
 - [Tablets Get Their Own Layouts](#tablets-get-their-own-layouts)
+- [Reviews: One Section to Read, One Wall to Glance At](#reviews-one-section-to-read-one-wall-to-glance-at)
 - [Phone Reading Floor Is 12px](#phone-reading-floor-is-12px)
 - [Fonts Ship With the Design System](#fonts-ship-with-the-design-system)
 - [Optical Centering Uses `trim-both`, Except on Inputs and Tables](#optical-centering-uses-trim-both-except-on-inputs-and-tables) *(changed)*
@@ -3061,3 +3062,22 @@ These stay on `--color-border`:
 - **The audit covers tablets** (768 and 640px) on every pull request and has a new rule, `broken`: a word of 2 to 14 letters split over two lines fails. With text at 200% it is reported only.
 **Rationale:** A component inside a column cannot learn its width from the screen. The new rule finds this kind of fault by itself; the old ones all passed on the broken cart.
 **Status:** Active. Highlights and filters are not in the storefront yet.
+
+---
+
+### Reviews: One Section to Read, One Wall to Glance At
+
+**Date/Phase:** 2026-12-31
+**Context:** The storefront shows reviews in two places and the design system had neither: product pages carry the review app's own block (our plain list is the fallback behind it), and the home page has a wall of customer quotes.
+**Options considered:** Copying the app's block, or designing what we would want it to look like; one component with a `layout` prop, or two; carousel, equal-height grid or columns for the wall; reviews as cards, or as rows with a hairline; ending a folded review in "…", or in a fade.
+**Decision:**
+- **Two components, by job.** `Reviews` is where people check before buying: average, a bar per star, sort, every review. `ReviewWall` is a few favorites for the home page. A "Reviews" group in the docs holds both, with StarRating and Quote.
+- **Rows, not cards,** in `Reviews`. The words come first and who wrote them after. With 640px of its own width a review puts the name in a column beside the words; with 896px the section puts the summary there too, and it stays in view.
+- **A bar shows its share of all reviews**, not of the longest bar: 5 of 9 must not look full.
+- **Bars filter only when the page holds every review.** Pressing "88" and getting the six that were loaded is a broken promise, so with a `breakdown` they are plain rows.
+- **A long review fades out** after nine lines. An ellipsis landed alone on a line whenever the fold fell between paragraphs.
+- **ReviewWall uses columns.** Cards of equal height left short reviews in half-empty boxes, the same finding as in the storefront. It reuses Quote.
+- `ImageGallery` uses `--radius-lg` inside a dialog: its own 34px corner was rounder than the dialog around it.
+- **Samples are labelled** in the section itself ("Sample reviews, written to show the layout."), and include a two- and a three-star one.
+**Rationale:** The design can be judged now, without waiting for the app. The class names match the storefront's fallback list, so it can follow later.
+**Status:** Active. Not in the storefront: its product pages show the review app's block, which takes our colors and fonts but keeps its own layout.
