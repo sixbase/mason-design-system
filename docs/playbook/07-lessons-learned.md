@@ -121,7 +121,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="hidden-needs-a-way-back"></a>**Anything hidden to save space needs a way back.** A "…" that was only text hid two levels of a breadcrumb from every phone.
 - <a id="container-not-screen"></a>**Ask how wide the component is, in `rem`, not how wide the screen is.** `@container (max-width: 18rem)` also answers for a sidebar and for doubled text; `@media` in px misses both.
 - <a id="fold-then-remove"></a>**Something above the page folds before it is removed.** Taken out at once, it throws everything under it up. Animate its `height` to 0 with the content held at the bottom, and it leaves like something scrolled away.
-- <a id="hold-the-longest"></a>**Give text that changes the room of its longest version.** Put every version in one grid cell and show one: hidden copies in `data-` attributes and `::after` stay out of the accessibility tree and out of copied text. A width in pixels breaks with the next translation.
+- <a id="hold-the-longest"></a>**Give text that changes the room of its longest version.** Put every version in one grid cell and show one: hidden copies in `data-` attributes and `::after` stay out of the accessibility tree and out of copied text. A width in pixels breaks with the next translation. Let the hidden copies wrap (`white-space: normal`): they still ask for a full line, but no longer insist on it at double text size.
 - <a id="solo-stories"></a>**A story that opens over the page sets `parameters: { solo: true }`.** The workbench then leaves it off the page of all states, and the phone audit checks it alone.
 
 ## Accessibility

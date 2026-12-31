@@ -42,6 +42,8 @@ describe('Select', () => {
     const held = () => [...container.querySelectorAll('.ds-select-value__sizer')].map((el) => el.getAttribute('data-label'));
     expect(held()).toContain('Price: low to high');
     expect(screen.getByRole('combobox')).toHaveTextContent(/^Newest$/);
+    const css = readFileSync(resolve(__dirname, 'Select.css'), 'utf8');
+    expect(css.match(/\.ds-select-value__sizer \{[^}]*\}/)![0]).toContain('white-space: normal'); // or it pushes out of a narrow screen
     rerender(<Select aria-label="Sort by" fullWidth><SelectItem value="new">Newest</SelectItem></Select>);
     expect(held()).toEqual([]);
   });

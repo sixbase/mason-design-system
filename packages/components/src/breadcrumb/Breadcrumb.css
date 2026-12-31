@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--spacing-2);
+  gap: var(--spacing-3) var(--spacing-2); /* the row gap keeps two rows' 44px tap areas apart; one row never shows it */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -149,9 +149,7 @@ a.ds-breadcrumb__link:focus-visible,
 
 /* Mobile: hide collapsible middle items, show ellipsis */
 @media (max-width: 767px) {
-  /* Row gap keeps two rows' 44px tap areas apart; one row never shows it */
   .ds-breadcrumb__list {
-    row-gap: var(--spacing-3);
     max-width: 100%;
   }
 

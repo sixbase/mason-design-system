@@ -67,6 +67,7 @@
   height: 0;
   overflow: hidden;
   visibility: hidden;
+  white-space: normal; /* so the box may still be narrower where there is no room */
 }
 
 .ds-select-value__sizer::before {
