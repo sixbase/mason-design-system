@@ -144,8 +144,8 @@ export const Quarters: Story = {
   name: 'Four across (3 + 3 + 3 + 3)',
   render: () => (
     <LayoutGrid variant="quarters">
-      <LayoutGridItem><Fact value="0.90 mm" label="How thin it is" /></LayoutGridItem>
-      <LayoutGridItem><Fact value="22 g" label="What it weighs" /></LayoutGridItem>
+      <LayoutGridItem><Fact value="0.90 mm" label="How thin it is" /></LayoutGridItem>
+      <LayoutGridItem><Fact value="22 g" label="What it weighs" /></LayoutGridItem>
       <LayoutGridItem><Fact value="1500D" label="Aramid fiber, aerospace grade" /></LayoutGridItem>
       <LayoutGridItem><Fact value="30 days" label="To change your mind" /></LayoutGridItem>
     </LayoutGrid>

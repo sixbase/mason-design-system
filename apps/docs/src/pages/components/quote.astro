@@ -1,0 +1,32 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+---
+
+<ComponentPage
+  title="Quote"
+  description="A customer’s or a reviewer’s words, set in the headline serif’s italic."
+  installCode="import { Quote } from '@ds/components';"
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>children</code>', '<code>ReactNode</code>', '—', 'The words, without quotation marks'],
+        ['<code>author</code>', '<code>ReactNode</code>', '—', 'Who said it'],
+        ['<code>detail</code>', '<code>ReactNode</code>', '—', 'More about them, such as “Verified buyer”'],
+        ['<code>rating</code>', '<code>number</code>', '—', 'Stars above the words, 0 to 5'],
+        ['<code>size</code>', "<code>'md' | 'lg'</code>", "<code>'md'</code>", '<code>lg</code> for one quote that fills a section'],
+        ['<code>align</code>', "<code>'start' | 'center'</code>", "<code>'start'</code>", 'Which edge the words line up with'],
+      ],
+    },
+  ]}
+  accessibility={[
+    'Renders a <code>&lt;figure&gt;</code> with a <code>&lt;blockquote&gt;</code>, and the name in its <code>&lt;figcaption&gt;</code>',
+    'The rating is read as “5 out of 5 stars”',
+  ]}
+>
+  <h2>With a name and stars</h2>
+  <pre><code>{`<Quote author="Maya R." detail="Verified buyer" rating={5}>
+  I forgot I had a case on, until I dropped it.
+</Quote>`}</code></pre>
+  <p>Quotation marks are added in the page’s language (<code>lang</code>), so leave them out of the text. Only publish words a customer really wrote.</p>
+</ComponentPage>

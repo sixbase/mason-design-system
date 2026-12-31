@@ -1,0 +1,47 @@
+import { render, screen } from '@testing-library/react';
+import { axe } from 'jest-axe';
+import { describe, expect, it } from 'vitest';
+import { Quote } from './Quote';
+
+describe('Quote', () => {
+  it('is a figure with the words in a blockquote', () => {
+    const { container } = render(<Quote>I forgot it was on.</Quote>);
+    expect(screen.getByRole('figure')).toBeInTheDocument();
+    expect(container.querySelector('blockquote')).toHaveTextContent(/^I forgot it was on\.$/);
+  });
+
+  it('names who said it in the caption', () => {
+    const { container } = render(<Quote author="Maya R." detail="Portland">I forgot it was on.</Quote>);
+    expect(container.querySelector('figcaption')).toHaveTextContent('Maya R.Portland');
+  });
+
+  it('has no caption or stars unless given', () => {
+    const { container } = render(<Quote>I forgot it was on.</Quote>);
+    expect(container.querySelector('figcaption')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('shows the rating, zero included', () => {
+    const { rerender } = render(<Quote rating={4.5}>I forgot it was on.</Quote>);
+    expect(screen.getByRole('img', { name: '4.5 out of 5 stars' })).toBeInTheDocument();
+    rerender(<Quote rating={0}>I forgot it was on.</Quote>);
+    expect(screen.getByRole('img', { name: '0 out of 5 stars' })).toBeInTheDocument();
+  });
+
+  it('applies size and alignment', () => {
+    render(<Quote size="lg" align="center">I forgot it was on.</Quote>);
+    expect(screen.getByRole('figure')).toHaveClass('ds-quote--lg', 'ds-quote--center');
+  });
+
+  it('forwards ref, className and attributes', () => {
+    const ref = { current: null };
+    render(<Quote ref={ref} className="custom" data-testid="quote">I forgot it was on.</Quote>);
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(screen.getByTestId('quote')).toHaveClass('ds-quote', 'custom');
+  });
+
+  it('has no accessibility violations', async () => {
+    const { container } = render(<Quote author="Maya R." detail="Portland" rating={5}>I forgot it was on.</Quote>);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

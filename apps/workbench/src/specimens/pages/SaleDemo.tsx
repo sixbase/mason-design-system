@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import {
-  Badge, Breadcrumb, Button, Grid, Heading, ProductCard,
-  PriceDisplay, Select, SelectItem, Text,
+  Badge, Breadcrumb, Button, Grid, ProductCard,
+  PriceDisplay, SectionHeading, Select, SelectItem, Text,
 } from '@ds/components';
 import { PRODUCTS, formatPrice } from '../data/products';
 import type { Product } from '../data/products';
@@ -60,12 +60,12 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Sale Banner ──────────────────────────────────── */}
       <div className="ds-sale__banner">
-        <Heading as="h1" size="2xl" display>
-          Overstock Sale
-        </Heading>
-        <Text size="base" muted>
-          Cases for earlier iPhones, up to 75% off while they last.
-        </Text>
+        <SectionHeading
+          align="center"
+          headingLevel="h1"
+          title="Overstock Sale"
+          description="Cases for earlier iPhones, up to 75% off while they last."
+        />
       </div>
 
       {/* ── Results Header ───────────────────────────────── */}

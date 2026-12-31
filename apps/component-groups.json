@@ -1,9 +1,9 @@
 [
   ["Basics", ["typography", "rich-text", "button", "badge", "tag", "avatar", "icon", "divider", "spinner", "skeleton", "color-swatch"]],
   ["Forms", ["input", "textarea", "select", "checkbox", "radio-group", "switch", "slider", "segmented-control", "quantity-selector", "color-picker", "variant-selector"]],
-  ["Layout", ["container", "grid", "layout-grid", "card", "accordion", "tabs", "table"]],
+  ["Layout", ["container", "grid", "layout-grid", "section-heading", "card", "accordion", "tabs", "table"]],
   ["Overlays", ["modal", "drawer", "popover", "tooltip", "dropdown-menu", "toast", "cookie-consent"]],
   ["Feedback", ["alert", "empty-state", "progress-bar", "stock-indicator", "countdown"]],
-  ["Commerce", ["product-card", "price-display", "star-rating", "add-to-cart-button", "sticky-add-to-cart", "cart-line-item", "cart-drawer", "collection-filters", "image-gallery", "carousel", "feature-block", "highlights", "predictive-search"]],
+  ["Commerce", ["product-card", "price-display", "star-rating", "add-to-cart-button", "sticky-add-to-cart", "cart-line-item", "cart-drawer", "collection-filters", "image-gallery", "carousel", "feature-block", "highlights", "quote", "predictive-search"]],
   ["Navigation", ["header", "footer", "announcement-bar", "breadcrumb", "pagination", "stepper", "skip-link"]]
 ]

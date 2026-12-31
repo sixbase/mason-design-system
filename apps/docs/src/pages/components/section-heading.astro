@@ -1,0 +1,43 @@
+---
+import ComponentPage from '../../layouts/ComponentPage.astro';
+---
+
+<ComponentPage
+  title="Section Heading"
+  description="The title that opens a section: a headline, an optional line under it, and an optional action."
+  installCode="import { SectionHeading } from '@ds/components';"
+  props={[
+    {
+      headers: ['Prop', 'Type', 'Default', 'Description'],
+      rows: [
+        ['<code>title</code>', '<code>ReactNode</code>', '—', 'The headline'],
+        ['<code>description</code>', '<code>ReactNode</code>', '—', 'One or two short lines under it'],
+        ['<code>action</code>', '<code>ReactNode</code>', '—', 'Usually one small link or button'],
+        ['<code>align</code>', "<code>'start' | 'center'</code>", "<code>'start'</code>", '<code>start</code> keeps the action at the end of the row; <code>center</code> puts it underneath'],
+        ['<code>size</code>', "<code>'xl' | '2xl' | '3xl'</code>", "<code>'2xl'</code>", 'Panel, section or page title'],
+        ['<code>headingLevel</code>', "<code>'h1' | 'h2' | 'h3'</code>", "<code>'h2'</code>", 'Level in the page outline; the size stays the same'],
+        ['<code>titleProps</code>', '<code>HTMLAttributes</code>', '—', 'Attributes for the heading itself, such as an <code>id</code>'],
+      ],
+    },
+  ]}
+  accessibility={[
+    'Give the heading an <code>id</code> through <code>titleProps</code> and point the section’s <code>aria-labelledby</code> at it',
+    '“View all” is clear beside its title but not on its own: add <code>aria-label="View all cases"</code> to the link',
+  ]}
+>
+  <h2>In a page</h2>
+  <pre><code>{`<section aria-labelledby="new">
+  <SectionHeading
+    title="New for iPhone 18"
+    description="Woven, leather and super thin, for all four sizes."
+    titleProps={{ id: 'new' }}
+    action={
+      <Button asChild variant="secondary" size="sm">
+        <a href="/collections/all" aria-label="View all cases">View all</a>
+      </Button>
+    }
+  />
+  …
+</section>`}</code></pre>
+  <p>Put it straight above the content. It brings its own space below (<code>--spacing-fluid-md</code>, 26 → 42px), so every section keeps the same distance.</p>
+</ComponentPage>

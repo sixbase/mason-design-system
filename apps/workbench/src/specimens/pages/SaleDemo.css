@@ -9,6 +9,5 @@
   padding: var(--spacing-8) var(--spacing-4);
   background-color: var(--color-background-subtle);
   border-radius: var(--radius-3xl); /* same as the homepage hero: one radius for page-level panels */
-  gap: var(--spacing-2);
   margin-bottom: var(--spacing-phi-13);
 }

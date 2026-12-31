@@ -39,7 +39,7 @@ const Reviews = () => (
   </div>
 );
 
-const Specs = () => <Text>1500D aramid fiber, 0.90 mm thick, 22 g, with MagSafe magnets built in.</Text>;
+const Specs = () => <Text>1500D aramid fiber, 0.90 mm thick, 22 g, with MagSafe magnets built in.</Text>;
 
 export const Default: Story = {
   name: 'Three tabs',

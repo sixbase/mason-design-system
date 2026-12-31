@@ -69,7 +69,7 @@ export const ProductCard: Story = {
           <Text weight="semibold" size="sm">{PRODUCTS.pro.name}</Text>
           <Badge variant="default" size="sm">New</Badge>
         </div>
-        <Text muted size="sm">0.90 mm thin, 22 g</Text>
+        <Text muted size="sm">0.90 mm thin, 22 g</Text>
         <Text weight="semibold">$69.99</Text>
       </CardBody>
       <CardFooter>

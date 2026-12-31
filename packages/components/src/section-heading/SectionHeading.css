@@ -1,0 +1,49 @@
+/* ─── Section Heading ───────────────────────────────────── */
+.ds-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end; /* Safari before 16 */
+  align-items: last baseline; /* the button's label sits on the same line as the last line of words */
+  justify-content: space-between;
+  gap: var(--spacing-4) var(--spacing-6);
+  /* The one component with a margin of its own: the space between a title and
+     what it introduces is part of the title. 26px on a phone, 42px on a desktop. */
+  margin-block-end: var(--spacing-fluid-md);
+}
+
+/* Alone in a panel it introduces nothing */
+.ds-section-heading:last-child {
+  margin-block-end: 0;
+}
+
+/* The words fold beside the button; once there is room for only a word or
+   two (large text), the button goes underneath. */
+.ds-section-heading__words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-2);
+  flex: 1 1 calc(14 * var(--measure-character));
+  min-width: 0;
+}
+
+.ds-section-heading .ds-section-heading__description {
+  max-width: min(100%, calc(48 * var(--measure-character)));
+  text-wrap: balance;
+}
+
+.ds-section-heading__action {
+  max-width: 100%;
+}
+
+.ds-section-heading--center {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  text-align: center;
+}
+
+.ds-section-heading--center .ds-section-heading__words {
+  flex: none;
+  max-width: 100%;
+  justify-items: center;
+}
