@@ -29,9 +29,8 @@
 .thumb-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-4); width: 100%; }
 .thumb-ramp { display: flex; align-self: stretch; flex: 1; margin: calc(var(--spacing-5) * -1); }
 .thumb-ramp i { flex: 1; }
-.thumb-type { display: flex; align-items: baseline; gap: var(--spacing-3); font-size: var(--font-size-tight-xl); }
-.thumb-type b { font-size: var(--font-size-5xl); font-weight: var(--font-weight-semibold); }
-.thumb-type span { font-size: var(--font-size-3xl); }
+.thumb-type { display: flex; align-items: baseline; gap: var(--spacing-5); font-size: var(--font-size-5xl); }
+.thumb-type b { font-family: var(--font-family-display); font-weight: var(--font-weight-normal); }
 .thumb-shapes { display: flex; justify-content: center; gap: var(--spacing-2); }
 .thumb-shapes { width: 80%; }
 .thumb-shapes i { flex: 1; aspect-ratio: 1; max-width: var(--spacing-10); background: var(--shape); border-radius: var(--radius-sm); }

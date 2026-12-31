@@ -54,7 +54,7 @@ export const AlternatingSection: Story = {
   name: 'Alternating, under a section heading',
   render: () => (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-16)' }}>
-      <Heading as="h2" size="2xl">How it’s made</Heading>
+      <Heading as="h2" size="2xl" display>How it’s made</Heading>
       <FeatureBlock
         headingLevel="h3"
         title={weave!.title}

@@ -1,5 +1,7 @@
 ---
 import '@ds/tokens/fonts.css';
+import sans from '@ds/tokens/fonts/ibm-plex-sans-latin-wght-normal.woff2?url';
+import serif from '@ds/tokens/fonts/ancizar-serif-latin-wght-normal.woff2?url';
 import '@ds/tokens/css';
 import '@ds/components/styles';
 import { Input, Menu, Moon, Search, Sun, X } from '@ds/components';
@@ -27,6 +29,7 @@ const current = (href: string) => (href.replace(/\/$/, '') === here ? 'page' : u
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content={tokens.primitive.color.stone[50]} data-dark={tokens.primitive.color.stone[950]} />
+    {[sans, serif].map((font) => <link rel="preload" as="font" type="font/woff2" crossorigin href={font} />)}
     <title>{title} — Mason Design System</title>
     <script is:inline>
       (function () {

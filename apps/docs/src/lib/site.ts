@@ -40,7 +40,7 @@ export const STORE: Page[] = [
 
 export const FOUNDATIONS: Page[] = [
   ['colors', 'Colors', 'Warm stone, with four quiet accents.'],
-  ['typography', 'Type', 'One family, sized to scale with the screen.'],
+  ['typography', 'Type', 'A serif for headlines, a clear sans for everything else.'],
   ['spacing', 'Space and shape', 'Gaps, corners and shadows that share one rhythm.'],
   ['layout', 'Layout', 'Twelve columns, split a handful of ways.'],
   ['motion', 'Motion', 'Quick to answer, slower to arrive.'],

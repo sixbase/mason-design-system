@@ -173,7 +173,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
       <div className="ds-results-header">
         <div className="ds-results-header__row">
           <div>
-            <Heading as="h1" size="2xl">
+            <Heading as="h1" size="2xl" display>
               All Cases
             </Heading>
             <Text size="sm" muted>

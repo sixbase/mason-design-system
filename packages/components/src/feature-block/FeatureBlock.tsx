@@ -40,7 +40,7 @@ export const FeatureBlock = forwardRef<HTMLDivElement, FeatureBlockProps>(
       >
         <div className="ds-feature-block__image">{image}</div>
         <div className="ds-feature-block__text">
-          <Heading as={headingLevel} size="xl" weight="normal" className="ds-feature-block__title">{title}</Heading>
+          <Heading as={headingLevel} size="2xl" display className="ds-feature-block__title">{title}</Heading>
           <Text size="base" muted>{description}</Text>
         </div>
       </div>

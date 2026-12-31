@@ -32,7 +32,7 @@ export const Default: Story = {
   render: () => (
     <Container>
       <div style={{ ...stack, marginBottom: 'var(--spacing-8)' }}>
-        <Heading as="h3" size="2xl">New for iPhone 18</Heading>
+        <Heading as="h3" size="2xl" display>New for iPhone 18</Heading>
         <Text muted>Woven from aerospace-grade aramid fiber, 0.90 mm thin.</Text>
       </div>
       <Grid cols={2} colsSm={2} colsMd={4}>

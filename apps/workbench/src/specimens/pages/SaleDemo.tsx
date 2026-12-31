@@ -60,7 +60,7 @@ export function SaleDemo({ basePath = '' }: { basePath?: string }) {
 
       {/* ── Sale Banner ──────────────────────────────────── */}
       <div className="ds-sale__banner">
-        <Heading as="h1" size="2xl">
+        <Heading as="h1" size="2xl" display>
           Overstock Sale
         </Heading>
         <Text size="base" muted>

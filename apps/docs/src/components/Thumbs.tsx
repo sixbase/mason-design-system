@@ -32,7 +32,7 @@ const Sheet = ({ title, children }: { title: string; children?: ReactNode }) => 
 );
 
 const THUMBS: Record<string, ReactNode> = {
-  typography: <div className="thumb-words"><DS.Heading as="h3" size="3xl">Under a millimeter</DS.Heading><DS.Text muted>Body text, labels and small print</DS.Text></div>,
+  typography: <div className="thumb-words"><DS.Heading as="h3" size="2xl" display>Under a millimeter</DS.Heading><DS.Text muted>Body text, labels and small print</DS.Text></div>,
   'rich-text': <div className="thumb-text"><b>Returns</b><p>Send it back within 30 days. <u>Start a return</u></p><p>• Your order number<br />• The case</p></div>,
   button: <DS.Button>Add to Bag</DS.Button>,
   badge: <><DS.Badge variant="success">In stock</DS.Badge><DS.Badge variant="destructive">Sale</DS.Badge><DS.Badge>New</DS.Badge></>,
@@ -109,12 +109,12 @@ const THUMBS: Record<string, ReactNode> = {
   layout: <Bars n={12} tall />,
   motion: <svg className="thumb-curve" viewBox="0 0 160 80" aria-hidden="true"><path d="M8 72 C 30 8, 64 8, 152 8" /><circle cx="152" cy="8" r="6" /></svg>,
 };
-THUMBS.foundationType = <div className="thumb-type"><b>Aa</b><span>Aa</span><em>Aa</em></div>;
+THUMBS.foundationType = <div className="thumb-type"><b>Aa</b><span>Aa</span></div>;
 
 export function Gallery({ groups }: { groups: Array<{ name: string; pages: Page[] }> }) {
   return groups.map((group) => (
     <section key={group.name} className="gallery" id={group.name.toLowerCase()}>
-      <DS.Heading as="h2" size="xl">{group.name}</DS.Heading>
+      <DS.Heading as="h2" size="xl" display>{group.name}</DS.Heading>
       <ul className="tiles">
         {group.pages.map((page) => (
           <li key={page.href} className="tile">

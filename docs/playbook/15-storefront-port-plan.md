@@ -12,6 +12,7 @@ In September 2026 an audit found 84 gaps. Most have since been fixed in the stor
 |----|------|
 | T1 | Sync the tokens again. The storefront lacks everything added in December: raised surfaces, crisp shadows (drop the border from anything that takes an `--elevation-*`), pale status borders and the shared scroll fade. |
 | — | Port the December component work: [Look and Feel Pass](./06-decisions-log.md#look-and-feel-pass) and [One Scroll Fade](./06-decisions-log.md#one-scroll-fade-for-everything-that-scrolls-sideways). |
+| — | Headlines in Ancizar Serif: upload the two Latin files, declare them **with `size-adjust: 117%`**, add `--font-family-display` and its stand-in, and preload the roman. See [Headlines in Ancizar Serif](./06-decisions-log.md#headlines-in-ancizar-serif). |
 | D6 | Automate the token copy. Today it is by hand, followed by the storefront's drift check. Options: a copy script there, or publishing `@ds/tokens`. |
 
 **Search engines**

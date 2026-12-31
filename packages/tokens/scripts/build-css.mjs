@@ -485,7 +485,8 @@ const globals = lines(
  * Stand-in fonts. Until a web font arrives, text shows in the next family in
  * its stack; when the font lands, every line whose width differs re-wraps
  * and the page hops. These @font-face rules wrap a font the device already
- * has (Arial for IBM Plex Sans, Menlo for JetBrains Mono) and scale it so
+ * has (Arial for IBM Plex Sans, Georgia for Ancizar Serif, Menlo for
+ * JetBrains Mono) and scale it so
  * the same words take the same room:
  *
  *   size-adjust  — measured, per weight: width of real storefront copy in
@@ -516,6 +517,7 @@ const fallbackFonts = lines(
       [
         `@font-face {`,
         `  font-family: '${family}';`,
+        ...(face.style ? [`  font-style: ${face.style};`] : []),
         `  font-weight: ${face.weight};`,
         `  src: ${face.local.map((n) => `local('${n}')`).join(', ')};`,
         `  size-adjust: ${pct(face.sizeAdjust)};`,
@@ -540,13 +542,21 @@ const FONT_RANGES = {
   latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
   'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
 };
-const webFont = (family, file, weight, style) =>
+/*
+ * Ancizar Serif draws its lowercase 15% shorter than IBM Plex Sans (x-height
+ * 0.453 to 0.531). Scaled here, one font-size token looks the same size in
+ * either face and a headline takes the room it took in Plex Semibold. Safari
+ * before 17 ignores it and shows headlines a little smaller. A consumer that
+ * serves its own fonts needs the same line.
+ */
+const ANCIZAR_FIT = 1.17;
+const webFont = (family, file, weight, style, fit) =>
   Object.entries(FONT_RANGES).map(
     ([subset, range]) => `@font-face {
   font-family: '${family}';
   font-style: ${style};
   font-weight: ${weight};
-  font-display: swap;
+  font-display: swap;${fit ? `\n  size-adjust: ${pct(fit)};` : ''}
   src: url('./fonts/${file}-${subset}-wght-${style}.woff2') format('woff2');
   unicode-range: ${range};
 }`,
@@ -554,6 +564,8 @@ const webFont = (family, file, weight, style) =>
 const webFonts = [
   ...webFont('IBM Plex Sans', 'ibm-plex-sans', '100 700', 'normal'),
   ...webFont('IBM Plex Sans', 'ibm-plex-sans', '100 700', 'italic'),
+  ...webFont('Ancizar Serif', 'ancizar-serif', '100 900', 'normal', ANCIZAR_FIT),
+  ...webFont('Ancizar Serif', 'ancizar-serif', '100 900', 'italic', ANCIZAR_FIT),
   ...webFont('JetBrains Mono', 'jetbrains-mono', '100 800', 'normal'),
 ].join('\n');
 

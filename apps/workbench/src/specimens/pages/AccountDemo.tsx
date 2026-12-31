@@ -98,7 +98,7 @@ export function AccountDemo({ basePath = '' }: { basePath?: string }) {
           {view === 'login' && (
             <form onSubmit={handleLogin} noValidate>
               <div className="ds-account__header">
-                <Heading as="h1" size="xl" tabIndex={-1}>Sign In</Heading>
+                <Heading as="h1" size="xl" display tabIndex={-1}>Sign In</Heading>
                 <Text size="sm" muted>Welcome back. Enter your credentials to continue.</Text>
               </div>
 
@@ -159,7 +159,7 @@ export function AccountDemo({ basePath = '' }: { basePath?: string }) {
           {view === 'register' && (
             <form onSubmit={handleRegister} noValidate>
               <div className="ds-account__header">
-                <Heading as="h1" size="xl" tabIndex={-1}>Create Account</Heading>
+                <Heading as="h1" size="xl" display tabIndex={-1}>Create Account</Heading>
                 <Text size="sm" muted>Join us. It only takes a moment.</Text>
               </div>
 
@@ -228,7 +228,7 @@ export function AccountDemo({ basePath = '' }: { basePath?: string }) {
           {view === 'forgot' && (
             <form onSubmit={handleForgot} noValidate>
               <div className="ds-account__header">
-                <Heading as="h1" size="xl" tabIndex={-1}>Reset Password</Heading>
+                <Heading as="h1" size="xl" display tabIndex={-1}>Reset Password</Heading>
                 <Text size="sm" muted>
                   Enter your email and we&rsquo;ll send you a link to reset your password.
                 </Text>
@@ -268,7 +268,7 @@ export function AccountDemo({ basePath = '' }: { basePath?: string }) {
           {/* ── Forgot Password Success ────────────────────── */}
           {view === 'forgot-success' && (
             <div className="ds-account__success">
-              <Heading as="h1" size="xl" tabIndex={-1}>Check your email</Heading>
+              <Heading as="h1" size="xl" display tabIndex={-1}>Check your email</Heading>
               <Text size="sm" muted>
                 We&rsquo;ve sent a password reset link to <strong>{email}</strong>.
               </Text>

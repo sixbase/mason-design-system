@@ -24,7 +24,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Hero ─────────────────────────────────────────── */}
       <section className="ds-homepage__hero ds-section" aria-labelledby="home-hero-title">
         <div className="ds-homepage__hero-content" data-motion="hero">
-          <Heading as="h1" size="4xl" id="home-hero-title">
+          <Heading as="h1" size="3xl" display id="home-hero-title">
             Protection So Thin It Disappears
           </Heading>
           <Text size="lg" muted>
@@ -42,7 +42,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
           "Featured products" — two landmarks with one name. */}
       <section className="ds-section">
         <div className="ds-homepage__section-header">
-          <Heading as="h2" size="2xl" id="home-featured-title" data-motion="split">
+          <Heading as="h2" size="2xl" display id="home-featured-title" data-motion="split">
             Featured Products
           </Heading>
           <Text size="sm" muted data-motion="reveal">
@@ -72,7 +72,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Highlights ───────────────────────────────────── */}
       <section className="ds-section" aria-labelledby="home-why-title">
         <div className="ds-homepage__section-header">
-          <Heading as="h2" size="2xl" id="home-why-title" data-motion="split">
+          <Heading as="h2" size="2xl" display id="home-why-title" data-motion="split">
             Why Mason
           </Heading>
           <Text size="sm" muted data-motion="reveal">
@@ -94,7 +94,7 @@ export function HomepageDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Newsletter ───────────────────────────────────── */}
       <section className="ds-homepage__newsletter" aria-labelledby="home-newsletter-title" data-motion="reveal">
         <div className="ds-homepage__newsletter-content">
-          <Heading as="h2" size="xl" id="home-newsletter-title">
+          <Heading as="h2" size="xl" display id="home-newsletter-title">
             Stay in the Loop
           </Heading>
           <Text size="sm" muted>

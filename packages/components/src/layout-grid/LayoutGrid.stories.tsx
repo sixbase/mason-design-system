@@ -39,7 +39,7 @@ const Photo = ({ src, alt, ratio = '4/3' }: { src: string; alt: string; ratio?: 
 
 const Copy = ({ title, children, action }: { title: string; children: ReactNode; action?: string }) => (
   <div style={{ display: 'grid', alignContent: 'center', justifyItems: 'start', gap: 'var(--spacing-4)', height: '100%' }}>
-    <Heading as="h3" size="2xl">{title}</Heading>
+    <Heading as="h3" size="2xl" display>{title}</Heading>
     <Text muted>{children}</Text>
     {action && <Button variant="secondary">{action}</Button>}
   </div>
@@ -165,7 +165,7 @@ export const SpanAll: Story = {
   name: 'A title above the columns',
   render: () => (
     <LayoutGrid variant="thirds">
-      <LayoutGridItem spanAll><Heading as="h3" size="2xl">Up close</Heading></LayoutGridItem>
+      <LayoutGridItem spanAll><Heading as="h3" size="2xl" display>Up close</Heading></LayoutGridItem>
       {[PHOTOS[1]!, PHOTOS[2]!, PHOTOS[3]!].map((photo) => (
         <LayoutGridItem key={photo.alt}><Photo {...photo} ratio="1/1" /></LayoutGridItem>
       ))}

@@ -98,7 +98,7 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
           <div className="ds-results-header">
             <div className="ds-results-header__row">
               <div>
-                <Heading as="h1" size="2xl">
+                <Heading as="h1" size="2xl" display>
                   Results for &ldquo;{query}&rdquo;
                 </Heading>
                 <Text size="sm" muted>
@@ -155,7 +155,7 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
           they carry the page's one h1 (it was an h2 — no h1 at all). */}
       {query.trim() && results.length === 0 && (
         <div className="ds-search__empty">
-          <Heading as="h1" size="xl">
+          <Heading as="h1" size="xl" display>
             No results for &ldquo;{query}&rdquo;
           </Heading>
           <Text size="sm" muted>
@@ -170,7 +170,7 @@ export function SearchDemo({ basePath = '' }: { basePath?: string }) {
       {/* ── Empty query ────────────────────────────────────── */}
       {!query.trim() && (
         <div className="ds-search__empty">
-          <Heading as="h1" size="xl">
+          <Heading as="h1" size="xl" display>
             Search our store
           </Heading>
           <Text size="sm" muted>

@@ -79,6 +79,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="line-clamp-names"></a>**Never cut a product name to one line.** The end of the name is the phone model: "18 Pro" and "18 Pro Max" became the same words in the cart, the search list and the add-to-bag bar.
 - <a id="sticky-cell-borders"></a>**A table with sticky cells needs `border-collapse: separate`, with the lines on the cells.** Collapsed borders belong to the table, so they scroll away from under a cell that stays.
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
+- <a id="size-adjust-second-face"></a>**Fit a second typeface once, with `size-adjust` in its `@font-face`, not by raising sizes.** Two faces at one `font-size` rarely look the same size: compare their x-heights. Scaled at the source, every size token keeps working for both.
 
 ## Motion and speed
 
