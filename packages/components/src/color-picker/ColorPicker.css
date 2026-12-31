@@ -21,7 +21,7 @@
    make room for its ring, so nothing ever sticks out past the label above or
    crowds the swatch beside it. */
 .ds-color-picker__btn {
-  --color-picker-ring: transparent;
+  --color-picker-ring: var(--border-width-lg) transparent;
   --color-picker-inset: var(--spacing-0);
 
   position: relative;
@@ -31,7 +31,7 @@
   border: none;
   border-radius: var(--radius-full);
   background: none;
-  box-shadow: inset 0 0 0 var(--border-width-lg) var(--color-picker-ring);
+  box-shadow: inset 0 0 0 var(--color-picker-ring);
   cursor: pointer;
   transition:
     box-shadow var(--transition-fast),
@@ -42,20 +42,32 @@
   position: absolute;
   inset: var(--color-picker-inset);
   border-radius: inherit;
-  transition: inset var(--transition-fast);
+  transition:
+    inset var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .ds-color-picker__btn--active {
-  --color-picker-ring: var(--color-foreground);
+  --color-picker-ring: var(--border-width-lg) var(--color-foreground);
   --color-picker-inset: var(--spacing-1);
 }
 
-/* Only where a real pointer hovers: iOS keeps :hover after a tap, and a ring
-   is this control's selection mark. */
+/* The ring outlines it now. With the swatch's own edge as well, cream had a
+   gray circle inside the black one. */
+.ds-color-picker__btn--active .ds-color-picker__color {
+  --swatch-edge: transparent;
+}
+
+/* A finer version of the ring it is about to get. Only where a real pointer
+   hovers: iOS keeps :hover after a tap, and a ring means chosen here. */
 @media (hover: hover) {
   .ds-color-picker__btn:hover:not(.ds-color-picker__btn--active, :disabled) {
-    --color-picker-ring: var(--color-border-strong);
+    --color-picker-ring: var(--border-width-sm) var(--color-foreground);
     --color-picker-inset: var(--spacing-1);
+  }
+
+  .ds-color-picker__btn:hover:not(:disabled) .ds-color-picker__color {
+    --swatch-edge: transparent;
   }
 }
 
@@ -66,7 +78,7 @@
 .ds-color-picker__btn:focus-visible {
   outline: var(--border-width-lg) solid transparent;
   box-shadow:
-    inset 0 0 0 var(--border-width-lg) var(--color-picker-ring),
+    inset 0 0 0 var(--color-picker-ring),
     var(--focus-ring);
 }
 
@@ -123,7 +135,7 @@
   }
 
   .ds-color-picker__btn--active {
-    --color-picker-ring: Highlight;
+    --color-picker-ring: var(--border-width-lg) Highlight;
   }
 
   .ds-color-picker__btn:focus-visible {
