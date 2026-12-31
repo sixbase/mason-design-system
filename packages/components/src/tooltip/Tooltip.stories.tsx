@@ -42,10 +42,10 @@ export const Default: Story = {
 };
 
 export const AllSides: Story = {
-  parameters: { docs: { story: { iframeHeight: 420 } } },
+  parameters: { docs: { story: { iframeHeight: 380 } } },
   render: () => (
-    // One per row with room between, so no label covers the next button
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-12)', padding: 'var(--spacing-10) 0' }}>
+    // Top first and bottom last, so no label covers the next button
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--spacing-5)', padding: 'var(--spacing-10) 0' }}>
       {(['top', 'right', 'left', 'bottom'] as const).map((side) => (
         <Tooltip key={side} defaultOpen content={`On the ${side}`} side={side}>
           <Button variant="secondary" iconOnly aria-label={`Save (label on the ${side})`}>
