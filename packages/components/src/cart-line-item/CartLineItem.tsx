@@ -100,12 +100,8 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
       [price, quantity],
     );
     const isOnSale = compareAtPrice != null && compareAtPrice > price;
-    // Desktop shows the line total in its own column, so the unit price under
-    // the name is hidden there — unless it says something the total can't: a
-    // sale (the strikethrough compare-at price) or a per-unit price when the
-    // quantity is above one. Hiding it unconditionally dropped every sign of a
-    // sale on desktop except a bare "Sale" pill.
-    const unitPriceAddsInfo = isOnSale || quantity > 1;
+    // With one in the bag, the price of one is the line total
+    const showUnitPrice = quantity > 1;
     // A javascript:/data: link from cart data renders the name unlinked (internal/safe-url)
     const linkHref = safeHref(href);
 
@@ -172,47 +168,42 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
           )}
 
           {/* Visual only: the price below already reads "Sale price …,
-              Original price …", so a spoken "Sale" first was a repeat. */}
+              Original price …", so a spoken badge first was a repeat. */}
           {isOnSale && (
-            <Badge variant="secondary" size="sm" aria-hidden="true">Sale</Badge>
+            <Badge variant="destructive" size="sm" aria-hidden="true">
+              Save {Math.max(1, Math.round((1 - price / compareAtPrice) * 100))}%
+            </Badge>
           )}
 
-          {/* Unit price — always on mobile; on desktop only when it adds
-              information beyond the line-total column (see above). */}
-          <div
-            className={[
-              'ds-cart-line-item__unit-price',
-              unitPriceAddsInfo && 'ds-cart-line-item__unit-price--informative',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
+          {showUnitPrice && (
+            <Text size="sm" muted className="ds-cart-line-item__unit-price">
+              {formatMoney(price, currency, locale)} each
+            </Text>
+          )}
+        </div>
+
+        {/* ── Quantity and what it comes to: one row, two at doubled text ── */}
+        <div className="ds-cart-line-item__totals">
+          <div className="ds-cart-line-item__quantity">
+            <QuantitySelector
+              size="sm"
+              value={quantity}
+              min={1}
+              max={maxQuantity}
+              onChange={onQuantityChange}
+              onZero={onRemove}
+              aria-label={`Quantity for ${name}`}
+            />
+          </div>
+
+          {/* ── Line total ────────────────────────────────── */}
+          <div className="ds-cart-line-item__price">
             <PriceDisplay
-              price={formatMoney(price, currency, locale)}
-              comparePrice={isOnSale ? formatMoney(compareAtPrice, currency, locale) : undefined}
+              price={formatMoney(lineTotal, currency, locale)}
+              comparePrice={isOnSale ? formatMoney(compareAtPrice * quantity, currency, locale) : undefined}
               size="sm"
             />
           </div>
-        </div>
-
-        {/* ── Quantity ──────────────────────────────────── */}
-        <div className="ds-cart-line-item__quantity">
-          <QuantitySelector
-            size="sm"
-            value={quantity}
-            min={1}
-            max={maxQuantity}
-            onChange={onQuantityChange}
-            onZero={onRemove}
-            aria-label={`Quantity for ${name}`}
-          />
-        </div>
-
-        {/* ── Line total ────────────────────────────────── */}
-        <div className="ds-cart-line-item__price">
-          <Text size="sm" weight="semibold">
-            {formatMoney(lineTotal, currency, locale)}
-          </Text>
         </div>
 
         {/* ── Remove ────────────────────────────────────── */}

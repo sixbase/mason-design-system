@@ -36,9 +36,58 @@
 }
 
 /* ─── Sold out state ───────────────────────────────────── */
-.ds-add-to-cart--sold-out {
-  opacity: var(--opacity-medium);
+/* "Sold Out" is news, not a greyed-out action, so it has to be readable:
+   faded like a disabled button, the words were at 1.9:1. */
+.ds-add-to-cart.ds-add-to-cart--sold-out {
+  background-color: var(--color-secondary);
+  border-color: transparent;
+  color: var(--color-foreground-secondary);
+  box-shadow: none;
+  opacity: var(--opacity-full);
   cursor: not-allowed;
+}
+
+.ds-add-to-cart.ds-add-to-cart--sold-out:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* ─── A width that holds ───────────────────────────────── */
+/* "Add to Bag", "Adding…" and "Added!" are different widths, and the button
+   jumped with each. Invisible copies of all three keep it at the widest,
+   counting the icon two of them come with. */
+.ds-add-to-cart__label {
+  --add-to-cart-icon-space: calc(var(--size-icon-sm) + var(--spacing-2));
+  display: inline-grid;
+  justify-items: center;
+}
+
+.ds-add-to-cart__text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.ds-add-to-cart__sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.ds-add-to-cart__sizer::before {
+  content: attr(data-label);
+}
+
+.ds-add-to-cart__label--alone .ds-add-to-cart__sizer--icon {
+  padding-inline-start: var(--add-to-cart-icon-space);
+}
+
+/* Button draws the spinner, outside the label */
+.ds-add-to-cart__label--beside-spinner {
+  justify-items: start;
+}
+
+.ds-add-to-cart__label--beside-spinner .ds-add-to-cart__sizer:not(.ds-add-to-cart__sizer--icon) {
+  margin-inline-end: calc(-1 * var(--add-to-cart-icon-space));
 }
 
 /* ─── Icon in success state ────────────────────────────── */

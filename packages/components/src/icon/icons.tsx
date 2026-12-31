@@ -114,6 +114,11 @@ export const Search = createIcon(
   </>,
 );
 
+export const Sliders = createIcon(
+  'SlidersIcon',
+  <path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4" />,
+);
+
 export const Sun = createIcon(
   'SunIcon',
   <>

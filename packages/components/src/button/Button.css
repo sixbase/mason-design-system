@@ -172,6 +172,29 @@
   transform: scale(var(--button-press-scale));
 }
 
+/* ─── Variant: overlay (on a photo) ─────────────────────── */
+.ds-button--overlay {
+  --button-radius: var(--radius-full);
+  background-color: var(--color-background-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--elevation-card);
+}
+
+.ds-button--overlay:focus-visible {
+  box-shadow: var(--elevation-card), var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .ds-button--overlay:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--color-secondary);
+  }
+}
+
+.ds-button--overlay:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--color-secondary-active);
+  transform: scale(var(--button-press-scale));
+}
+
 /* ─── Variant: destructive ──────────────────────────────── */
 .ds-button--destructive {
   background-color: var(--color-destructive);

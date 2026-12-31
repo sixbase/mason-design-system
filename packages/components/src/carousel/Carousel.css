@@ -289,14 +289,16 @@
   box-shadow: var(--focus-ring);
 }
 
+/* Nowhere left to go that way, so the arrow leaves the photo clear. It still
+   takes presses: a fast run of taps on Next must not end on the product
+   under it. */
 .ds-carousel__control[aria-disabled='true'] {
-  opacity: var(--opacity-medium);
+  opacity: 0;
   cursor: default;
 }
 
-/* The end controls stay focusable (aria-disabled), and the fade took their
-   focus ring down to 1.9:1 (2.9:1 even at --opacity-high over a light
-   slide). Focused, they return to full strength — same rule as Button. */
+/* It also keeps keyboard focus (aria-disabled, not disabled), so it shows
+   while it has it. */
 .ds-carousel__control[aria-disabled='true']:focus-visible {
   opacity: var(--opacity-full);
 }

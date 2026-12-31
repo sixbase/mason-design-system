@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState, useCallback } from 'react';
 import { Button } from '../button';
 import { PRODUCTS } from '../story-fixtures';
-import { Text } from '../typography';
+import { ProgressBar } from '../progress-bar';
 import { CartDrawer } from './CartDrawer';
 import type { CartDrawerItemData, CartDrawerProps } from './CartDrawer';
 
@@ -120,9 +120,7 @@ export const WithFooterContent: Story = {
   name: 'With a note above the subtotal',
   render: () => (
     <CartDemo initialItems={SAMPLE_ITEMS.slice(0, 1)}>
-      <Text size="xs" muted>
-        Free shipping on orders over $50
-      </Text>
+      <ProgressBar value={6999} max={10000} label="$30.01 away from free shipping" size="sm" />
     </CartDemo>
   ),
 };

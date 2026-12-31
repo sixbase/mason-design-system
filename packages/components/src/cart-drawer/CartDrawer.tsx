@@ -196,7 +196,7 @@ export const CartDrawer = forwardRef<HTMLDivElement, CartDrawerProps>(
               </Button>
               <Button
                 variant="ghost"
-                size="lg"
+                size="md"
                 fullWidth
                 onClick={() => onOpenChange(false)}
               >

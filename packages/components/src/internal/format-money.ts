@@ -45,6 +45,12 @@ export function currencyDecimals(currency: string = DEFAULT_CURRENCY, locale: st
   return moneyFormat(currency, locale)?.resolvedOptions().maximumFractionDigits ?? 2;
 }
 
+/** The currency's own sign, to stand in front of a price field ("$", "€", "CA$"). */
+export function currencySign(currency: string = DEFAULT_CURRENCY, locale: string = DEFAULT_LOCALE): string {
+  const parts = moneyFormat(currency, locale)?.formatToParts(0);
+  return parts?.find((part) => part.type === 'currency')?.value ?? currency;
+}
+
 /**
  * Format integer hundredths (`4800`) as a localized price (`$48.00`, `48,00 €`).
  *

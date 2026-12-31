@@ -1,6 +1,7 @@
-import { forwardRef } from 'react';
+import { forwardRef, useCallback } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Text } from '../typography/Typography';
+import { useScrollRow } from '../internal/use-scroll-row';
 import './Highlights.css';
 
 /** Titles already ending in terminal punctuation don't get another period. */
@@ -9,15 +10,28 @@ const TERMINAL_PUNCTUATION = /[.!?…]$/u;
 export interface HighlightsProps extends HTMLAttributes<HTMLDivElement> {}
 
 /**
- * A responsive row of highlight cards. Renders one column on phones, two from
- * 640px, and three from 1024px. Compose with {@link Highlight} children.
+ * A row of highlight cards: one at a time to swipe through on phones, two
+ * side by side from 640px, three from 1024px. Compose with {@link Highlight}.
  */
 export const Highlights = forwardRef<HTMLDivElement, HighlightsProps>(
   function Highlights({ className, children, ...props }, ref) {
+    const [row, scrolls] = useScrollRow();
+    const setRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        row(node);
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref, row],
+    );
     return (
       <div
-        ref={ref}
-        className={['ds-highlights', className].filter(Boolean).join(' ')}
+        ref={setRef}
+        role="group"
+        // Only while there is something to scroll to: arrow keys move the row
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={scrolls ? 0 : undefined}
+        className={['ds-highlights ds-scroll-fade ds-scroll-hidden', className].filter(Boolean).join(' ')}
         {...props}
       >
         {children}

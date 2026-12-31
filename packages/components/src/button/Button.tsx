@@ -5,8 +5,12 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { devWarning } from '../internal/dev-warning';
 import './Button.css';
 
-/** Button visual style — `primary` | `secondary` | `ghost` | `destructive`. */
-export type ButtonVariant = Variant;
+/**
+ * Button visual style — `primary` | `secondary` | `ghost` | `destructive`, or
+ * `overlay` for a button on top of a photo: a raised, rounded surface that
+ * stays visible whatever the picture.
+ */
+export type ButtonVariant = Variant | 'overlay';
 /** Button height step — maps to `--size-control-sm/md/lg`. */
 export type ButtonSize = Size;
 
@@ -32,8 +36,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /**
  * Button
  *
- * The primary interactive element. Supports four variants (primary, secondary,
- * ghost, destructive), three sizes, loading state, icon-only layout, and
+ * The primary interactive element. Supports five variants (primary, secondary,
+ * ghost, destructive, overlay), three sizes, loading state, icon-only layout, and
  * polymorphic rendering via `asChild`.
  *
  * @example

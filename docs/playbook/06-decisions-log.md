@@ -62,6 +62,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Layout Components Pass](#layout-components-pass)
 - [Overlays Pass](#overlays-pass)
 - [Feedback Components Pass](#feedback-components-pass)
+- [Commerce Components Pass](#commerce-components-pass)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
@@ -2930,3 +2931,25 @@ These stay on `--color-border`:
 **Decision:** (c), on phones, when the bar is first on the page. How it works: [`09`](./09-layout-grid.md#the-top-edge).
 **Rationale:** Nothing is painted over the page, so nothing can fade, and the color changes only where nobody can see it.
 **Status:** Active. The owner tested it on their iPhone the same day: "working much better". It also fits both light results they saw before, WebKit's source, and published tests on real iPhones. In the storefront: `assets/base.css`, "The top edge".
+
+---
+
+### Commerce Components Pass
+
+**Date/Phase:** 2026-12-30, requested by the owner
+**Context:** An audit of the 13 shopping components on phones and desktop, in light and dark, against the draft storefront theme. The main faults: a swipe on a product photo only changed it after the finger lifted; three highlight cards stacked to over two screens; "Sold Out" was near-invisible (about 2:1); a cart row showed the price of one but never what the line came to; active filters pushed the products half a screen down, and the filter drawer had no way out but its ×; names were cut to one line, which removed the phone model.
+**Options considered:** For the gallery: keep detecting a swipe in script, or a real scrolling row. For the sold-out button: a stronger fade, or a plain readable surface. For the filters: wrap, or one row that scrolls. For the cart's total: a second price, or the line total with the price of one added only when it differs. Where the theme had already settled a question, the theme won.
+**Decision:**
+- **ImageGallery:** on touch, a scroll-snapping row that follows the finger, one photo per swipe. With a mouse the photos stay stacked and cross-fade. Corners are 34px with 13px thumbnails, and the chosen thumbnail dims, all as in the theme.
+- **Highlights:** phones swipe through the cards with the next one showing; two and three across from 640 and 1024px.
+- **CartLineItem:** the line total is always shown (old total struck above it on a sale), "$48.00 each" from the second item on, "Save 26%" instead of "Sale", one option per line, full names, × in the corner.
+- **CartDrawer:** Continue Shopping is `md`, under an `lg` Checkout; on a phone held sideways they share a row.
+- **CollectionFilters:** phones get one row, Filters and then what is on. The drawer has a pinned "Show 12 products" with Clear all beside it. A list one longer than the threshold just shows the extra value. Price fields carry the currency sign and share a row with Apply where there is room.
+- **AddToCartButton:** keeps its width through "Add to Bag", "Adding…" and "Added!". Sold out is a flat, readable surface.
+- **Button `overlay`:** a new variant for a button on a photo, such as the wishlist heart.
+- **PredictiveSearch:** typed words in bold, names on two lines, placeholders in the shape of real results, and a list that ends where the phone's keyboard begins.
+- **StarRating:** to the nearest half star, as in the theme (4.99 is five). Stars you press are larger.
+- **Carousel:** an arrow with nowhere to go disappears. **ProductCard:** phone text runs nearly edge to edge, up to four lines, and the photo gives slightly under a finger. **StickyAddToCart:** the name gets two lines.
+- **`headingLevel`** is `'h2'`–`'h4'` everywhere; Accordion and CollectionFilters took numbers.
+**Rationale:** Each fault was found in pictures or by driving a simulated phone, and re-checked the same way in Chrome's engine; the gallery also in Safari's. Lessons: [masks cut tap areas](./07-lessons-learned.md#mask-cuts-reach), [hidden children widen a parent](./07-lessons-learned.md#hidden-scale-overflow), [names on one line](./07-lessons-learned.md#line-clamp-names).
+**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.

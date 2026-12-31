@@ -44,7 +44,7 @@ import type { AddToCartStatus } from '@ds/components';`}
   <pre><code>{`<AddToCartButton />`}</code></pre>
 
   <h2>Statuses</h2>
-  <p>Five domain-specific states driven by the <code>status</code> prop.</p>
+  <p>Five domain-specific states driven by the <code>status</code> prop. The button keeps its width as the words change. Sold out is shown as information, in readable text, not as a faded button.</p>
   <pre><code>{`<AddToCartButton status="idle" />
 <AddToCartButton status="loading" />
 <AddToCartButton status="success" />
@@ -61,7 +61,7 @@ import type { AddToCartStatus } from '@ds/components';`}
   <pre><code>{`<AddToCartButton fullWidth />`}</code></pre>
 
   <h2>Custom labels</h2>
-  <p>Override default labels to match your store's voice.</p>
+  <p>Override default labels to match your store's voice. Sold out can't be pressed, so give it a fact ("Back in March"), not an action ("Notify me").</p>
   <pre><code>{`<AddToCartButton labels={{ idle: 'Add to Cart' }} />
 <AddToCartButton status="sold-out" labels={{ soldOut: 'Out of Stock' }} />
 <AddToCartButton status="pre-order" labels={{ preOrder: 'Reserve Now' }} />`}</code></pre>

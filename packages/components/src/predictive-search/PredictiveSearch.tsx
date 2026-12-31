@@ -1,9 +1,10 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { Search, X } from '../icon';
 import { Skeleton } from '../skeleton/Skeleton';
 import { Text } from '../typography/Typography';
 import { formatMoney } from '../internal/format-money';
+import { markScrollEdges } from '../internal/use-scroll-fade';
 import './PredictiveSearch.css';
 
 // ─── Types ──────────────────────────────────────────────────
@@ -112,6 +113,17 @@ function groupResults(
   }
 
   return { groups, flat };
+}
+
+/** The title with every typed word in bold, so each result shows why it is there. */
+function markMatches(title: string, query: string): ReactNode {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return title;
+  const pattern = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  // split() keeps the captured matches at the odd places
+  return title.split(pattern).map((part, i) =>
+    i % 2 ? <span key={i} className="ds-predictive-search__match">{part}</span> : part,
+  );
 }
 
 // ─── Component ──────────────────────────────────────────────
@@ -416,6 +428,31 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
       }
     }
 
+    // A phone's keyboard covers the page without telling CSS. Measure what it
+    // leaves below the field, so the list ends there and not underneath it.
+    const [dropdown, setDropdown] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+      const view = window.visualViewport;
+      if (!dropdown || !view) return undefined;
+      const fit = () => {
+        const room = view.offsetTop + view.height - dropdown.getBoundingClientRect().top;
+        dropdown.style.setProperty('--search-room', `${Math.round(room)}px`);
+      };
+      fit();
+      view.addEventListener('resize', fit);
+      view.addEventListener('scroll', fit);
+      window.addEventListener('scroll', fit, { passive: true });
+      return () => {
+        view.removeEventListener('resize', fit);
+        view.removeEventListener('scroll', fit);
+        window.removeEventListener('scroll', fit);
+      };
+    }, [dropdown]);
+
+    // Safari before 26 and Firefox need help fading a cut-off list
+    const [list, setList] = useState<HTMLElement | null>(null);
+    useEffect(() => (list ? markScrollEdges(list, 'y') : undefined), [list]);
+
     // Focus stays in the input, so the browser never scrolls to the option the
     // arrow keys reach. Pointer moves skip this: the option is under the cursor.
     const keyMoved = useRef(false);
@@ -498,6 +535,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
 
         {showDropdown && (
           <div
+            ref={setDropdown}
             className="ds-predictive-search__dropdown"
             // Keep DOM focus on the input (combobox pattern): without this,
             // pressing on a non-focusable option blurred the input and
@@ -514,8 +552,11 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
                 aria-label="Loading results"
                 role="status"
               >
+                <div className="ds-predictive-search__group-label">
+                  <Skeleton variant="text" width="25%" />
+                </div>
                 {Array.from({ length: 3 }, (_, i) => (
-                  <div key={i} className="ds-predictive-search__skeleton-row">
+                  <div key={i} className="ds-predictive-search__result">
                     <Skeleton variant="rectangular" width={48} height={48} />
                     <div className="ds-predictive-search__skeleton-text">
                       <Skeleton variant="text" width="70%" />
@@ -535,9 +576,10 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
               </div>
             ) : (
               <ul
+                ref={setList}
                 id={listboxId}
                 role="listbox"
-                className="ds-predictive-search__results"
+                className="ds-predictive-search__results ds-scroll-fade ds-scroll-fade--y"
                 aria-label={`${label} results`}
               >
                 {groups.map((group) => (
@@ -601,7 +643,7 @@ export const PredictiveSearch = forwardRef<HTMLInputElement, PredictiveSearchPro
                                 size="sm"
                                 className="ds-predictive-search__result-title"
                               >
-                                {item.title}
+                                {markMatches(item.title, query)}
                               </Text>
                               {item.type === 'product' && item.price != null && (
                                 <div

@@ -1,35 +1,65 @@
 /* ─── Highlights ──────────────────────────────────────────── */
 /*
- * A responsive row of cards (default 3). Each card = a 4:5 portrait image on
- * a light surface with 34px (--radius-3xl) corners, plus an inline title +
- * description below. Mobile-first: 1 column, 2 from 640px, 3 from 1024px.
- * All values are design-system tokens.
+ * Cards with a 4:5 photo, 34px corners and a sentence below. Phones: a row to
+ * swipe, one card at a time with the next one showing at the edge (stacked,
+ * three cards ran to over two screens). 2 across from 640px, 3 from 1024px.
  */
 
 .ds-highlights {
+  --highlights-gap: var(--spacing-4); /* 16px: the text insets below derive from it */
+  --highlights-peek: 15%;
+
   display: grid;
-  grid-template-columns: 1fr;             /* phones: single column */
-  column-gap: var(--spacing-4);           /* 16px between cards in a row —
-                                             fixed: the text insets below
-                                             derive from this gutter */
-  /* Fluid row gap: 26px → 42px with the viewport. Both endpoints are φ-scale
-     steps (phi-13 × φ ≈ phi-21), so the row gap keeps its golden-ratio
-     character while stacked mobile cards sit one φ step tighter. The desktop
-     value is unchanged at 42px (was --spacing-phi-21). */
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--highlights-gap);
+  /* Fluid row gap: 26px → 42px, both ends φ steps */
   row-gap: var(--spacing-fluid-md);
+}
+
+@media (max-width: 639px) {
+  .ds-highlights {
+    display: flex;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+  }
+
+  .ds-highlights__item {
+    flex: none;
+    width: calc(100% - var(--highlights-peek));
+    scroll-snap-align: start;
+  }
+
+  /* On its own there is nothing to swipe to */
+  .ds-highlights__item:only-child {
+    width: 100%;
+  }
+}
+
+/* Inset: the row clips anything drawn outside it */
+.ds-highlights:focus-visible {
+  outline: var(--border-width-lg) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--border-width-lg));
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* @breakpoint-sm = 640px */
 @media (min-width: 640px) {
+  /* Nothing scrolls, and a mask cuts off focus rings that reach outside it */
+  .ds-highlights.ds-scroll-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
   .ds-highlights {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* @breakpoint-lg = 1024px */
 @media (min-width: 1024px) {
   .ds-highlights {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

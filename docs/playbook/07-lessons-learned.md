@@ -69,6 +69,9 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="safari-scrollbars"></a>**Do not style Safari's scroll bars.** Safari can show a coloured bar or an auto-hiding one, never both. The standard `scrollbar-*` properties colour the others and leave Safari's alone. A permanent bar may just be the macOS setting.
 - <a id="scrollbar-hover"></a>**To quiet a scroll bar, hide it and fade the edges; do not reveal it on hover.** Chromium keeps painting the old state. Headless Chromium also hides scroll bars unless started with `ignoreDefaultArgs: ['--hide-scrollbars']`.
 - <a id="scroll-shadow-standard"></a>**Rows that scroll sideways use the shared `.ds-scroll-fade`.** Three hand-made versions drifted apart.
+- <a id="mask-cuts-reach"></a>**A mask cuts off everything outside its box, taps included.** With `.ds-scroll-fade` on a row that no longer scrolls, 44px tap areas shrank to the row's height and focus rings lost their edges. Turn the mask off at the width where the row stops scrolling.
+- <a id="hidden-scale-overflow"></a>**A hidden child at `scale(1.02)` still makes its parent "scrollable".** `scrollWidth > clientWidth` then says there is a row to swipe when there isn't. Compare with something only a real row can reach.
+- <a id="line-clamp-names"></a>**Never cut a product name to one line.** The end of the name is the phone model: "18 Pro" and "18 Pro Max" became the same words in the cart, the search list and the add-to-bag bar.
 - <a id="sticky-cell-borders"></a>**A table with sticky cells needs `border-collapse: separate`, with the lines on the cells.** Collapsed borders belong to the table, so they scroll away from under a cell that stays.
 - <a id="view-timeline-rtl"></a>**Limit per-item scroll animations to `:dir(ltr)`, and look at right-to-left screenshots.** Chromium reports every slide of a right-to-left row as not yet entered. The whole row was invisible and all tests passed.
 
@@ -148,6 +151,7 @@ Put it under its topic as one line: the rule in bold, then the reason in a sente
 - <a id="webkit-here"></a>**Check Safari's engine without a Mac:** `apt-get install webkit2gtk-driver xvfb`, then drive `WebKitWebDriver` over HTTP. It is the current Safari engine, not an iPhone: no touch, no toolbar, and it rounds letter widths, so compare layout, not single pixels.
 - <a id="measure-the-fallback"></a>**Test a fallback in a browser that needs it.** Strip the modern property from the built CSS and take the same pictures. The centering fallback had made older browsers worse since the day it was added.
 - <a id="mobile-emulation-overflow"></a>**In phone emulation, compare the page's `scrollWidth` with the width you asked for, not `innerWidth`.** Chromium widens `innerWidth` to fit an overflowing page, so the check always passed.
+- <a id="audit-hung-tab"></a>**Give every step of an unattended check its own time limit.** One browser tab stopped answering and the docs-site check sat silent for the ten minutes CI allows. `mobile-audit.mjs` now gives a view one minute, tries a new tab, then reports it.
 
 ## Workbench, stories and docs
 

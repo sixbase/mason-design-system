@@ -67,7 +67,7 @@ describe('CollectionFilters', () => {
   it('renders filter group headings at h3 by default and at headingLevel when set', () => {
     const { rerender } = render(<CollectionFilters {...defaultProps} />);
     expect(screen.getAllByRole('heading', { level: 3, name: /Color/ }).length).toBeGreaterThan(0);
-    rerender(<CollectionFilters {...defaultProps} headingLevel={2} />);
+    rerender(<CollectionFilters {...defaultProps} headingLevel="h2" />);
     expect(screen.getAllByRole('heading', { level: 2, name: /Color/ }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { level: 3, name: /Color/ })).not.toBeInTheDocument();
   });
@@ -373,20 +373,21 @@ describe('CollectionFilters', () => {
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
-  it('applies the drawer panel variant (safe-area padding) inside the mobile drawer only', async () => {
+  it('says how many products the drawer button leads to', async () => {
     const user = userEvent.setup();
-    render(<CollectionFilters {...defaultProps} />);
-
-    // Desktop sidebar panel has no drawer modifier
-    const desktopPanel = document.querySelector(
-      '.ds-collection-filters__desktop .ds-collection-filters__panel',
-    );
-    expect(desktopPanel).not.toHaveClass('ds-collection-filters__panel--drawer');
-
+    const { rerender } = render(<CollectionFilters {...defaultProps} resultsCount={1} />);
     await user.click(screen.getByText('Filters'));
-    const dialog = screen.getByRole('dialog');
-    const drawerPanel = dialog.querySelector('.ds-collection-filters__panel');
-    expect(drawerPanel).toHaveClass('ds-collection-filters__panel--drawer');
+    expect(screen.getByRole('button', { name: 'Show 1 product' })).toBeInTheDocument();
+    rerender(<CollectionFilters {...defaultProps} />);
+    await user.click(screen.getByRole('button', { name: 'Show products' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('shows the last value rather than a "Show 1 more" button', () => {
+    const six = { id: 'size', label: 'Size', type: 'list' as const, values: Array.from({ length: 6 }, (_, i) => ({ label: `Size ${i}`, value: `${i}` })) };
+    render(<CollectionFilters {...defaultProps} filters={[six]} />);
+    expect(screen.queryByText(/^Show \d+ more/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Size 5').length).toBeGreaterThan(0);
   });
 
   it('price range inputs have visible labels and accessible names', () => {
@@ -598,14 +599,15 @@ describe('CollectionFilters', () => {
         .find((b) => b.closest('.ds-collection-filters__active-pills'))!;
       clearAll.focus();
       await user.keyboard('{Enter}');
-      expect(document.activeElement).not.toBe(document.body);
-      expect(document.activeElement).toHaveClass('ds-accordion__trigger');
+      // The first way into the filters that is on screen; jsdom lays nothing
+      // out, so there it is the first in the page
+      expect(document.activeElement).toHaveClass('ds-collection-filters__mobile-trigger');
     });
 
     // Round 5 (shopper journeys): on a phone, "Clear all" inside the filter
     // Drawer removed its own row and Radix parked focus on the dialog —
     // the keyboard user started over from the drawer's top edge.
-    it('keeps focus in the drawer panel when Clear all empties it', async () => {
+    it('keeps focus in the drawer when Clear all goes away', async () => {
       const user = userEvent.setup();
       render(<Stateful />);
       await user.click(screen.getByRole('button', { name: /^Filters/ }));
@@ -613,8 +615,7 @@ describe('CollectionFilters', () => {
       const clearAll = within(dialog).getByRole('button', { name: 'Clear all filters' });
       clearAll.focus();
       await user.keyboard('{Enter}');
-      await waitFor(() => expect(document.activeElement).toHaveClass('ds-accordion__trigger'));
-      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+      expect(within(dialog).getByRole('button', { name: /^Show/ })).toHaveFocus();
     });
   });
 });

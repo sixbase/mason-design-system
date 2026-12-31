@@ -103,7 +103,7 @@ export const WithActionSlot: Story = {
         // Name the product: a grid of cards otherwise reads "Add to wishlist"
         // twelve times with nothing to tell them apart.
         <Button
-          variant="secondary"
+          variant="overlay"
           size="sm"
           iconOnly
           aria-label={`Add ${pro.name} to wishlist`}

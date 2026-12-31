@@ -139,7 +139,7 @@ export function PDPDemo({ basePath = '' }: { basePath?: string }) {
 
           {/* ── Accordion ── */}
           <div className="ds-pdp__accordion-section">
-            <Accordion type="multiple" size="sm" headingLevel={2}>
+            <Accordion type="multiple" size="sm" headingLevel="h2">
               <AccordionItem value="details">
                 <AccordionTrigger>Details</AccordionTrigger>
                 <AccordionContent>

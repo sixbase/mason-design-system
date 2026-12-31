@@ -11,6 +11,7 @@ export {
   Plus,
   Minus,
   Search,
+  Sliders,
   Sun,
   Moon,
   Info,

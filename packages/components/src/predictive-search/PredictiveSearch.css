@@ -211,12 +211,14 @@
 
 /* ─── Mobile: cap dropdown height, keep the keyboard visible ── */
 /* @breakpoint-sm = 640px */
-@media (max-width: 639px) {
+/* 480px tall: a phone on its side */
+@media (max-width: 639px), (max-height: 480px) {
   .ds-predictive-search__dropdown {
     display: flex;
     flex-direction: column;
-    max-height: 50vh;
-    max-height: 50dvh; /* iOS Safari: track the on-screen keyboard/toolbar */
+    /* Down to the keyboard (--search-room, PredictiveSearch.tsx), but never
+       fewer than about three results */
+    max-height: max(calc(var(--search-room, 50dvh) - var(--spacing-3)), calc(var(--spacing-20) * 3));
   }
 
   /* Results scroll inside the capped panel; footer stays pinned */
@@ -235,24 +237,19 @@
 }
 
 /* ─── Loading state ───────────────────────────────────────── */
+/* Placeholders in the rows results use, so nothing jumps when they arrive */
 .ds-predictive-search__loading {
-  padding: var(--spacing-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
+  padding: var(--spacing-1);
 }
 
-.ds-predictive-search__skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-2) 0;
+.ds-predictive-search__loading .ds-predictive-search__result {
+  cursor: default;
 }
 
 .ds-predictive-search__skeleton-text {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   flex: 1;
 }
 
@@ -350,10 +347,17 @@
   min-width: 0;
 }
 
+/* Two lines: on one, "18 Pro" and "18 Pro Max" were both cut to "18 Pr…" */
 .ds-predictive-search__result-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--line-height-snug);
+}
+
+.ds-predictive-search__match {
+  font-weight: var(--font-weight-semibold);
 }
 
 /* ─── Price ───────────────────────────────────────────────── */

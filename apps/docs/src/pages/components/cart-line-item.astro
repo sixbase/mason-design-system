@@ -49,7 +49,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 />`}</code></pre>
 
   <h2>With options</h2>
-  <p>Display product variant options like size and color.</p>
+  <p>One option per line, so model and color are easy to check. From the second item on, the line also shows the price of one.</p>
   <pre><code>{`<CartLineItem
   {...item}
   options={[
@@ -59,7 +59,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 />`}</code></pre>
 
   <h2>On sale</h2>
-  <p>When <code>compareAtPrice</code> is provided and greater than <code>price</code>, a sale badge and strikethrough price are shown via <code>PriceDisplay</code>.</p>
+  <p>When <code>compareAtPrice</code> is provided and greater than <code>price</code>, a badge says how much is saved and the old line total is struck through above the new one.</p>
   <pre><code>{`<CartLineItem
   {...item}
   price={12800}

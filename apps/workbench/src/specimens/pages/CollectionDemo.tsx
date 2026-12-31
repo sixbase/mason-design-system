@@ -204,7 +204,7 @@ export function CollectionDemo({ basePath = '' }: { basePath?: string }) {
       <div className="ds-collection-layout ds-collection-layout--with-filters">
         <aside className="ds-collection-layout__sidebar" aria-label="Filters">
           <CollectionFilters
-            headingLevel={2}
+            headingLevel="h2"
             filters={filters}
             activeCount={activeCount}
             onFilterChange={handleFilterChange}

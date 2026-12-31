@@ -16,6 +16,15 @@ describe('StarRating', () => {
     expect(container.querySelectorAll('.ds-star-rating__star--empty')).toHaveLength(2);
   });
 
+  it('rounds to the nearest half star', () => {
+    const { container, rerender } = render(<StarRating rating={4.99} />);
+    expect(container.querySelectorAll('.ds-star-rating__star--full')).toHaveLength(5);
+    rerender(<StarRating rating={4.3} />);
+    expect(container.querySelectorAll('.ds-star-rating__star--half')).toHaveLength(1);
+    rerender(<StarRating rating={4.2} />);
+    expect(container.querySelectorAll('.ds-star-rating__star--half')).toHaveLength(0);
+  });
+
   it('renders half star for fractional rating', () => {
     const { container } = render(<StarRating rating={4.5} />);
     expect(container.querySelectorAll('.ds-star-rating__star--full')).toHaveLength(4);

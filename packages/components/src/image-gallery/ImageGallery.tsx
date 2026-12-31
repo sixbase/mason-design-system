@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useState, useCallback, useId, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { isRtl } from '../internal/direction';
+import { prefersReducedMotion } from '../internal/reduced-motion';
 import { revealInRow } from '../internal/reveal-in-row';
 import { useScrollFade } from '../internal/use-scroll-fade';
 import './ImageGallery.css';
@@ -56,6 +57,13 @@ function visibleIndex(list: readonly (GalleryImage | null | undefined)[], index:
   return count;
 }
 
+/** The photo a side-by-side row rests nearest to; null when the photos are stacked. */
+function slideAt(track: HTMLElement): number | null {
+  // Not just "wider than its box": stacked photos wait a hair over full size
+  if (track.scrollWidth <= track.clientWidth * 1.5) return null;
+  return Math.round(Math.abs(track.scrollLeft) / track.clientWidth); // negative in RTL
+}
+
 export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(function ImageGallery(
   {
     images: imagesProp,
@@ -81,9 +89,14 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
     const src = images[index]?.src;
     return src === undefined ? { index: defaultIndex } : { index, src };
   });
-  // Only images the shopper navigated to cross-fade in. The first image
-  // must paint immediately — it is usually the page's LCP element.
-  const [hasNavigated, setHasNavigated] = useState(false);
+  // The neighbours of the shown photo load once the page is up, so a swipe
+  // never uncovers an empty tile (Safari starts lazy photos only when seen)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const trackRef = useRef<HTMLDivElement>(null);
+  // The photo a thumbnail sent the row to. Until it lands there, the photos
+  // gliding past must not become the chosen one.
+  const headingToRef = useRef<number | null>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   useScrollFade(thumbsRef);
   const pointerStartX = useRef<number | null>(null);
@@ -105,9 +118,16 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
   // (variant switch 5 → 2 images) and defaultIndex can be out of range —
   // either used to leave `images[index]` undefined and blank the gallery.
   const activeIndex = Math.max(0, Math.min(images.length - 1, resolvedIndex));
-  // Swiping the large photo moved on past the thumbnails in view, leaving
-  // the chosen one off screen.
+  // Bring the row of photos and the row of thumbnails to the chosen one
+  const settledRef = useRef(false);
   useEffect(() => {
+    const track = trackRef.current;
+    if (track && slideAt(track) !== null && slideAt(track) !== activeIndex) {
+      headingToRef.current = activeIndex;
+      const left = activeIndex * track.clientWidth * (isRtl(track) ? -1 : 1);
+      track.scrollTo({ left, behavior: settledRef.current && !prefersReducedMotion() ? 'smooth' : 'instant' });
+    }
+    settledRef.current = true;
     const active = thumbsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (thumbsRef.current && active) revealInRow(thumbsRef.current, active);
   }, [activeIndex]);
@@ -123,7 +143,6 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
     (index: number) => {
       const clamped = Math.max(0, Math.min(images.length - 1, index));
       setSelection({ index: clamped, src: images[clamped]?.src });
-      setHasNavigated(true);
       return clamped;
     },
     // The list, not its length: after a colour switch to a set of the same
@@ -138,18 +157,21 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
       // strip below 1024px, so vertical-only keys would strand keyboard users.
       // Horizontal arrows follow the visual order: in RTL the strip runs
       // right-to-left, so ArrowLeft is "next" (it used to clamp at thumb 1).
+      const onPhoto = !thumbsRef.current?.contains(e.target as Node);
       const rtl = isRtl(e.currentTarget);
       const back = rtl ? 'ArrowRight' : 'ArrowLeft';
       const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
       let target: number | null = null;
-      if (e.key === back || e.key === 'ArrowUp') target = activeIndex - 1;
-      else if (e.key === forward || e.key === 'ArrowDown') target = activeIndex + 1;
+      // On the photo, up and down still scroll the page
+      if (e.key === back || (e.key === 'ArrowUp' && !onPhoto)) target = activeIndex - 1;
+      else if (e.key === forward || (e.key === 'ArrowDown' && !onPhoto)) target = activeIndex + 1;
       else if (e.key === 'Home') target = 0;
       else if (e.key === 'End') target = images.length - 1;
       if (target === null) return;
 
       e.preventDefault();
       const next = goTo(target);
+      if (onPhoto) return;
       // Roving tabindex: focus follows selection (WAI-ARIA tabs). Focusing
       // also scrolls an overflowing thumbnail strip to the new thumb.
       thumbsRef.current
@@ -159,24 +181,33 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
     [activeIndex, goTo, images],
   );
 
-  const handlePointerDown = useCallback((e: ReactPointerEvent) => {
-    pointerStartX.current = e.clientX;
-  }, []);
+  // Touch screens swipe the row itself (CSS scroll snapping), so the photo
+  // follows the finger. Report the photo it comes to rest on.
+  const handleScroll = () => {
+    const at = trackRef.current && slideAt(trackRef.current);
+    if (at === null || (headingToRef.current !== null && at !== headingToRef.current)) return;
+    headingToRef.current = null;
+    if (at !== activeIndex) goTo(at);
+  };
 
-  const handlePointerUp = useCallback(
-    (e: ReactPointerEvent) => {
-      if (pointerStartX.current === null) return;
-      const delta = e.clientX - pointerStartX.current;
-      pointerStartX.current = null;
-      if (Math.abs(delta) > SWIPE_THRESHOLD_PX) {
-        // Swipe toward the reading start reveals the next image: leftward in
-        // LTR, rightward in RTL (where the next thumb sits to the left).
-        const towardNext = isRtl(e.currentTarget) ? delta > 0 : delta < 0;
-        goTo(towardNext ? activeIndex + 1 : activeIndex - 1);
-      }
-    },
-    [activeIndex, goTo],
-  );
+  // A mouse can't scroll a row by dragging, and there the photos are stacked
+  // rather than side by side: a drag flips to the next one.
+  const handlePointerDown = (e: ReactPointerEvent) => {
+    headingToRef.current = null;
+    pointerStartX.current = trackRef.current && slideAt(trackRef.current) !== null ? null : e.clientX;
+  };
+
+  const handlePointerUp = (e: ReactPointerEvent) => {
+    if (pointerStartX.current === null) return;
+    const delta = e.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(delta) > SWIPE_THRESHOLD_PX) {
+      // Swipe toward the reading start reveals the next image: leftward in
+      // LTR, rightward in RTL (where the next thumb sits to the left).
+      const towardNext = isRtl(e.currentTarget) ? delta > 0 : delta < 0;
+      goTo(towardNext ? activeIndex + 1 : activeIndex - 1);
+    }
+  };
 
   // Tabs pattern: each thumbnail tab controls the main image panel, and the
   // panel is named by the selected tab. Without the pairing a screen reader
@@ -185,8 +216,7 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
   const panelId = `${baseId}-panel`;
   const tabId = (i: number) => `${baseId}-tab-${i}`;
 
-  const activeImage = images[activeIndex];
-  if (!activeImage) return null;
+  if (!images[activeIndex]) return null;
   const swipeable = images.length > 1;
 
   return (
@@ -202,8 +232,9 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
       {...props}
     >
       <div
+        ref={trackRef}
         className={[
-          'ds-image-gallery__main',
+          'ds-image-gallery__main ds-scroll-hidden',
           // Grab cursor + swipe only when there is somewhere to swipe to.
           swipeable && 'ds-image-gallery__main--swipeable',
         ]
@@ -214,20 +245,27 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
           id: panelId,
           role: 'tabpanel',
           'aria-labelledby': tabId(activeIndex),
+          // Nothing inside takes focus, so the panel itself does (WAI-ARIA tabs)
+          tabIndex: 0,
+          onKeyDown: handleThumbKeyDown,
+          onScroll: handleScroll,
+          onPointerDown: handlePointerDown,
+          onPointerUp: handlePointerUp,
         })}
-        onPointerDown={swipeable ? handlePointerDown : undefined}
-        onPointerUp={swipeable ? handlePointerUp : undefined}
       >
-        <img
-          key={activeIndex}
-          src={activeImage.src}
-          alt={activeImage.alt}
-          className={['ds-image-gallery__img', hasNavigated && 'ds-image-gallery__img--enter']
-            .filter(Boolean)
-            .join(' ')}
-          loading={loading}
-          draggable={false}
-        />
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img.src}
+            alt={img.alt}
+            className={['ds-image-gallery__img', i === activeIndex && 'ds-image-gallery__img--active']
+              .filter(Boolean)
+              .join(' ')}
+            loading={i === activeIndex || (mounted && Math.abs(i - activeIndex) === 1) ? loading : 'lazy'}
+            aria-hidden={i === activeIndex ? undefined : true}
+            draggable={false}
+          />
+        ))}
       </div>
 
       {images.length > 1 && (

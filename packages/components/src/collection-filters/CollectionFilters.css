@@ -43,6 +43,35 @@
   margin-bottom: var(--cf-gap);
 }
 
+/* Phones: beside the Filters button, in one row that swipes. Wrapped, four
+   filters pushed the products half a screen down. */
+@media (max-width: 767px) {
+  .ds-collection-filters__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--cf-pill-gap);
+  }
+
+  .ds-collection-filters__mobile-trigger {
+    flex: none;
+  }
+
+  .ds-collection-filters__active-pills {
+    flex: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+    min-height: var(--size-hit-area); /* the row clips at its own box: room for the tap areas and focus rings */
+    margin: 0;
+    padding-inline: var(--spacing-1);
+    overflow: auto hidden;
+  }
+
+  .ds-collection-filters__pill,
+  .ds-collection-filters__clear {
+    flex: none;
+  }
+}
+
 .ds-collection-filters__pill {
   display: inline-flex;
   align-items: center;
@@ -131,28 +160,19 @@
   gap: var(--cf-gap);
 }
 
-/* Drawer variant: when the panel renders inside the mobile filter
-   Drawer (a portal — ancestor selectors can't reach it), pad the
-   bottom so the last controls clear the device home indicator. */
-.ds-collection-filters__panel--drawer {
-  padding-bottom: var(--safe-area-bottom);
-}
-
 .ds-collection-filters__header {
   margin-bottom: var(--spacing-2);
 }
 
-/* ─── Clear row ───────────────────────────────────────── */
-.ds-collection-filters__clear-row {
+/* ─── Drawer footer ───────────────────────────────────── */
+.ds-collection-filters__drawer-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: var(--spacing-2);
-  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
+  flex-wrap: wrap; /* doubled text */
+  gap: var(--spacing-2);
 }
 
-.ds-collection-filters__active-label {
-  color: var(--color-foreground-secondary);
+.ds-collection-filters__show-results {
+  flex: 1 1 auto;
 }
 
 /* ─── Filter value list ───────────────────────────────── */
@@ -184,17 +204,22 @@
 .ds-collection-filters__show-more {
   align-self: flex-start;
   margin-top: var(--spacing-1);
+  /* Its label, not its invisible padding, lines up with the checkboxes */
+  margin-inline-start: calc(-1 * var(--spacing-3) - var(--border-width-sm));
 }
 
 /* ─── Price range ─────────────────────────────────────── */
 .ds-collection-filters__price-range {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--cf-price-gap);
 }
 
+/* Apply shares the row where there is room: the phone drawer, not a sidebar */
 .ds-collection-filters__price-inputs {
   display: flex;
+  flex: 1 1 calc(var(--spacing-20) * 2.5);
   align-items: flex-end;
   gap: var(--spacing-2);
 }
@@ -221,20 +246,8 @@
 }
 
 .ds-collection-filters__price-error {
+  flex-basis: 100%;
   color: var(--color-destructive);
-}
-
-.ds-collection-filters__price-apply {
-  align-self: flex-start;
-}
-
-/* ─── Mobile trigger ──────────────────────────────────── */
-.ds-collection-filters__mobile-trigger {
-  gap: var(--spacing-2);
-}
-
-.ds-collection-filters__mobile-badge {
-  margin-inline-start: var(--spacing-1);
 }
 
 /* ─── Desktop / Mobile visibility ─────────────────────── */
@@ -242,25 +255,20 @@
   display: none;
 }
 
-.ds-collection-filters__mobile {
-  display: block;
-}
-
 @media (min-width: 768px) {
   .ds-collection-filters__desktop {
     display: block;
   }
 
-  .ds-collection-filters__mobile {
+  .ds-collection-filters__bar > .ds-collection-filters__mobile-trigger {
     display: none;
   }
 
-  /* The active-filter pills sit directly above the sidebar on desktop and
-     already end in "Clear all", so the sidebar's own "N active filters ·
-     Clear all" row stacked a second, identical Clear all right under it.
-     It stays in the mobile drawer, where the pills are out of view. */
-  .ds-collection-filters__desktop .ds-collection-filters__clear-row {
-    display: none;
+  /* Nothing to fade where the pills wrap, and a mask cuts off tap areas and
+     focus rings that reach outside its box */
+  .ds-collection-filters__bar > .ds-collection-filters__active-pills {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

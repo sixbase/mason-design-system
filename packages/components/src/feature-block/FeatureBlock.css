@@ -6,7 +6,7 @@
   --feature-block-image-ratio: var(--aspect-landscape);
 
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr); /* a long unbroken word can't widen it past the screen */
   /* Fluid gap: 26px → 42px scales continuously with the viewport (φ steps),
      replacing the old 24px → 40px two-step media query. */
   gap: var(--spacing-fluid-md);
@@ -15,7 +15,7 @@
 /* @breakpoint-md = 768px */
 @media (min-width: 768px) {
   .ds-feature-block {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
   }
 

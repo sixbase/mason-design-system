@@ -90,7 +90,7 @@ export const StickyAddToCart = forwardRef<HTMLDivElement, StickyAddToCartProps>(
     return (
       <div ref={bar} role="region" aria-label={`Buy ${name}`} {...props} className={classes}>
         <div className="ds-sticky-add-to-cart__info">
-          <Text as="span" size="sm" weight="medium" truncate>
+          <Text as="span" size="sm" weight="medium" className="ds-sticky-add-to-cart__name">
             {name}
           </Text>
           <PriceDisplay price={price} comparePrice={comparePrice} size="sm" />

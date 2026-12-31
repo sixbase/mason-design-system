@@ -36,7 +36,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 <StarRating rating={4} reviewCount={42} size="lg" />`}</code></pre>
 
   <h2>Rating values</h2>
-  <p>Supports whole and half-star values from 0 to 5. Values are clamped to this range.</p>
+  <p>Shown to the nearest half star, so 4.99 is five stars. The exact number is what screen readers hear. Values are clamped to 0–5.</p>
   <pre><code>{`<StarRating rating={5} />
 <StarRating rating={4.5} />
 <StarRating rating={3} />
@@ -48,7 +48,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <pre><code>{`<StarRating rating={4.5} reviewCount={128} label="Customer rating" />`}</code></pre>
 
   <h2>Let shoppers rate</h2>
-  <p>Pass <code>onRate</code> to turn the rating into a radiogroup — click a star or use arrow keys. Hovering previews the fill. Stars are visually identical to display mode.</p>
+  <p>Pass <code>onRate</code> to turn the rating into a radiogroup — click a star or use arrow keys. Hovering previews the fill. These stars are drawn larger, because they are buttons.</p>
   <pre><code>{`const [rating, setRating] = useState(0);
 
 <StarRating rating={rating} onRate={setRating} label="Your rating" />`}</code></pre>
