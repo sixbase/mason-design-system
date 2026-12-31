@@ -64,6 +64,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Feedback Components Pass](#feedback-components-pass)
 - [Commerce Components Pass](#commerce-components-pass)
 - [Navigation Components Pass](#navigation-components-pass)
+- [Whole-Site Pass: RichText, a Choosing Guide, Motion](#whole-site-pass-richtext-a-choosing-guide-motion)
 - [The Browser's Bar Matches the Top of the Page](#the-browsers-bar-matches-the-top-of-the-page)
 - [The Announcement Bar Reaches Behind the Clock](#the-announcement-bar-reaches-behind-the-clock)
 - [Form Components Pass](#form-components-pass)
@@ -1330,7 +1331,7 @@ Combined with `transform: scale(0.98)` on buttons/selects, `scale(0.92)` on smal
 2. Create a `.ds-prose` / `.ds-legal-content` wrapper class that styles native HTML elements using tokens
 **Decision:** Option 2 — documented a `.ds-legal-content` class approach that maps `h1`–`h3`, `p`, `a`, `ul`, `ol`, `li` to token-driven styles.
 **Rationale:** CMS rich text output is raw HTML — you can't wrap every `<p>` in a `<Text>` component at the Shopify template level. The prose class approach is the standard pattern (Tailwind Typography, GitHub Markdown) and works with any CMS output. It's also reusable across all content pages (About, FAQ, Privacy Policy).
-**Status:** Active
+**Status:** Changed 2026-12-31: now the RichText component. See [Whole-Site Pass](#whole-site-pass-richtext-a-choosing-guide-motion).
 
 ---
 
@@ -2972,4 +2973,22 @@ These stay on `--color-border`:
 - **Drawer:** `side` takes `start` and `end`, which swap on right-to-left pages (default `end`), and `logo` replaces the visible title.
 - **SkipLink:** clears the notch.
 **Rationale:** Found in pictures and by driving a simulated phone, and re-checked the same way in Chrome's engine; the bar and the menu also in Safari's. Lessons: [hidden content needs a way back](./07-lessons-learned.md#hidden-needs-a-way-back), [ask the component, not the screen](./07-lessons-learned.md#container-not-screen).
+**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+
+---
+
+### Whole-Site Pass: RichText, a Choosing Guide, Motion
+
+**Date/Phase:** 2026-12-31, requested by the owner
+**Context:** A second look at all 73 docs pages after every group had been through its own pass. What was left was between the components: nothing styled the text the store writes itself (policies, product descriptions), so the Terms page had private styles; no page said when to pick a different component; motion had tokens but no page; the overview had holes in its rows; and the search box was cut off at the right on phones.
+**Options considered:** For store-written text: keep it per page, a utility class, or a component. For the choosing guide: one long page, or two or three lines on each component's own page. For the overview's holes: same-size tiles with gaps, or tiles that widen to fill the row.
+**Decision:**
+- **RichText** is a new component and the only one that styles plain tags. Its selectors are `html :where(.ds-rich-text) <tag>`: strong enough to beat a theme's reset, weaker than any class, so a component placed inside keeps its look. The Terms page uses it.
+- **"When to use something else"** and **"See it in the shop"** close each component page. The first is written by hand in `apps/docs/src/lib/alternatives.ts`; the second is read from the store pages' source.
+- **Motion** joins the Foundations: five speeds, four curves and four live components, each played by a tap.
+- **Overview:** the first tile of a group is two wide, and the last ones widen when a row would end in a hole.
+- **Alert and Toast:** only the first line makes room for the ×; the text below runs the full width.
+- **Select** and **CollectionFilters** show themselves open.
+- **Embedded examples give the keyboard back.** A menu that opened on load took focus from the page, so Page Down and Tab did nothing there.
+**Rationale:** Found by reading every page as a visitor, on a phone and a computer. Lessons: [a reset beats `:where()`](./07-lessons-learned.md#reset-beats-where), [a grid without columns](./07-lessons-learned.md#grid-needs-a-column), [frames take the keyboard](./07-lessons-learned.md#frames-take-the-keyboard).
 **Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.

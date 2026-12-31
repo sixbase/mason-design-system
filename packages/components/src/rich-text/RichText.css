@@ -1,0 +1,142 @@
+/* ─── Component tokens ──────────────────────────────────── */
+
+.ds-rich-text {
+  --rich-text-gap: var(--spacing-5);
+  --rich-text-gap-item: var(--spacing-2);
+  --rich-text-gap-figure: var(--spacing-8);
+  --rich-text-gap-section: var(--spacing-12);
+  --rich-text-indent: var(--spacing-6);
+  --rich-text-link-line: var(--color-border-strong);
+  --rich-text-photo-radius: var(--radius-xl);
+
+  max-width: var(--measure-reading);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground);
+  /* A pasted address or order number wraps instead of widening the page */
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* ─── Tags ──────────────────────────────────────────────── */
+/* Two tags strong: enough to beat a theme's reset (`ul { list-style: none }`),
+   and weaker than any class, so a component placed in the text (a Button, a
+   Table) always keeps its own look. */
+
+html :where(.ds-rich-text) :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, blockquote, figure, pre, hr, table) {
+  margin: 0;
+}
+
+html :where(.ds-rich-text) :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+html :where(.ds-rich-text) h1 { font-size: var(--font-size-2xl); }
+html :where(.ds-rich-text) h2 { font-size: var(--font-size-xl); }
+html :where(.ds-rich-text) h3 { font-size: var(--font-size-lg); }
+html :where(.ds-rich-text) :is(h4, h5, h6) { font-size: var(--font-size-base); }
+html :where(.ds-rich-text) :is(strong, b, dt) { font-weight: var(--font-weight-semibold); }
+html :where(.ds-rich-text) :is(small, figcaption, cite) { font-size: var(--font-size-sm); }
+/* A raised or lowered figure doesn't push its line apart */
+html :where(.ds-rich-text) :is(sup, sub) { font-size: var(--font-size-xs); line-height: var(--line-height-none); }
+
+/* Links: always underlined, so they never rely on color */
+html :where(.ds-rich-text) a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rich-text-link-line);
+  text-underline-offset: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  transition: text-decoration-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  html :where(.ds-rich-text) a:where(:hover) { text-decoration-color: currentColor; }
+}
+
+html :where(.ds-rich-text) a:where(:focus-visible) {
+  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
+  box-shadow: var(--focus-ring);
+}
+
+/* Lists */
+html :where(.ds-rich-text) :is(ul, ol) { padding-inline-start: var(--rich-text-indent); list-style: revert; }
+html :where(.ds-rich-text) li { padding-inline-start: var(--spacing-1); }
+html :where(.ds-rich-text) li::marker { color: var(--color-foreground-muted); font-variant-numeric: tabular-nums; }
+html :where(.ds-rich-text) dd { color: var(--color-foreground-secondary); }
+
+/* Quotes */
+html :where(.ds-rich-text) blockquote {
+  padding-inline-start: var(--spacing-5);
+  border-inline-start: var(--border-width-lg) solid var(--color-foreground);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+html :where(.ds-rich-text) cite { font-style: normal; color: var(--color-foreground-secondary); }
+
+/* Pictures and video keep their shape and never pass the text's edges */
+html :where(.ds-rich-text) :is(img, video, iframe) {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  border-radius: var(--rich-text-photo-radius);
+}
+html :where(.ds-rich-text) :is(img, video) { height: auto; }
+html :where(.ds-rich-text) iframe { width: 100%; height: auto; aspect-ratio: var(--aspect-video); }
+html :where(.ds-rich-text) figcaption { margin-top: var(--spacing-3); color: var(--color-foreground-secondary); line-height: var(--line-height-normal); }
+
+/* Tables. They stay real tables (turning one into a scrolling box can hide
+   its rows from a screen reader), so the cells wrap to fit a phone. */
+html :where(.ds-rich-text) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  font-variant-numeric: tabular-nums;
+}
+html :where(.ds-rich-text) :is(th, td) {
+  padding-block: var(--spacing-3);
+  padding-inline: 0 var(--spacing-4);
+  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+html :where(.ds-rich-text) :is(th, td):where(:last-child) { padding-inline-end: 0; }
+html :where(.ds-rich-text) th { font-weight: var(--font-weight-medium); }
+html :where(.ds-rich-text) thead th { color: var(--color-foreground-secondary); }
+
+/* Code and rules */
+html :where(.ds-rich-text) :is(code, pre) { font-family: var(--font-family-code); font-size: var(--font-size-sm); }
+html :where(.ds-rich-text) pre { padding: var(--spacing-4); overflow-x: auto; border-radius: var(--radius-lg); background: var(--color-background-subtle); }
+html :where(.ds-rich-text) hr { height: 0; border: 0; border-top: var(--border-width-sm) solid var(--color-border); }
+
+/* A store's editor leaves empty paragraphs behind; the gaps are ours to set */
+html :where(.ds-rich-text) p:where(:empty) { display: none; }
+
+/* ─── Rhythm ────────────────────────────────────────────── */
+/* The gap above each block. A heading sits closer to what it introduces than
+   to what came before. Two classes strong: a <Text> resets its own margin. */
+
+.ds-rich-text > :not(:first-child),
+.ds-rich-text > :where(section, article, div:not([class])) > :not(:first-child) { margin-block-start: var(--rich-text-gap); }
+
+.ds-rich-text > :is(figure, blockquote, table, pre, img, video, iframe):not(:first-child),
+.ds-rich-text > :is(figure, blockquote, table, pre, img, video, iframe) + :not(:first-child) { margin-block-start: var(--rich-text-gap-figure); }
+
+.ds-rich-text > :is(h1, h2, hr, section, article):not(:first-child),
+.ds-rich-text > hr + :not(:first-child) { margin-block-start: var(--rich-text-gap-section); }
+
+.ds-rich-text > :is(h3, h4, h5, h6):not(:first-child),
+.ds-rich-text > :where(section, article, div:not([class])) > :is(h3, h4, h5, h6):not(:first-child) { margin-block-start: var(--rich-text-gap-figure); }
+
+.ds-rich-text > :is(h1, h2, h3, h4, h5, h6) + :not(:first-child),
+.ds-rich-text > :where(section, article, div:not([class])) > :is(h1, h2, h3, h4, h5, h6) + :not(:first-child) { margin-block-start: var(--spacing-3); }
+
+.ds-rich-text li + li,
+.ds-rich-text li > :is(ul, ol, p + p),
+.ds-rich-text blockquote > * + *,
+.ds-rich-text dd + dt { margin-block-start: var(--rich-text-gap-item); }

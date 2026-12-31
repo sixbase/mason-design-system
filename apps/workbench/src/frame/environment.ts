@@ -68,8 +68,8 @@ export function openTriggers() {
   const story = document.querySelector('.wb-story');
   const poke = (el: Element, type: string) =>
     el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', button: 0 }));
-  if (story?.querySelector('[aria-haspopup][data-state="open"]') || document.querySelector('[role="dialog"]')) return;
-  const trigger = story?.querySelector<HTMLElement>('[aria-haspopup][data-state="closed"], .ds-header__menu-btn');
+  if (story?.querySelector(':is([aria-haspopup], [role="combobox"])[data-state="open"]') || document.querySelector('[role="dialog"]')) return;
+  const trigger = story?.querySelector<HTMLElement>(':is([aria-haspopup], [role="combobox"])[data-state="closed"], .ds-header__menu-btn');
   // The header's menu fills the screen: only worth opening on a whole phone
   if (!trigger?.offsetParent || (trigger.matches('.ds-header__menu-btn') && innerHeight < 480)) return;
   poke(trigger, 'pointerdown'); // menus open on press,

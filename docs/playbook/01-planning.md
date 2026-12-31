@@ -83,13 +83,13 @@ The build strategy was **primitives-first**: establish the token system and foun
 
 **Build order:** tokens → primitives → components (motion needs only tokens). Turborepo handles it. See `05-workflows.md`.
 
-### Components (60 folders: 59 components + LayoutGrid)
+### Components (61 folders: 60 components + LayoutGrid)
 
 Grouped as in the workbench and docs sidebars (`apps/component-groups.json`). Each component's props are documented in JSDoc in its `.tsx`; its stories show every state.
 
 | Group | Components |
 |-------|-----------|
-| Basics | Typography (Heading, Text, Caption, Code), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch |
+| Basics | Typography (Heading, Text, Caption, Code), RichText (text the store writes), Button, Badge, Tag, Avatar, Icon (+ internal icon registry `icon/icons.tsx`), Divider, Spinner, Skeleton, ColorSwatch |
 | Forms | Input, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, SegmentedControl, QuantitySelector, ColorPicker, VariantSelector |
 | Layout | Container, Grid (product grid), LayoutGrid (PageContainer, Section, LayoutGrid, LayoutGridItem — see `09`), Card, Accordion, Tabs, Table |
 | Overlays | Modal, Drawer, Popover, Tooltip, DropdownMenu, Toast, CookieConsent |

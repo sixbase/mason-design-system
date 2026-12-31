@@ -1,0 +1,64 @@
+---
+import tokens from '../../../../../packages/tokens/src/tokens.json';
+import { Button } from '@ds/components';
+import Foundation from '../../components/Foundation.astro';
+import Part from '../../components/Part.astro';
+import { Story } from '../../components/Story';
+
+const { duration, easing } = tokens.primitive.transition as unknown as { duration: Record<string, string>; easing: Record<string, string> };
+const speeds = [['fast', 'A press'], ['normal', 'A change of color'], ['slow', 'A menu opens'], ['slower', 'A panel slides in'], ['slowest', 'A section arrives']];
+const curves = [
+  ['emphasized', 'Arrive', 'Fast in, soft landing. Menus, panels and pop-ups.'],
+  ['emphasized-in', 'Leave', 'Slow start, then gone. The same things, closing.'],
+  ['glide', 'Move', 'Smooth at both ends. A marker sliding to the next tab.'],
+  ['spring', 'Confirm', 'A small overshoot. A tick, or the number on the bag.'],
+];
+const curve = (value: string) => {
+  const [a, b, c, d] = value.match(/-?[\d.]+/g)!.map(Number) as [number, number, number, number];
+  return `M0 100 C ${a * 100} ${100 - b * 100}, ${c * 100} ${100 - d * 100}, 100 0`;
+};
+const seconds = (value: string) => `${(parseInt(value) / 1000).toFixed(2)} s`;
+---
+
+<Foundation id="motion">
+  <Part title="Speeds" note="The bigger the thing that moves, the longer it takes. Tap one to play it.">
+    <div class="runs">
+      {speeds.map(([name, use]) => (
+        <button type="button" class="run" style={`--run: var(--transition-duration-${name}) var(--transition-easing-emphasized)`}>
+          <b>{use}</b><small>{seconds(duration[name!]!)}</small><i></i>
+        </button>
+      ))}
+      <Button variant="secondary" size="sm" className="runs__all">Play all</Button>
+    </div>
+  </Part>
+  <Part title="Ways to move" note="The curve shows speed: steep is fast, flat is slow. Tap one to play it." bare>
+    <div class="curves">
+      {curves.map(([name, use, note]) => (
+        <button type="button" class="run curve" style={`--run: var(--transition-duration-slowest) var(--transition-easing-${name})`}>
+          <svg viewBox="-4 -24 108 128" aria-hidden="true"><path class="curve__box" d="M0 0 V100 H100" /><path d={curve(easing[name!]!)} /></svg>
+          <b>{use}</b><small>{note}</small><i></i>
+        </button>
+      ))}
+    </div>
+  </Part>
+  <section class="example example--wide">
+    <div class="examples examples--pairs">
+      <Part title="A panel opens" note="Arrives slowly enough to follow." half><Story id="accordion" name="Default" client:visible /></Part>
+      <Part title="A choice slides" note="The marker moves; nothing blinks." half><Story id="segmented-control" name="Default" client:visible /></Part>
+      <Part title="A switch flips" half><Story id="switch" name="Default" client:visible /></Part>
+      <Part title="A button answers" half><Story id="add-to-cart-button" name="InteractiveDemo" client:visible /></Part>
+    </div>
+  </section>
+  <Part title="Motion is optional" note="When someone turns on Reduce Motion on their phone or computer, everything here changes at once instead of moving. Nothing is lost: every message and number is still there." bare />
+</Foundation>
+
+<script>
+  const play = (run: Element) => run.classList.toggle('run--end');
+  for (const run of document.querySelectorAll('.run')) run.addEventListener('click', () => play(run));
+  document.querySelector('.runs__all')?.addEventListener('click', () => document.querySelectorAll('.runs .run').forEach(play));
+  // Each group plays once by itself, when it is first looked at
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) if (isIntersecting) { target.querySelectorAll('.run').forEach(play); seen.unobserve(target); }
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.runs, .curves').forEach((group) => seen.observe(group));
+</script>

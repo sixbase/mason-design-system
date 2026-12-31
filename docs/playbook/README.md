@@ -61,7 +61,7 @@ Checks run on every pull request (`.github/workflows/`). The workbench and the d
 ```
 packages/tokens/src/tokens.json          token source of truth
 packages/tokens/scripts/build-css.mjs    → dist/tokens.css, dist/fonts.css (+ src/motion.json)
-packages/components/src/{name}/          one folder per component (60: 59 components + LayoutGrid)
+packages/components/src/{name}/          one folder per component (61: 60 components + LayoutGrid)
 packages/components/src/internal/        shared helpers (listed in 04)
 packages/components/scripts/check-css.mjs  CSS lint guard
 packages/motion/                         @ds/motion — lazy GSAP choreography + motion.css

@@ -26,6 +26,7 @@
 /* ─── Base styles ───────────────────────────────────────── */
 
 .ds-alert {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--alert-gap);
@@ -126,8 +127,19 @@
   max-width: 100%;
 }
 
-/* The × is level with the first line, its strokes on the card's padding edge */
-.ds-alert__dismiss {
-  margin-block: calc((var(--alert-chip-size) - var(--size-control-sm)) / 2);
-  margin-inline: 0 calc((var(--size-icon-sm) - var(--size-control-sm)) / 2);
+/* The × is level with the first line, its strokes on the card's padding edge.
+   It takes room from that line only: the rest of the message runs under it. */
+.ds-alert .ds-alert__dismiss {
+  position: absolute;
+  top: calc(var(--alert-padding) + (var(--alert-chip-size) - var(--size-control-sm)) / 2);
+  inset-inline-end: calc(var(--alert-padding) + (var(--size-icon-sm) - var(--size-control-sm)) / 2);
+}
+
+.ds-alert--dismissible .ds-alert__content > :first-child {
+  padding-inline-end: calc(var(--size-icon-sm) + var(--alert-gap));
+}
+
+/* Beside the message, the action keeps clear of the × */
+.ds-alert--dismissible .ds-alert__action {
+  margin-inline-end: calc(var(--size-icon-sm) + var(--alert-gap));
 }

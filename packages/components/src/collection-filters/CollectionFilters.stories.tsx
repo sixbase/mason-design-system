@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { CollectionFilters } from './CollectionFilters';
 import type { Filter, FilterValue } from './CollectionFilters';
 import { Heading } from '../typography';
@@ -180,6 +180,19 @@ export const EuroPrices: Story = {
         <CollectionFilters {...state} resultsCount={12} currency="EUR" locale="de-DE" />
       </div>
     );
+  },
+};
+
+/** The button opens a panel. Its own button counts what is left as people choose. */
+export const OnAPhone: Story = {
+  name: 'Open on a phone',
+  parameters: { solo: true, viewport: { defaultViewport: 'mobile1' } },
+  render: function PhoneStory() {
+    const state = useFilterState(filtersWithActive);
+    const ref = useRef<HTMLDivElement>(null);
+    // Story harness only: the panel has no prop that opens it
+    useEffect(() => ref.current?.querySelector<HTMLButtonElement>('.ds-collection-filters__mobile-trigger')?.click(), []);
+    return <CollectionFilters ref={ref} {...state} resultsCount={12} />;
   },
 };
 

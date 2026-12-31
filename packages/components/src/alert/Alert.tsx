@@ -68,6 +68,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     const classes = [
       'ds-alert',
       `ds-alert--${variant}`,
+      dismissible && 'ds-alert--dismissible',
       className,
     ]
       .filter(Boolean)

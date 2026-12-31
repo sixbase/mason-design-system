@@ -4,7 +4,8 @@ import BaseLayout from './BaseLayout.astro';
 import Pager from '../components/Pager.astro';
 import Screen from '../components/Screen.astro';
 import { Story } from '../components/Story';
-import { COMPONENTS } from '../lib/site';
+import { ALTERNATIVES } from '../lib/alternatives';
+import { COMPONENTS, seenIn } from '../lib/site';
 import { examplesOf } from '../lib/stories';
 
 /* Visitors come for the examples, which are the component's own stories. What a
@@ -39,6 +40,10 @@ const PAIRS = new Set([
 const WHOLE_ROW = new Set(['card/ImageAspectRatios', 'grid/Default', 'grid/AutoFit', 'product-card/ContainerAdaptive', 'product-card/Grid', 'product-card/OtherCurrencies']);
 // Cards are judged on the page color they sit on, not on another panel
 const ON_PAGE = new Set(['card', 'grid']);
+// On a phone these are all the same closed button
+const COMPUTER_ONLY = new Set(['WithHeader', 'ManyValues', 'ZeroCountValues', 'PriceRangeOnly', 'BooleanOnly'].map((name) => `collection-filters/${name}`));
+const others = (ALTERNATIVES[id] ?? []).map(([when, other]) => ({ when, page: COMPONENTS.find((p) => p.id === other)! }));
+const shop = seenIn(id);
 const isWide = (e: (typeof examples)[number], i: number) =>
   (i === 0 && !phonesOnly && id !== 'product-card') || WHOLE_ROW.has(`${id}/${e.name}`) || (!phonesOnly && e.screen?.phone);
 ---
@@ -50,14 +55,14 @@ const isWide = (e: (typeof examples)[number], i: number) =>
     <Text size="lg" muted className="page-head__about">{page?.about}</Text>
     {examples.length > 2 && (
       <nav class="jump" aria-label="Examples on this page">
-        {examples.map((e) => <a href={`#${e.slug}`}>{e.label}</a>)}
+        {examples.map((e) => <a href={`#${e.slug}`} class:list={[COMPUTER_ONLY.has(`${id}/${e.name}`) && 'computer-only']}>{e.label}</a>)}
       </nav>
     )}
   </header>
 
   <div class:list={['examples', phonesOnly ? 'examples--phones' : PAIRS.has(id) && 'examples--pairs']}>
     {examples.map(({ name, label, slug, note, layout, screen }, i) => (
-      <section class:list={['example', isWide(examples[i]!, i) && 'example--wide']} id={slug}>
+      <section class:list={['example', isWide(examples[i]!, i) && 'example--wide', COMPUTER_ONLY.has(`${id}/${name}`) && 'computer-only']} id={slug}>
         <div class="example__head">
           <Heading as="h2" size="lg">{label}</Heading>
           {note && <Text size="sm" muted>{note}</Text>}
@@ -79,6 +84,23 @@ const isWide = (e: (typeof examples)[number], i: number) =>
       </section>
     ))}
   </div>
+
+  {(others.length > 0 || shop.length > 0) && (
+    <div class="related">
+      {others.length > 0 && (
+        <section>
+          <Heading as="h2" size="lg">When to use something else</Heading>
+          <ul>{others.map(({ when, page: other }) => <li><a href={other.href}><span>{when}</span><b>{other.label}</b></a></li>)}</ul>
+        </section>
+      )}
+      {shop.length > 0 && (
+        <section>
+          <Heading as="h2" size="lg">See it in the shop</Heading>
+          <div class="jump">{shop.map((store) => <a href={store.href}>{store.label}</a>)}</div>
+        </section>
+      )}
+    </div>
+  )}
 
   <details class="code">
     <summary>For developers</summary>

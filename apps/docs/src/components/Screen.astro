@@ -55,10 +55,24 @@ const full = `${app}/frame.html#/${view}${view.includes('?') ? '&' : '?'}bare=1`
     if (hovers) screen.el.addEventListener('pointerenter', () => wake(screen), { once: true });
   }
 
+  // A menu that opens on load takes the keyboard with it, so Page Down and Tab
+  // stopped working on the page around it. Nobody chose a frame that is still a
+  // picture, or that has only just drawn itself: hand the keyboard back.
+  let settling = 0;
+  const giveBack = () => {
+    const frame = document.activeElement;
+    if (frame instanceof HTMLIFrameElement && (frame.inert || performance.now() < settling) && !frame.matches(':hover')) frame.blur();
+  };
+  addEventListener('blur', () => setTimeout(giveBack));
+
   addEventListener('message', ({ data, source }) => {
     const screen = screens.find(({ frame }) => frame.contentWindow === source);
     if (!screen) return;
-    if (data?.type === 'wb:rendered') screen.el.dataset.ready = '';
+    if (data?.type === 'wb:rendered') {
+      screen.el.dataset.ready = '';
+      settling = performance.now() + 1500;
+      for (const wait of [0, 300, 900]) setTimeout(giveBack, wait);
+    }
     // Small areas have nothing to scroll, so they can be live as soon as they
     // have settled (whatever opens on load has taken focus by then, in vain)
     if (data?.type === 'wb:rendered' && screen.el.closest('.screen--plain')) setTimeout(wake, 500, screen);

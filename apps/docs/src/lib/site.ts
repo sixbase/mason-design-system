@@ -43,6 +43,7 @@ export const FOUNDATIONS: Page[] = [
   ['typography', 'Type', 'One family, sized to scale with the screen.'],
   ['spacing', 'Space and shape', 'Gaps, corners and shadows that share one rhythm.'],
   ['layout', 'Layout', 'Twelve columns, split a handful of ways.'],
+  ['motion', 'Motion', 'Quick to answer, slower to arrive.'],
 ].map(([id, name, text]) => ({ id: id!, label: name!, group: 'Foundations', href: `${base}/tokens/${id}/`, about: text }));
 
 export const COMPONENTS: Page[] = (groups as Array<[string, string[]]>).flatMap(([group, ids]) =>
@@ -50,6 +51,15 @@ export const COMPONENTS: Page[] = (groups as Array<[string, string[]]>).flatMap(
     .filter((id) => `../pages/components/${id}.astro` in pages)
     .map((id) => ({ id, label: label(id), group, href: `${base}/components/${id}/`, about: about[id] })),
 );
+
+// Which store pages show each component, read from the pages themselves
+const demos = import.meta.glob<string>('../../../workbench/src/specimens/pages/*.tsx', { query: '?raw', import: 'default', eager: true });
+const FILES: Record<string, string> = { homepage: 'HomepageDemo', collection: 'CollectionDemo', 'product-detail': 'PDPDemo', cart: 'CartDemo', search: 'SearchDemo', sale: 'SaleDemo', account: 'AccountDemo', terms: 'TermsDemo' };
+const uses = (file: string, id: string) => {
+  const tag = id.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join('');
+  return new RegExp(`<${tag}[\\s/>]`).test(Object.entries(demos).find(([path]) => path.endsWith(`/${file}.tsx`))?.[1] ?? '');
+};
+export const seenIn = (id: string): Page[] => STORE.filter((page) => uses(FILES[page.id]!, id) || (page.id === 'homepage' && uses('PageChrome', id)));
 
 export const PAGES = [...STORE, ...FOUNDATIONS, ...COMPONENTS];
 export const GROUPS = [...new Set(PAGES.map((p) => p.group))].map((name) => ({
