@@ -3,14 +3,12 @@ import { createContext, forwardRef, useContext, useEffect, useRef, useState } fr
 import type { ComponentPropsWithoutRef, MutableRefObject, ReactNode } from 'react';
 import { Checkbox } from '../checkbox/Checkbox';
 import { ChevronDown } from '../icon';
+import type { HeadingLevel } from '../typography';
 import './Accordion.css';
 
 // ─── Types ────────────────────────────────────────────────
 
 export type AccordionSize = 'sm' | 'md' | 'lg';
-
-/** Heading level for item headers (h2–h6). */
-export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 export type AccordionProps = ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> & {
   /** Size variant — controls padding and font size */
@@ -20,11 +18,11 @@ export type AccordionProps = ComponentPropsWithoutRef<typeof AccordionPrimitive.
   /** Wraps the accordion in a bordered, rounded panel container */
   bordered?: boolean;
   /**
-   * Heading level each item's header renders at (default 3). Set it to
-   * fit the page outline — e.g. 2 when the accordion sits directly under
-   * the page `<h1>` — so headings never skip a level.
+   * Heading each item's header renders as (default `'h3'`). Set it to fit
+   * the page outline, e.g. `'h2'` when the accordion sits directly under the
+   * page `<h1>`, so headings never skip a level.
    */
-  headingLevel?: AccordionHeadingLevel;
+  headingLevel?: Exclude<HeadingLevel, 'h1'>;
 };
 
 export interface AccordionItemProps
@@ -60,7 +58,7 @@ export interface AccordionContentProps
 
 // Heading level flows from the root to every trigger. A nested accordion
 // provides its own value, so levels don't leak between them.
-const AccordionHeadingLevelContext = createContext<AccordionHeadingLevel>(3);
+const AccordionHeadingLevelContext = createContext<Exclude<HeadingLevel, 'h1'>>('h3');
 
 // Whether the root has finished its first render. Content opened after that
 // fades in; content already open when the page renders does not — Radix
@@ -89,7 +87,7 @@ const AccordionMountedContext = createContext<MutableRefObject<boolean>>({ curre
  */
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
   function Accordion(
-    { size = 'md', flush, bordered, headingLevel = 3, className, ...props },
+    { size = 'md', flush, bordered, headingLevel = 'h3', className, ...props },
     ref,
   ) {
     const mounted = useRef(false);
@@ -164,7 +162,7 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
       .filter(Boolean)
       .join(' ');
     const hasCheckbox = checked !== undefined;
-    const HeadingTag = `h${useContext(AccordionHeadingLevelContext)}` as const;
+    const HeadingTag = useContext(AccordionHeadingLevelContext);
 
     const trigger = (
       <AccordionPrimitive.Trigger ref={ref} className={classes} {...props}>

@@ -112,7 +112,8 @@ export const EuroPrices: Story = {
 
 /** For narrow places on a wide screen, like the bag that slides in: the quantity stays under the name. */
 export const Compact: Story = {
-  args: { compact: true, quantity: 2 },
+  name: 'Compact (stays in this layout on every screen)',
+  render: () => <Controlled compact quantity={2} />,
 };
 
 export const NoImage: Story = {

@@ -4,7 +4,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <ComponentPage
   title="Collection Filters"
-  description="Faceted navigation for collection pages. Supports list filters (checkboxes), price range (min/max inputs), and boolean filters. Desktop renders as a sidebar; mobile opens a Drawer. Composes Accordion, Checkbox, Button, Badge, Input, Drawer, and Text."
+  description="Faceted navigation for collection pages. Supports list filters (checkboxes), price range (min/max inputs), and boolean filters. Desktop renders as a sidebar. Phones get one row, the Filters button and what is on, that opens a Drawer; its button says how many products match (<code>resultsCount</code>). Composes Accordion, Checkbox, Button, Badge, Input, Drawer, and Text."
   installCode={`import { CollectionFilters } from '@ds/components';\nimport type { Filter, FilterValue } from '@ds/components';`}
   props={[
     {
@@ -19,7 +19,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>mobileButtonLabel</code>', '<code>string</code>', '<code>"Filters"</code>', 'Mobile trigger button label'],
         ['<code>header</code>', '<code>ReactNode</code>', '—', 'Optional header above filter groups'],
         ['<code>resultsCount</code>', '<code>number</code>', '—', 'Number of matching products, announced to screen readers when it changes'],
-        ['<code>headingLevel</code>', '<code>2 | 3 | 4 | 5 | 6</code>', '<code>3</code>', 'Heading level of the filter group titles'],
+        ['<code>headingLevel</code>', "<code>'h2' | 'h3' | 'h4'</code>", "<code>'h3'</code>", 'Heading level of the filter group titles'],
         ['<code>currency</code>', '<code>string</code>', "<code>'USD'</code>", 'Currency code for the price range'],
         ['<code>locale</code>', '<code>string</code>', "<code>'en-US'</code>", 'Locale for price formatting'],
       ],
@@ -80,7 +80,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 />`}</code></pre>
 
   <h2>Show more / Show less</h2>
-  <p>When a filter has more values than <code>showMoreThreshold</code> (default: 5), a "Show more" toggle appears.</p>
+  <p>When a filter has more values than <code>showMoreThreshold</code> (default: 5), a "Show more" toggle appears. A list with just one more simply shows it.</p>
   <pre><code>{`<CollectionFilters
   {...state}
   showMoreThreshold={5}

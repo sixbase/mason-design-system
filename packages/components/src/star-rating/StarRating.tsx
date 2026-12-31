@@ -68,7 +68,9 @@ function StarIcon({ fill, clipId }: { fill: 'full' | 'half' | 'empty'; clipId: s
   );
 }
 
-function starFills(value: number): Array<'full' | 'half' | 'empty'> {
+/** To the nearest half star, as the store shows it: 4.99 is five stars, not four and a half. */
+function starFills(rating: number): Array<'full' | 'half' | 'empty'> {
+  const value = Math.round(rating * 2) / 2;
   return Array.from({ length: STAR_COUNT }, (_, i) => {
     if (value >= i + 1) return 'full';
     if (value >= i + 0.5) return 'half';

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ChevronRight, Heart, Search, ShoppingBag } from '../icon';
+import { PRODUCTS } from '../story-fixtures';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -17,7 +18,7 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'ghost', 'destructive'],
+      options: ['primary', 'secondary', 'ghost', 'destructive', 'overlay'],
       description: 'Visual style variant',
     },
     size: {
@@ -77,6 +78,19 @@ export const IconOnly: Story = {
       <Button size="sm" variant="secondary" iconOnly aria-label="Save (small)"><Heart size="sm" /></Button>
       <Button size="md" variant="secondary" iconOnly aria-label="Search (medium)"><Search /></Button>
       <Button size="lg" iconOnly aria-label="Open bag (large)"><ShoppingBag /></Button>
+    </div>
+  ),
+};
+
+/** `overlay` is for a button on top of a picture: a raised, round surface that shows on any photo. */
+export const OnAPhoto: Story = {
+  name: 'On a photo (overlay)',
+  render: () => (
+    <div style={{ position: 'relative', width: 'var(--size-modal-sm)', maxWidth: '100%' }}>
+      <img src={PRODUCTS.pro.image} alt={PRODUCTS.pro.imageAlt} style={{ display: 'block', width: '100%', borderRadius: 'var(--radius-3xl)' }} />
+      <div style={{ position: 'absolute', insetBlockStart: 'var(--spacing-4)', insetInlineEnd: 'var(--spacing-4)' }}>
+        <Button variant="overlay" iconOnly aria-label={`Save ${PRODUCTS.pro.name}`}><Heart /></Button>
+      </div>
     </div>
   ),
 };

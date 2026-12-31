@@ -4,13 +4,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 
 <ComponentPage
   title="Button"
-  description="The primary interactive element. Supports four variants (primary, secondary, ghost, destructive), three sizes, loading state, icon-only layout, and polymorphic rendering via <code>asChild</code>."
+  description="The primary interactive element. Supports five variants (primary, secondary, ghost, destructive, overlay), three sizes, loading state, icon-only layout, and polymorphic rendering via <code>asChild</code>."
   installCode="import { Button } from '@ds/components';"
   props={[
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>variant</code>', "<code>'primary' | 'secondary' | 'ghost' | 'destructive'</code>", "<code>'primary'</code>", 'Visual style'],
+        ['<code>variant</code>', "<code>'primary' | 'secondary' | 'ghost' | 'destructive' | 'overlay'</code>", "<code>'primary'</code>", 'Visual style'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Size'],
         ['<code>loading</code>', '<code>boolean</code>', '<code>false</code>', 'Show a spinner and ignore clicks; the button stays focusable'],
         ['<code>disabled</code>', '<code>boolean</code>', '<code>false</code>', 'Disable interaction'],
@@ -32,11 +32,12 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   ]}
 >
   <h2>Variants</h2>
-  <p>Four variants to match the weight of the action.</p>
+  <p>Four variants to match the weight of the action, and <code>overlay</code> for a button on top of a photo.</p>
   <pre><code>{`<Button variant="primary">Primary</Button>
 <Button variant="secondary">Secondary</Button>
 <Button variant="ghost">Ghost</Button>
-<Button variant="destructive">Destructive</Button>`}</code></pre>
+<Button variant="destructive">Destructive</Button>
+<Button variant="overlay" iconOnly aria-label="Save"><Heart /></Button>`}</code></pre>
 
   <h2>Sizes</h2>
   <pre><code>{`<Button size="sm">Small</Button>

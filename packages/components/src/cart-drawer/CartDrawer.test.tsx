@@ -108,14 +108,10 @@ describe('CartDrawer', () => {
     expect(checkoutLink).toHaveAttribute('href', '/checkout');
   });
 
-  it('renders checkout and continue-shopping as large (55px) controls', () => {
+  it('makes Checkout the bigger of the two buttons', () => {
     render(<CartDrawer {...defaultProps} />);
-    expect(
-      screen.getByRole('link', { name: 'Checkout' }).className,
-    ).toContain('ds-button--lg');
-    expect(
-      screen.getByRole('button', { name: 'Continue Shopping' }).className,
-    ).toContain('ds-button--lg');
+    expect(screen.getByRole('link', { name: 'Checkout' })).toHaveClass('ds-button--lg');
+    expect(screen.getByRole('button', { name: 'Continue Shopping' })).toHaveClass('ds-button--md');
   });
 
   it('uses custom checkout URL', () => {

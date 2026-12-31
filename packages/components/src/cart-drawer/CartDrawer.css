@@ -20,8 +20,23 @@
 /* ─── Subtotal row ────────────────────────────────────── */
 .ds-cart-drawer__subtotal {
   display: flex;
+  flex-wrap: wrap; /* doubled text */
+  column-gap: var(--spacing-4);
   justify-content: space-between;
   align-items: center;
+}
+
+/* A phone on its side is short but wide: the two buttons share a row */
+@media (max-height: 480px) and (min-width: 640px) {
+  .ds-cart-drawer__footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .ds-cart-drawer__footer > :not(.ds-button) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Subtotal amount renders in the numeric family (0-2-0 beats base .ds-text). */

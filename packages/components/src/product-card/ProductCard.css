@@ -68,6 +68,16 @@
   box-shadow: none;
 }
 
+/* Under a finger there is no hover, so the photo gives a little instead */
+.ds-product-card .ds-card-image {
+  transition: transform var(--transition-duration-slow) var(--transition-easing-emphasized);
+}
+
+.ds-product-card:active:not(:has(.ds-product-card__action :active, .ds-product-card__footer :active)) .ds-card-image {
+  transform: scale(var(--scale-press));
+  transition: transform var(--transition-fast);
+}
+
 /* The no-shadow hover and press above outrank Card's focus ring (0-3-0 vs
    0-2-0), so a keyboard-focused card lost its only focus indicator while
    the mouse rested on it. Restated here at the same weight, later. */
@@ -201,6 +211,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ds-product-card .ds-card-image {
+    transition: none;
+  }
+
   .ds-product-card__hover-image,
   .ds-product-card--has-hover-image .ds-card-image__img {
     transition: none;
@@ -286,6 +300,19 @@
 @media (max-width: 767px) {
   .ds-product-card {
     --card-radius: var(--radius-2xl);
+  }
+
+  /* Two cards side by side leave about 170px each. The text runs almost to
+     the photo's edges and gets four lines: "11 Pro" and "11 Pro Max" were
+     both cut to "Leather iPhone 11…". */
+  .ds-product-card .ds-card-body,
+  .ds-product-card .ds-product-card__footer {
+    padding-inline: var(--spacing-phi-2);
+  }
+
+  .ds-product-card .ds-product-card__name {
+    max-width: none;
+    -webkit-line-clamp: 4;
   }
 
   .ds-product-card .ds-product-card__price,

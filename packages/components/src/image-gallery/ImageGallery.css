@@ -1,6 +1,10 @@
 /* ─── ImageGallery ───────────────────────────────────────── */
 .ds-image-gallery {
   /* Component tokens */
+  /* The corner every large photo has (product cards, highlights), and its
+     small echo on the thumbnails */
+  --gallery-radius: var(--radius-3xl);
+  --gallery-thumb-radius: var(--radius-xl);
   --gallery-thumb-size: var(--spacing-16);
   --gallery-thumb-border: var(--spacing-phi-1);
 
@@ -33,13 +37,18 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--gallery-ratio, var(--aspect-portrait));
-  border-radius: var(--radius-lg);
+  border-radius: var(--gallery-radius);
   overflow: hidden;
   background-color: var(--color-background-subtle);
-  /* Horizontal swipes are ours; vertical scroll AND pinch-zoom stay with the
-     browser — bare pan-y blocked pinch-zooming into the product photo. */
+  /* Vertical scroll AND pinch-zoom stay with the browser: bare pan-y
+     blocked pinch-zooming into the product photo. */
   touch-action: pan-y pinch-zoom;
   flex-shrink: 0;
+}
+
+.ds-image-gallery__main:focus-visible {
+  outline: var(--border-width-lg) solid transparent; /* painted in forced-colors mode, where box-shadow rings vanish */
+  box-shadow: var(--focus-ring);
 }
 
 /* Grab affordance only when there is another image to swipe to. */
@@ -51,29 +60,59 @@
   cursor: grabbing;
 }
 
+/* The photos are stacked and only the chosen one shows. It fades in while
+   settling from a hair over full size, like a photo being set on the table.
+   The one leaving only fades, and gets its size back once it is out of
+   sight. The first photo never animates: nothing changes on load. */
 .ds-image-gallery__img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  opacity: 0;
+  transform: scale(calc(2 - var(--scale-press)));
+  transition:
+    opacity var(--transition-duration-slower) var(--transition-easing-emphasized),
+    transform 0s linear var(--transition-duration-slower);
 }
 
-/* The newly selected image settles in: a fade with a slight scale-down,
-   like a photo being set on the table. The keyed remount triggers it. */
-.ds-image-gallery__img--enter {
-  animation: ds-image-gallery-enter var(--transition-duration-slower) var(--transition-easing-emphasized) both;
+.ds-image-gallery__img--active {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--transition-duration-slower) var(--transition-easing-emphasized),
+    transform var(--transition-duration-slower) var(--transition-easing-emphasized);
 }
 
-@keyframes ds-image-gallery-enter {
-  from {
-    opacity: 0;
-    transform: scale(calc(2 - var(--scale-press)));
+/* Touch screens: the photos sit side by side in a row that scrolls, so a
+   swipe moves the photo with the finger, and one swipe moves one photo. */
+@media (pointer: coarse) {
+  .ds-image-gallery__main--swipeable {
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  .ds-image-gallery__main--swipeable .ds-image-gallery__img {
+    position: static;
+    flex: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-image-gallery__img--enter {
-    animation: none;
+  .ds-image-gallery__img,
+  .ds-image-gallery__img--active {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -82,6 +121,8 @@
   display: flex;
   gap: var(--spacing-2);
   overflow-x: auto;
+  /* The first thumbnail starts where the photo's rounded corner ends */
+  padding-inline-start: var(--gallery-radius);
   /* The chosen thumbnail glides clear of the faded edges */
   scroll-padding: var(--scroll-fade-size);
   scroll-behavior: smooth;
@@ -94,6 +135,8 @@
     flex-direction: column;
     overflow-x: visible;
     overflow-y: auto;
+    padding-block-start: var(--gallery-radius);
+    padding-inline-start: 0;
     --scroll-fade-direction: to bottom;
     animation-timeline: scroll(self block);
     /* Size containment: the column's content height no longer feeds the row
@@ -119,15 +162,16 @@
   height: var(--gallery-thumb-size);
   padding: 0;
   border: var(--gallery-thumb-border) solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--gallery-thumb-radius);
   overflow: hidden;
   background: transparent;
   cursor: pointer;
-  transition: border-color var(--transition-fast);
 }
 
-.ds-image-gallery__thumb--active {
-  border-color: var(--color-foreground);
+/* The chosen photo is already on screen, so its thumbnail steps back. The
+   image dims, not the button: that would dim its focus ring too. */
+.ds-image-gallery__thumb--active .ds-image-gallery__thumb-img {
+  opacity: var(--opacity-low);
 }
 
 /* The strip is a scroll container, so an outer ring is clipped on every
@@ -170,4 +214,5 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: opacity var(--transition-fast);
 }

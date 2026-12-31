@@ -148,8 +148,25 @@ export const AddToCartButton = forwardRef<HTMLButtonElement, AddToCartButtonProp
           type="button"
           {...props}
         >
-          {status === 'success' && <CheckIcon />}
-          {getLabelForStatus(status, mergedLabels)}
+          {fullWidth || isDisabled ? (
+            <>
+              {status === 'success' && <CheckIcon />}
+              {getLabelForStatus(status, mergedLabels)}
+            </>
+          ) : (
+            <span
+              className={`ds-add-to-cart__label ds-add-to-cart__label--${status === 'loading' ? 'beside-spinner' : 'alone'}`}
+            >
+              <span className="ds-add-to-cart__text">
+                {status === 'success' && <CheckIcon />}
+                {getLabelForStatus(status, mergedLabels)}
+              </span>
+              {/* Labels in an attribute, not as text: they are only there for their width */}
+              <span className="ds-add-to-cart__sizer" data-label={status === 'pre-order' ? mergedLabels.preOrder : mergedLabels.idle} aria-hidden="true" />
+              <span className="ds-add-to-cart__sizer ds-add-to-cart__sizer--icon" data-label={mergedLabels.loading} aria-hidden="true" />
+              <span className="ds-add-to-cart__sizer ds-add-to-cart__sizer--icon" data-label={mergedLabels.success} aria-hidden="true" />
+            </span>
+          )}
         </Button>
         {announce && (
           <span

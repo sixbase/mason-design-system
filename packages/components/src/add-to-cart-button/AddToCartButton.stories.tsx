@@ -122,7 +122,7 @@ export const CustomLabels: Story = {
       />
       <AddToCartButton
         status="sold-out"
-        labels={{ soldOut: 'Notify Me' }}
+        labels={{ soldOut: 'Back in March' }}
       />
       <AddToCartButton
         status="pre-order"

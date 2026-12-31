@@ -70,14 +70,14 @@ describe('CartLineItem', () => {
     expect(screen.getByText('Color: Stone')).toBeInTheDocument();
   });
 
-  it('shows sale badge when compareAtPrice is provided', () => {
+  it('says how much is saved when compareAtPrice is provided', () => {
     render(<CartLineItem {...defaultProps} compareAtPrice={6500} />);
-    expect(screen.getByText('Sale')).toBeInTheDocument();
+    expect(screen.getByText('Save 26%')).toBeInTheDocument();
   });
 
   it('is not a sale when the compare-at price equals the price', () => {
     render(<CartLineItem {...defaultProps} compareAtPrice={4800} />);
-    expect(screen.queryByText('Sale')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Save/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Original price/)).not.toBeInTheDocument();
   });
 
@@ -90,9 +90,9 @@ describe('CartLineItem', () => {
 
   // Read aloud it was "Sale, $48.00, Original price: $65.00"; the price now
   // names itself, so the pill is visual only and the sale is said once.
-  it('says "Sale" once: in the price, not the pill', () => {
+  it('announces the saving once: in the price, not the badge', () => {
     const { container } = render(<CartLineItem {...defaultProps} compareAtPrice={6500} />);
-    expect(screen.getByText('Sale')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Save 26%')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('.ds-price-display')).toHaveTextContent(/^Sale price:/);
   });
 
@@ -144,30 +144,21 @@ describe('CartLineItem', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  // Regression: desktop hid the unit price unconditionally, so a sale line
-  // showed a "Sale" pill with no strikethrough price anywhere on the row.
-  describe('unit price on desktop', () => {
-    it('flags the unit price as informative for a sale line', () => {
-      const { container } = render(<CartLineItem {...defaultProps} quantity={1} compareAtPrice={6500} />);
-      expect(container.querySelector('.ds-cart-line-item__unit-price')).toHaveClass(
-        'ds-cart-line-item__unit-price--informative',
-      );
+  // The line shows what it comes to; the price of one only when that differs.
+  describe('prices', () => {
+    it('strikes the old total through on a sale line', () => {
+      const { container } = render(<CartLineItem {...defaultProps} quantity={2} compareAtPrice={6500} />);
+      expect(container.querySelector('.ds-cart-line-item__price')).toHaveTextContent(/\$96\.00.*\$130\.00/);
     });
 
-    it('flags the unit price as informative when quantity > 1', () => {
-      const { container } = render(<CartLineItem {...defaultProps} quantity={2} />);
-      expect(container.querySelector('.ds-cart-line-item__unit-price')).toHaveClass(
-        'ds-cart-line-item__unit-price--informative',
-      );
-    });
-
-    it('does not flag a full-price single unit (it would repeat the total)', () => {
-      const { container } = render(<CartLineItem {...defaultProps} quantity={1} />);
-      expect(container.querySelector('.ds-cart-line-item__unit-price')).not.toHaveClass(
-        'ds-cart-line-item__unit-price--informative',
-      );
+    it('adds the price of one from the second item on', () => {
+      const { rerender } = render(<CartLineItem {...defaultProps} quantity={1} />);
+      expect(screen.queryByText(/each$/)).not.toBeInTheDocument();
+      rerender(<CartLineItem {...defaultProps} quantity={2} />);
+      expect(screen.getByText('$48.00 each')).toBeInTheDocument();
     });
   });
+
 
   describe('price formatting regressions', () => {
     it('groups thousands in large line totals', () => {
@@ -185,9 +176,9 @@ describe('CartLineItem', () => {
       render(
         <CartLineItem {...defaultProps} currency="EUR" price={3800} compareAtPrice={4800} quantity={2} />,
       );
-      expect(screen.getByText('€38.00')).toBeInTheDocument();
-      expect(screen.getByText('€48.00')).toBeInTheDocument();
+      expect(screen.getByText('€38.00 each')).toBeInTheDocument();
       expect(screen.getByText('€76.00')).toBeInTheDocument();
+      expect(screen.getByText('€96.00')).toBeInTheDocument();
     });
 
     it('reuses one formatter per currency across lines and renders (performance)', () => {

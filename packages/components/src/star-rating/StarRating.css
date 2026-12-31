@@ -175,3 +175,23 @@
 .ds-star-rating--lg .ds-star-rating__label {
   font-size: var(--font-size-base);
 }
+
+/* ─── Picking a rating ──────────────────────────────────── */
+/* These stars are buttons, so they are drawn at the size of one. On touch
+   each sits in a 44px column: 16px stars there read as five loose dots. */
+.ds-star-rating--interactive .ds-star-rating__star {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
+
+@media (pointer: coarse) {
+  .ds-star-rating--interactive .ds-star-rating__star {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+  }
+
+  .ds-star-rating--interactive.ds-star-rating--sm .ds-star-rating__star {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+  }
+}

@@ -126,8 +126,17 @@ describe('PredictiveSearch', () => {
 
     it('shows product title and price', async () => {
       await openWithResults();
-      expect(screen.getByText('Canvas Tote')).toBeInTheDocument();
-      expect(screen.getByText('$48.00')).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: /^Canvas Tote/ })).toHaveTextContent('Canvas Tote$48.00');
+    });
+
+    it('marks the typed words in each title', async () => {
+      const { container } = render(<PredictiveSearch onSearch={noop} results={MOCK_RESULTS} debounce={0} />);
+      await userEvent.type(screen.getByRole('combobox'), 'tote (can');
+      const option = screen.getByRole('option', { name: /^Canvas Tote/ });
+      expect([...option.querySelectorAll('.ds-predictive-search__match')].map((m) => m.textContent)).toEqual(['Tote']);
+      await userEvent.clear(screen.getByRole('combobox'));
+      await userEvent.type(screen.getByRole('combobox'), 'TOTE can');
+      expect([...container.querySelectorAll('[role="option"]:first-child .ds-predictive-search__match')].map((m) => m.textContent)).toContain('Can');
     });
 
     it('formats prices with the currency and locale props (was USD/en-US only)', async () => {
@@ -221,7 +230,7 @@ describe('PredictiveSearch', () => {
       );
       await user.type(screen.getByRole('combobox'), 'to');
 
-      expect(container.querySelectorAll('.ds-predictive-search__skeleton-row')).toHaveLength(3);
+      expect(container.querySelectorAll('.ds-predictive-search__loading .ds-predictive-search__result')).toHaveLength(3);
     });
 
     it('sets aria-busy on loading container', async () => {
@@ -334,7 +343,7 @@ describe('PredictiveSearch', () => {
         <PredictiveSearch onSearch={noop} results={MOCK_RESULTS} onSelect={onSelect} debounce={0} />,
       );
       await user.type(screen.getByRole('combobox'), 'to');
-      await user.click(screen.getByText('Canvas Tote'));
+      await user.click(screen.getByRole('option', { name: /^Canvas Tote/ }));
 
       expect(onSelect).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'p1', title: 'Canvas Tote' }),

@@ -406,7 +406,7 @@ describe('Accordion', () => {
 
     it('renders headers at the level set on the root (checkbox variant too)', () => {
       render(
-        <Accordion type="multiple" headingLevel={2}>
+        <Accordion type="multiple" headingLevel="h2">
           <AccordionItem value="a">
             <AccordionTrigger>Shipping</AccordionTrigger>
             <AccordionContent>Ships in 2 days.</AccordionContent>
@@ -440,11 +440,11 @@ describe('Accordion', () => {
 
     it('keeps each nested accordion at its own level', () => {
       render(
-        <Accordion type="single" defaultValue="outer" headingLevel={2}>
+        <Accordion type="single" defaultValue="outer" headingLevel="h2">
           <AccordionItem value="outer">
             <AccordionTrigger>Outer</AccordionTrigger>
             <AccordionContent>
-              <Accordion type="single" defaultValue="inner" headingLevel={3}>
+              <Accordion type="single" defaultValue="inner" headingLevel="h3">
                 <AccordionItem value="inner">
                   <AccordionTrigger>Inner</AccordionTrigger>
                   <AccordionContent>Inner content</AccordionContent>

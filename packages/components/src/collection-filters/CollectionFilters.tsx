@@ -1,16 +1,17 @@
 import { forwardRef, memo, useEffect, useId, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, MutableRefObject, ReactNode } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../accordion/Accordion';
-import type { AccordionHeadingLevel } from '../accordion/Accordion';
 import { Badge } from '../badge/Badge';
 import { Button } from '../button/Button';
 import { Checkbox } from '../checkbox/Checkbox';
 import { Drawer } from '../drawer/Drawer';
-import { X } from '../icon';
+import { Sliders, X } from '../icon';
 import { Input } from '../input/Input';
 import { Text } from '../typography';
-import { currencyDecimals, formatMoney } from '../internal/format-money';
+import type { HeadingLevel } from '../typography';
+import { currencyDecimals, currencySign, formatMoney } from '../internal/format-money';
 import { useChangeAnnouncement } from '../internal/use-change-announcement';
+import { useScrollRow } from '../internal/use-scroll-row';
 import { useStableCallback } from '../internal/use-stable-callback';
 import './CollectionFilters.css';
 
@@ -59,19 +60,25 @@ export interface CollectionFiltersProps extends Omit<HTMLAttributes<HTMLDivEleme
   onFilterChange: (filterId: string, value: string | [number, number], active: boolean) => void;
   /** Callback to clear all active filters */
   onClearAll: () => void;
-  /** Number of values to show before "Show more" toggle (default: 5) */
+  /**
+   * How many values a long list starts with (default: 5). A list with just
+   * one more than that shows it: a "Show 1 more" button takes the same row.
+   */
   showMoreThreshold?: number;
   /** Label for the mobile filter button (default: "Filters") */
   mobileButtonLabel?: string;
   /** Optional header above the filter groups */
   header?: ReactNode;
-  /** Results count for screen reader announcement */
+  /**
+   * How many products match. Announced to screen readers when it changes, and
+   * shown on the phone drawer's button ("Show 12 products").
+   */
   resultsCount?: number;
   /**
-   * Heading level for each filter group's trigger (2–6). Default 3. Match
-   * the page outline: directly under the page's h1, pass 2.
+   * Heading for each filter group's title (default `'h3'`). Match the page
+   * outline: directly under the page's h1, pass `'h2'`.
    */
-  headingLevel?: AccordionHeadingLevel;
+  headingLevel?: Exclude<HeadingLevel, 'h1'>;
   /** ISO 4217 currency for price-range pills and inputs (default `'USD'`) */
   currency?: string;
   /** BCP 47 locale for price-range pills (default `'en-US'`) */
@@ -169,6 +176,7 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
     e.preventDefault();
     handleApply();
   };
+  const sign = currencySign(money.currency, money.locale);
   const errorProps = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {};
 
   return (
@@ -178,6 +186,8 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
           size="sm"
           label="Min"
           type="number"
+          inputMode="decimal"
+          leadingAdornment={sign}
           // Step at the currency's precision: the default step of 1 flagged
           // "12.50" as invalid, and 0.01 would allow fractional yen.
           step={10 ** -decimals}
@@ -195,6 +205,8 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
           size="sm"
           label="Max"
           type="number"
+          inputMode="decimal"
+          leadingAdornment={sign}
           step={10 ** -decimals}
           placeholder={filter.max != null ? formatCents(filter.max, decimals) : ''}
           value={maxInput}
@@ -204,11 +216,6 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
           aria-label={`Maximum price for ${filter.label}`}
         />
       </div>
-      {error && (
-        <Text as="span" id={errorId} size="sm" className="ds-collection-filters__price-error" role="alert">
-          {error}
-        </Text>
-      )}
       <Button
         type="button"
         variant="secondary"
@@ -218,6 +225,11 @@ function PriceRangeFilter({ filter, onApply, money }: PriceRangeFilterProps) {
       >
         Apply
       </Button>
+      {error && (
+        <Text as="span" id={errorId} size="sm" className="ds-collection-filters__price-error" role="alert">
+          {error}
+        </Text>
+      )}
     </div>
   );
 }
@@ -278,7 +290,7 @@ interface FilterValueListProps {
 function FilterValueList({ filter, threshold, onFilterChange }: FilterValueListProps) {
   const [expanded, setExpanded] = useState(false);
   const values = filter.values ?? [];
-  const needsTruncation = values.length > threshold;
+  const needsTruncation = values.length > threshold + 1;
   const visible = needsTruncation && !expanded ? values.slice(0, threshold) : values;
 
   return (
@@ -299,6 +311,7 @@ function FilterValueList({ filter, threshold, onFilterChange }: FilterValueListP
           type="button"
           variant="ghost"
           size="sm"
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
           className="ds-collection-filters__show-more"
         >
@@ -369,7 +382,8 @@ function ActiveFilterPills({
   // page (WCAG 2.4.3). Remember which pill was pressed; once the consumer's
   // update lands and focus is found lost, move it to the pill now in that
   // slot, else (none left) to the filter panel that is on screen.
-  const groupRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement | null>(null);
+  const [scrollRow] = useScrollRow(); // phones: one row that scrolls
   const pendingFocusRef = useRef<{ index: number; root: Element | null } | null>(null);
   const remember = (index: number) => {
     pendingFocusRef.current = {
@@ -439,8 +453,11 @@ function ActiveFilterPills({
 
   return (
     <div
-      ref={groupRef}
-      className="ds-collection-filters__active-pills"
+      ref={(node) => {
+        groupRef.current = node;
+        scrollRow(node);
+      }}
+      className="ds-collection-filters__active-pills ds-scroll-fade ds-scroll-hidden"
       aria-label="Active filters"
       role="group"
     >
@@ -459,6 +476,7 @@ function ActiveFilterPills({
         type="button"
         variant="ghost"
         size="sm"
+        className="ds-collection-filters__clear"
         onClick={() => {
           remember(0);
           onClearAll();
@@ -530,81 +548,27 @@ const FilterSection = memo(
 
 interface FilterPanelContentProps {
   filters: Filter[];
-  activeCount: number;
   onFilterChange: (filterId: string, value: string | [number, number], active: boolean) => void;
-  onClearAll: () => void;
   showMoreThreshold: number;
   header?: ReactNode;
-  headingLevel: AccordionHeadingLevel;
+  headingLevel: Exclude<HeadingLevel, 'h1'>;
   money: Money;
-  /** Rendered inside the mobile Drawer — pads bottom for the device safe area */
-  inDrawer?: boolean;
 }
 
 function FilterPanelContent({
   filters,
-  activeCount,
   onFilterChange,
-  onClearAll,
   showMoreThreshold,
   header,
   headingLevel,
   money,
-  inDrawer = false,
 }: FilterPanelContentProps) {
   // First 3 filters open by default
   const defaultOpen = filters.slice(0, 3).map((f) => f.id);
 
-  const panelClasses = [
-    'ds-collection-filters__panel',
-    inDrawer && 'ds-collection-filters__panel--drawer',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  // "Clear all" removes its own row (no active filters left). In the mobile
-  // Drawer, Radix then parked focus on the dialog itself, so a keyboard or
-  // screen-reader user started over from the drawer's top edge. Once the
-  // clear lands and focus is found lost, move it to the first filter group
-  // — the next thing in the panel.
-  const panelRef = useRef<HTMLDivElement>(null);
-  const clearPendingRef = useRef(false);
-  useEffect(() => {
-    if (!clearPendingRef.current) return;
-    const focused = document.activeElement;
-    const lost = !focused || focused === document.body || focused.getAttribute('role') === 'dialog';
-    if (!lost) {
-      // Still on the button (consumer hasn't cleared yet): keep waiting.
-      if (!panelRef.current?.contains(focused)) clearPendingRef.current = false;
-      return;
-    }
-    clearPendingRef.current = false;
-    panelRef.current?.querySelector<HTMLElement>('.ds-accordion__trigger')?.focus();
-  });
-
   return (
-    <div ref={panelRef} className={panelClasses}>
+    <div className="ds-collection-filters__panel">
       {header && <div className="ds-collection-filters__header">{header}</div>}
-
-      {activeCount > 0 && (
-        <div className="ds-collection-filters__clear-row">
-          <Text as="span" size="sm" className="ds-collection-filters__active-label">
-            {activeCount} active {activeCount === 1 ? 'filter' : 'filters'}
-          </Text>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              clearPendingRef.current = true;
-              onClearAll();
-            }}
-            aria-label="Clear all filters"
-          >
-            Clear all
-          </Button>
-        </div>
-      )}
 
       <Accordion type="multiple" defaultValue={defaultOpen} size="sm" headingLevel={headingLevel}>
         {filters.map((filter) => (
@@ -622,12 +586,14 @@ function FilterPanelContent({
   );
 }
 
+const productCount = (count: number) => `${count} ${count === 1 ? 'product' : 'products'}`;
+
 /**
  * Polite region that speaks the results count when it changes — empty on
  * mount, so it is not read as a hidden copy of the page's visible count.
  */
 function ResultsCountAnnouncer({ count }: { count: number }) {
-  const text = useChangeAnnouncement(`${count} ${count === 1 ? 'product' : 'products'}`);
+  const text = useChangeAnnouncement(productCount(count));
   return (
     <div className="ds-collection-filters__sr-only" aria-live="polite" aria-atomic="true">
       {text}
@@ -673,7 +639,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
       mobileButtonLabel = 'Filters',
       header,
       resultsCount,
-      headingLevel = 3,
+      headingLevel = 'h3',
       currency = 'USD',
       locale,
       className,
@@ -683,6 +649,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
   ) {
     const money: Money = { currency, locale };
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const showRef = useRef<HTMLButtonElement>(null);
     const handleFilterChange = useStableCallback(onFilterChange);
 
     const classes = ['ds-collection-filters', className].filter(Boolean).join(' ');
@@ -691,9 +658,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
 
     const sharedProps = {
       filters,
-      activeCount,
       onFilterChange: handleFilterChange,
-      onClearAll,
       showMoreThreshold,
       header,
       headingLevel,
@@ -705,46 +670,71 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
         {/* ── Live region for results count ── */}
         {resultsCount != null && <ResultsCountAnnouncer count={resultsCount} />}
 
-        {/* ── Active filter pills (above results, both viewports) ── */}
-        <ActiveFilterPills
-          filters={filters}
-          onFilterChange={onFilterChange}
-          onClearAll={onClearAll}
-          activeCount={activeCount}
-          money={money}
-        />
-
-        {/* ── Desktop sidebar ── */}
-        <div className="ds-collection-filters__desktop">
-          <FilterPanelContent {...sharedProps} />
-        </div>
-
-        {/* ── Mobile trigger + drawer ── */}
-        <div className="ds-collection-filters__mobile">
+        {/* ── Phones: the button and what is on, in one row. Wider: just what is on ── */}
+        <div className="ds-collection-filters__bar">
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={() => setDrawerOpen(true)}
             className="ds-collection-filters__mobile-trigger"
+            leadingIcon={<Sliders size="sm" />}
           >
             {mobileButtonLabel}
             {activeCount > 0 && (
-              <Badge size="sm" variant="default" className="ds-collection-filters__mobile-badge">
+              <Badge size="sm" variant="default">
                 {activeCount}
               </Badge>
             )}
           </Button>
-
-          <Drawer
-            open={drawerOpen}
-            onOpenChange={setDrawerOpen}
-            side="left"
-            title="Filter products"
-          >
-            <FilterPanelContent {...sharedProps} inDrawer />
-          </Drawer>
+          <ActiveFilterPills
+            filters={filters}
+            onFilterChange={onFilterChange}
+            onClearAll={onClearAll}
+            activeCount={activeCount}
+            money={money}
+          />
         </div>
+
+        {/* ── Desktop sidebar ── */}
+        <div className="ds-collection-filters__desktop">
+          <FilterPanelContent {...sharedProps} />
+        </div>
+
+        {/* ── Phone drawer. Results update behind it, so its button says how many ── */}
+        <Drawer
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          side="left"
+          title="Filter products"
+          footer={
+            <div className="ds-collection-filters__drawer-footer">
+              {activeCount > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    showRef.current?.focus(); // this button is about to go
+                    onClearAll();
+                  }}
+                  aria-label="Clear all filters"
+                >
+                  Clear all
+                </Button>
+              )}
+              <Button
+                ref={showRef}
+                type="button"
+                className="ds-collection-filters__show-results"
+                onClick={() => setDrawerOpen(false)}
+              >
+                {resultsCount == null ? 'Show products' : `Show ${productCount(resultsCount)}`}
+              </Button>
+            </div>
+          }
+        >
+          <FilterPanelContent {...sharedProps} />
+        </Drawer>
       </div>
     );
   },
