@@ -164,7 +164,7 @@ export const LeftSide: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open left drawer</Button>
-        <Drawer open={open} onOpenChange={setOpen} side="left" size="sm" title="Care guide">
+        <Drawer open={open} onOpenChange={setOpen} side="start" size="sm" title="Care guide">
           <Accordion type="single" collapsible defaultValue="aramid">
             {[
               ['aramid', 'Aramid fiber', 'Wipe with a dry cloth. The weave is sealed, so dust sits on top.'],

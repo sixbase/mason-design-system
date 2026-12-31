@@ -4,6 +4,8 @@
   --pagination-radius: var(--radius-md);
   --pagination-font-weight: var(--font-weight-medium);
 
+  width: 100%;
+  container: pagination / inline-size;
   font-family: var(--font-family-body);
 }
 
@@ -11,6 +13,7 @@
 .ds-pagination__desktop {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-2);
 }
 
@@ -108,7 +111,7 @@
   justify-content: center;
   width: var(--size-control-md);
   height: var(--size-control-md);
-  color: var(--color-foreground-subtle);
+  color: var(--color-foreground-secondary);
   -webkit-user-select: none; /* Safari ignores the unprefixed property */
   user-select: none;
 }
@@ -119,17 +122,29 @@
 }
 
 /* ─── Page info text (mobile) ────────────────────────────── */
-/* "Page X of Y" — body face (words, not a price), two-class specificity beats .ds-text.
-   The info is the only flexible part of the mobile row: min-width: 0 lets
-   it shrink and wrap (balanced) instead of pushing Next off-screen — at
-   320px the two labelled buttons leave ~68px, narrower than "Page 5 of 20". */
+/* Previous and Next hold the edges, where a thumb rests, and stay put as the
+   numbers between them get longer. */
 .ds-pagination .ds-pagination__info {
-  font-variant-numeric: tabular-nums;
-  color: var(--color-foreground-secondary);
-  text-align: center;
-  text-wrap: balance;
   flex: 1;
   min-width: min-content;
+  color: var(--color-foreground-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Too narrow for the whole phrase: "5 of 20". Screen readers still hear "Page". */
+/* In rem, so a shopper's larger text counts */
+@container pagination (max-width: 20rem) {
+  .ds-pagination__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .ds-pagination__mobile > .ds-button:last-child {

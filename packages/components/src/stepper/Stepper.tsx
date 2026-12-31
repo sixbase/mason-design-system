@@ -1,5 +1,6 @@
 import { Children, cloneElement, forwardRef, isValidElement, useCallback, useEffect, useRef } from 'react';
 import type { HTMLAttributes, LiHTMLAttributes, ReactElement } from 'react';
+import { Check } from '../icon';
 import './Stepper.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -36,8 +37,9 @@ export interface StepperProps extends HTMLAttributes<HTMLElement> {
  * upcoming. Pass `onStepClick` to let shoppers navigate back to
  * completed steps — upcoming steps are never clickable.
  *
- * Below 640px, labels are hidden except for the active step (a
- * compact ecommerce checkout pattern — dots and connectors remain).
+ * Where the labels don't fit (five steps on a phone, or doubled text) only
+ * the active one shows, or the last when every step is done. Screen readers
+ * always get all of them.
  *
  * @example
  * <Stepper activeStep={1} onStepClick={goToStep}>
@@ -137,7 +139,7 @@ export const Step = forwardRef<HTMLLIElement, StepProps>(function Step(
   const content = (
     <>
       <span className="ds-stepper__indicator" aria-hidden="true">
-        {state === 'completed' ? <CheckIcon /> : stepNumber}
+        {state === 'completed' ? <Check size="sm" /> : stepNumber}
       </span>
       <span className="ds-stepper__label">{label}</span>
       {state === 'completed' && (
@@ -167,19 +169,3 @@ export const Step = forwardRef<HTMLLIElement, StepProps>(function Step(
 });
 
 Step.displayName = 'Step';
-
-// ─── Icon ─────────────────────────────────────────────────
-
-function CheckIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-      <path
-        d="M1.5 5L4 7.5L8.5 2.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}

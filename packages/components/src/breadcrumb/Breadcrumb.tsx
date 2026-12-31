@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { safeHref } from '../internal/safe-url';
 import './Breadcrumb.css';
@@ -15,7 +15,7 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   items: BreadcrumbItem[];
   /** Custom separator between items. Defaults to "›" */
   separator?: ReactNode;
-  /** Max visible items. When exceeded, middle items collapse to "…". */
+  /** Most items shown on a phone. The middle ones fold into a "…" button that opens them. */
   maxItems?: number;
   /**
    * Also output schema.org `BreadcrumbList` structured data (a JSON-LD
@@ -63,7 +63,14 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
   { items, separator = '\u203A', maxItems, schema, className, ...props },
   ref,
 ) {
-  const shouldCollapse = !!(maxItems && maxItems > 1 && items.length > maxItems);
+  const [expanded, setExpanded] = useState(false);
+  const shouldCollapse = !expanded && !!(maxItems && maxItems > 1 && items.length > maxItems);
+
+  // Pressing "…" removes it: hand focus to the first link it revealed
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (expanded) listRef.current?.children[1]?.querySelector('a')?.focus({ preventScroll: true });
+  }, [expanded]);
 
   // Indices of middle items that get hidden on mobile when maxItems is set
   const collapsibleSet = new Set<number>();
@@ -81,7 +88,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
       className={['ds-breadcrumb', className].filter(Boolean).join(' ')}
       {...props}
     >
-      <ol className="ds-breadcrumb__list">
+      <ol ref={listRef} className="ds-breadcrumb__list">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           const isFirst = i === 0;
@@ -122,9 +129,14 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
                   </span>
                   {shouldCollapse && isFirst && (
                     <>
-                      <span className="ds-breadcrumb__ellipsis" aria-hidden="true">
+                      <button
+                        type="button"
+                        className="ds-breadcrumb__ellipsis"
+                        aria-label="Show the whole path"
+                        onClick={() => setExpanded(true)}
+                      >
                         …
-                      </span>
+                      </button>
                       <span
                         className="ds-breadcrumb__separator ds-breadcrumb__separator--after-ellipsis"
                         aria-hidden="true"

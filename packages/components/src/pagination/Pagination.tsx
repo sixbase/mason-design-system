@@ -205,7 +205,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               size={size}
               aria-label="Go to previous page"
             >
-              <a href={getPageUrl(currentPage - 1)}>
+              <a href={getPageUrl(currentPage - 1)} rel="prev">
                 <ChevronLeft size="sm" />
                 <span className="ds-pagination__prev-label">Previous</span>
               </a>
@@ -287,7 +287,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               size={size}
               aria-label="Go to next page"
             >
-              <a href={getPageUrl(currentPage + 1)}>
+              <a href={getPageUrl(currentPage + 1)} rel="next">
                 <span className="ds-pagination__next-label">Next</span>
                 <ChevronRight size="sm" />
               </a>
@@ -315,7 +315,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               size={size}
               aria-label="Go to previous page"
             >
-              <a href={getPageUrl(currentPage - 1)}>
+              <a href={getPageUrl(currentPage - 1)} rel="prev">
                 <ChevronLeft size="sm" />
                 Previous
               </a>
@@ -334,7 +334,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           )}
 
           <Text size="sm" className="ds-pagination__info" tabIndex={-1} data-pagination-current="">
-            Page {currentPage} of {totalPages}
+            <span className="ds-pagination__word">Page </span>
+            {currentPage} of {totalPages}
           </Text>
 
           {isSSR && !isLastPage ? (
@@ -344,7 +345,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               size={size}
               aria-label="Go to next page"
             >
-              <a href={getPageUrl(currentPage + 1)}>
+              <a href={getPageUrl(currentPage + 1)} rel="next">
                 Next
                 <ChevronRight size="sm" />
               </a>

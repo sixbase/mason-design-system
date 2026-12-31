@@ -12,7 +12,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>items</code>', '<code>BreadcrumbItem[]</code>', '—', 'Ordered list of breadcrumb items'],
         ['<code>separator</code>', '<code>ReactNode</code>', "<code>'›'</code>", 'Separator between items'],
-        ['<code>maxItems</code>', '<code>number</code>', '—', 'Below 768px, longer trails collapse their middle items to "…". Wider screens always show the full trail'],
+        ['<code>maxItems</code>', '<code>number</code>', '—', 'On phones (below 768px), a longer trail folds its middle into a "…" button. Wider screens always show it all'],
         ['<code>schema</code>', '<code>boolean | string</code>', '—', 'Also output <code>BreadcrumbList</code> structured data for search engines. Pass the site origin to make relative links absolute. Leave off when the page already outputs it'],
       ],
     },
@@ -29,7 +29,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     'Renders as <code>&lt;nav aria-label="Breadcrumb"&gt;</code>',
     'Uses an <code>&lt;ol&gt;</code> for ordered semantic structure',
     'Last item has <code>aria-current="page"</code>',
-    'Separators and ellipsis are hidden from screen readers with <code>aria-hidden</code>',
+    'Separators are hidden from screen readers with <code>aria-hidden</code>',
+    'The "…" is a button named "Show the whole path". Pressing it moves focus to the first link it reveals',
     'On coarse pointers, links gain block padding and a 44px-tall hit area for comfortable tapping',
     'Links have visible <code>:focus-visible</code> indicators via <code>--focus-ring</code>',
   ]}
@@ -45,7 +46,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 />`}</code></pre>
 
   <h2>Long trails</h2>
-  <p>Use <code>maxItems</code> to collapse middle items into an ellipsis. This applies on phones only (below 768px).</p>
+  <p>Use <code>maxItems</code> to fold the middle of a long trail into “…” on phones. Tapping it opens the rest.</p>
   <pre><code>{`<Breadcrumb
   items={[
     { label: 'Home', href: '/' },

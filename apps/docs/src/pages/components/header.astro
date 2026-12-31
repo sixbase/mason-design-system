@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <ComponentPage
   title="Header"
-  description="A responsive site header with logo, navigation links, theme toggle, and cart icon. Below 768px the nav moves into a slide-out drawer opened by a hamburger button. Designed for e-commerce storefronts."
+  description="The bar at the top of every page: logo, links, search, theme and cart. Phones and tablets get a menu button; computers get the links in the bar."
   installCode="import { Header } from '@ds/components';"
   props={[
     {
@@ -15,13 +15,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         ['<code>logoAlt</code>', '<code>string</code>', "<code>'Home'</code>", 'Logo alt text'],
         ['<code>logoHref</code>', '<code>string</code>', "<code>'/'</code>", 'Logo link destination'],
         ['<code>navItems</code>', '<code>HeaderNavItem[]</code>', '<code>[]</code>', 'Main navigation links'],
+        ['<code>searchHref</code>', '<code>string</code>', '—', 'Search page. Adds a search icon to the bar and a Search button to the menu'],
+        ['<code>onSearchClick</code>', '<code>(event) =&gt; void</code>', '—', 'Runs first when search is pressed. Call <code>event.preventDefault()</code> to open a search panel instead'],
+        ['<code>menuLinks</code>', '<code>&#123; label: string; href: string &#125;[]</code>', '<code>[]</code>', 'Quiet links at the bottom of the menu, such as Account and Contact'],
         ['<code>cartHref</code>', '<code>string</code>', "<code>'/cart'</code>", 'Cart icon link destination'],
+        ['<code>onCartClick</code>', '<code>(event) =&gt; void</code>', '—', 'Runs first when the cart is pressed. Call <code>event.preventDefault()</code> to open a <code>CartDrawer</code> instead'],
         ['<code>cartCount</code>', '<code>number</code>', '<code>0</code>', 'Number of items in cart — shows a badge on the cart icon when above zero, "99+" past 99'],
         ['<code>showThemeToggle</code>', '<code>boolean</code>', '<code>true</code>', 'Show dark/light theme toggle'],
         ['<code>sticky</code>', '<code>boolean</code>', '<code>false</code>', 'Stick the header to the top of the viewport with an elevation shadow'],
         ['<code>skipHref</code>', '<code>string | false</code>', "<code>'#main-content'</code>", 'Skip-to-content link target; <code>false</code> removes the link when the page already has one'],
-        ['<code>menuOpen</code>', '<code>boolean</code>', '—', 'Controlled open state for the mobile nav drawer (uncontrolled when omitted)'],
-        ['<code>onMenuOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the mobile nav drawer open state changes'],
+        ['<code>menuOpen</code>', '<code>boolean</code>', '—', 'Opens or closes the menu from outside. Leave it out and the header manages it'],
+        ['<code>onMenuOpenChange</code>', '<code>(open: boolean) =&gt; void</code>', '—', 'Called when the menu opens or closes'],
       ],
     },
     {
@@ -36,11 +40,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   ]}
   accessibility={[
     'A visually hidden skip-to-content link is the first focusable element and appears on keyboard focus',
-    'Navigation uses <code>&lt;nav aria-label="Main"&gt;</code> for landmark identification (desktop and drawer)',
-    'The mobile menu button exposes <code>aria-expanded</code> (and <code>aria-controls</code> while open), with a 44px hit area',
+    'Navigation uses <code>&lt;nav aria-label="Main"&gt;</code> for landmark identification (in the bar and in the menu)',
+    'The menu button exposes <code>aria-expanded</code> (and <code>aria-controls</code> while open), with a 44px hit area',
     'Logo link has an <code>aria-label</code> for screen readers',
     'Cart icon includes item count in its <code>aria-label</code> (e.g. "Shopping bag (3 items)"); the visual badge is <code>aria-hidden</code>',
-    'Theme toggle button has <code>aria-label="Toggle dark mode"</code> and <code>aria-pressed</code>',
+    'The theme button in the bar has <code>aria-label="Toggle dark mode"</code> and <code>aria-pressed</code>; the one in the menu is named for what it does, "Dark mode" or "Light mode"',
     'All icon buttons meet the 44px touch target size on coarse pointers',
     'All interactive elements have visible focus indicators',
     'Transitions respect <code>prefers-reduced-motion: reduce</code>',
@@ -59,18 +63,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   cartCount={3}
 />`}</code></pre>
 
-  <h2>Mobile navigation</h2>
+  <h2>Phone and tablet menu</h2>
   <p>
-    Below 768px the nav links move into a left-side drawer opened by a
-    hamburger button with a 44px hit area. Resize the browser to see it in the
-    Default preview above. The drawer manages its own open state, or pass
-    <code>menuOpen</code> + <code>onMenuOpenChange</code> to control it.
+    Below 1024px the links move into a menu behind the button on the left. It fills a phone's screen and is a side
+    panel on a tablet. On phones, search and dark mode leave the bar and wait at the bottom of the menu, by the thumb.
   </p>
   <pre><code>{`<Header
   logoSrc="/logo.svg"
   navItems={navItems}
-  menuOpen={menuOpen}
-  onMenuOpenChange={setMenuOpen}
+  searchHref="/search"
+  menuLinks={[
+    { label: 'Account', href: '/account' },
+    { label: 'Contact', href: '/pages/contact' },
+  ]}
+/>`}</code></pre>
+
+  <h2>Open the cart in a panel</h2>
+  <p>The cart stays a real link, so it still works in a new tab or before the page has finished loading.</p>
+  <pre><code>{`<Header
+  logoSrc="/logo.svg"
+  cartCount={count}
+  onCartClick={(event) => {
+    event.preventDefault();
+    setCartOpen(true);
+  }}
 />`}</code></pre>
 
   <h2>Sticky</h2>

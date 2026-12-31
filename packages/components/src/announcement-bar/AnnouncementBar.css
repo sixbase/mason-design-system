@@ -8,13 +8,26 @@
 /* ─── Base styles ───────────────────────────────────────── */
 
 .ds-announcement-bar {
+  position: relative; /* the × sits at the edge of the bar, not of the page's column */
   background-color: var(--announcement-bar-bg);
   color: var(--announcement-bar-fg);
 }
 
+/* Dismissed: the bar gets shorter and its message leaves through the top */
+.ds-announcement-bar[data-leaving] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ds-announcement-bar[data-leaving] > .ds-announcement-bar__inner {
+  flex: none;
+}
+
 .ds-announcement-bar__inner {
-  position: relative;
-  max-width: var(--size-container-wide);
+  max-width: var(--size-container);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -23,32 +36,14 @@
   /* Pin the bar height so the message's cap-height text-box trim doesn't
      collapse it (line-height-normal x font-size-sm + 2 x padding). */
   min-height: calc(var(--font-size-sm) * var(--line-height-normal) + var(--spacing-2) * 2);
-  /* Symmetric inline padding reserves the dismiss footprint on BOTH sides so
-     the centered message sits at the true centre while clearing the button. */
-  padding: var(--spacing-2) calc(var(--size-touch-target) + var(--spacing-4));
+  /* The same on both sides, so the message sits at the true center and still
+     clears the × */
+  padding: var(--spacing-2)
+    calc(
+      max(var(--spacing-4), var(--safe-area-left), var(--safe-area-right)) +
+        var(--size-touch-target)
+    );
   text-align: center;
-}
-
-@media (min-width: 768px) {
-  .ds-announcement-bar__inner {
-    padding: var(--spacing-2) var(--spacing-8);
-  }
-}
-
-/* 768–1023px: --spacing-8 is narrower than the dismiss footprint (up to
-   --size-touch-target + its --spacing-1 inset), so a message long enough
-   to wrap ran under the button. Keep the padding symmetric (true centre)
-   but wide enough to clear it. From 1024px --spacing-12 already does. */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .ds-announcement-bar--dismissible .ds-announcement-bar__inner {
-    padding-inline: calc(var(--size-touch-target) + var(--spacing-2));
-  }
-}
-
-@media (min-width: 1024px) {
-  .ds-announcement-bar__inner {
-    padding: var(--spacing-2) var(--spacing-12);
-  }
 }
 
 /* ─── Message ──────────────────────────────────────────── */
@@ -116,10 +111,10 @@
 
 .ds-announcement-bar__dismiss {
   position: absolute;
-  /* Even margin on top, bottom and the inline end (left in RTL, where the
-     message starts on the right); icon stays centred via flex. */
+  /* The bar runs edge to edge, so its × does too. 16px in, it is right above
+     the phone header's cart. */
   top: var(--spacing-1);
-  inset-inline-end: var(--spacing-1);
+  inset-inline-end: max(var(--spacing-4), var(--safe-area-left), var(--safe-area-right));
   bottom: var(--spacing-1);
   display: flex;
   align-items: center;
@@ -142,18 +137,13 @@
   transition: background-color var(--transition-fast);
 }
 
-/* 44px hit area beyond the visual footprint (WCAG 2.5.5). The button
-   sits alone at the bar's edge, so no adjacent-target guard is needed.
-   Anchored to the bar's end edge (right in LTR, left in RTL), undoing
-   the button's --spacing-1 inset, rather than centred on the button:
-   centred, the zone poked past the viewport edge and gave every page a
-   sideways scroll. */
+/* 44px tap area around the smaller button */
 .ds-announcement-bar__dismiss::after {
   content: '';
   position: absolute;
   top: 50%;
-  inset-inline-end: calc(var(--spacing-1) * -1);
-  transform: translateY(-50%);
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: max(100%, var(--size-hit-area));
   height: max(100%, var(--size-hit-area));
 }

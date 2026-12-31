@@ -1,4 +1,6 @@
 import { forwardRef } from 'react';
+import type { ReactNode } from 'react';
+import { Button } from '../button';
 import { Heading, Text } from '../typography';
 import type { HeadingLevel } from '../typography';
 import { safeHref } from '../internal/safe-url';
@@ -22,6 +24,10 @@ export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
   tagline?: string;
   /** Link columns */
   columns?: FooterColumn[];
+  /** Sign-up form or similar, under the tagline */
+  newsletter?: ReactNode;
+  /** Social profiles, shown as icons beside the legal links. `label` is what screen readers hear */
+  socialLinks?: { label: string; href: string; icon: ReactNode }[];
   /** Copyright text */
   copyright?: string;
   /** Legal links shown at the bottom */
@@ -42,6 +48,8 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
       logoHref = '/',
       tagline,
       columns = [],
+      newsletter,
+      socialLinks = [],
       copyright,
       legalLinks = [],
       headingLevel = 'h2',
@@ -65,6 +73,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
                   {tagline}
                 </Text>
               )}
+              {newsletter && <div className="ds-footer__newsletter">{newsletter}</div>}
             </div>
 
             {columns.map((col, index) => (
@@ -83,7 +92,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
             ))}
           </div>
 
-          {(copyright || legalLinks.length > 0) && (
+          {(copyright || legalLinks.length > 0 || socialLinks.length > 0) && (
             <div className="ds-footer__bottom">
               {copyright && (
                 <Text size="sm" className="ds-footer__copyright">
@@ -91,13 +100,24 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(
                 </Text>
               )}
               {legalLinks.length > 0 && (
-                <div className="ds-footer__legal">
+                <ul className="ds-footer__legal">
                   {legalLinks.map((link) => (
-                    <a key={link.href + link.label} href={safeHref(link.href)}>
-                      {link.label}
-                    </a>
+                    <li key={link.href + link.label}>
+                      <a href={safeHref(link.href)}>{link.label}</a>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              )}
+              {socialLinks.length > 0 && (
+                <ul className="ds-footer__social" aria-label="Social media">
+                  {socialLinks.map((link) => (
+                    <li key={link.href + link.label}>
+                      <Button asChild variant="ghost" size="sm" iconOnly aria-label={link.label}>
+                        <a href={safeHref(link.href)}>{link.icon}</a>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           )}

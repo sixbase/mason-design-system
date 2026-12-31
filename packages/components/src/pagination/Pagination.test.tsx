@@ -335,7 +335,7 @@ describe('Pagination', () => {
       expect(next).toBeDisabled();
       await user.click(next as HTMLElement);
       expect(onPageChange).not.toHaveBeenCalled();
-      expect(screen.getByText('Page 20 of 20')).toBeInTheDocument();
+      expect(screen.getByRole('navigation').querySelector('.ds-pagination__info')).toHaveTextContent('Page 20 of 20');
     });
 
     it('never uses an ellipsis to stand in for a single page', () => {

@@ -15,7 +15,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
         ['<code>title</code>', '<code>string</code>', '—', 'Shown at the top, and the name screen readers announce'],
         ['<code>hideTitle</code>', '<code>boolean</code>', '<code>false</code>', 'Keep the title for screen readers only'],
         ['<code>description</code>', '<code>string</code>', '—', 'Optional extra text read when the drawer opens'],
-        ['<code>side</code>', "<code>'left' | 'right' | 'bottom'</code>", "<code>'right'</code>", 'Edge the drawer slides in from'],
+        ['<code>side</code>', "<code>'start' | 'end' | 'left' | 'right' | 'bottom'</code>", "<code>'end'</code>", 'Edge the drawer slides in from. <code>start</code> and <code>end</code> swap sides on right-to-left pages'],
+        ['<code>logo</code>', '<code>ReactNode</code>', '—', 'Shown where the title would be. Screen readers still hear <code>title</code>'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", 'Preset width: 400 / 520 / 680px'],
         ['<code>width</code>', '<code>string</code>', '—', 'Any CSS width; overrides <code>size</code>'],
         ['<code>footer</code>', '<code>ReactNode</code>', '—', 'Stays at the bottom while the content scrolls'],
@@ -48,11 +49,11 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 </Drawer>`}</code></pre>
 
   <h2>Left side</h2>
-  <p>Use <code>side="left"</code> for navigation menus and filter sidebars.</p>
+  <p>Use <code>side="start"</code> for navigation menus and filter sidebars.</p>
   <pre><code>{`<Drawer
   open={open}
   onOpenChange={setOpen}
-  side="left"
+  side="start"
   title="Navigation menu"
 >
   <nav>{links}</nav>

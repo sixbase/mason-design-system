@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { describe, expect, it, vi } from 'vitest';
 import { Breadcrumb } from './Breadcrumb';
@@ -91,9 +92,13 @@ describe('Breadcrumb', () => {
       expect(container.querySelector('.ds-breadcrumb__ellipsis')?.textContent).toBe('…');
     });
 
-    it('ellipsis is hidden from screen readers', () => {
+    it('opens the hidden levels when the ellipsis is pressed, and moves focus to the first', async () => {
+      const user = userEvent.setup();
       const { container } = render(<Breadcrumb items={longItems} maxItems={3} />);
-      expect(container.querySelector('.ds-breadcrumb__ellipsis')).toHaveAttribute('aria-hidden', 'true');
+      await user.click(screen.getByRole('button', { name: 'Show the whole path' }));
+      expect(container.querySelector('.ds-breadcrumb__item--collapsible')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Electronics' })).toHaveFocus();
     });
 
     it('shows all items without collapsible class when count is within maxItems', () => {

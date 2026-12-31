@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Menu, Moon, ShoppingBag, Sun } from '../icon';
+import type { MouseEventHandler } from 'react';
+import { Button } from '../button';
+import { Menu, Moon, Search, ShoppingBag, Sun } from '../icon';
 import { Drawer } from '../drawer';
 import { SkipLink } from '../skip-link';
 import { safeHref } from '../internal/safe-url';
@@ -23,8 +25,16 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   logoHref?: string;
   /** Main navigation links */
   navItems?: HeaderNavItem[];
+  /** Quiet links at the foot of the phone menu: Account, Contact */
+  menuLinks?: { label: string; href: string }[];
+  /** Search page. Adds a search icon to the bar and a Search button to the phone menu */
+  searchHref?: string;
+  /** Runs first when search is pressed; call `event.preventDefault()` to open a panel instead */
+  onSearchClick?: MouseEventHandler<HTMLAnchorElement>;
   /** Cart icon link destination */
   cartHref?: string;
+  /** Runs first when the cart is pressed; call `event.preventDefault()` to open a CartDrawer instead */
+  onCartClick?: MouseEventHandler<HTMLAnchorElement>;
   /** Number of items in cart */
   cartCount?: number;
   /** Show dark/light theme toggle */
@@ -53,7 +63,11 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
       logoAlt = 'Home',
       logoHref = '/',
       navItems = [],
+      menuLinks = [],
+      searchHref,
+      onSearchClick,
       cartHref = '/cart',
+      onCartClick,
       cartCount = 0,
       showThemeToggle = true,
       sticky = false,
@@ -86,18 +100,19 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
       [menuOpen, onMenuOpenChange],
     );
 
+    // Again when the menu opens: something else may have switched the theme
     useEffect(() => {
       setIsDark(pageIsDark());
-    }, []);
+    }, [isMenuOpen]);
 
-    // The drawer is a mobile-only pattern (the menu button is hidden at
-    // md+). If the viewport grows past the breakpoint while it's open —
+    // The drawer is for phones and tablets (the menu button is hidden at
+    // lg+). If the viewport grows past the breakpoint while it's open —
     // rotating a tablet, resizing a window — close it, otherwise the modal
     // overlay, focus trap and scroll lock linger over the desktop nav.
     useEffect(() => {
       if (!isMenuOpen || typeof window.matchMedia !== 'function') return;
-      // @breakpoint-md = 768px (matches the .ds-header__menu-btn media query)
-      const desktop = window.matchMedia('(min-width: 768px)');
+      // @breakpoint-lg = 1024px (matches the .ds-header__menu-btn media query)
+      const desktop = window.matchMedia('(min-width: 1024px)');
       // React to the crossing only (not the current width), so a consumer
       // that deliberately opens the drawer on a wide screen isn't overridden.
       const close = (event: MediaQueryListEvent) => {
@@ -128,7 +143,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
     const classes = [
       'ds-header',
       sticky && 'ds-header--sticky',
-      // Drives the centred-logo phone layout (menu · logo · actions).
+      // Drives the phone layout: menu · logo · cart.
       hasNav && 'ds-header--has-nav',
       className,
     ]
@@ -178,6 +193,17 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
           )}
 
           <div className="ds-header__actions">
+            {searchHref && (
+              <a
+                href={safeHref(searchHref)}
+                className="ds-header__icon-btn ds-header__search"
+                aria-label="Search"
+                onClick={onSearchClick}
+              >
+                <Search />
+              </a>
+            )}
+
             {showThemeToggle && (
               <button
                 type="button"
@@ -195,6 +221,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
               href={safeHref(cartHref)}
               className="ds-header__icon-btn ds-header__cart"
               aria-label={`Shopping bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
+              onClick={onCartClick}
               // Landing spot for @ds/motion's flyToCart()
               data-motion-cart-target=""
             >
@@ -222,8 +249,61 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
           <Drawer
             open={isMenuOpen}
             onOpenChange={handleMenuOpenChange}
-            side="left"
+            side="start"
+            size="sm"
             title="Menu"
+            logo={
+              <a
+                href={safeHref(logoHref)}
+                className="ds-header__logo"
+                aria-label={logoAlt}
+                onClick={() => handleMenuOpenChange(false)}
+              >
+                <img src={logoSrc} alt="" className="ds-header__logo-img" />
+              </a>
+            }
+            footer={
+              (searchHref || showThemeToggle || menuLinks.length > 0) && (
+                <div className="ds-header__drawer-foot">
+                  {(searchHref || showThemeToggle) && (
+                    <div className="ds-header__drawer-tools">
+                      {searchHref && (
+                        <Button asChild variant="secondary">
+                          <a
+                            href={safeHref(searchHref)}
+                            onClick={(event) => {
+                              handleMenuOpenChange(false);
+                              onSearchClick?.(event);
+                            }}
+                          >
+                            <Search size="sm" />
+                            Search
+                          </a>
+                        </Button>
+                      )}
+                      {showThemeToggle && (
+                        // Names what a press does, so no aria-pressed
+                        <Button variant="secondary" onClick={toggleTheme}>
+                          {isDark ? <Sun size="sm" /> : <Moon size="sm" />}
+                          {isDark ? 'Light mode' : 'Dark mode'}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {menuLinks.length > 0 && (
+                    <ul className="ds-header__drawer-links">
+                      {menuLinks.map((link, index) => (
+                        <li key={`${index}-${link.href}`}>
+                          <a href={safeHref(link.href)} onClick={() => handleMenuOpenChange(false)}>
+                            {link.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )
+            }
           >
             <nav id={menuId} className="ds-header__drawer-nav" aria-label="Main">
               {navItems.map((item, index) => (

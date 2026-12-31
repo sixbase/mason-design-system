@@ -19,33 +19,6 @@ export default meta;
 
 type Story = StoryObj<typeof SkipLink>;
 
-/* ─── Default ──────────────────────────────────────────────────── */
-/* The link is visually hidden until it receives keyboard focus —
-   click inside the canvas, then press Tab to reveal it. */
-
-export const Default: Story = {
-  render: () => (
-    <div>
-      <SkipLink />
-      <Text size="sm">
-        Click here, then press Tab — the skip link appears fixed at the
-        top-left of the viewport.
-      </Text>
-    </div>
-  ),
-};
-
-export const CustomTarget: Story = {
-  render: () => (
-    <div>
-      <SkipLink href="#product-list">Skip to products</SkipLink>
-      <Text size="sm">
-        Custom target and label: press Tab to reveal “Skip to products”.
-      </Text>
-    </div>
-  ),
-};
-
 /*
  * Focused on load, so its look can be checked without pressing Tab. It
  * shows at the top-left of the screen (where it would on a real page) and
@@ -60,12 +33,37 @@ export const Focused: Story = {
       ref.current?.focus({ preventScroll: true });
     }, []);
     return (
-      <div>
+      <div style={{ paddingTop: 'var(--spacing-12)' }}>
         <SkipLink ref={ref} />
-        <Text size="sm">
-          The link is focused — it sits at the top-left of the screen until you click or tab away.
-        </Text>
+        <Text size="sm">It stays until you press Enter, click elsewhere or tab on.</Text>
       </div>
     );
   },
+};
+
+/* ─── Default ──────────────────────────────────────────────────── */
+/* The link is visually hidden until it receives keyboard focus —
+   click inside the canvas, then press Tab to reveal it. */
+
+export const Default: Story = {
+  render: () => (
+    <div>
+      <SkipLink />
+      <Text size="sm">
+        Click here, then press Tab. The link appears at the top left of the screen. (On a phone
+        there is nothing to see: it is for keyboards and screen readers.)
+      </Text>
+    </div>
+  ),
+};
+
+export const CustomTarget: Story = {
+  render: () => (
+    <div>
+      <SkipLink href="#product-list">Skip to products</SkipLink>
+      <Text size="sm">
+        Click here, then press Tab for “Skip to products”.
+      </Text>
+    </div>
+  ),
 };

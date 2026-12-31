@@ -68,6 +68,19 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Terms of Service' })).toBeInTheDocument();
   });
 
+  it('takes a newsletter form and named social icons', async () => {
+    const { container } = render(
+      <Footer
+        logoSrc="/logo.svg"
+        newsletter={<form aria-label="Newsletter" />}
+        socialLinks={[{ label: 'Instagram', href: 'https://www.instagram.com/', icon: <svg /> }]}
+      />,
+    );
+    expect(screen.getByRole('form', { name: 'Newsletter' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('omits the bottom bar when no copyright or legal links are given', () => {
     const { container } = render(<Footer logoSrc="/logo.svg" columns={columns} />);
     expect(container.querySelector('.ds-footer__bottom')).not.toBeInTheDocument();

@@ -705,7 +705,7 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
         <Drawer
           open={drawerOpen}
           onOpenChange={setDrawerOpen}
-          side="left"
+          side="start"
           title="Filter products"
           footer={
             <div className="ds-collection-filters__drawer-footer">

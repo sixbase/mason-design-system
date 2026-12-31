@@ -203,6 +203,58 @@ describe('Header', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('puts search in the bar and in the menu, and lets a page open a panel instead', async () => {
+    const user = userEvent.setup();
+    const onSearchClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <Header logoSrc="/logo.svg" navItems={navItems} searchHref="/search" onSearchClick={onSearchClick} />,
+    );
+    const inBar = screen.getByRole('link', { name: 'Search' });
+    expect(inBar).toHaveAttribute('href', '/search');
+    await user.click(inBar);
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'Search' }));
+    expect(onSearchClick).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('lets a page open its cart drawer instead of following the cart link', async () => {
+    const user = userEvent.setup();
+    const onCartClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(<Header logoSrc="/logo.svg" onCartClick={onCartClick} />);
+    await user.click(screen.getByRole('link', { name: /Shopping bag/ }));
+    expect(onCartClick).toHaveBeenCalledOnce();
+  });
+
+  it('has a theme button in the menu that names what a press will do', async () => {
+    const user = userEvent.setup();
+    render(<Header logoSrc="/logo.svg" navItems={navItems} />);
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    const menu = within(screen.getByRole('dialog'));
+    await user.click(menu.getByRole('button', { name: 'Dark mode' }));
+    expect(document.documentElement).toHaveClass('dark');
+    await user.click(menu.getByRole('button', { name: 'Light mode' }));
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  it('shows menuLinks and the logo in the menu', async () => {
+    const user = userEvent.setup();
+    render(
+      <Header
+        logoSrc="/logo.svg"
+        logoAlt="Mason home"
+        navItems={navItems}
+        menuLinks={[{ label: 'Account', href: '#account' }]}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
+    expect(menu.getByRole('link', { name: 'Mason home' })).toBeInTheDocument();
+    await user.click(menu.getByRole('link', { name: 'Account' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('supports controlled menu state', async () => {
     const user = userEvent.setup();
     const onMenuOpenChange = vi.fn();
@@ -228,7 +280,13 @@ describe('Header', () => {
   it('has no accessibility violations with the menu open', async () => {
     const user = userEvent.setup();
     const { baseElement } = render(
-      <Header logoSrc="/logo.svg" logoAlt="Mason Supply home" navItems={navItems} />,
+      <Header
+        logoSrc="/logo.svg"
+        logoAlt="Mason Supply home"
+        navItems={navItems}
+        searchHref="/search"
+        menuLinks={[{ label: 'Account', href: '/account' }]}
+      />,
     );
     await user.click(screen.getByRole('button', { name: 'Open menu' }));
     expect(await axe(baseElement)).toHaveNoViolations();
@@ -270,7 +328,7 @@ describe('Header', () => {
       };
     }
 
-    it('closes the mobile drawer when the viewport grows past the md breakpoint', async () => {
+    it('closes the mobile drawer when the viewport grows past the lg breakpoint', async () => {
       const media = mockMatchMedia();
       const user = userEvent.setup();
       const { unmount } = render(<Header logoSrc="/logo.svg" navItems={navItems} />);
@@ -293,7 +351,7 @@ describe('Header', () => {
       const menuButton = screen.getByRole('button', { name: 'Open menu' });
       await user.click(menuButton);
 
-      menuButton.style.display = 'none'; // what the md media query does
+      menuButton.style.display = 'none'; // what the lg media query does
       act(() => media.cross(true));
       await waitFor(() => expect(screen.getByRole('link', { name: 'Mason' })).toHaveFocus());
     });
