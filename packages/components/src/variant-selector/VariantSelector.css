@@ -13,7 +13,8 @@
     background-color var(--transition-fast),
     border-color var(--transition-fast),
     box-shadow var(--transition-fast),
-    opacity var(--transition-fast);
+    opacity var(--transition-fast),
+    transform var(--variant-selector-press-timing, var(--transition-release));
 
   display: flex;
   flex-direction: column;
@@ -112,8 +113,9 @@
 }
 
 .ds-variant-selector__option:active:not(:disabled) {
+  --variant-selector-press-timing: var(--transition-press);
   background-color: var(--color-secondary-active);
-  transform: scale(var(--scale-press));
+  transform: scale(var(--scale-press-deep));
 }
 
 /* ─── Focus ──────────────────────────────────────────────── */

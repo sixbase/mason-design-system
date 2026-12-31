@@ -1,6 +1,6 @@
 import * as RadixTooltip from '@radix-ui/react-tooltip';
-import { forwardRef } from 'react';
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import type { ComponentPropsWithoutRef, PointerEvent, ReactNode } from 'react';
 import './Tooltip.css';
 
 // ─── Types ────────────────────────────────────────────────
@@ -18,8 +18,23 @@ const DEFAULT_DELAY_DURATION = 262;
 /** Collision padding: 16px = var(--spacing-4). Keeps content clear of viewport edges. */
 const COLLISION_PADDING = 16;
 
+/** Keeps the tail off the rounded corners when the bubble slides away from a screen edge. */
+const ARROW_PADDING = 8;
+
 /** Gap between trigger and tooltip: 4px = var(--spacing-1). */
 const DEFAULT_SIDE_OFFSET = 4;
+
+/** The tail, in px. Half as tall as it is wide, plus the soft corners where it meets the bubble. */
+const ARROW = { width: 14, height: 6 };
+
+/**
+ * After one tooltip, the next opens at once for this long: reading along a row
+ * of icons, nobody should wait for each name. 424ms = --transition-duration-slower.
+ */
+const WARM_MS = 424;
+
+/** The tooltip that is open now, and until when the next one may skip the wait. One per page. */
+const page: { close: (() => void) | null; warmUntil: number } = { close: null, warmUntil: 0 };
 
 export interface TooltipProps
   extends Omit<ComponentPropsWithoutRef<typeof RadixTooltip.Content>, 'content'> {
@@ -75,12 +90,56 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   },
   ref,
 ) {
-  const contentClasses = ['ds-tooltip', className].filter(Boolean).join(' ');
+  const [openHere, setOpenHere] = useState(defaultOpen ?? false);
+  const isOpen = open ?? openHere;
+  // Set when this one took over from its neighbor, so it skips the entrance
+  const [next, setNext] = useState(false);
+
+  const change = useCallback(
+    (value: boolean) => {
+      setOpenHere(value);
+      if (!value) setNext(false);
+      onOpenChange?.(value);
+    },
+    [onOpenChange],
+  );
+  const latest = useRef(change);
+  latest.current = change;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = () => latest.current(false);
+    page.close = close;
+    return () => {
+      if (page.close === close) page.close = null;
+      page.warmUntil = performance.now() + WARM_MS;
+    };
+  }, [isOpen]);
+
+  // Already open, so Radix must not start its own wait: it would open a second time
+  const tookOver = useRef(false);
+  const move = (event: PointerEvent) => {
+    if (tookOver.current) event.preventDefault();
+  };
+  const enter = (event: PointerEvent) => {
+    tookOver.current = false;
+    if (event.pointerType === 'touch' || isOpen) return;
+    const warm = page.close !== null || performance.now() < page.warmUntil;
+    setNext(warm);
+    tookOver.current = warm;
+    if (!warm) return;
+    page.close?.();
+    change(true);
+  };
+
+  const contentClasses = ['ds-tooltip', next && 'ds-tooltip--next', className].filter(Boolean).join(' ');
 
   return (
     <RadixTooltip.Provider delayDuration={delayDuration}>
-      <RadixTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-        <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
+      <RadixTooltip.Root open={isOpen} onOpenChange={change}>
+        <RadixTooltip.Trigger asChild onPointerEnter={enter} onPointerMove={move}>
+          {children}
+        </RadixTooltip.Trigger>
         <RadixTooltip.Portal>
           <RadixTooltip.Content
             ref={ref}
@@ -89,11 +148,16 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             align={align}
             sideOffset={sideOffset}
             collisionPadding={collisionPadding}
+            arrowPadding={ARROW_PADDING}
             {...contentProps}
           >
             {content}
             {/* Decorative: without aria-hidden the SVG surfaced as an unnamed image */}
-            <RadixTooltip.Arrow className="ds-tooltip__arrow" aria-hidden="true" />
+            <RadixTooltip.Arrow asChild {...ARROW}>
+              <svg className="ds-tooltip__arrow" viewBox="0 0 14 6" aria-hidden="true">
+                <path d="M0-1V0C2.6 0 3.5 1 4.5 2.4L6 4.7C6.5 5.5 7.5 5.5 8 4.7L9.5 2.4C10.5 1 11.4 0 14 0V-1Z" />
+              </svg>
+            </RadixTooltip.Arrow>
           </RadixTooltip.Content>
         </RadixTooltip.Portal>
       </RadixTooltip.Root>

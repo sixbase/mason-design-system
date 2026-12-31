@@ -415,7 +415,14 @@ function ActiveFilterPills({
     (fallbacks.find((el) => el.getClientRects().length > 0) ?? fallbacks[0])?.focus();
   });
 
-  if (activeCount === 0) return null;
+  if (activeCount === 0) {
+    // Beside the page (from 1024px) the row stays, or the first tick would push the list down
+    return (
+      <div className="ds-collection-filters__active-pills ds-collection-filters__active-pills--none">
+        <Text as="span" size="sm" muted>No filters on</Text>
+      </div>
+    );
+  }
 
   const activePills: { filterId: string; label: string; value: string }[] = [];
 
@@ -709,19 +716,19 @@ export const CollectionFilters = forwardRef<HTMLDivElement, CollectionFiltersPro
           title="Filter products"
           footer={
             <div className="ds-collection-filters__drawer-footer">
-              {activeCount > 0 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    showRef.current?.focus(); // this button is about to go
-                    onClearAll();
-                  }}
-                  aria-label="Clear all filters"
-                >
-                  Clear all
-                </Button>
-              )}
+              {/* Always there: appearing with the first tick, it squeezed the button beside it */}
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={activeCount === 0}
+                onClick={() => {
+                  showRef.current?.focus(); // this button is about to switch off
+                  onClearAll();
+                }}
+                aria-label="Clear all filters"
+              >
+                Clear all
+              </Button>
               <Button
                 ref={showRef}
                 type="button"

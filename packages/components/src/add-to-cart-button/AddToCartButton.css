@@ -56,7 +56,9 @@
    jumped with each. Invisible copies of all three keep it at the widest,
    counting the icon two of them come with. */
 .ds-add-to-cart__label {
-  --add-to-cart-icon-space: calc(var(--size-icon-sm) + var(--spacing-2));
+  /* The check is an icon, the spinner is as big as the text: room for the larger */
+  --add-to-cart-icon: max(var(--size-icon-sm), 1em);
+  --add-to-cart-icon-space: calc(var(--add-to-cart-icon) + var(--spacing-2));
   display: inline-grid;
   justify-items: center;
 }
@@ -84,6 +86,10 @@
 /* Button draws the spinner, outside the label */
 .ds-add-to-cart__label--beside-spinner {
   justify-items: start;
+}
+
+.ds-add-to-cart__label--beside-spinner .ds-add-to-cart__sizer--icon {
+  padding-inline-end: calc(var(--add-to-cart-icon) - 1em);
 }
 
 .ds-add-to-cart__label--beside-spinner .ds-add-to-cart__sizer:not(.ds-add-to-cart__sizer--icon) {

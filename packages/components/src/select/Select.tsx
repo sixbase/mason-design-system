@@ -1,6 +1,6 @@
 import * as RadixSelect from '@radix-ui/react-select';
-import { forwardRef, useId } from 'react';
-import type { ComponentPropsWithoutRef } from 'react';
+import { Children, forwardRef, isValidElement, useId } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Check, ChevronDown, ChevronUp } from '../icon';
 import { devWarning } from '../internal/dev-warning';
 import { fieldLabel, fieldMessage } from '../internal/field';
@@ -15,6 +15,23 @@ const SIDE_OFFSET = 4;
  * 8px here until the owner picks one value for every overlay.
  */
 const COLLISION_PADDING = 8;
+
+// ─── Width ────────────────────────────────────────────────
+
+const textOf = (node: ReactNode): string =>
+  Children.toArray(node)
+    .map((child) => (isValidElement<{ children?: ReactNode }>(child) ? textOf(child.props.children) : String(child)))
+    .join('');
+
+/** The labels of every item, through groups and fragments. */
+const labelsOf = (node: ReactNode): string[] =>
+  Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return [];
+    return child.type === SelectItem ? [textOf(child.props.children)] : labelsOf(child.props.children);
+  });
+
+/** The few longest are enough: letters differ in width, but not that much. */
+const longest = (labels: string[]) => [...new Set(labels)].sort((a, b) => b.length - a.length).slice(0, 4);
 
 // ─── Types ────────────────────────────────────────────────
 
@@ -122,7 +139,14 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               (German, Japanese) pushed the chevron out of the trigger. The
               wrapper span carries the truncation instead. */}
           <span className="ds-select-value">
-            <RadixSelect.Value placeholder={placeholder} />
+            <span className="ds-select-value__text">
+              <RadixSelect.Value placeholder={placeholder} />
+            </span>
+            {/* As wide as its longest choice, like the browser's own. In an attribute, not as text: only there for the width */}
+            {!fullWidth &&
+              longest([placeholder, ...labelsOf(children)]).map((text) => (
+                <span key={text} className="ds-select-value__sizer" data-label={text} aria-hidden="true" />
+              ))}
           </span>
           <RadixSelect.Icon className="ds-select-icon" aria-hidden="true">
             <ChevronDown size="sm" />

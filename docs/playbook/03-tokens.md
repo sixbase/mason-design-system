@@ -518,6 +518,8 @@ full = 1.0    high = 0.618    medium = 0.382    low = 0.236    subtle = 0.146   
 --transition-slow:   262ms cubic-bezier(0.4, 0, 0.2, 1)    ← 162 × φ
 ```
 
+A press has its own pair: `--transition-press` (100ms, `emphasized`) on `:active`, and `--transition-release` (424ms, `bounce`) at rest, so a button goes down at once and springs back.
+
 Two further duration steps exist for animation loops (no shorthand — pair with an easing explicitly):
 ```
 --transition-duration-slower:  424ms    ← 262 × φ
@@ -532,7 +534,8 @@ Ambient motion slower than this scale (Skeleton's sweep, StockIndicator's two be
 | `--transition-easing-emphasized` | `cubic-bezier(0.146, 1, 0.382, 1)` | Arrivals — reveals, hero, overlays opening. ≈ expo-out |
 | `--transition-easing-emphasized-in` | `cubic-bezier(0.618, 0, 0.854, 0)` | Exits — the mirror of emphasized |
 | `--transition-easing-glide` | `cubic-bezier(0.618, 0, 0.382, 1)` | Moves between two resting places — FLIP, sliding indicators |
-| `--transition-easing-spring` | `cubic-bezier(0.382, 1.618, 0.618, 1)` | Small confirmations — overshoots ~10%, then settles. ≤44px UI only, never on large surfaces |
+| `--transition-easing-spring` | `cubic-bezier(0.382, 1.618, 0.618, 1)` | Small confirmations and the tooltip — overshoots ~10%, then settles. Never on large surfaces |
+| `--transition-easing-bounce` | `cubic-bezier(0.382, 2.618, 0.618, 1)` | Letting go of a press, and nothing else. It overshoots far, so it only suits a move of a few percent |
 
 **Motion primitives.** Stagger continues the ×φ duration series downward; distance reuses the φ spacing steps:
 ```
@@ -643,8 +646,10 @@ meta to take effect on notched devices.
 
 | Token | Value | Purpose |
 |-------|-------|---------|
-| `--scale-press` | 0.98 | Pressed-state `transform: scale(var(--scale-press))` |
-| `--scale-enter` | 0.96 | Starting scale for surfaces that grow in — Modal, Popover, DropdownMenu, Select, Tooltip |
+| `--scale-press` | 0.98 | Pressed state of anything wide: cards, full-width buttons |
+| `--scale-press-deep` | 0.95 | Pressed state of buttons, option chips, carousel arrows and close buttons. Pair with `--transition-press` and `--transition-release` |
+| `--scale-enter` | 0.96 | Starting scale for surfaces that grow in — Modal, Popover, DropdownMenu, Select |
+| `--scale-bubble` | 0.854 (1 − φ⁻⁴) | Where a Tooltip starts growing from, and how far a stepper's + and − shrink when pressed |
 | `--scale-zoom` | 1.03 | Hover zoom of a photo inside its frame (Card image). Hover-gated (`@media (hover: hover)`) |
 | `--scale-pop` | 0.382 (1/φ²) | Starting scale for small glyphs that spring in — the AddToCart check, the radio dot. Pair with `--transition-easing-spring`; never on large surfaces |
 | `--size-hit-area` | 44px | Minimum touch **hit zone** (invisible) — the Apple HIG size (WCAG 2.5.8 itself asks for 24px). Distinct from `--size-touch-target` (36px), which is the *visual* icon-button size; extend the hit area with padding or a pseudo-element, not by growing the visual |

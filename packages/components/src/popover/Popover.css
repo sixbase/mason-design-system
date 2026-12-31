@@ -100,6 +100,11 @@
 }
 
 /* ─── Arrow ──────────────────────────────────────────────── */
+/* There from the first frame, with motion off too (see Tooltip.css) */
+.ds-popover--has-arrow > span:has(> .ds-popover__arrow) {
+  transition-property: none;
+}
+
 .ds-popover__arrow {
   overflow: visible; /* the edge sits outside the triangle, past the viewBox */
   fill: var(--popover-bg);

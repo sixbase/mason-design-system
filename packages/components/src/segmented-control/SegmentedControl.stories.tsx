@@ -108,7 +108,7 @@ export const Controlled: Story = {
   render: function ControlledStory() {
     const [view, setView] = useState('grid');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: 'calc(26 * var(--measure-character))', gap: 'var(--spacing-4)' }}>
         <SegmentedControl aria-label="View" value={view} onValueChange={setView}>
           <SegmentedControlItem value="grid">Grid</SegmentedControlItem>
           <SegmentedControlItem value="list">List</SegmentedControlItem>

@@ -25,6 +25,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   accessibility={[
     'Opens on hover and on keyboard focus; <kbd>Escape</kbd> dismisses',
     'Content is announced to screen readers via Radix’s ARIA wiring',
+    'Moving the pointer onto the bubble keeps it open; moving along a row of buttons swaps the label at once',
     'Tooltips never appear on touch devices — content must be supplementary, never the only way to access information',
     'Positioning is collision-aware with <code>--spacing-4</code> viewport padding, so content never clips on small screens',
   ]}
@@ -41,6 +42,13 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
 <Tooltip content="Tooltip on right" side="right">...</Tooltip>
 <Tooltip content="Tooltip on bottom" side="bottom">...</Tooltip>
 <Tooltip content="Tooltip on left" side="left">...</Tooltip>`}</code></pre>
+
+  <h2>Along a row of buttons</h2>
+  <p>
+    The first tooltip waits a moment, so it doesn't pop up when the pointer only passes by. After
+    that, the neighbors answer at once, without the entrance. Nothing to set up: every Tooltip on
+    the page takes part. Bubble and tail are one shape that grows out of the tail's tip.
+  </p>
 
   <h2>Long content</h2>
   <pre><code>{`{/* Wraps at about 36 characters */}

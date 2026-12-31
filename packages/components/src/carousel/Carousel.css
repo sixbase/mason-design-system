@@ -245,7 +245,7 @@
     background-color var(--transition-fast),
     color var(--transition-fast),
     opacity var(--transition-fast),
-    transform var(--transition-fast);
+    transform var(--carousel-press-timing, var(--transition-release));
 }
 
 /* Logical sides: in RTL the track runs right-to-left, so "previous" sits on
@@ -281,7 +281,8 @@
 }
 
 .ds-carousel__control:not([aria-disabled='true']):active {
-  transform: scale(var(--scale-press));
+  --carousel-press-timing: var(--transition-press);
+  transform: scale(var(--scale-press-deep));
 }
 
 .ds-carousel__control:focus-visible {

@@ -159,6 +159,18 @@
   flex-basis: 100%;
 }
 
+.ds-review__tally {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-review__tally::after {
+  content: attr(data-widest);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 /* The word lines up with the edge; the button's own padding hangs outside */
 .ds-review__helpful {
   grid-area: helpful;

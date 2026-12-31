@@ -110,16 +110,16 @@
 /* One underline that slides to the chosen tab. TabsList measures the tab and
    sets --tabs-x and --tabs-width; until then, and without JavaScript, the
    tab's own border above does the job. A border, not a background, so it
-   survives forced colors. */
+   survives forced colors.
+   Drawn at its real size: one pixel stretched with scaleX() came out blurred
+   while it moved in Safari, and its two ends traveled at different speeds. */
 .ds-tabs__list[data-measured]::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: var(--border-width-sm); /* one pixel, scaled up */
+  left: var(--tabs-x);
+  width: var(--tabs-width);
   border-bottom: var(--border-width-lg) solid var(--tabs-indicator-color);
-  transform: translateX(calc(var(--tabs-x) * var(--border-width-sm))) scaleX(var(--tabs-width));
-  transform-origin: left;
   pointer-events: none;
 }
 
@@ -134,8 +134,11 @@
     scroll-behavior: smooth;
   }
 
+  /* glide: the line travels between two resting places */
   .ds-tabs__list[data-measured]::after {
-    transition: transform var(--transition-duration-slow) var(--transition-easing-emphasized);
+    transition:
+      left var(--transition-duration-slow) var(--transition-easing-glide),
+      width var(--transition-duration-slow) var(--transition-easing-glide);
   }
 }
 
@@ -189,18 +192,37 @@
   line-height: var(--line-height-relaxed);
 }
 
-/* The newly active panel rises in on every switch — not on page load
+.ds-tabs__content[data-state='inactive'] {
+  display: none;
+}
+
+/* Every panel in the same cell, so the tallest sets the height and what is
+   below the tabs stays where it is. */
+.ds-tabs--steady {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.ds-tabs--steady > .ds-tabs__content {
+  grid-area: 2 / 1;
+}
+
+.ds-tabs--steady > .ds-tabs__content[data-state='inactive'] {
+  display: block;
+  visibility: hidden;
+}
+
+/* The newly active panel fades in on every switch — not on page load
    (--switched, Tabs.tsx): the first panel just shows, where it used to
-   start invisible and fade in on every visit. */
+   start invisible and fade in on every visit. It does not move: the words
+   are in the same place from one tab to the next. */
 .ds-tabs--switched .ds-tabs__content[data-state='active'] {
-  animation: ds-tabs-panel-in var(--transition-duration-slow) var(--transition-easing-emphasized);
+  animation: ds-tabs-panel-in var(--transition-duration-slow) var(--transition-easing-default);
 }
 
 @keyframes ds-tabs-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-sm));
-  }
+  from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

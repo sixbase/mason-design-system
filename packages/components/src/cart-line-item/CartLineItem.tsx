@@ -175,12 +175,6 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
                 Save {Math.max(1, Math.round((1 - price / compareAtPrice) * 100))}%
               </Badge>
             )}
-
-            {showUnitPrice && (
-              <Text size="sm" muted className="ds-cart-line-item__unit-price">
-                {formatMoney(price, currency, locale)} each
-              </Text>
-            )}
           </div>
 
           {/* ── Quantity and what it comes to: one row, two at doubled text ── */}
@@ -195,6 +189,11 @@ export const CartLineItem = forwardRef<HTMLDivElement, CartLineItemProps>(
                 onZero={onRemove}
                 aria-label={`Quantity for ${name}`}
               />
+              {showUnitPrice && (
+                <Text as="span" size="xs" muted className="ds-cart-line-item__unit-price">
+                  {formatMoney(price, currency, locale)} each
+                </Text>
+              )}
             </div>
 
             {/* ── Line total ────────────────────────────────── */}

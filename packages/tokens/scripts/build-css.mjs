@@ -191,6 +191,9 @@ const css = lines(
   `  --transition-fast:   ${p.transition.duration.fast} ${p.transition.easing.default};`,
   `  --transition-normal: ${p.transition.duration.normal} ${p.transition.easing.default};`,
   `  --transition-slow:   ${p.transition.duration.slow} ${p.transition.easing.default};`,
+  // a button under a finger: down at once, so even a quick tap goes all the way, then it springs back
+  `  --transition-press:   ${p.transition.duration.fast} ${p.transition.easing.emphasized};`,
+  `  --transition-release: ${p.transition.duration.slower} ${p.transition.easing.bounce};`,
   // motion — choreography primitives. Stagger continues the ×φ duration
   // series downward (100/φ = 62, 100/φ² = 38); distance reuses the
   // phi spacing steps so reveal travel sits on the same scale as layout.

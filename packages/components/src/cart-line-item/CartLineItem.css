@@ -134,9 +134,18 @@
   overflow-wrap: anywhere; /* an unbroken engraving or SKU */
 }
 
+/* It comes and goes with the quantity, so it never takes a line of its own:
+   on the smallest phones and in the wide row it hangs under the stepper, in
+   between it stands beside it. A line that appeared pushed the bag down just
+   as someone was tapping +. */
 .ds-cart-line-item .ds-cart-line-item__unit-price {
+  position: absolute;
+  top: calc(100% + var(--spacing-1));
+  inset-inline: 0;
   font-family: var(--font-family-numeric);
   font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
 }
 
 /* ─── Quantity, and what the line comes to ───────────────── */
@@ -148,10 +157,35 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-2) var(--spacing-3);
+  padding-bottom: calc(var(--spacing-1) + 1lh); /* the line under the stepper */
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
 }
 
 .ds-cart-line-item__quantity {
+  position: relative;
   flex: none;
+}
+
+@container cart-line-item (min-width: 20rem) {
+  .ds-cart-line-item__totals {
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+  }
+
+  .ds-cart-line-item__quantity {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+
+  /* A long price breaks into two short lines, no taller than the stepper */
+  .ds-cart-line-item .ds-cart-line-item__unit-price {
+    position: static;
+    white-space: normal;
+  }
 }
 
 .ds-cart-line-item__price {
@@ -192,6 +226,16 @@
   /* The quantity and the total become columns of their own */
   .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__row > .ds-cart-line-item__totals {
     display: contents;
+  }
+
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__quantity {
+    display: block;
+  }
+
+  .ds-cart-line-item:not(.ds-cart-line-item--compact) .ds-cart-line-item__unit-price {
+    position: absolute;
+    text-align: center;
+    white-space: nowrap;
   }
 
   /* Level with the top of the photo: centred, short names hung in the middle */

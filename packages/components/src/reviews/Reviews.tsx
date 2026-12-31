@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../button/Button';
-import { Check } from '../icon';
+import { Check, ThumbsUp } from '../icon';
 import { ImageGallery } from '../image-gallery/ImageGallery';
 import { useChangeAnnouncement } from '../internal/use-change-announcement';
 import { Modal, ModalBody, ModalContent, ModalHeader, ModalTitle } from '../modal/Modal';
@@ -89,7 +89,7 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review(
   const [photo, setPhoto] = useState<number | null>(null);
   const [ownVote, setOwnVote] = useState(false);
   const pressed = voted ?? ownVote;
-  const votes = helpful + (pressed ? 1 : 0);
+  const tally = (votes: number) => `Helpful${votes > 0 ? ` (${votes.toLocaleString(locale)})` : ''}`;
   // UTC, or a server and a browser in different time zones print different days
   const day = date && !Number.isNaN(Date.parse(date)) && new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 
@@ -124,8 +124,9 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review(
 
         {onHelpful && (
           <div className="ds-review__helpful">
-            <Button variant="ghost" size="sm" aria-pressed={pressed} leadingIcon={pressed ? <Check size="sm" /> : undefined} onClick={() => { setOwnVote(!pressed); onHelpful(!pressed); }}>
-              Helpful{votes > 0 && ` (${votes.toLocaleString(locale)})`}
+            <Button variant="ghost" size="sm" aria-pressed={pressed} leadingIcon={pressed ? <Check size="sm" /> : <ThumbsUp size="sm" />} onClick={() => { setOwnVote(!pressed); onHelpful(!pressed); }}>
+              {/* As wide as it is with this visitor's vote, so pressing it moves nothing */}
+              <span className="ds-review__tally" data-widest={tally(helpful + 1)}>{tally(helpful + (pressed ? 1 : 0))}</span>
             </Button>
           </div>
         )}

@@ -27,64 +27,25 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
 /**
  * Build the array of page numbers and ellipsis markers.
  *
- * Always shows: first page, last page, current ± siblingCount.
- * Gaps between shown pages become ellipsis ('…').
- * 7 or fewer total pages: show all, no ellipsis.
+ * Always as many slots, whichever page is open (first, last, current ±
+ * siblingCount, two gaps), so Previous, Next and the numbers stay under the
+ * pointer while someone clicks through. 7 or fewer total pages: show all.
+ * An ellipsis never stands in for a single page: "1 … 3" would spend a slot
+ * hiding exactly the number it replaces.
  */
 function buildPageRange(
   currentPage: number,
   totalPages: number,
   siblingCount: number,
 ): (number | '…')[] {
-  // Show all pages if total is small enough
-  const totalSlots = siblingCount * 2 + 5; // siblings + current + 2 ellipsis + first + last
-  if (totalPages <= Math.max(totalSlots, 7)) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
+  const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const slots = siblingCount * 2 + 5;
+  if (totalPages <= Math.max(slots, 7)) return run(1, totalPages);
 
-  const leftSibling = Math.max(currentPage - siblingCount, 1);
-  const rightSibling = Math.min(currentPage + siblingCount, totalPages);
-
-  // An ellipsis must stand in for at least two pages. When the gap is a
-  // single page, render that page instead — "1 … 3" would spend a slot
-  // hiding exactly the number it replaces.
-  const showLeftEllipsis = leftSibling > 3;
-  const showRightEllipsis = rightSibling < totalPages - 2;
-
-  const pages: (number | '…')[] = [];
-
-  // Always include first page
-  pages.push(1);
-
-  if (showLeftEllipsis) {
-    pages.push('…');
-  } else {
-    // Fill in pages between 1 and leftSibling
-    for (let i = 2; i < leftSibling; i++) {
-      pages.push(i);
-    }
-  }
-
-  // Sibling range including current
-  for (let i = leftSibling; i <= rightSibling; i++) {
-    if (i !== 1 && i !== totalPages) {
-      pages.push(i);
-    }
-  }
-
-  if (showRightEllipsis) {
-    pages.push('…');
-  } else {
-    // Fill in pages between rightSibling and totalPages
-    for (let i = rightSibling + 1; i < totalPages; i++) {
-      pages.push(i);
-    }
-  }
-
-  // Always include last page
-  pages.push(totalPages);
-
-  return pages;
+  const edge = siblingCount + 3; // up to here, a gap on that side would hide one page or none
+  if (currentPage <= edge) return [...run(1, slots - 2), '…', totalPages];
+  if (currentPage > totalPages - edge) return [1, '…', ...run(totalPages - slots + 3, totalPages)];
+  return [1, '…', ...run(currentPage - siblingCount, currentPage + siblingCount), '…', totalPages];
 }
 
 /**

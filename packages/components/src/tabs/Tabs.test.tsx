@@ -56,6 +56,21 @@ describe('Tabs', () => {
     expect(screen.getByText('Customer reviews content.')).toBeVisible();
   });
 
+  // Every switch used to jump the page below by the difference in height.
+  it('keeps every panel on the page, hidden from everyone, so the height holds', async () => {
+    const user = userEvent.setup();
+    renderTabs();
+    expect(screen.getByText('Customer reviews content.').closest('[role="tabpanel"]')).toHaveAttribute('aria-hidden', 'true');
+    await user.click(screen.getByRole('tab', { name: 'Reviews' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Customer reviews content.');
+    expect(screen.getByText('Product description content.').closest('[role="tabpanel"]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('drops the other panels with steadyHeight={false}', () => {
+    renderTabs({ steadyHeight: false });
+    expect(screen.queryByText('Customer reviews content.')).not.toBeInTheDocument();
+  });
+
   // ─── Keyboard navigation ───────────────────────────────
 
   it('navigates between tabs with arrow keys', async () => {
@@ -266,9 +281,9 @@ describe('Tabs', () => {
     const list = screen.getByRole('tablist');
     const line = () => [list.style.getPropertyValue('--tabs-x'), list.style.getPropertyValue('--tabs-width')];
     expect(list).toHaveAttribute('data-measured');
-    expect(line()).toEqual(['0', '105']);
+    expect(line()).toEqual(['0px', '105px']);
     await userEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
-    await waitFor(() => expect(line()).toEqual(['105', '85']));
+    await waitFor(() => expect(line()).toEqual(['105px', '85px']));
     spies.forEach((spy) => spy.mockRestore());
   });
 

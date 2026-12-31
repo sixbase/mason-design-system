@@ -23,5 +23,6 @@ export {
   ShoppingBag,
   ShoppingCart,
   Heart,
+  ThumbsUp,
 } from './icons';
 export type { IconSvgProps } from './icons';

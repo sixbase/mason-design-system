@@ -4,10 +4,9 @@
   --button-radius: var(--radius-md);
   --button-font-weight: var(--font-weight-medium);
   --button-font-family: var(--font-family-body);
-  --button-press-scale: var(--scale-press);
-  /* Down fast, back up slowly: the press answers the finger at once and the
-     release settles instead of snapping. */
-  --button-press-timing: var(--transition-duration-slow) var(--transition-easing-emphasized);
+  --button-press-scale: var(--scale-press-deep);
+  /* Down at once, then it springs back a touch past its size and settles */
+  --button-press-timing: var(--transition-release);
   --button-transition: color var(--transition-fast),
     background-color var(--transition-fast),
     border-color var(--transition-fast),
@@ -56,7 +55,12 @@
 }
 
 .ds-button:active {
-  --button-press-timing: var(--transition-fast);
+  --button-press-timing: var(--transition-press);
+}
+
+/* The wider the button, the further the same scale moves its edges */
+.ds-button--full-width {
+  --button-press-scale: var(--scale-press);
 }
 
 /* ─── Size variants ─────────────────────────────────────── */
@@ -265,6 +269,28 @@
   border-radius: var(--radius-full);
   animation: ds-button-spin var(--transition-duration-slowest) linear infinite;
   flex-shrink: 0;
+}
+
+/* Loading: the icon, or else the label, holds its place unseen and the
+   spinner sits over it. Side by side they made the button wider the moment it
+   was pressed. */
+.ds-button__spot {
+  display: inline-flex;
+  position: relative;
+}
+
+.ds-button__held {
+  display: inherit;
+  align-items: inherit;
+  gap: inherit;
+  text-box: trim-both cap alphabetic;
+  opacity: 0;
+}
+
+.ds-button__held + .ds-button__spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 .ds-button__spinner::before {
