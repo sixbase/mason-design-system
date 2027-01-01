@@ -163,7 +163,7 @@
 }
 
 .ds-review__verified > .ds-icon {
-  --icon-size: var(--font-size-sm);
+  --icon-size: calc(0.8 * var(--font-size-xs)); /* as tall as a capital */
 }
 
 .ds-review__variant {

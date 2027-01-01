@@ -2,6 +2,9 @@
 .ds-quote {
   /* The space between a mark and the letter beside it, on top of the font's own */
   --quote-mark-gap: calc(0.12 * var(--measure-character));
+  /* A mark and that gap. Kept free beside the words, or the mark hangs over
+     the edge: on a phone it stood 4px from the side of the screen. */
+  --quote-mark-room: calc(0.9 * var(--measure-character));
 
   display: grid;
   /* As wide as the words, so the stars end where a line does. A card sets
@@ -11,6 +14,7 @@
   align-content: space-between; /* stretched beside a longer quote, the names line up */
   gap: var(--spacing-6);
   margin: 0;
+  padding-inline-start: var(--quote-mark-room);
   font-family: var(--font-family-body);
   font-size: var(--font-size-display-md); /* the words' size: the measure counts their letters */
   color: var(--color-foreground);
@@ -37,6 +41,7 @@
   min-width: 0;
   max-width: min(100%, var(--quote-measure));
   margin: 0;
+  padding-inline-end: var(--quote-mark-room); /* for the closing mark */
   font-family: var(--font-family-display);
   font-style: italic;
   line-height: var(--line-height-snug);
@@ -60,8 +65,8 @@
 }
 
 /* Marks in the page's own language: “…” in English, „…“ in German. Both hang
-   outside the words and take no room, so every line starts and centers on its
-   letters. No language's mark needs measuring, and the font can't pull it into
+   outside the words, in the space the quote keeps for them, so every line
+   starts and centers on its letters. No language's mark needs measuring, and the font can't pull it into
    the letter beside it. */
 .ds-quote__words::before,
 .ds-quote__words::after {
@@ -132,9 +137,9 @@
   min-width: 0;
 }
 
-/* As tall as the text, and taking no more height than its letters do */
+/* As tall as a capital, and taking no height of its own */
 .ds-quote__detail > .ds-icon {
-  --icon-size: var(--font-size-sm);
+  --icon-size: calc(0.8 * var(--font-size-sm));
 
   margin-block: calc(-1 * var(--spacing-phi-1));
 }
@@ -152,10 +157,12 @@
 .ds-quote--center {
   justify-content: center;
   justify-items: center;
+  padding-inline-end: var(--quote-mark-room);
   text-align: center;
 }
 
 .ds-quote--center .ds-quote__words {
+  padding-inline-end: 0; /* the quote itself has it, so the stars center too */
   text-align: center;
 }
 

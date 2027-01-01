@@ -3144,9 +3144,9 @@ These stay on `--color-border`:
 **Context:** The owner asked for better quotes, and for care with the spacing of the marks. Up close, “ touched the first letter, ” sat on top of the full stop, the marks were half as far from a card's edge as the words, and a card was 9px deeper below than above. Five black stars above every quote were read before the words.
 **Options considered:** Marks as letters with a negative margin (it fits one language and one letter); one large decorative “ (it takes a line and leaves the end unmarked); no marks. For a card: stars on top in gray, or words first with the name and stars in one row.
 **Decision:**
-- **Both marks hang outside the words,** 0.12 of a character away. They take no room, so every line starts, and centers, on its letters.
+- **Both marks hang outside the words,** 0.12 of a character away, so every line starts, and centers, on its letters. The quote keeps 0.9 of a character free on both sides for them (`--quote-mark-room`, 2027-01-01).
 - **The words come first.** Under them one row: the name at the start, the stars at the end. Centered quotes put the stars above the name.
-- **Everything is trimmed to its letters,** and a wall card has 32px on every side. That leaves 21px outside the mark; it had 16px.
+- **Everything is trimmed to its letters,** and a wall card has 32px on every side, counted from the mark.
 - **Quotes in a row keep their names level,** at the foot of the row. Below 32 characters of width the stars go under the name, on every quote at once.
 - **Long quotes use Plex.** The storefront's real quotes run to 130–252 characters, and ten lines of italic serif are hard to read. Past 110 characters in any one review the whole wall switches (`size="sm"`), because the two styles side by side look like a mistake.
 - **The last two words stay together,** so none ends up alone on the last line.
@@ -3161,7 +3161,7 @@ These stay on `--color-border`:
 **Date/Phase:** 2027-01-01
 **Context:** The owner asked for a filled "verified buyer" icon that stays small. Reviews had a thin check, and quotes had only the words.
 **Options considered:** A filled circle (reads as a done step), a shield (reads as security), a seal with 8, 10 or 12 lobes. Past 8 lobes the edge blurs into a circle at this size.
-**Decision:** `BadgeCheck`, a solid 8-lobe seal with the check cut out of it. It is as tall as its text (14px beside small text) and takes the text's own color.
+**Decision:** `BadgeCheck`, a solid 8-lobe seal with the check cut out of it. It is as tall as a capital letter (11px beside small text) and takes the text's own color. At 14px, as tall as the whole line, the owner found it too big.
 - **One prop, `verified`, on Quote, Review Wall and Reviews** draws the badge and writes "Verified buyer" together. The icon is hidden from screen readers; the words say it.
 - **Not blue or green.** The badge supports the name. A color would be the loudest thing on the card.
 - **Only for reviews from a real order.** Samples in stories stay labeled as samples.
