@@ -6,14 +6,13 @@ In September 2026 an audit found 84 gaps. Most have since been fixed in the stor
 
 ## Still open
 
-**Do first**
+On 2027-01-01 every token and every shared component was compared rule by rule, and what was behind was ported: messages, empty states, scroll fades, fields, buttons, badges, panels, long text, section titles and the buy bar. The design system is frozen until launch, so nothing visual is left to port.
+
+**When there is time**
 
 | ID | What |
 |----|------|
-| T1 | Sync the tokens again. The storefront lacks everything added in December: raised surfaces, crisp shadows (drop the border from anything that takes an `--elevation-*`), pale status borders and the shared scroll fade. |
-| — | Port the December component work: [Look and Feel Pass](./06-decisions-log.md#look-and-feel-pass) and [One Scroll Fade](./06-decisions-log.md#one-scroll-fade-for-everything-that-scrolls-sideways). |
 | — | Tablets: the collection page puts its filter sidebar beside very small photos from 768px. It only matters once filters are turned on in that shop. See [Tablets](./06-decisions-log.md#tablets-get-their-own-layouts). |
-| — | One section title, from [SectionHeading and Quote](./06-decisions-log.md#sectionheading-and-quote): each section there still builds its own header. |
 | D6 | Automate the token copy. Today it is by hand, followed by the storefront's drift check. Options: a copy script there, or publishing `@ds/tokens`. |
 
 **Search engines**
@@ -22,7 +21,6 @@ In September 2026 an audit found 84 gaps. Most have since been fixed in the stor
 |----|------|
 | S-1 | Breadcrumbs are missing on articles, search and the collections list. |
 | S-2 | Product data lacks product codes (GTIN, MPN), a price end date, shipping, returns and one offer per variant. |
-| S-3 | The site-wide Organization data has no `@id`, so pages cannot refer to it. |
 | S-4 | There is no `robots.txt.liquid`, so Shopify's default applies and CLAUDE.md's rules for AI crawlers are not stated. |
 
 **Browsing and forms**
@@ -33,7 +31,6 @@ In September 2026 an audit found 84 gaps. Most have since been fixed in the stor
 | B-18 | Product cards size themselves by screen, not by their own width, and use left and right rather than start and end. |
 | B-19 | The cart count has no "99+" limit. |
 | B-20 | Filter groups are not headings, and long ones have no "Show more". |
-| K-13 | Alerts still have the old look; the new one needs icons in the markup. |
 | K-19 | Buttons have no loading spinner. |
 
 **Motion**
