@@ -2962,7 +2962,7 @@ These stay on `--color-border`:
 - **Carousel:** an arrow with nowhere to go disappears. **ProductCard:** phone text runs nearly edge to edge, up to four lines, and the photo gives slightly under a finger. **StickyAddToCart:** the name gets two lines.
 - **`headingLevel`** is `'h2'`–`'h4'` everywhere; Accordion and CollectionFilters took numbers.
 **Rationale:** Each fault was found in pictures or by driving a simulated phone, and re-checked the same way in Chrome's engine; the gallery also in Safari's. Lessons: [masks cut tap areas](./07-lessons-learned.md#mask-cuts-reach), [hidden children widen a parent](./07-lessons-learned.md#hidden-scale-overflow), [names on one line](./07-lessons-learned.md#line-clamp-names).
-**Status:** Active. Not yet reviewed by the owner, not tried on a real iPhone.
+**Status:** Active. The storefront has had what fits it since 2027-01-01 (#49): the line total on every screen, the readable Sold Out button, and suggestions on its Search page (drawn by Shopify, in `predictive-search.liquid`). Its gallery, carousel arrows and half stars were the source of ours. Left out there: the filter row (filters are off in that shop), the "99+" count and the loading spinner. Not tried on a real iPhone.
 
 ---
 
