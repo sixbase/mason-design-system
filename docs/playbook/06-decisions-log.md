@@ -3116,7 +3116,7 @@ These stay on `--color-border`:
 - **Along a row of buttons the next tooltip opens at once,** with no entrance, for 424ms after the last one closed. One small store per page; no provider to set up.
 - **The tab underline is a real 2px line** that moves and resizes, on the `glide` curve.
 **Rationale:** Each was checked frame by frame in Chrome's and Safari's engines: the tail's tip does not move by a tenth of a pixel while the bubble grows.
-**Status:** Active. Not in the storefront yet.
+**Status:** Active. The press is in the storefront since 2027-01-01 (#47); it has no tooltips.
 
 ---
 
@@ -3134,7 +3134,7 @@ These stay on `--color-border`:
 - **The cookie card grows between its two views** instead of jumping by its own height.
 - **Every control reacts to a press** in one of three ways (`03-tokens.md` → A tap always answers). The phone audit fails one that doesn't.
 **Rationale:** Something that ignores a change of mind, or a tap, feels slow however short its animation is.
-**Status:** Active. Browsers without `@starting-style` (Safari before 17.5) show a panel at once and still animate it away. Not in the storefront yet.
+**Status:** Active. Browsers without `@starting-style` (Safari before 17.5) show a panel at once and still animate it away. In the storefront since 2027-01-01 (#47). There a script does the hiding, so it shows the panel off screen first and needs no `@starting-style`: older iPhones slide too.
 
 ---
 
@@ -3152,7 +3152,7 @@ These stay on `--color-border`:
 - **The last two words stay together,** so none ends up alone on the last line.
 - **The wall shares out its cards by length,** not by count: a long review counts for more. The order never changes. It picks one, two or three columns by its own width (36rem, 60rem), so it can sit beside a menu.
 **Rationale:** Compared side by side before I, E, T, S, O and U, in English, German, French and Hebrew, in Chrome's and Safari's engines.
-**Status:** Active. Not in the storefront yet.
+**Status:** Active. In the storefront since 2026-12-31.
 
 ---
 
@@ -3166,4 +3166,4 @@ These stay on `--color-border`:
 - **Not blue or green.** The badge supports the name. A color would be the loudest thing on the card.
 - **Only for reviews from a real order.** Samples in stories stay labeled as samples.
 **Rationale:** Compared at real size on a phone and a desktop, in light and dark.
-**Status:** Active. Not in the storefront yet.
+**Status:** Active. In the storefront too (#46).
