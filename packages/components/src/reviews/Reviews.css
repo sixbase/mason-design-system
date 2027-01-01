@@ -162,6 +162,10 @@
   gap: var(--spacing-1);
 }
 
+.ds-review__verified > .ds-icon {
+  --icon-size: calc(0.8 * var(--font-size-xs)); /* as tall as a capital */
+}
+
 .ds-review__variant {
   flex-basis: 100%;
 }

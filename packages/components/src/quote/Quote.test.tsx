@@ -15,6 +15,16 @@ describe('Quote', () => {
     expect(container.querySelector('figcaption')).toHaveTextContent('Maya R.Portland');
   });
 
+  it('marks a verified buyer, in words as well as with the badge', () => {
+    const { container, rerender } = render(<Quote author="Ann" verified>Thin.</Quote>);
+    expect(container.querySelector('figcaption')).toHaveTextContent('AnnVerified buyer');
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    rerender(<Quote author="Ann" verified detail="Lisbon">Thin.</Quote>);
+    expect(container.querySelector('figcaption')).toHaveTextContent('AnnLisbon');
+    rerender(<Quote author="Ann" detail="Lisbon">Thin.</Quote>);
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+  });
+
   it('never leaves one word alone on the last line', () => {
     const { container, rerender } = render(<Quote>It fits my phone.</Quote>);
     const words = () => container.querySelector('blockquote')!.textContent;

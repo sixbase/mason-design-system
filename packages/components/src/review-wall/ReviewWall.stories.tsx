@@ -41,5 +41,10 @@ export const LongReviews: Story = {
 };
 
 export const Three: Story = {
-  args: { reviews: WALL_REVIEWS.slice(0, 3) },
+  render: () => (
+    <section>
+      <SectionHeading title="What people say" description={SAMPLE_NOTE} />
+      <ReviewWall reviews={WALL_REVIEWS.slice(0, 3)} />
+    </section>
+  ),
 };

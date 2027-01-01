@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../button/Button';
-import { Check, ThumbsUp } from '../icon';
+import { BadgeCheck, Check, ThumbsUp } from '../icon';
 import { ImageGallery } from '../image-gallery/ImageGallery';
 import { useChangeAnnouncement } from '../internal/use-change-announcement';
 import { Modal, ModalBody, ModalContent, ModalHeader, ModalTitle } from '../modal/Modal';
@@ -118,7 +118,7 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review(
 
         <div className="ds-review__byline">
           <span className="ds-review__author">{author}</span>
-          {verified && <span className="ds-review__verified"><Check size="sm" />Verified buyer</span>}
+          {verified && <span className="ds-review__verified"><BadgeCheck size="sm" />Verified buyer</span>}
           {variant && <span className="ds-review__variant">{variant}</span>}
         </div>
 

@@ -108,12 +108,12 @@ const REVIEW_PHOTOS = [
 
 /** As long as most real ones, which run to three or four sentences. */
 export const LONG_REVIEWS = [
-  { words: 'Third phone, third case from here. The last one went through two winters in a coat pocket with my keys, and the weave still looks the way it did when I opened the box.', author: 'Maya R.', detail: 'Sample review', rating: 5 },
-  { words: 'I wanted something thin that would survive a toolbox. It has, for eight months now, and the buttons still click the way they should.', author: 'Daniel K.', detail: 'Sample review', rating: 5 },
-  { words: 'It took me a week to trust a case this light. Then my phone slid off the roof of the car and landed on a corner. There is a small mark on the case and nothing at all on the phone, so I have stopped worrying about it.', author: 'Priya S.', detail: 'Sample review', rating: 4 },
-  { words: 'The magnets are stronger than on my old one. It holds on the car mount over a very bad road, and the charger snaps into place in the dark.', author: 'Tomás V.', detail: 'Sample review', rating: 5 },
-  { words: 'Plain, no logo on the back, and it fits without any play around the edges. I would like a lanyard hole, but that is a small thing.', author: 'Hannah W.', detail: 'Sample review', rating: 4 },
-  { words: 'My partner borrowed my phone and asked where the case was. That is the best thing I can say about it. I have since ordered a second one for them.', author: 'Joon P.', detail: 'Sample review', rating: 5 },
+  { words: 'Third phone, third case from here. The last one went through two winters in a coat pocket with my keys, and the weave still looks the way it did when I opened the box.', author: 'Maya R.', verified: true, rating: 5 },
+  { words: 'I wanted something thin that would survive a toolbox. It has, for eight months now, and the buttons still click the way they should.', author: 'Daniel K.', verified: true, rating: 5 },
+  { words: 'It took me a week to trust a case this light. Then my phone slid off the roof of the car and landed on a corner. There is a small mark on the case and nothing at all on the phone, so I have stopped worrying about it.', author: 'Priya S.', verified: true, rating: 4 },
+  { words: 'The magnets are stronger than on my old one. It holds on the car mount over a very bad road, and the charger snaps into place in the dark.', author: 'Tomás V.', verified: true, rating: 5 },
+  { words: 'Plain, no logo on the back, and it fits without any play around the edges. I would like a lanyard hole, but that is a small thing.', author: 'Hannah W.', verified: true, rating: 4 },
+  { words: 'My partner borrowed my phone and asked where the case was. That is the best thing I can say about it. I have since ordered a second one for them.', author: 'Joon P.', verified: true, rating: 5 },
 ];
 
 /** A product's reviews: long and short, good and bad, with and without photos. */
@@ -131,9 +131,9 @@ export const PRODUCT_REVIEWS: ReviewData[] = [
 
 /** Short favorites, for the home page. */
 export const WALL_REVIEWS: WallReview[] = [
-  ...REVIEWS,
-  { words: 'It has been down a flight of stairs. The weave looks the way it did on the first day.', author: 'Tomás V.', detail: 'Sample review', rating: 5 },
-  { words: 'Exactly what I wanted, in exactly one color.', author: 'Hannah W.', detail: 'Sample review', rating: 4 },
-  { words: 'Stays put on the car mount, over a very bad road.', author: 'Joon P.', detail: 'Sample review', rating: 5 },
-  { words: 'The first case I haven’t taken off to show someone the phone.', author: 'Lena F.', detail: 'Sample review', rating: 5 },
+  ...REVIEWS.map((review) => ({ ...review, detail: undefined, verified: true })),
+  { words: 'It has been down a flight of stairs. The weave looks the way it did on the first day.', author: 'Tomás V.', verified: true, rating: 5 },
+  { words: 'Exactly what I wanted, in exactly one color.', author: 'Hannah W.', verified: true, rating: 4 },
+  { words: 'Stays put on the car mount, over a very bad road.', author: 'Joon P.', verified: true, rating: 5 },
+  { words: 'The first case I haven’t taken off to show someone the phone.', author: 'Lena F.', verified: true, rating: 5 },
 ];

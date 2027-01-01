@@ -156,6 +156,12 @@ export const CircleCheck = createIcon(
   </>,
 );
 
+/** Filled, with the check cut out, so it still reads at the size of the text beside it. */
+export const BadgeCheck = createIcon(
+  'BadgeCheckIcon',
+  <path fill="currentColor" fillRule="evenodd" stroke="none" d="M12 0.6C14.45 0.6 15.28 2.86 15.71 3.04C16.15 3.22 18.33 2.21 20.06 3.94C21.79 5.67 20.78 7.85 20.96 8.29C21.14 8.72 23.4 9.55 23.4 12C23.4 14.45 21.14 15.28 20.96 15.71C20.78 16.15 21.79 18.33 20.06 20.06C18.33 21.79 16.15 20.78 15.71 20.96C15.28 21.14 14.45 23.4 12 23.4C9.55 23.4 8.72 21.14 8.29 20.96C7.85 20.78 5.67 21.79 3.94 20.06C2.21 18.33 3.22 16.15 3.04 15.71C2.86 15.28 0.6 14.45 0.6 12C0.6 9.55 2.86 8.72 3.04 8.29C3.22 7.85 2.21 5.67 3.94 3.94C5.67 2.21 7.85 3.22 8.29 3.04C8.72 2.86 9.55 0.6 12 0.6ZM8.32 11.38A1.3 1.3 0 0 0 6.48 13.22L9.78 16.52A1.3 1.3 0 0 0 11.66 16.47L17.66 9.87A1.3 1.3 0 0 0 15.74 8.13L10.66 13.72Z" />,
+);
+
 export const CircleAlert = createIcon(
   'CircleAlertIcon',
   <>
