@@ -48,6 +48,12 @@ describe('ReviewWall', () => {
     expect(at(3)).toEqual([2, 4]);
   });
 
+  it('sets every quote in the body font once one is long', () => {
+    const wall = (words: string[]) => render(<ReviewWall reviews={words.map((w, i) => ({ words: w, author: `P${i}` }))} />).container;
+    expect(wall(['Good.', 'Thin.']).querySelectorAll('.ds-quote--sm')).toHaveLength(0);
+    expect(wall(['Good.', 'Long. '.repeat(30)]).querySelectorAll('.ds-quote--sm')).toHaveLength(2);
+  });
+
   it('forwards its ref and class', () => {
     const ref = { current: null as HTMLDivElement | null };
     render(<ReviewWall ref={ref} className="mine" reviews={REVIEWS} />);

@@ -24,6 +24,9 @@ export interface ReviewWallProps extends HTMLAttributes<HTMLDivElement> {
 /** About how tall a card is, in lines: its padding and name, then its words. */
 const lines = ({ words }: WallReview) => 3.4 + Math.ceil(words.length / 28);
 
+/** Past this many characters the serif italic gets hard to read */
+const LONG = 110;
+
 /** Which cards open a new column, so the columns end as level as they can. Left to the browser, 7 cards came out as 3, 3 and 1. */
 const share = (tall: number[], columns: number, from = 0): { cost: number; at: number[] } => {
   const column = (to?: number) => tall.slice(from, to).reduce((a, b) => a + b, 0) ** 2;
@@ -44,6 +47,8 @@ export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function R
   const [all, setAll] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const tall = reviews.map(lines);
+  // One style for the whole wall: the two side by side look like a mistake
+  const size = reviews.some(({ words }) => words.length > LONG) ? 'sm' : 'md';
   const two = share(tall, 2).at;
   const three = share(tall, 3).at;
 
@@ -67,7 +72,7 @@ export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function R
             ].filter(Boolean).join(' ')}
           >
             <div className="ds-review-wall__card">
-              <Quote author={review.author} detail={review.detail} rating={review.rating}>{review.words}</Quote>
+              <Quote size={size} author={review.author} detail={review.detail} rating={review.rating}>{review.words}</Quote>
             </div>
           </li>
         ))}

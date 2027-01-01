@@ -12,14 +12,16 @@ export interface QuoteProps extends HTMLAttributes<HTMLElement> {
   detail?: ReactNode;
   /** Stars beside the name, 0 to 5. */
   rating?: number;
-  /** `lg` for one quote that fills a section. */
-  size?: 'md' | 'lg';
+  /** `sm` for more than about 110 characters, `lg` for one quote that fills a section. */
+  size?: 'sm' | 'md' | 'lg';
   /** Which edge the words line up with. */
   align?: 'start' | 'center';
 }
 
 export const Quote = forwardRef<HTMLElement, QuoteProps>(
   function Quote({ children, author, detail, rating, size = 'md', align = 'start', className, ...props }, ref) {
+    // Never one word alone on the last line. `text-wrap` would see to it, but the closing mark is in its way.
+    const words = typeof children === 'string' ? children.trim().replace(/ (\S{1,14})$/, '\u00a0$1') : children;
     const named = author != null || detail != null;
     return (
       <figure
@@ -27,7 +29,7 @@ export const Quote = forwardRef<HTMLElement, QuoteProps>(
         className={['ds-quote', `ds-quote--${size}`, align === 'center' && 'ds-quote--center', className].filter(Boolean).join(' ')}
         {...props}
       >
-        <blockquote className="ds-quote__words">{children}</blockquote>
+        <blockquote className="ds-quote__words">{words}</blockquote>
         {(named || rating != null) && (
           <figcaption className="ds-quote__source">
             {named && (

@@ -3148,6 +3148,8 @@ These stay on `--color-border`:
 - **The words come first.** Under them one row: the name at the start, the stars at the end. Centered quotes put the stars above the name.
 - **Everything is trimmed to its letters,** and a wall card has 32px on every side. That leaves 21px outside the mark; it had 16px.
 - **Quotes in a row keep their names level,** at the foot of the row. Below 32 characters of width the stars go under the name, on every quote at once.
+- **Long quotes use Plex.** The storefront's real quotes run to 130–252 characters, and ten lines of italic serif are hard to read. Past 110 characters in any one review the whole wall switches (`size="sm"`), because the two styles side by side look like a mistake.
+- **The last two words stay together,** so none ends up alone on the last line.
 - **The wall shares out its cards by length,** not by count: a long review counts for more. The order never changes. It picks one, two or three columns by its own width (36rem, 60rem), so it can sit beside a menu.
 **Rationale:** Compared side by side before I, E, T, S, O and U, in English, German, French and Hebrew, in Chrome's and Safari's engines.
 **Status:** Active. Not in the storefront yet.

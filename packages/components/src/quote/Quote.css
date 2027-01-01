@@ -6,26 +6,38 @@
   display: grid;
   /* As wide as the words, so the stars end where a line does. A card sets
      --quote-columns to fill its whole width. */
-  grid-template-columns: var(--quote-columns, fit-content(100%));
+  --quote-measure: calc(40 * var(--measure-character));
+  grid-template-columns: var(--quote-columns, fit-content(min(100%, var(--quote-measure))));
   align-content: space-between; /* stretched beside a longer quote, the names line up */
   gap: var(--spacing-6);
   margin: 0;
   font-family: var(--font-family-body);
+  font-size: var(--font-size-display-md); /* the words' size: the measure counts their letters */
   color: var(--color-foreground);
 }
 
 .ds-quote--lg {
   gap: var(--spacing-8);
+  font-size: var(--font-size-display-lg);
+}
+
+.ds-quote--sm {
+  --quote-measure: var(--measure-reading);
+
+  font-size: var(--font-size-lg);
+}
+
+.ds-quote--sm .ds-quote__source {
+  margin-block-start: var(--spacing-1); /* its lines are further apart, so this is too */
 }
 
 /* Trimmed to its letters: a card's padding is then the same on every side. */
 .ds-quote__words {
   position: relative;
   min-width: 0;
-  max-width: min(100%, calc(40 * var(--measure-character)));
+  max-width: min(100%, var(--quote-measure));
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: var(--font-size-display-md);
   font-style: italic;
   line-height: var(--line-height-snug);
   overflow-wrap: break-word;
@@ -34,8 +46,17 @@
   text-box-edge: cap alphabetic;
 }
 
-.ds-quote--lg .ds-quote__words {
-  font-size: var(--font-size-display-lg);
+/* Ten lines of italic serif are hard to read */
+.ds-quote--sm .ds-quote__words {
+  font-family: var(--font-family-body);
+  font-style: normal;
+  line-height: var(--line-height-normal);
+  text-wrap: pretty;
+}
+
+/* @breakpoint-sm = 640px */
+@media (max-width: 639px) {
+  .ds-quote--sm { font-size: var(--font-size-base); }
 }
 
 /* Marks in the page's own language: “…” in English, „…“ in German. Both hang
