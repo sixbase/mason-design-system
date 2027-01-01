@@ -3101,7 +3101,7 @@ These stay on `--color-border`:
 - **CartLineItem** writes "$x each" beside the stepper, in room that is always there.
 - **SegmentedControl** is as wide as its segments, never stretched by its parent.
 **Rationale:** A target that moves under the finger gets the wrong tap, and the page feels unfinished.
-**Status:** Active. A form error still adds a line under a field without a hint: give such a field a `hint`, whose line the error takes. Not in the storefront yet.
+**Status:** Active. A form error still adds a line under a field without a hint: give such a field a `hint`, whose line the error takes. In the storefront since 2027-01-01 (#48). Most of it held still already; Shopify's express buttons moved Checkout with every change to the bag, which only the real shop shows.
 
 ---
 
