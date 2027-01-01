@@ -10,28 +10,35 @@ export interface QuoteProps extends HTMLAttributes<HTMLElement> {
   author?: ReactNode;
   /** More about them, such as "Verified buyer" or a city. */
   detail?: ReactNode;
-  /** Stars above the words, 0 to 5. */
+  /** Stars beside the name, 0 to 5. */
   rating?: number;
-  /** `lg` for one quote that fills a section. */
-  size?: 'md' | 'lg';
+  /** `sm` for more than about 110 characters, `lg` for one quote that fills a section. */
+  size?: 'sm' | 'md' | 'lg';
   /** Which edge the words line up with. */
   align?: 'start' | 'center';
 }
 
 export const Quote = forwardRef<HTMLElement, QuoteProps>(
   function Quote({ children, author, detail, rating, size = 'md', align = 'start', className, ...props }, ref) {
+    // Never one word alone on the last line. `text-wrap` would see to it, but the closing mark is in its way.
+    const words = typeof children === 'string' ? children.trim().replace(/ (\S{1,14})$/, '\u00a0$1') : children;
+    const named = author != null || detail != null;
     return (
       <figure
         ref={ref}
         className={['ds-quote', `ds-quote--${size}`, align === 'center' && 'ds-quote--center', className].filter(Boolean).join(' ')}
         {...props}
       >
-        {rating != null && <StarRating rating={rating} size="sm" />}
-        <blockquote className="ds-quote__words">{children}</blockquote>
-        {(author != null || detail != null) && (
+        <blockquote className="ds-quote__words">{words}</blockquote>
+        {(named || rating != null) && (
           <figcaption className="ds-quote__source">
-            {author != null && <span className="ds-quote__author">{author}</span>}
-            {detail != null && <span>{detail}</span>}
+            {named && (
+              <span className="ds-quote__who">
+                {author != null && <span className="ds-quote__author">{author}</span>}
+                {detail != null && <span>{detail}</span>}
+              </span>
+            )}
+            {rating != null && <StarRating rating={rating} size="sm" />}
           </figcaption>
         )}
       </figure>

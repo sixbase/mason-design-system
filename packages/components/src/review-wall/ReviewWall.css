@@ -2,6 +2,7 @@
 /* Columns, not a grid: a grid makes every card as tall as the tallest in its
    row, and short reviews sat in empty boxes. */
 .ds-review-wall {
+  container: review-wall / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-10);
@@ -26,7 +27,8 @@
 }
 
 .ds-review-wall__card {
-  padding: var(--spacing-phi-13);
+  --quote-columns: minmax(0, 1fr); /* stars line up at the card's edge */
+  padding: var(--spacing-8);
   border: var(--border-width-sm) solid var(--color-border-subtle);
   border-radius: var(--radius-2xl);
   background: var(--color-background-surface);
@@ -36,22 +38,21 @@
   justify-self: center;
 }
 
-/* @breakpoint-sm = 640px */
-@media (max-width: 639px) {
+/* By its own width, not the screen's: three columns need 60rem */
+@container review-wall (max-width: 35.9rem) {
   .ds-review-wall__item--later { display: none; }
 }
 
-@media (min-width: 640px) {
+@container review-wall (min-width: 36rem) {
   .ds-review-wall__cards { columns: 2; }
   .ds-review-wall .ds-review-wall__more { display: none; }
 }
 
-/* @breakpoint-sm = 640px, @breakpoint-lg = 1024px */
-@media (min-width: 640px) and (max-width: 1023px) {
+@container review-wall (min-width: 36rem) and (max-width: 59.9rem) {
   .ds-review-wall__item--opens-2 { break-before: column; }
 }
 
-@media (min-width: 1024px) {
+@container review-wall (min-width: 60rem) {
   .ds-review-wall__cards { columns: 3; }
   .ds-review-wall__item--opens-3 { break-before: column; }
 }

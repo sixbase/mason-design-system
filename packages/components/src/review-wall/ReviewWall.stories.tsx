@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { SectionHeading } from '../section-heading/SectionHeading';
-import { SAMPLE_NOTE, WALL_REVIEWS } from '../story-fixtures';
+import { LONG_REVIEWS, SAMPLE_NOTE, WALL_REVIEWS } from '../story-fixtures';
 import { ReviewWall } from './ReviewWall';
 
 const meta: Meta<typeof ReviewWall> = {
@@ -25,6 +25,17 @@ export const Default: Story = {
     <section>
       <SectionHeading title="What people say" description={SAMPLE_NOTE} />
       <ReviewWall reviews={WALL_REVIEWS} />
+    </section>
+  ),
+};
+
+/** With a long one among them, the whole wall switches to the body font. */
+export const LongReviews: Story = {
+  name: 'Long reviews',
+  render: () => (
+    <section>
+      <SectionHeading title="What people say" description={SAMPLE_NOTE} />
+      <ReviewWall reviews={LONG_REVIEWS} />
     </section>
   ),
 };

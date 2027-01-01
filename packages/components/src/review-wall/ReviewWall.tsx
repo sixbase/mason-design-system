@@ -10,7 +10,7 @@ export interface WallReview {
   author: string;
   /** More about them, such as "Verified buyer". */
   detail?: ReactNode;
-  /** Stars above the words, 0 to 5. */
+  /** Stars beside the name, 0 to 5. */
   rating?: number;
 }
 
@@ -21,13 +21,23 @@ export interface ReviewWallProps extends HTMLAttributes<HTMLDivElement> {
   initial?: number;
 }
 
-/** Does card i open a column, when n cards share this many? Left to the browser, 7 cards came out as 3, 3 and 1. */
-const opens = (i: number, n: number, columns: number) => {
-  for (let start = 0, left = columns; left > 1; left--) {
-    start += Math.ceil((n - start) / left);
-    if (i === start) return true;
+/** About how tall a card is, in lines: its padding and name, then its words. */
+const lines = ({ words }: WallReview) => 3.4 + Math.ceil(words.length / 28);
+
+/** Past this many characters the serif italic gets hard to read */
+const LONG = 110;
+
+/** Which cards open a new column, so the columns end as level as they can. Left to the browser, 7 cards came out as 3, 3 and 1. */
+const share = (tall: number[], columns: number, from = 0): { cost: number; at: number[] } => {
+  const column = (to?: number) => tall.slice(from, to).reduce((a, b) => a + b, 0) ** 2;
+  let best = { cost: columns === 1 || tall.length - from < 2 ? column() : Infinity, at: [] as number[] };
+  if (columns > 1) {
+    for (let i = from + 1; i < tall.length; i++) {
+      const rest = share(tall, columns - 1, i);
+      if (column(i) + rest.cost <= best.cost) best = { cost: column(i) + rest.cost, at: [i, ...rest.at] };
+    }
   }
-  return false;
+  return best;
 };
 
 export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function ReviewWall(
@@ -36,6 +46,11 @@ export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function R
 ) {
   const [all, setAll] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  const tall = reviews.map(lines);
+  // One style for the whole wall: the two side by side look like a mistake
+  const size = reviews.some(({ words }) => words.length > LONG) ? 'sm' : 'md';
+  const two = share(tall, 2).at;
+  const three = share(tall, 3).at;
 
   // The button goes away when pressed, so focus moves to the first new card
   useEffect(() => {
@@ -52,12 +67,12 @@ export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function R
             className={[
               'ds-review-wall__item',
               !all && i >= initial && 'ds-review-wall__item--later',
-              opens(i, reviews.length, 2) && 'ds-review-wall__item--opens-2',
-              opens(i, reviews.length, 3) && 'ds-review-wall__item--opens-3',
+              two.includes(i) && 'ds-review-wall__item--opens-2',
+              three.includes(i) && 'ds-review-wall__item--opens-3',
             ].filter(Boolean).join(' ')}
           >
             <div className="ds-review-wall__card">
-              <Quote author={review.author} detail={review.detail} rating={review.rating}>{review.words}</Quote>
+              <Quote size={size} author={review.author} detail={review.detail} rating={review.rating}>{review.words}</Quote>
             </div>
           </li>
         ))}

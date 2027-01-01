@@ -133,6 +133,7 @@ Every entry, oldest first within each topic. No mark: still true as written. *(c
 - [Measures in em; Stand-in Fonts](#measures-in-em-stand-in-fonts)
 - [Headlines in Ancizar Serif](#headlines-in-ancizar-serif)
 - [SectionHeading and Quote](#sectionheading-and-quote)
+- [The Words First, and Marks That Hang](#the-words-first-and-marks-that-hang)
 - [Tablets Get Their Own Layouts](#tablets-get-their-own-layouts)
 - [Reviews: One Section to Read, One Wall to Glance At](#reviews-one-section-to-read-one-wall-to-glance-at)
 - [Nothing Moves Unless You Asked It To](#nothing-moves-unless-you-asked-it-to)
@@ -3040,7 +3041,7 @@ These stay on `--color-border`:
 **Options considered:** Documenting a recipe for section titles, or a component; a small label above the title (one more thing to read, and it says what the title says); quote marks typed in the text, or added by the component; `text-wrap: balance` for all text (it makes long paragraphs ragged), or only for the sizes that introduce something.
 **Decision:**
 - **SectionHeading:** title, optional line, optional link. The link sits at the end of the row on the same baseline, and folds underneath only when the words need the room. It is the one component with a margin: the space below (26 → 42px) is part of the title.
-- **Quote:** a `<figure>` in the serif's italic, with optional stars and name. The marks come from CSS in the page's language, and the first one hangs outside so the words line up with the stars and the name.
+- **Quote** *(reworked, see [The Words First, and Marks That Hang](#the-words-first-and-marks-that-hang))*: a `<figure>` in the serif's italic, with optional stars and name. The marks come from CSS in the page's language, and the first one hangs outside so the words line up with the stars and the name.
 - **Large photos have one corner,** `--radius-3xl`: FeatureBlock and RichText now match the gallery, product cards and highlights. A photo inside a panel stays at `--radius-2xl`, thumbnails at `--radius-xl`.
 - `Text` at `lg` and `xl`, and the lines under a title, are balanced.
 - Letter spacing and weight were compared at 22 to 68px and stay as they were.
@@ -3134,3 +3135,21 @@ These stay on `--color-border`:
 - **Every control reacts to a press** in one of three ways (`03-tokens.md` → A tap always answers). The phone audit fails one that doesn't.
 **Rationale:** Something that ignores a change of mind, or a tap, feels slow however short its animation is.
 **Status:** Active. Browsers without `@starting-style` (Safari before 17.5) show a panel at once and still animate it away. Not in the storefront yet.
+
+---
+
+### The Words First, and Marks That Hang
+
+**Date/Phase:** 2026-12-31
+**Context:** The owner asked for better quotes, and for care with the spacing of the marks. Up close, “ touched the first letter, ” sat on top of the full stop, the marks were half as far from a card's edge as the words, and a card was 9px deeper below than above. Five black stars above every quote were read before the words.
+**Options considered:** Marks as letters with a negative margin (it fits one language and one letter); one large decorative “ (it takes a line and leaves the end unmarked); no marks. For a card: stars on top in gray, or words first with the name and stars in one row.
+**Decision:**
+- **Both marks hang outside the words,** 0.12 of a character away. They take no room, so every line starts, and centers, on its letters.
+- **The words come first.** Under them one row: the name at the start, the stars at the end. Centered quotes put the stars above the name.
+- **Everything is trimmed to its letters,** and a wall card has 32px on every side. That leaves 21px outside the mark; it had 16px.
+- **Quotes in a row keep their names level,** at the foot of the row. Below 32 characters of width the stars go under the name, on every quote at once.
+- **Long quotes use Plex.** The storefront's real quotes run to 130–252 characters, and ten lines of italic serif are hard to read. Past 110 characters in any one review the whole wall switches (`size="sm"`), because the two styles side by side look like a mistake.
+- **The last two words stay together,** so none ends up alone on the last line.
+- **The wall shares out its cards by length,** not by count: a long review counts for more. The order never changes. It picks one, two or three columns by its own width (36rem, 60rem), so it can sit beside a menu.
+**Rationale:** Compared side by side before I, E, T, S, O and U, in English, German, French and Hebrew, in Chrome's and Safari's engines.
+**Status:** Active. Not in the storefront yet.
