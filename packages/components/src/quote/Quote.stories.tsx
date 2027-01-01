@@ -24,6 +24,12 @@ export const Default: Story = {
   args: { children: first!.words, author: first!.author, detail: first!.detail, rating: first!.rating },
 };
 
+/** They bought it here: a small filled badge. */
+export const VerifiedBuyer: Story = {
+  name: 'Verified buyer',
+  args: { children: second!.words, author: second!.author, verified: true, detail: 'Verified buyer (sample)', rating: second!.rating },
+};
+
 /** One strong quote can fill a whole section. */
 export const Large: Story = {
   args: { size: 'lg', align: 'center', children: second!.words, author: second!.author, detail: second!.detail, rating: second!.rating },
@@ -31,7 +37,7 @@ export const Large: Story = {
 
 /** More than two sentences read better in the body font. */
 export const Long: Story = {
-  args: { size: 'sm', children: LONG_REVIEWS[0]!.words, author: LONG_REVIEWS[0]!.author, detail: LONG_REVIEWS[0]!.detail, rating: LONG_REVIEWS[0]!.rating },
+  args: { size: 'sm', children: LONG_REVIEWS[0]!.words, author: LONG_REVIEWS[0]!.author, detail: 'Sample review', rating: LONG_REVIEWS[0]!.rating },
 };
 
 /** Side by side, the names stay level. */

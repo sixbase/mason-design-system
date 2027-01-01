@@ -8,7 +8,9 @@ export interface WallReview {
   /** The words, without quotation marks. */
   words: string;
   author: string;
-  /** More about them, such as "Verified buyer". */
+  /** They bought it here. Adds a small badge and "Verified buyer". */
+  verified?: boolean;
+  /** More about them, such as a city. */
   detail?: ReactNode;
   /** Stars beside the name, 0 to 5. */
   rating?: number;
@@ -72,7 +74,7 @@ export const ReviewWall = forwardRef<HTMLDivElement, ReviewWallProps>(function R
             ].filter(Boolean).join(' ')}
           >
             <div className="ds-review-wall__card">
-              <Quote size={size} author={review.author} detail={review.detail} rating={review.rating}>{review.words}</Quote>
+              <Quote size={size} author={review.author} verified={review.verified} detail={review.detail} rating={review.rating}>{review.words}</Quote>
             </div>
           </li>
         ))}

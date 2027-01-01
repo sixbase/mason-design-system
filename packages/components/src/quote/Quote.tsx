@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { BadgeCheck } from '../icon';
 import { StarRating } from '../star-rating/StarRating';
 import './Quote.css';
 
@@ -8,8 +9,10 @@ export interface QuoteProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode;
   /** Who said it. */
   author?: ReactNode;
-  /** More about them, such as "Verified buyer" or a city. */
+  /** More about them, such as a city. */
   detail?: ReactNode;
+  /** They bought it here: a small badge before `detail`, which then says "Verified buyer" unless you give your own. */
+  verified?: boolean;
   /** Stars beside the name, 0 to 5. */
   rating?: number;
   /** `sm` for more than about 110 characters, `lg` for one quote that fills a section. */
@@ -19,7 +22,7 @@ export interface QuoteProps extends HTMLAttributes<HTMLElement> {
 }
 
 export const Quote = forwardRef<HTMLElement, QuoteProps>(
-  function Quote({ children, author, detail, rating, size = 'md', align = 'start', className, ...props }, ref) {
+  function Quote({ children, author, verified, detail = verified ? 'Verified buyer' : undefined, rating, size = 'md', align = 'start', className, ...props }, ref) {
     // Never one word alone on the last line. `text-wrap` would see to it, but the closing mark is in its way.
     const words = typeof children === 'string' ? children.trim().replace(/ (\S{1,14})$/, '\u00a0$1') : children;
     const named = author != null || detail != null;
@@ -35,7 +38,12 @@ export const Quote = forwardRef<HTMLElement, QuoteProps>(
             {named && (
               <span className="ds-quote__who">
                 {author != null && <span className="ds-quote__author">{author}</span>}
-                {detail != null && <span>{detail}</span>}
+                {detail != null && (
+                  <span className="ds-quote__detail">
+                    {verified && <BadgeCheck size="sm" />}
+                    <span>{detail}</span>
+                  </span>
+                )}
               </span>
             )}
             {rating != null && <StarRating rating={rating} size="sm" />}

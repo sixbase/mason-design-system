@@ -10,7 +10,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
     {
       headers: ['Prop', 'Type', 'Default', 'Description'],
       rows: [
-        ['<code>reviews</code>', '<code>WallReview[]</code>', '—', 'Your favorites, best first: <code>words</code>, <code>author</code>, and optionally <code>detail</code> and <code>rating</code>'],
+        ['<code>reviews</code>', '<code>WallReview[]</code>', '—', 'Your favorites, best first: <code>words</code>, <code>author</code>, and optionally <code>verified</code>, <code>detail</code> and <code>rating</code>'],
         ['<code>initial</code>', '<code>number</code>', '<code>4</code>', 'A phone shows this many, then a button for the rest. Wider screens show all of them'],
       ],
     },
@@ -26,7 +26,7 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   <SectionHeading title="What people say" />
   <ReviewWall
     reviews={[
-      { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', detail: 'Verified buyer', rating: 5 },
+      { words: 'It feels like the phone, not like a case.', author: 'Daniel K.', verified: true, rating: 5 },
     ]}
   />
 </section>`}</code></pre>

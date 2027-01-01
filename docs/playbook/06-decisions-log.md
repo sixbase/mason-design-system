@@ -3153,3 +3153,17 @@ These stay on `--color-border`:
 - **The wall shares out its cards by length,** not by count: a long review counts for more. The order never changes. It picks one, two or three columns by its own width (36rem, 60rem), so it can sit beside a menu.
 **Rationale:** Compared side by side before I, E, T, S, O and U, in English, German, French and Hebrew, in Chrome's and Safari's engines.
 **Status:** Active. Not in the storefront yet.
+
+---
+
+### A Filled Badge for Verified Buyers
+
+**Date/Phase:** 2027-01-01
+**Context:** The owner asked for a filled "verified buyer" icon that stays small. Reviews had a thin check, and quotes had only the words.
+**Options considered:** A filled circle (reads as a done step), a shield (reads as security), a seal with 8, 10 or 12 lobes. Past 8 lobes the edge blurs into a circle at this size.
+**Decision:** `BadgeCheck`, a solid 8-lobe seal with the check cut out of it. It is as tall as its text (14px beside small text) and takes the text's own color.
+- **One prop, `verified`, on Quote, Review Wall and Reviews** draws the badge and writes "Verified buyer" together. The icon is hidden from screen readers; the words say it.
+- **Not blue or green.** The badge supports the name. A color would be the loudest thing on the card.
+- **Only for reviews from a real order.** Samples in stories stay labeled as samples.
+**Rationale:** Compared at real size on a phone and a desktop, in light and dark.
+**Status:** Active. Not in the storefront yet.

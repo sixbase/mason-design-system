@@ -12,7 +12,8 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
       rows: [
         ['<code>children</code>', '<code>ReactNode</code>', '—', 'The words, without quotation marks'],
         ['<code>author</code>', '<code>ReactNode</code>', '—', 'Who said it'],
-        ['<code>detail</code>', '<code>ReactNode</code>', '—', 'More about them, such as “Verified buyer”'],
+        ['<code>detail</code>', '<code>ReactNode</code>', '—', 'More about them, such as a city'],
+        ['<code>verified</code>', '<code>boolean</code>', '<code>false</code>', 'They bought it here: a small filled badge before <code>detail</code>, which says “Verified buyer” unless you give your own'],
         ['<code>rating</code>', '<code>number</code>', '—', 'Stars beside the name, 0 to 5'],
         ['<code>size</code>', "<code>'sm' | 'md' | 'lg'</code>", "<code>'md'</code>", '<code>sm</code> for more than about 110 characters, in the body font; <code>lg</code> for one quote that fills a section'],
         ['<code>align</code>', "<code>'start' | 'center'</code>", "<code>'start'</code>", 'Which edge the words line up with'],
@@ -22,10 +23,11 @@ import ComponentPage from '../../layouts/ComponentPage.astro';
   accessibility={[
     'Renders a <code>&lt;figure&gt;</code> with a <code>&lt;blockquote&gt;</code>, and the name in its <code>&lt;figcaption&gt;</code>',
     'The rating is read as “5 out of 5 stars”',
+    'The verified badge is decoration: the words beside it say the same',
   ]}
 >
   <h2>With a name and stars</h2>
-  <pre><code>{`<Quote author="Maya R." detail="Verified buyer" rating={5}>
+  <pre><code>{`<Quote author="Maya R." verified rating={5}>
   I forgot I had a case on, until I dropped it.
 </Quote>`}</code></pre>
   <p>Only publish words a customer really wrote.</p>

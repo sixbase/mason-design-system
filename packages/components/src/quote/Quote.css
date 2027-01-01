@@ -119,12 +119,27 @@
   display: flex;
   flex: 1 1 calc((var(--quote-row-min) - 100%) * 999);
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-2);
   min-width: 0;
   overflow-wrap: break-word;
 }
 
-.ds-quote__who > span {
+.ds-quote__detail {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+/* As tall as the text, and taking no more height than its letters do */
+.ds-quote__detail > .ds-icon {
+  --icon-size: var(--font-size-sm);
+
+  margin-block: calc(-1 * var(--spacing-phi-1));
+}
+
+.ds-quote__who span:not(.ds-quote__detail) {
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
